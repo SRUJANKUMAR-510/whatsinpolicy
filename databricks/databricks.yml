@@ -1,0 +1,28 @@
+# Databricks Asset Bundle (DAB) — WhatsInPolicy Lakehouse & Mosaic AI Pipeline
+bundle:
+  name: whatsinpolicy_lakehouse
+
+variables:
+  catalog:
+    description: Unity Catalog name for WhatsInPolicy Medallion tables
+    default: whatsinpolicy
+  warehouse_id:
+    description: Databricks SQL Warehouse ID used by FastAPI backend
+    default: ""
+  raw_data_volume_path:
+    description: Unity Catalog Volume path containing curated IRDAI & CIS JSONs
+    default: /Volumes/whatsinpolicy/raw/public_insurance_data
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: whatsinpolicy_dev
+  prod:
+    mode: production
+    variables:
+      catalog: whatsinpolicy
