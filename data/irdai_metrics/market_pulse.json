@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "dataset": "whatsinpolicy_market_regulatory_pulse",
+    "last_updated": "2026-12-01",
+    "source": "IRDAI Master Circulars (2024–2026), Insurance Laws Amendment Framework, NHA PM-JAY Notifications"
+  },
+  "updates": [
+    {
+      "id": "irdai_cashless_1hr_3hr_sla",
+      "title": "1-Hour Cashless Approval & 3-Hour Discharge Rule (With Insurer Penalty)",
+      "category": "health",
+      "effective_date": "2024-05-29",
+      "impact_badge": "Helps You",
+      "regulator": "IRDAI",
+      "summary": "Insurers/TPAs must decide cashless pre-authorization within 1 hour and clear final hospital discharge within 3 hours. If delayed past 3 hours, extra room/overstay charges must be paid by the insurer out of shareholder funds — never billed to you.",
+      "action_for_consumer": "If a hospital discharge stalls past 3 hours, cite the IRDAI Health Master Circular (May 2024) on email to the TPA/insurer GRO and save timestamped discharge-submission proof.",
+      "citation": "IRDAI Master Circular on Health Insurance Business (Ref: IRDAI/HLT/CIR/PRO/84/5/2024)"
+    },
+    {
+      "id": "irdai_30_day_free_look",
+      "title": "Universal 30-Day Free-Look Cancellation Window Across Life & Health",
+      "category": "all",
+      "effective_date": "2024-04-01",
+      "impact_badge": "Helps You",
+      "regulator": "IRDAI",
+      "summary": "Every retail life and health policy (online or offline) now carries a mandatory 30-day Free-Look window from the date you receive the policy document. If you spot a mis-sold endowment/ULIP or hidden room-rent trap, you can cancel for a near-full refund.",
+      "action_for_consumer": "Run your policy through WhatsInPolicy within 30 days of delivery. If it's a 4–5% IRR trap or has hidden caps, email a Free-Look cancellation request immediately (refund due within 7 days).",
+      "citation": "IRDAI (Protection of Policyholders' Interests) Regulations, 2024"
+    },
+    {
+      "id": "irdai_year1_special_surrender_value",
+      "title": "Life Insurance Special Surrender Value Now Payable After Year 1",
+      "category": "life",
+      "effective_date": "2024-10-01",
+      "impact_badge": "Helps You",
+      "regulator": "IRDAI",
+      "summary": "Previously, exiting a traditional endowment/savings life policy after paying 1 year of premium resulted in losing 100% of your money. Under the 2024 Life Master Circular, insurers must pay an enhanced Special Surrender Value (SSV) after completing just 1 full policy year.",
+      "action_for_consumer": "Never let sunk-cost fear trap you for 15–20 years. Use our Exit & Hold Analyzer to compare Year-1+ SSV vs. Reduced Paid-Up vs. Pure Term + Index Fund.",
+      "citation": "IRDAI Master Circular on Life Insurance Products (June 2024, effective Oct 1, 2024)"
+    },
+    {
+      "id": "irdai_ped_36m_moratorium_60m",
+      "title": "Pre-Existing Waiting Capped at 36 Months & Moratorium Cut to 60 Months",
+      "category": "health",
+      "effective_date": "2024-04-01",
+      "impact_badge": "Helps You",
+      "regulator": "IRDAI",
+      "summary": "IRDAI reduced maximum Pre-Existing Disease (PED) waiting period from 48 months to 36 months, and cut the Moratorium Period from 8 years (96 months) to 5 years (60 months) — after which insurers cannot reject claims for non-disclosure except proven fraud.",
+      "action_for_consumer": "Check older policies still quoting 48-month PED or 8-year moratorium — your statutory protection is now capped at 36 months / 60 months.",
+      "citation": "IRDAI (Insurance Products) Regulations, 2024"
+    },
+    {
+      "id": "irdai_no_age_cap_seniors",
+      "title": "Removal of 65-Year Upper Age Cap on Buying Fresh Health Insurance",
+      "category": "health",
+      "effective_date": "2024-04-01",
+      "impact_badge": "Helps You",
+      "regulator": "IRDAI",
+      "summary": "Insurers can no longer refuse fresh health insurance proposals solely because the applicant is aged 65+. Insurers must offer products tailored for senior citizens and cover pre-existing severe conditions like cancer/heart/renal conditions under specialized plans.",
+      "action_for_consumer": "Always inspect mandatory co-pay (10–30%) and disease sub-limits on senior plans — pairing a ₹5L deductible Super Top-Up with Ayushman Vaya Vandana (70+) can drastically lower out-of-pocket bills.",
+      "citation": "IRDAI (Insurance Products) Regulations, 2024"
+    },
+    {
+      "id": "ayushman_vaya_vandana_70plus",
+      "title": "Ayushman Vaya Vandana: Universal ₹5 Lakh Cover for All Citizens Aged 70+",
+      "category": "govt_scheme",
+      "effective_date": "2024-10-29",
+      "impact_badge": "Action Required",
+      "regulator": "NHA / Govt of India",
+      "summary": "Every Indian senior citizen aged 70 and above — regardless of income — is eligible for ₹5 lakh/year free secondary & tertiary hospitalization cover at PM-JAY empanelled hospitals (additional ₹5L top-up if family is already under PM-JAY).",
+      "action_for_consumer": "Enrol parents aged 70+ via the Ayushman App / NHA portal, and remember it only works at PM-JAY empanelled hospitals (keep a private Super Top-Up for top corporate hospitals).",
+      "citation": "National Health Authority (NHA) — Ayushman Bharat PM-JAY 70+ Expansion"
+    },
+    {
+      "id": "mandatory_cis_12pt_arial",
+      "title": "Mandatory Plain-Language Customer Information Sheet (CIS >= 12pt Font)",
+      "category": "all",
+      "effective_date": "2024-01-01",
+      "impact_badge": "Helps You",
+      "regulator": "IRDAI",
+      "summary": "Insurers must attach a concise Customer Information Sheet (CIS) summarizing sum insured, waiting periods, room-rent limits, co-pays, and exclusions in readable font alongside every policy wording.",
+      "action_for_consumer": "Drop your 2–4 page CIS PDF straight into WhatsInPolicy's Existing Policy X-Ray for an instant Clause & Rupee Trap Audit.",
+      "citation": "IRDAI Circular on Revised Customer Information Sheet (Oct 2023 / Jan 2024)"
+    },
+    {
+      "id": "sabka_bima_sabki_raksha_2025",
+      "title": "Sabka Bima Sabki Raksha (Amendment of Insurance Laws) Act Framework",
+      "category": "all",
+      "effective_date": "2026-02-01",
+      "impact_badge": "Watch Out",
+      "regulator": "Parliament / IRDAI",
+      "summary": "Strengthens policyholder protection, expands 100% FDI & composite licensing competition, enforces point-of-sale commission transparency, and raises statutory penalties on mis-selling / unlicensed intermediation up to ₹10 crore.",
+      "action_for_consumer": "Ask every agent or aggregator for written commission disclosure and verify policies independently on zero-commission tools before paying.",
+      "citation": "Insurance Laws Amendment Framework (2025–2026)"
+    },
+    {
+      "id": "bima_sugam_dpi_rollout",
+      "title": "Bima Sugam ('UPI for Insurance') Digital Public Infrastructure Rollout",
+      "category": "all",
+      "effective_date": "2026-06-01",
+      "impact_badge": "Helps You",
+      "regulator": "IRDAI",
+      "summary": "India's unified e-Insurance marketplace & policy locker connects insurers directly to consumers for low-commission direct purchases, seamless health portability, and digital claim tracking.",
+      "action_for_consumer": "Audit policy fine print anonymously on WhatsInPolicy first, then buy direct or via Bima Sugam without spam calls.",
+      "citation": "IRDAI Bima Sugam Regulatory Framework"
+    },
+    {
+      "id": "medical_inflation_room_rent_warning",
+      "title": "India Medical Inflation (~13–14% YoY) Makes ₹5L Policies Insufficient in Metros",
+      "category": "health",
+      "effective_date": "2026-01-01",
+      "impact_badge": "Watch Out",
+      "regulator": "Market Trend",
+      "summary": "Hospital costs in Bengaluru, Mumbai, Delhi NCR, and Hyderabad are compounding at ~13–14% annually. A single ICU/cardiac/orthopedic admission routinely crosses ₹7L–₹12L, making ₹5L corporate-only policies or 1% room-rent caps financially dangerous.",
+      "action_for_consumer": "Target at least ₹15L–₹25L total family cover in Metros (via Personal Base + Deductible-Matched Super Top-Up) and strictly avoid any 1% room-rent cap.",
+      "citation": "Indian Healthcare & Insurer Claims Inflation Benchmark (2025–2026)"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "dataset": "whatsinpolicy_india_court_rulings",
+    "version": "2026.2",
+    "note": "Verified landmark Supreme Court of India and statutory insurance rulings summarized in plain English for policyholder awareness (educational reference, not legal advice)."
+  },
+  "rulings": [
+    {
+      "ruling_id": "manmohan_nanda_2021",
+      "case_name": "Manmohan Nanda v. United India Assurance Co. Ltd.",
+      "court": "Supreme Court of India",
+      "year": 2021,
+      "categories": ["health", "travel"],
+      "trap_codes": ["STANDARD_PED_WAIT", "LEGACY_PED_EXCEEDS_IRDAI_CAP", "DISEASE_SUBLIMITS"],
+      "stance": "policyholder_protection",
+      "holding_plain_english": "An insurer cannot reject an overseas mediclaim or health claim citing pre-existing illness if the condition was disclosed or not expressly excluded. Ambiguous policy wording must be interpreted contra proferentem (strictly against the insurer who drafted it).",
+      "how_to_use_in_dispute": "Cite this ruling in Tier 1 GRO / Ombudsman letters whenever an insurer tries to stretch a disclosed condition (like controlled diabetes/BP) to deny an unrelated acute emergency."
+    },
+    {
+      "ruling_id": "texco_marketing_2022",
+      "case_name": "M/s. Texco Marketing Pvt. Ltd. v. TATA AIG General Insurance Co. Ltd.",
+      "court": "Supreme Court of India",
+      "year": 2022,
+      "categories": ["home", "jewellery", "health", "motor"],
+      "trap_codes": ["UNDERINSURANCE_AVERAGE_CLAUSE", "ROOM_RENT_PROPORTIONATE_TRAP", "HYDROSTATIC_LOCK_UNCOVERED"],
+      "stance": "policyholder_protection",
+      "holding_plain_english": "An insurer cannot weaponize an exclusion clause that violates IRDAI disclosure rules or contradicts ground realities known to the insurer/agent when the policy was issued. Uncommunicated or hidden exclusions are unenforceable.",
+      "how_to_use_in_dispute": "Cite when an insurer relies on a fine-print exclusion that was never highlighted in the Customer Information Sheet (CIS) or contradicts inspected property/proposal facts."
+    },
+    {
+      "ruling_id": "gurmel_singh_2022",
+      "case_name": "Gurmel Singh v. Branch Manager, National Insurance Co. Ltd.",
+      "court": "Supreme Court of India",
+      "year": 2022,
+      "categories": ["motor", "health", "home", "jewellery", "travel"],
+      "trap_codes": ["NO_ZERO_DEP", "HYDROSTATIC_LOCK_UNCOVERED"],
+      "stance": "policyholder_protection",
+      "holding_plain_english": "Insurers must not reject genuine claims on hyper-technical or flimsy procedural grounds, nor demand documents that are impossible for the policyholder to produce (such as stolen original RC when RTO verification exists).",
+      "how_to_use_in_dispute": "Cite whenever a TPA/insurer stalls or rejects a legitimate claim over repetitive, trivial, or impossible document requests."
+    },
+    {
+      "ruling_id": "om_prakash_2017",
+      "case_name": "Om Prakash v. Reliance General Insurance Co. Ltd.",
+      "court": "Supreme Court of India",
+      "year": 2017,
+      "categories": ["motor", "home", "jewellery", "travel"],
+      "trap_codes": ["HYDROSTATIC_LOCK_UNCOVERED"],
+      "stance": "policyholder_protection",
+      "holding_plain_english": "A genuine claim (such as vehicle theft or sudden loss) cannot be mechanically rejected solely for delayed intimation if the policyholder provides a cogent, reasonable explanation and authorities verified the loss.",
+      "how_to_use_in_dispute": "Cite if an insurer invokes a 24/48-hour intimation clause mechanically to deny an otherwise verified accident, theft, or hospitalization claim."
+    },
+    {
+      "ruling_id": "mahakali_sujatha_2024",
+      "case_name": "Maha Kali Sujatha v. Branch Manager, Future Generali India Life Insurance Co. Ltd.",
+      "court": "Supreme Court of India",
+      "year": 2024,
+      "categories": ["term_life", "endowment_ulip"],
+      "trap_codes": ["SECTION_45_SHIELD", "LOW_IRR_SAVINGS_MIX"],
+      "stance": "policyholder_protection",
+      "holding_plain_english": "The burden of proof rests squarely on the insurance company to concretely prove material suppression or misrepresentation by the insured. Vague assumptions or unverified allegations cannot justify repudiating a death claim.",
+      "how_to_use_in_dispute": "Cite in life-claim rejections where the insurer alleges non-disclosure without producing verifiable, contemporaneous medical or policy evidence."
+    },
+    {
+      "ruling_id": "rekhaben_rathod_2019",
+      "case_name": "Reliance Life Insurance Co. Ltd. v. Rekhaben Nareshbhai Rathod",
+      "court": "Supreme Court of India",
+      "year": 2019,
+      "categories": ["term_life", "endowment_ulip", "health"],
+      "trap_codes": ["PURE_TERM_PROTECTION", "NO_ROOM_RENT_CAP"],
+      "stance": "policyholder_warning",
+      "holding_plain_english": "Concealing existing life insurance policies or material facts on the proposal form allows an insurer to legitimately repudiate the claim within the statutory contestability period (2 years pre-2015 Act; strictly 3 years under amended Section 45).",
+      "how_to_use_in_dispute": "PRE-PURCHASE GUARDRAIL: Always disclose every existing life/health policy, medication, smoking habit, and prior claim honestly on your proposal form — never let an agent skip questions."
+    },
+    {
+      "ruling_id": "gr27_ncb_verification_rule",
+      "case_name": "Indian Motor Tariff General Regulation 27 (GR-27) & NCB Duty of Verification",
+      "court": "IRDAI Tariff & NCDRC Precedent",
+      "year": 2023,
+      "categories": ["motor"],
+      "trap_codes": ["NO_ZERO_DEP"],
+      "stance": "policyholder_warning",
+      "holding_plain_english": "False No-Claim Bonus (NCB) declaration when switching motor insurers is grounds for Own-Damage claim repudiation; however, GR-27 also requires the new insurer to verify NCB with the previous insurer within 21 days.",
+      "how_to_use_in_dispute": "Always verify your exact NCB % from your expiring policy schedule before switching insurers; if an insurer failed its 21-day GR-27 verification duty and collected premium, cite GR-27 at the Ombudsman."
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "metadata": {
+    "dataset": "whatsinpolicy_india_govt_schemes",
+    "version": "2026.1"
+  },
+  "schemes": [
+    {
+      "scheme_id": "pmjay_ayushman_bharat",
+      "name": "Ayushman Bharat — PM-JAY",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "eligibility": "Economically vulnerable families under SECC-2011 / state ration lists; cashless & paperless.",
+      "what_is_covered": [
+        "₹5,00,000 per family per year for secondary and tertiary hospitalization",
+        "Covers pre-existing diseases from Day 1 with zero waiting period",
+        "3 days pre-hospitalization and 15 days post-hospitalization expenses",
+        "No cap on family size or age"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Works ONLY at PM-JAY empanelled public/private hospitals (many premium metro corporate hospitals are NOT empanelled)",
+        "Zero OPD (outpatient doctor visits/medicines) coverage",
+        "Fixed CGHS/PM-JAY package rates — high-cost robotic/cancer/ICU stays exceeding ₹5L leave an uncovered gap"
+      ],
+      "smart_pairing_advice": "Keep PM-JAY for Day-1 PED & empanelled procedures; if your budget allows, add a ₹15L–₹25L private Super Top-Up (₹5L deductible) or Personal Base plan for top private hospitals."
+    },
+    {
+      "scheme_id": "ayushman_vaya_vandana_70plus",
+      "name": "Ayushman Vaya Vandana (70+ Universal Senior Cover)",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "eligibility": "ALL Indian citizens aged 70 and above regardless of income (Aadhaar-based e-KYC card).",
+      "what_is_covered": [
+        "₹5,00,000 free annual hospitalization cover for all 70+ citizens",
+        "Additional ₹5,00,000 exclusive top-up if family already holds PM-JAY",
+        "Day-1 coverage of all pre-existing conditions with zero co-pay at empanelled hospitals"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Restricted strictly to PM-JAY empanelled hospitals and standardized package rates",
+        "Private tertiary hospitals in metros often do not accept PM-JAY packages for elective surgeries",
+        "No OPD or home-care coverage"
+      ],
+      "smart_pairing_advice": "Enroll 70+ parents immediately (it's free!), and pair with an existing senior private policy or emergency medical corpus for non-empanelled private hospitals."
+    },
+    {
+      "scheme_id": "cghs",
+      "name": "CGHS (Central Government Health Scheme)",
+      "category": "govt_health",
+      "cover_amount_inr": 0,
+      "cover_note": "No fixed annual sum-insured ceiling for eligible central govt employees/pensioners at CGHS rates",
+      "annual_premium_inr": 3000,
+      "eligibility": "Central Government employees, pensioners, MPs, ex-MPs, and dependent family members in CGHS cities.",
+      "what_is_covered": [
+        "Comprehensive OPD (Wellness Centres), medicines, diagnostics, and IPD hospitalization",
+        "No fixed annual rupee ceiling for approved treatments",
+        "Covers pre-existing diseases from Day 1"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Hospital room entitlement is strictly tied to Basic Pay / Pay Level (General / Semi-Private / Private Ward)",
+        "Reimbursement in non-empanelled private hospitals during non-emergency is capped at CGHS package rates (often 40–60% below actual private metro hospital bills)",
+        "Referral approvals from Wellness Centres add paperwork delays for planned procedures"
+      ],
+      "smart_pairing_advice": "CGHS is strong, especially for OPD and chronic meds — consider a personal Super Top-Up (₹5L deductible) ONLY if you want hassle-free cashless single-private-room access at non-CGHS corporate hospitals."
+    },
+    {
+      "scheme_id": "esic",
+      "name": "ESIC (Employees' State Insurance Corporation)",
+      "category": "govt_health",
+      "cover_amount_inr": 0,
+      "cover_note": "Full medical care with no fixed ceiling at ESIC dispensaries/hospitals",
+      "annual_premium_inr": 0,
+      "eligibility": "Formal-sector employees earning gross monthly wages <= ₹21,000 (₹25,000 for persons with disabilities) in notified factories/establishments.",
+      "what_is_covered": [
+        "Full medical, maternity, sickness cash benefit (70% wage), and disablement/dependent pension benefits",
+        "Covers insured worker and dependent family from Day 1"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Coverage terminates if your monthly salary crosses ₹21,000 beyond the current contribution period",
+        "Primary treatment routes through ESIC dispensaries/hospitals (long wait times; private tie-up referrals require authorization)",
+        "Does not build a personal no-claim bonus or waiting-period credit for private health plans"
+      ],
+      "smart_pairing_advice": "Once salary approaches ₹21,000/month, buy a small ₹5L–₹10L personal base health policy early while young and healthy so you don't lose cover abruptly on a promotion."
+    },
+    {
+      "scheme_id": "pmjjby",
+      "name": "PMJJBY (Pradhan Mantri Jeevan Jyoti Bima Yojana)",
+      "category": "govt_life",
+      "cover_amount_inr": 200000,
+      "annual_premium_inr": 436,
+      "eligibility": "Bank/Post Office account holders aged 18–50 (renewable up to age 55).",
+      "what_is_covered": [
+        "₹2,00,000 term life death payout for death due to any cause (after initial 30-day lien period)",
+        "Auto-debit ₹436/year — zero medical test required"
+      ],
+      "critical_gaps_and_watchouts": [
+        "₹2 lakh is far too small for primary breadwinners with dependents (target 10–15x annual income)",
+        "Cover stops completely at age 55",
+        "If bank account lacks ₹436 on auto-debit date (May 31), policy lapses silently"
+      ],
+      "smart_pairing_advice": "Great ₹436/year baseline layer — pair with a pure Term Life policy (₹50L–₹2Cr) if anyone depends on your income."
+    },
+    {
+      "scheme_id": "pmsby",
+      "name": "PMSBY (Pradhan Mantri Suraksha Bima Yojana)",
+      "category": "govt_accident",
+      "cover_amount_inr": 200000,
+      "annual_premium_inr": 20,
+      "eligibility": "Bank/Post Office account holders aged 18–70.",
+      "what_is_covered": [
+        "₹2,00,000 for accidental death or permanent total disability",
+        "₹1,00,000 for permanent partial disability",
+        "Ultra-low ₹20/year auto-debit premium"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Covers ACCIDENTS ONLY — zero payout for natural death, heart attack, or illness",
+        "₹2 lakh does not replace multi-year lost income after permanent disability"
+      ],
+      "smart_pairing_advice": "Essential ₹20/year starter cover for every adult aged 18–70; supplement with a ₹25L–₹50L standalone Personal Accident cover if you commute daily."
+    }
+  ]
+}
