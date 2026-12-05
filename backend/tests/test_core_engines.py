@@ -1,0 +1,355 @@
+"""Comprehensive pure-Python unit & integration tests for WhatsInPolicy backend.
+
+Compatible with both `pytest` and Python's built-in `python -m unittest`.
+"""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from app.agents.orchestrator import PolicyAuditOrchestrator  # noqa: E402
+from app.engines.claim_simulator import simulate_health_claim  # noqa: E402
+from app.engines.corporate_gov_engine import (  # noqa: E402
+    analyze_corporate_ghi_gap,
+    check_govt_insurance_schemes,
+)
+from app.engines.exit_analyzer import analyze_endowment_exit, compute_annual_irr  # noqa: E402
+from app.engines.market_pulse_engine import (  # noqa: E402
+    generate_dispute_escalation_dossier,
+    get_market_pulse_feed,
+)
+from app.engines.motor_simulator import simulate_motor_claim  # noqa: E402
+from app.engines.policy_recommender import (  # noqa: E402
+    get_insurer_analytics_sideview,
+    recommend_policies,
+)
+from app.ingestion.pdf_extractor import extract_pages_from_text  # noqa: E402
+from app.ingestion.pii_scrubber import scrub_indian_pii  # noqa: E402
+from app.integrations.lakehouse_repo import get_lakehouse_repo  # noqa: E402
+from app.retrieval.hybrid_search import HybridClauseRetriever  # noqa: E402
+
+
+class TestPIIScrubber(unittest.TestCase):
+    def test_scrubs_all_indian_pii_entities_without_leak(self) -> None:
+        raw = (
+            "Name of Proposer: Srujan Kumar\n"
+            "Address: 42 MG Road, Indiranagar, Bengaluru 560038\n"
+            "Aadhaar: 4521 8890 1234 | PAN: ABCDE1234F\n"
+            "Mobile: +91 9845012345 | Email: srujan@example.com\n"
+            "Policy No: HDFC/2026/99887766 | Vehicle: KA 01 AB 4567 | IFSC: HDFC0001234\n"
+            "Date of Birth: 14/08/1995\n"
+            "Sum Insured: Rs. 15,00,000. No room rent limit.\n"
+        )
+        report = scrub_indian_pii(raw)
+        self.assertGreaterEqual(report.total_redactions, 9)
+        self.assertFalse(report.pii_leak_detected_post_scan)
+        for secret in (
+            "Srujan Kumar",
+            "4521 8890 1234",
+            "ABCDE1234F",
+            "9845012345",
+            "srujan@example.com",
+            "HDFC/2026/99887766",
+            "KA 01 AB 4567",
+            "HDFC0001234",
+            "14/08/1995",
+        ):
+            self.assertNotIn(secret, report.redacted_text)
+        # Non-PII insurance clause must survive untouched
+        self.assertIn("Sum Insured: Rs. 15,00,000", report.redacted_text)
+
+
+class TestDeterministicMathEngines(unittest.TestCase):
+    def test_health_room_rent_proportionate_deduction(self) -> None:
+        # ₹5L SI with 1% room cap (₹5,000/day), user stays in ₹10,000/day room for 5 days, ₹4.5L bill
+        res = simulate_health_claim(
+            sum_insured_inr=500000,
+            total_hospital_bill_inr=450000,
+            days_admitted=5,
+            actual_room_rent_per_day_inr=10000,
+            room_rent_limit_type="pct_of_si",
+            room_rent_pct_of_si=1.0,
+            consumables_covered=False,
+            consumables_bill_inr=45000,
+            pharmacy_and_implants_inr=100000,
+        )
+        # Room excess: (10k - 5k)*5 = 25,000
+        # Associate charges: 450k - 50k(room) - 45k(cons) - 100k(pharm) = 255,000
+        # Proportionate cut on associate (50%): 127,500
+        # Consumables cut: 45,000
+        # Total OOP: 25,000 + 127,500 + 45,000 = 197,500; Insurer pays 252,500
+        self.assertTrue(res["proportionate_deduction_triggered"])
+        self.assertEqual(res["user_out_of_pocket_inr"], 197500.0)
+        self.assertEqual(res["insurer_pays_inr"], 252500.0)
+        self.assertEqual(res["shock_level"], "HIGH_SHOCK")
+
+    def test_health_zero_cap_clean_claim(self) -> None:
+        res = simulate_health_claim(
+            sum_insured_inr=1500000,
+            total_hospital_bill_inr=450000,
+            days_admitted=5,
+            actual_room_rent_per_day_inr=10000,
+            room_rent_limit_type="no_limit",
+            consumables_covered=True,
+        )
+        self.assertFalse(res["proportionate_deduction_triggered"])
+        self.assertEqual(res["insurer_pays_inr"], 450000.0)
+        self.assertEqual(res["user_out_of_pocket_inr"], 0.0)
+        self.assertEqual(res["shock_level"], "CLEAN_PROTECTION")
+
+    def test_motor_flood_hydrostatic_lock_rejection_trap(self) -> None:
+        res = simulate_motor_claim(
+            vehicle_type="car",
+            vehicle_age_years=2.5,
+            idv_inr=800000,
+            total_repair_estimate_inr=280000,
+            scenario="flood_hydrostatic_lock",
+            engine_hydrostatic_protect=False,
+        )
+        self.assertEqual(res["insurer_pays_inr"], 0.0)
+        self.assertEqual(res["user_out_of_pocket_inr"], 280000.0)
+        self.assertEqual(res["shock_level"], "TOTAL_REJECTION_TRAP")
+
+    def test_motor_zero_dep_saves_depreciation(self) -> None:
+        no_zd = simulate_motor_claim(
+            vehicle_type="car",
+            vehicle_age_years=3.5,
+            idv_inr=700000,
+            total_repair_estimate_inr=150000,
+            zero_depreciation=False,
+            consumables_cover=False,
+        )
+        with_zd = simulate_motor_claim(
+            vehicle_type="car",
+            vehicle_age_years=3.5,
+            idv_inr=700000,
+            total_repair_estimate_inr=150000,
+            zero_depreciation=True,
+            consumables_cover=True,
+        )
+        self.assertGreater(with_zd["insurer_pays_inr"], no_zd["insurer_pays_inr"] + 35000)
+
+    def test_endowment_irr_and_free_look_and_surrender(self) -> None:
+        # 10% exact compound check: -100 at t=0, +121 at t=2 -> 10.0%
+        self.assertAlmostEqual(compute_annual_irr([-100.0, 0.0, 121.0]), 10.0, places=1)
+
+        free_look = analyze_endowment_exit(
+            plan_name="LIC Jeevan Plan",
+            annual_premium_inr=60000,
+            premium_paying_term_years=20,
+            policy_term_years=20,
+            years_already_paid=1,
+            policy_age_days=18,
+            expected_maturity_payout_inr=2100000,
+        )
+        self.assertEqual(free_look["decision"], "FREE_LOOK_CANCEL")
+
+        early_exit = analyze_endowment_exit(
+            plan_name="LIC Jeevan Plan",
+            annual_premium_inr=60000,
+            premium_paying_term_years=20,
+            policy_term_years=20,
+            years_already_paid=2,
+            expected_maturity_payout_inr=2100000,
+        )
+        self.assertLess(early_exit["full_policy_irr_pct"], 6.0)
+        self.assertEqual(early_exit["decision"], "SURRENDER_AND_REINVEST")
+
+
+class TestRecommenderAndInsurerAnalytics(unittest.TestCase):
+    def test_health_recommender_returns_10_distinct_insurers(self) -> None:
+        res = recommend_policies(
+            {
+                "category": "health",
+                "age": 30,
+                "family_size": 2,
+                "covers_seniors_60plus": False,
+                "city_tier": "metro",
+                "target_sum_insured_lakhs": 15,
+                "annual_budget_inr": 24000,
+                "pre_existing_conditions": ["none"],
+                "wants_consumables_cover": True,
+                "top_n": 10,
+            }
+        )
+        self.assertEqual(res["total_distinct_insurers_ranked"], 10)
+        insurer_ids = [r["insurer_id"] for r in res["recommendations"]]
+        self.assertEqual(len(set(insurer_ids)), 10)
+        # Every recommendation must carry live NL-37 analytics snapshot + sideview link
+        first = res["recommendations"][0]
+        self.assertIn("insurer_analytics_snapshot", first)
+        self.assertIn("/api/v1/insurers/", first["insurer_analytics_snapshot"]["analytics_sideview_endpoint"])
+
+    def test_motor_ev_and_term_life_and_home_recommenders(self) -> None:
+        ev_res = recommend_policies(
+            {
+                "category": "motor",
+                "vehicle_type": "ev",
+                "vehicle_age_years": 1.0,
+                "idv_inr": 1400000,
+                "flood_prone_city": True,
+                "ncb_pct": 20,
+                "annual_budget_inr": 35000,
+                "wants_zero_dep": True,
+                "wants_engine_protect": True,
+                "top_n": 10,
+            }
+        )
+        self.assertGreaterEqual(ev_res["total_distinct_insurers_ranked"], 8)
+        self.assertIn("EV Battery Protect", ev_res["recommendations"][0]["match_highlights"])
+
+        term_res = recommend_policies(
+            {
+                "category": "term_life",
+                "age": 31,
+                "annual_income_inr": 1800000,
+                "dependents_count": 2,
+                "existing_loans_inr": 3000000,
+                "is_smoker": False,
+                "annual_budget_inr": 25000,
+                "top_n": 10,
+            }
+        )
+        self.assertEqual(term_res["total_distinct_insurers_ranked"], 10)
+
+        home_res = recommend_policies(
+            {
+                "category": "home",
+                "ownership": "owner",
+                "rebuild_value_inr": 6000000,
+                "contents_value_inr": 1000000,
+                "flood_or_quake_zone": True,
+                "annual_budget_inr": 6000,
+                "top_n": 10,
+            }
+        )
+        self.assertEqual(home_res["total_distinct_insurers_ranked"], 10)
+
+    def test_insurer_analytics_sideview_for_hdfc_icici_kotak(self) -> None:
+        for ins_id in ("hdfc_ergo", "icici_lombard", "zurich_kotak_general", "star_health", "lic_india"):
+            sv = get_insurer_analytics_sideview(ins_id)
+            self.assertIsNotNone(sv)
+            assert sv is not None
+            self.assertEqual(len(sv["yoy_trend_3yr"]), 3)
+            self.assertGreater(sv["derived_analytics"]["composite_trust_score"], 0)
+            self.assertIn("peer_avg_csr_count_pct", sv["peer_benchmarks"])
+
+        # Star Health's 8.2% Count-vs-Amount CSR gap should trigger warning flag
+        star = get_insurer_analytics_sideview("star_health")
+        assert star is not None
+        self.assertIn("Warning", star["derived_analytics"]["csr_gap_interpretation"])
+
+        # Verify all 26 insurers exist cleanly
+        self.assertEqual(len(get_lakehouse_repo().list_insurers()), 26)
+
+
+class TestCorporateGovtAndMarketPulse(unittest.TestCase):
+    def test_corporate_ghi_gap_and_govt_schemes(self) -> None:
+        ghi = analyze_corporate_ghi_gap(
+            {
+                "employee_age": 28,
+                "city_tier": "metro",
+                "employer_ghi_cover_lakhs": 5.0,
+                "covers_parents": True,
+                "parental_copay_pct": 20.0,
+                "room_rent_capped": True,
+                "has_personal_base_policy": False,
+                "family_members_count": 3,
+                "job_switch_planned_within_2yrs": True,
+            }
+        )
+        self.assertEqual(ghi["risk_level"], "HIGH")
+        self.assertGreaterEqual(ghi["numbers"]["recommended_total_family_cover_lakhs"], 20.0)
+
+        govt = check_govt_insurance_schemes(
+            {
+                "age": 34,
+                "monthly_salary_inr": 19500,
+                "is_central_govt_employee_or_pensioner": False,
+                "is_low_income_secc_eligible": False,
+                "has_parents_70plus": True,
+                "has_bank_account": True,
+            }
+        )
+        matched_ids = {s["scheme_id"] for s in govt["eligible_schemes"]}
+        self.assertIn("esic", matched_ids)
+        self.assertIn("ayushman_vaya_vandana_70plus", matched_ids)
+        self.assertIn("pmjjby", matched_ids)
+        self.assertIn("pmsby", matched_ids)
+
+    def test_market_pulse_and_dispute_dossier(self) -> None:
+        pulse = get_market_pulse_feed(category="health")
+        self.assertGreaterEqual(pulse["total_updates"], 6)
+
+        dossier = generate_dispute_escalation_dossier(
+            {
+                "insurer_name": "Star Health",
+                "policy_category": "health",
+                "claim_amount_inr": 320000,
+                "rejection_or_deduction_reason": "Cashless discharge delayed 7 hours and consumables unfairly deducted.",
+                "dispute_tier": "tier3_ombudsman",
+                "days_since_rejection": 25,
+                "discharge_delay_hours": 7.0,
+            }
+        )
+        self.assertTrue(dossier["ombudsman_eligibility"]["eligible"])
+        self.assertTrue(
+            any("DISCHARGE PENALTY TRIGGERED" in c for c in dossier["statutory_citations_applied"])
+        )
+
+
+class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
+    def test_hybrid_bm25_vector_rrf_retrieves_exact_page(self) -> None:
+        text = (
+            "[PAGE 1]\nGeneral Definitions and Welcome Schedule for Policyholder.\n"
+            "[PAGE 2]\nWaiting Periods: Pre-existing diseases covered after 36 months. Moratorium is 60 months.\n"
+            "[PAGE 3]\nRoom Rent Cap: 1% of Sum Insured per day triggers proportionate deduction on surgeon fees.\n"
+        )
+        doc = extract_pages_from_text(text)
+        retriever = HybridClauseRetriever(doc)
+        hits = retriever.search("room rent 1% proportionate deduction surgeon", top_k=2)
+        self.assertTrue(len(hits) >= 1)
+        self.assertEqual(hits[0]["page_number"], 3)
+
+    def test_full_7_node_agent_pipeline_and_citation_guardrail(self) -> None:
+        sample_policy = (
+            "[PAGE 1]\n"
+            "Insurer: HDFC ERGO General Insurance\n"
+            "Plan Name: Optima Secure\n"
+            "Name of Proposer: Ananya Rao\n"
+            "Mobile: +91 9900112233 | PAN: ZXCVB9876K | Policy No: HE/2026/112233\n"
+            "Sum Insured: Rs. 15,00,000\n"
+            "[PAGE 2]\n"
+            "Room Rent: No room rent limit across all hospital rooms.\n"
+            "Zero mandatory co-pay applies on admissible claims.\n"
+            "Protect Benefit: Non-medical consumables covered in full.\n"
+            "Automatic Restoration benefit refills Sum Insured unlimited times.\n"
+            "Pre-existing disease waiting period is 36 months.\n"
+        )
+        orchestrator = PolicyAuditOrchestrator()
+        result = orchestrator.run(
+            policy_text=sample_policy,
+            simulation_question="Are consumables and room rent covered?",
+        )
+        self.assertEqual(len(result.agent_trace), 7)
+        self.assertEqual(result.policy_spec.category, "health")
+        self.assertEqual(result.policy_spec.insurer_id, "hdfc_ergo")
+        self.assertEqual(result.overall_traffic_light, "green")
+        self.assertGreaterEqual(result.transparency_score, 90)
+        self.assertEqual(result.hold_or_exit.action, "HOLD")
+        self.assertTrue(result.grounding_report["guardrail_passed"])
+        self.assertEqual(result.grounding_report["citation_faithfulness_pct"], 100.0)
+        self.assertFalse(result.redaction_summary["pii_leak_detected_post_scan"])
+        self.assertIsNotNone(result.insurer_analytics)
+        self.assertIn("page_1_executive_summary", result.truth_sheet_pdf_payload)
+        self.assertIn("page_2_evidence_and_actions", result.truth_sheet_pdf_payload)
+
+
+if __name__ == "__main__":
+    unittest.main()
