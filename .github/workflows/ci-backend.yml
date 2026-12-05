@@ -1,36 +1,40 @@
-name: Backend CI
+name: Backend & Databricks AI Quality Gate CI
 
 on:
   push:
     branches: [main]
     paths:
-      - "backend/**/*.py"
-      - "backend/pyproject.toml"
-      - "backend/requirements*.txt"
+      - "backend/**"
+      - "databricks/**"
+      - "data/**"
+      - ".github/workflows/ci-backend.yml"
   pull_request:
     branches: [main]
     paths:
-      - "backend/**/*.py"
-      - "backend/pyproject.toml"
-      - "backend/requirements*.txt"
+      - "backend/**"
+      - "databricks/**"
+      - "data/**"
 
 jobs:
-  lint-and-test:
+  lint-test-and-ai-eval:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dependencies
+      - name: Install backend & dev dependencies
+        working-directory: backend
         run: |
-          python -m pip install --upgrade pip ruff pytest
-          if [ -f pyproject.toml ]; then pip install -e .; fi
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Bytecode compile check (backend + databricks)
+        run: python -m compileall -q backend databricks
       - name: Run Ruff linter
-        run: ruff check .
-      - name: Run Pytest suite
-        run: pytest
+        working-directory: backend
+        run: ruff check app tests
+      - name: Run full Pytest suite (core engines, security, telemetry & FastAPI HTTP contracts)
+        working-directory: backend
+        run: pytest -v
+      - name: Run MLflow Golden Indian Insurance Agent Quality Gate
+        run: python databricks/evals/mlflow_agent_eval.py

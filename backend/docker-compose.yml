@@ -1,0 +1,19 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    container_name: whatsinpolicy-backend
+    ports:
+      - "8000:8080"
+    environment:
+      - APP_ENV=development
+      - PORT=8080
+      - TELEMETRY_DB_PATH=/tmp/whatsinpolicy_telemetry.db
+      - RATE_LIMIT_PER_MINUTE=90
+      - ALLOWED_ORIGINS=http://localhost:3000,https://whatsinpolicy.vercel.app,https://whatsinpolicy.in
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
