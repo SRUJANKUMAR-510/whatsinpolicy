@@ -1,0 +1,17 @@
+{
+  "name": "WhatsInPolicy — India's Insurance Truth Engine",
+  "short_name": "WhatsInPolicy",
+  "description": "Zero-Login, Browser-Redacted Policy X-Ray, 10+ Insurer Recommender & IRDAI Analytics.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

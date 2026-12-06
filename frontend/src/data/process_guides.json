@@ -1,0 +1,101 @@
+{
+  "metadata": {
+    "dataset": "whatsinpolicy_irdai_process_guides",
+    "version": "2026.2",
+    "authority": "IRDAI Master Circulars (2024–2026), Insurance Act 1938, Indian Motor Tariff"
+  },
+  "guides": [
+    {
+      "slug": "buying-without-spam-or-misselling",
+      "title": "How to Buy Any Insurance Plan in India Without Spam Calls or Mis-Selling",
+      "category": "all",
+      "estimated_minutes": 4,
+      "steps": [
+        "Shortlist 2–3 plans anonymously on WhatsInPolicy using public CIS clauses and IRDAI Amount Settlement Ratios (never look only at Count CSR).",
+        "Download your personal Final Choices & Analytics PDF locally and note the exact UIN (e.g., HDFHLIP22024V012122) and required riders (Consumables, Zero-Dep, Engine Protect, Agreed-Value Jewellery).",
+        "Open ONLY the insurer's verified official HTTPS website directly (zero intermediary lead form) to generate your binding proposal.",
+        "Fill every medical, smoking, income, and existing-policy disclosure truthfully yourself — never let an agent click 'No' on your behalf (guards against Reliance Life v. Rekhaben Rathod rejections).",
+        "Once policy PDF arrives, verify every clause within your mandatory 30-day IRDAI Free-Look window."
+      ],
+      "legal_anchor": "IRDAI (Protection of Policyholders' Interests) Regulations, 2024 & Mandatory >=12pt CIS Circular"
+    },
+    {
+      "slug": "cashless-and-reimbursement-claims",
+      "title": "Hospital Cashless & Reimbursement Claim Playbook (1-Hr & 3-Hr IRDAI SLAs)",
+      "category": "health",
+      "estimated_minutes": 5,
+      "steps": [
+        "Planned admission: Intimate insurer/TPA 48–72 hours prior. Emergency admission: Intimate within 24 hours at the hospital insurance desk.",
+        "Verify your room category at admission strictly matches your policy entitlement (avoid Deluxe/Suite upgrades if your plan caps room rent).",
+        "Track the 1-Hour Rule: Under IRDAI's May 2024 Health Master Circular, cashless pre-authorization must be decided within 1 hour.",
+        "Track the 3-Hour Discharge Rule: Final discharge approval must be issued within 3 hours of final bill submission. If delayed past 3 hours, extra hospital overstay charges MUST be paid by the insurer out of shareholder funds.",
+        "For reimbursement: Collect original signed discharge summary, itemized bill breakup, pharmacy prescriptions/invoices, diagnostic films/reports, and cancelled cheque; submit within 15–30 days."
+      ],
+      "legal_anchor": "IRDAI Master Circular on Health Insurance Business (Ref: IRDAI/HLT/CIR/PRO/84/5/2024)"
+    },
+    {
+      "slug": "health-portability-45-day-rule",
+      "title": "How to Switch / Port Health Insurance Without Losing Waiting-Period Credits",
+      "category": "health",
+      "estimated_minutes": 4,
+      "steps": [
+        "NEVER cancel your existing health policy before the new/ported policy is issued in writing.",
+        "Apply for IRDAI Portability to the new insurer 45 to 60 days before your current policy's renewal date.",
+        "Your existing insurer must upload your policy & claim history on the IIB portal within 7 working days.",
+        "The new insurer must communicate its underwriting decision within 15 days of receiving complete data — failure to respond is legally deemed acceptance.",
+        "Verify your new policy schedule reflects carried-forward 36-month PED credits, 60-month Moratorium continuity, and NCB up to your prior Sum Insured."
+      ],
+      "legal_anchor": "IRDAI Master Circular on Health Insurance Business (2024) — Portability Provisions"
+    },
+    {
+      "slug": "corporate-ghi-migration-on-job-exit",
+      "title": "Leaving a Job? Use Your 30–45 Day Statutory Corporate GHI Migration Right",
+      "category": "corporate_ghi",
+      "estimated_minutes": 3,
+      "steps": [
+        "At least 30–45 days before your last working day (or group renewal date), request HR & the group insurer in writing to migrate your corporate cover into an individual retail policy with the same insurer.",
+        "Migration preserves waiting-period credits accrued during continuous years under the employer group policy (especially vital if you or your parents developed a chronic illness while employed).",
+        "Do NOT let a gap occur between last working day and individual policy start date.",
+        "If you want better features than your corporate insurer's retail plans, migrate first to lock credits, then port to your preferred insurer at the next annual renewal."
+      ],
+      "legal_anchor": "IRDAI (Health Insurance) Migration Guidelines under Master Circular 2024"
+    },
+    {
+      "slug": "endowment-ulip-exit-and-tax-rules",
+      "title": "Exiting a Low-IRR LIC / Endowment / ULIP Plan Safely (Free-Look, SSV, Paid-Up & Tax)",
+      "category": "endowment_ulip",
+      "estimated_minutes": 5,
+      "steps": [
+        "Step 1 (Within 30 Days of Policy Receipt): Invoke your universal IRDAI 30-day Free-Look cancellation in writing for a ~97% refund (payable within 7 days).",
+        "Step 2 (Protect Dependents First): Before surrendering any existing life plan, get an independent Pure Term Life policy approved and issued if anyone depends on your income.",
+        "Step 3 (Compare 3 Paths): Run our deterministic Exit Analyzer comparing (a) Continuing to Maturity marginal IRR, (b) IRDAI June 2024 Year-1+ Special Surrender Value + reinvesting, and (c) Converting to Reduced Paid-Up.",
+        "Step 4 (Check Section 10(10D) Tax Impact): ULIPs issued >= Feb 1, 2021 (> ₹2.5L aggregate annual premium) and non-ULIP endowments issued >= Apr 1, 2023 (> ₹5L aggregate annual premium) lose Section 10(10D) tax exemption on surrender/maturity; premature surrender can also attract TDS u/s 194DA."
+      ],
+      "legal_anchor": "IRDAI Master Circular on Life Insurance Products (June 2024) & Income Tax Act Section 10(10D)"
+    },
+    {
+      "slug": "three-tier-claim-dispute-escalation",
+      "title": "Fighting an Unfair Claim Rejection: Tier 1 GRO → Tier 2 Bima Bharosa → Tier 3 Ombudsman",
+      "category": "all",
+      "estimated_minutes": 5,
+      "steps": [
+        "Tier 1 — Insurer Grievance Redressal Officer (GRO): Send a clause-cited written representation attaching Supreme Court precedents (Texco Marketing / Gurmel Singh / Manmohan Nanda / Maha Kali Sujatha). SLA: 3-day acknowledgement, 14-day resolution.",
+        "Tier 2 — IRDAI Bima Bharosa (IGMS): If unresolved after 14 days or rejected unfairly, register free at https://bimabharosa.irdai.gov.in or call 155255. No claim amount cap; ~30-day resolution.",
+        "Tier 3 — Insurance Ombudsman (Bima Lokpal): For individual claims up to ₹50 lakh (filed within 1 year of rejection at https://www.cioins.co.in). 100% free, no lawyer needed, binding award on insurer within ~90 days, with ₹5,000/day penalty if insurer delays payout past 30 days."
+      ],
+      "legal_anchor": "Insurance Ombudsman Rules & IRDAI Protection of Policyholders' Interests Regulations, 2024"
+    },
+    {
+      "slug": "motor-ncb-switch-and-jewellery-claims",
+      "title": "Motor GR-27 NCB Switching & Jewellery All-Risk Valuation Checklist",
+      "category": "motor",
+      "estimated_minutes": 3,
+      "steps": [
+        "Motor Switching (GR-27): Check your expiring policy schedule for exact NCB % (0/20/25/35/45/50%). Never inflate NCB after a prior-year claim — false NCB lets insurers repudiate major accident claims.",
+        "Flood Safety: Never crank/restart a stalled car or EV in a waterlogged street; call towing immediately and verify Engine / EV Battery Protect.",
+        "Jewellery Protection: Standard Bharat Griha Raksha only covers jewellery inside your home via optional Agreed-Value Valuable Contents Cover (valuation certificate typically waived <= ₹5L total & <= ₹1L/item). For worn/travel jewellery, add a Worldwide All-Risk Valuables endorsement and preserve purchase invoices + photos."
+      ],
+      "legal_anchor": "Indian Motor Tariff GR-27 & IRDAI Bharat Griha Raksha Standard Wording"
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   WhatsInPolicy — Apple Pro Obsidian Dark & Daylight Alabaster Token System
+   Colors are RGB channels so Tailwind opacity modifiers (bg-copper/15) work.
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --bg-canvas: 9 9 11;
+  --bg-surface: 18 18 21;
+  --bg-elevated: 26 26 31;
+  --bg-glass: rgba(16, 16, 20, 0.74);
+  --text-primary: 245 245 247;
+  --text-secondary: 161 161 170;
+  --text-muted: 113 113 122;
+  --border-hairline: rgba(255, 255, 255, 0.085);
+  --specular-top: rgba(255, 255, 255, 0.12);
+  --accent-blue: 41 151 255;
+  --accent-copper: 226 185 127;
+  --verdict-green: 48 209 88;
+  --verdict-amber: 255 159 10;
+  --verdict-red: 255 69 58;
+  --shadow-apple: 0 24px 60px -16px rgba(0, 0, 0, 0.65);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg-canvas: 245 245 247;
+  --bg-surface: 255 255 255;
+  --bg-elevated: 236 236 239;
+  --bg-glass: rgba(255, 255, 255, 0.78);
+  --text-primary: 29 29 31;
+  --text-secondary: 81 81 84;
+  --text-muted: 110 110 115;
+  --border-hairline: rgba(0, 0, 0, 0.08);
+  --specular-top: rgba(255, 255, 255, 0.9);
+  --accent-blue: 0 102 204;
+  --accent-copper: 154 107 38;
+  --verdict-green: 30 142 62;
+  --verdict-amber: 178 106 0;
+  --verdict-red: 217 48 37;
+  --shadow-apple: 0 20px 48px -14px rgba(0, 0, 0, 0.08);
+  color-scheme: light;
+}
+
+/* Senior / Calm Accessibility Mode (Ages 60+) */
+[data-senior="true"] {
+  font-size: 112.5%;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: rgb(var(--bg-canvas));
+  color: rgb(var(--text-primary));
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.apple-glass {
+  background: var(--bg-glass);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+}
+
+.bento-card {
+  background: rgb(var(--bg-surface));
+  border: 1px solid var(--border-hairline);
+  box-shadow: inset 0 1px 0 0 var(--specular-top), var(--shadow-apple);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
+}
+
+.bento-card:hover {
+  border-color: rgb(var(--accent-copper) / 0.28);
+}
+
+.field-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-hairline);
+  background: rgb(var(--bg-canvas));
+  padding: 0.55rem 0.75rem;
+  font-size: 0.875rem;
+  color: rgb(var(--text-primary));
+  outline: none;
+  transition: border-color 160ms ease;
+}
+
+.field-input:focus {
+  border-color: rgb(var(--accent-blue) / 0.6);
+}
+
+input[type="range"].apple-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(var(--bg-elevated));
+  border: 1px solid var(--border-hairline);
+  outline: none;
+}
+
+input[type="range"].apple-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid rgb(var(--accent-blue));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+input[type="range"].apple-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"].apple-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid rgb(var(--accent-blue));
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
