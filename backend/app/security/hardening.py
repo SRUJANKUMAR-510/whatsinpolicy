@@ -15,7 +15,7 @@ import logging
 import secrets
 import time
 from collections import deque
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Final
 
 from app.ingestion.pii_scrubber import scrub_indian_pii
@@ -80,7 +80,7 @@ class DailySaltedHasher:
         self._ensure_salt()
 
     def _current_utc_day(self) -> str:
-        return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        return datetime.now(UTC).strftime("%Y-%m-%d")
 
     def _ensure_salt(self) -> str:
         today = self._current_utc_day()
@@ -92,7 +92,7 @@ class DailySaltedHasher:
     def hash_visitor(self, client_ip: str, user_agent: str) -> tuple[str, str]:
         """Return `(utc_day, irreversible_16char_visitor_token)`."""
         day = self._ensure_salt()
-        material = f"{day}|{client_ip.strip()}|{user_agent.strip()[:160]}".encode("utf-8")
+        material = f"{day}|{client_ip.strip()}|{user_agent.strip()[:160]}".encode()
         digest = hmac.new(self._daily_salt, material, hashlib.sha256).hexdigest()[:16]
         return day, digest
 

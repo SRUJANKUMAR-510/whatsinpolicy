@@ -10,7 +10,7 @@ Enforces the exact WhatsInPolicy safe-handoff workflow:
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from app.engines.policy_recommender import get_insurer_analytics_sideview
@@ -91,7 +91,7 @@ def build_final_decision_dossier(
 
     return {
         "confirmation_status": "USER_CONFIRMED_READY_FOR_SAFE_HANDOFF",
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
         "privacy_certificate": {
             "client_side_pdf_only": True,
             "server_data_retained": False,

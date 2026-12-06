@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -95,7 +95,7 @@ class PrivacyFirstTelemetryStore:
     ) -> None:
         """Record an anonymous request, unique daily visitor, and impact counter (Zero PII)."""
         utc_day, visitor_token = self._hasher.hash_visitor(client_ip, user_agent)
-        now_iso = datetime.now(timezone.utc).isoformat()
+        now_iso = datetime.now(UTC).isoformat()
         with self._lock:
             self._conn.execute(
                 """
@@ -141,7 +141,7 @@ class PrivacyFirstTelemetryStore:
         safe_alias = scrub_indian_pii(display_alias).redacted_text[:40]
         safe_role = scrub_indian_pii(role_label).redacted_text[:60]
         safe_comment = scrub_indian_pii(comment).redacted_text[:800]
-        now_iso = datetime.now(timezone.utc).isoformat()
+        now_iso = datetime.now(UTC).isoformat()
         with self._lock:
             cur = self._conn.execute(
                 """
@@ -204,7 +204,7 @@ class PrivacyFirstTelemetryStore:
         court_rulings_indexed: int,
     ) -> dict[str, Any]:
         """Truthful live public trust & usage strip for the landing page (zero inflated numbers)."""
-        today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        today = datetime.now(UTC).strftime("%Y-%m-%d")
         with self._lock:
             dau = self._conn.execute(
                 "SELECT COUNT(*) FROM daily_visitors WHERE utc_day = ?", (today,)
