@@ -72,6 +72,15 @@ def create_app() -> FastAPI:
 
         for hdr, val in SECURITY_HEADERS.items():
             response.headers[hdr] = val
+        # Allow Swagger UI / ReDoc CDN assets ONLY on interactive docs routes; keep strict CSP on all API routes
+        if request.url.path in ("/docs", "/redoc", "/docs/oauth2-redirect"):
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; "
+                "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "img-src 'self' data: https://fastapi.tiangolo.com; "
+                "frame-ancestors 'none'; object-src 'none'"
+            )
         response.headers["X-RateLimit-Remaining"] = str(remaining)
         response.headers["X-Response-Time-Ms"] = str(latency_ms)
 
