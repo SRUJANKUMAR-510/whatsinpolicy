@@ -44,7 +44,7 @@ export function InsurerSideSheet({
                   <Building2 className="h-4 w-4" />
                   <span>IRDAI Reg #{insurer.irdai_reg_no} · {insurer.ownership?.toUpperCase()}</span>
                 </div>
-                <h3 className="mt-1 text-xl font-bold tracking-tight text-ink">
+                <h3 className="mt-1 font-serif text-2xl font-medium tracking-tight text-ink">
                   {insurer.display_name}
                 </h3>
                 <p className="mt-0.5 text-xs text-muted">
@@ -147,7 +147,7 @@ export function InsurerSideSheet({
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-elevated">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-copper to-verdict-green"
+                        className="bar-grow h-full rounded-full bg-gradient-to-r from-copper to-sage"
                         style={{ width: `${Math.min(100, row.asr_amount_pct)}%` }}
                       />
                     </div>
@@ -192,6 +192,34 @@ export function InsurerSideSheet({
                 </ul>
               </div>
             </div>
+
+            {/* Indexed Public Plans by this Insurer (C3 Seamless Company -> Plans flow) */}
+            {insurer.indexed_public_plans?.length > 0 && (
+              <div className="mt-4 rounded-2xl border border-hairline bg-surface p-4">
+                <div className="editorial-eyebrow text-sage">
+                  Indexed Public CIS Plans ({insurer.indexed_public_plans.length})
+                </div>
+                <div className="mt-2.5 space-y-2">
+                  {insurer.indexed_public_plans.map((pl: any) => (
+                    <a
+                      key={pl.plan_id}
+                      href={`/tools/recommend?category=${pl.category}`}
+                      className="flex items-center justify-between rounded-xl border border-hairline bg-elevated px-3 py-2 text-xs transition hover:border-sage/50"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate font-semibold text-ink">{pl.plan_name}</div>
+                        <div className="font-mono text-[10px] text-subtle">
+                          {String(pl.category).toUpperCase()} · UIN {pl.uin}
+                        </div>
+                      </div>
+                      <span className="shrink-0 font-mono text-[11px] font-semibold text-sage">
+                        Compare →
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}
