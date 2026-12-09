@@ -3,47 +3,62 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   WhatsInPolicy — Apple Pro Obsidian Dark & Daylight Alabaster Token System
-   Colors are RGB channels so Tailwind opacity modifiers (bg-copper/15) work.
+   WhatsInPolicy v2 — Editorial Paper Daylight (Default) + Warm Obsidian Dark
+   Inspired by warm tactile editorial stationery, crisp ink, Forest Sage focus,
+   and calibrated two-speed motion (calm browsing + expressive focal craft).
    ========================================================================== */
 
-:root,
-[data-theme="dark"] {
-  --bg-canvas: 9 9 11;
-  --bg-surface: 18 18 21;
-  --bg-elevated: 26 26 31;
-  --bg-glass: rgba(16, 16, 20, 0.74);
-  --text-primary: 245 245 247;
-  --text-secondary: 161 161 170;
-  --text-muted: 113 113 122;
-  --border-hairline: rgba(255, 255, 255, 0.085);
-  --specular-top: rgba(255, 255, 255, 0.12);
-  --accent-blue: 41 151 255;
-  --accent-copper: 226 185 127;
-  --verdict-green: 48 209 88;
-  --verdict-amber: 255 159 10;
-  --verdict-red: 255 69 58;
-  --shadow-apple: 0 24px 60px -16px rgba(0, 0, 0, 0.65);
-  color-scheme: dark;
+@property --wip-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
 }
 
+:root,
 [data-theme="light"] {
-  --bg-canvas: 245 245 247;
-  --bg-surface: 255 255 255;
-  --bg-elevated: 236 236 239;
-  --bg-glass: rgba(255, 255, 255, 0.78);
-  --text-primary: 29 29 31;
-  --text-secondary: 81 81 84;
-  --text-muted: 110 110 115;
-  --border-hairline: rgba(0, 0, 0, 0.08);
-  --specular-top: rgba(255, 255, 255, 0.9);
-  --accent-blue: 0 102 204;
-  --accent-copper: 154 107 38;
-  --verdict-green: 30 142 62;
-  --verdict-amber: 178 106 0;
-  --verdict-red: 217 48 37;
-  --shadow-apple: 0 20px 48px -14px rgba(0, 0, 0, 0.08);
+  /* Warm Alabaster Paper Canvas & Stationery Surfaces */
+  --bg-canvas: 250 249 246;        /* #FAF9F6 */
+  --bg-surface: 253 250 241;       /* #FDFAF1 warm cream */
+  --bg-elevated: 255 255 255;      /* #FFFFFF crisp elevated paper sheet */
+  --bg-hover: 243 239 230;         /* #F3EFE6 warm hover wash */
+  --bg-glass: rgba(250, 249, 246, 0.84);
+  --text-primary: 38 37 31;        /* #26251F warm charcoal ink */
+  --text-secondary: 89 85 76;      /* #59554C editorial muted ink */
+  --text-muted: 122 117 107;       /* #7A756B mono metadata ink */
+  --border-hairline: rgba(43, 42, 36, 0.12);
+  --specular-top: rgba(255, 255, 255, 0.92);
+  --accent-sage: 47 92 66;         /* #2F5C42 Forest Sage */
+  --accent-copper: 184 123 36;     /* #B87B24 Warm Editorial Amber */
+  --verdict-green: 27 122 69;      /* #1B7A45 Deep Forest Green */
+  --verdict-amber: 180 105 14;     /* #B4690E Warm Ochre */
+  --verdict-red: 196 48 43;        /* #C4302B Crimson Ink */
+  --shadow-editorial: 0 18px 44px -18px rgba(38, 37, 31, 0.10), 0 2px 6px rgba(38, 37, 31, 0.04);
+  --shadow-pill: 0 10px 30px -10px rgba(38, 37, 31, 0.14), 0 1px 3px rgba(38, 37, 31, 0.06);
+  --grain-opacity: 0.048;
   color-scheme: light;
+}
+
+[data-theme="dark"] {
+  /* Warm Obsidian Charcoal + Parchment Ink (Editorial Night Mode) */
+  --bg-canvas: 17 17 16;           /* #111110 warm obsidian */
+  --bg-surface: 25 24 21;          /* #191815 warm dark surface */
+  --bg-elevated: 34 32 28;         /* #22201C elevated warm sheet */
+  --bg-hover: 43 40 35;            /* #2B2823 warm hover wash */
+  --bg-glass: rgba(19, 18, 16, 0.82);
+  --text-primary: 245 241 230;     /* #F5F1E6 parchment ink */
+  --text-secondary: 172 166 154;   /* #ACA69A muted warm ink */
+  --text-muted: 126 120 110;       /* #7E786E mono metadata */
+  --border-hairline: rgba(245, 241, 230, 0.105);
+  --specular-top: rgba(255, 250, 238, 0.08);
+  --accent-sage: 74 222 128;       /* #4ADE80 luminous sage emerald */
+  --accent-copper: 227 169 79;     /* #E3A94F warm amber copper */
+  --verdict-green: 52 211 153;     /* #34D399 emerald */
+  --verdict-amber: 245 176 65;     /* #F5B041 warm amber */
+  --verdict-red: 248 113 113;      /* #F87171 soft coral red */
+  --shadow-editorial: 0 22px 54px -16px rgba(0, 0, 0, 0.58);
+  --shadow-pill: 0 14px 36px -10px rgba(0, 0, 0, 0.65);
+  --grain-opacity: 0.032;
+  color-scheme: dark;
 }
 
 /* Senior / Calm Accessibility Mode (Ages 60+) */
@@ -67,46 +82,189 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.apple-glass {
-  background: var(--bg-glass);
-  backdrop-filter: saturate(180%) blur(22px);
-  -webkit-backdrop-filter: saturate(180%) blur(22px);
+/* Editorial Eyebrow Label */
+.editorial-eyebrow {
+  font-family: var(--font-mono, "Geist Mono", "JetBrains Mono", ui-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--text-muted));
 }
 
+/* Subtle Inline SVG Paper Grain Overlay (Zero External Network Assets) */
+.paper-grain {
+  position: relative;
+}
+
+.paper-grain::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.84' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+[data-theme="dark"] .paper-grain::before {
+  mix-blend-mode: overlay;
+}
+
+/* Centered Glass Bar */
+.apple-glass {
+  background: var(--bg-glass);
+  backdrop-filter: saturate(160%) blur(20px);
+  -webkit-backdrop-filter: saturate(160%) blur(20px);
+}
+
+/* Unified Editorial Stationery Card & Feed Container */
 .bento-card {
-  background: rgb(var(--bg-surface));
+  background: rgb(var(--bg-elevated));
   border: 1px solid var(--border-hairline);
-  box-shadow: inset 0 1px 0 0 var(--specular-top), var(--shadow-apple);
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
+  box-shadow: inset 0 1px 0 0 var(--specular-top), var(--shadow-editorial);
+  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .bento-card:hover {
-  border-color: rgb(var(--accent-copper) / 0.28);
+  border-color: rgb(var(--accent-sage) / 0.32);
 }
 
+.editorial-feed {
+  background: rgb(var(--bg-elevated));
+  border: 1px solid var(--border-hairline);
+  border-radius: 18px;
+  box-shadow: var(--shadow-editorial);
+  overflow: hidden;
+}
+
+.editorial-row {
+  transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.editorial-row:hover {
+  background-color: rgb(var(--bg-hover) / 0.72);
+}
+
+.editorial-row:focus-within {
+  box-shadow: inset 0 0 0 2px rgb(var(--accent-sage) / 0.75);
+}
+
+/* Signature Slow-Rotating Conic Amber CTA Ring (Reserved Strictly for Primary Focal CTAs) */
+.wip-cta-ring {
+  position: relative;
+  display: inline-flex;
+  border-radius: 9999px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--wip-angle),
+    rgb(var(--accent-copper) / 0.25) 0deg,
+    rgb(var(--accent-copper) / 0.95) 75deg,
+    rgb(var(--accent-sage) / 0.75) 160deg,
+    rgb(var(--accent-copper) / 0.25) 260deg,
+    rgb(var(--accent-copper) / 0.25) 360deg
+  );
+  animation: wip-rotate-ring 5.5s linear infinite;
+  box-shadow: 0 10px 26px -10px rgb(var(--accent-copper) / 0.42);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wip-cta-ring:hover {
+  transform: translateY(-1px);
+}
+
+@keyframes wip-rotate-ring {
+  to {
+    --wip-angle: 360deg;
+  }
+}
+
+/* Tactile Micro-Animations (Policy Scanner, CSR Bar Grow, Blur-to-Sharp Reveal) */
+@keyframes wip-fade-sharp {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.wf-fade {
+  animation: wip-fade-sharp 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes wip-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.bar-grow {
+  transform-origin: left center;
+  animation: wip-bar-grow 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes wip-scan-sweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(420%);
+    opacity: 0;
+  }
+}
+
+.mark-scan-line {
+  animation: wip-scan-sweep 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Inputs & Sliders */
 .field-input {
   width: 100%;
   border-radius: 0.75rem;
   border: 1px solid var(--border-hairline);
   background: rgb(var(--bg-canvas));
-  padding: 0.55rem 0.75rem;
+  padding: 0.58rem 0.8rem;
   font-size: 0.875rem;
   color: rgb(var(--text-primary));
   outline: none;
-  transition: border-color 160ms ease;
+  transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.field-input::placeholder {
+  color: rgb(var(--text-muted) / 0.82);
 }
 
 .field-input:focus {
-  border-color: rgb(var(--accent-blue) / 0.6);
+  border-color: rgb(var(--accent-sage));
+  box-shadow: 0 0 0 3px rgb(var(--accent-sage) / 0.14);
 }
 
 input[type="range"].apple-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 8px;
+  height: 7px;
   border-radius: 999px;
-  background: rgb(var(--bg-elevated));
+  background: rgb(var(--bg-hover));
   border: 1px solid var(--border-hairline);
   outline: none;
 }
@@ -114,12 +272,12 @@ input[type="range"].apple-slider {
 input[type="range"].apple-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 2px solid rgb(var(--accent-blue));
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  background: rgb(var(--bg-elevated));
+  border: 2px solid rgb(var(--accent-sage));
+  box-shadow: 0 2px 8px rgba(38, 37, 31, 0.25);
   cursor: pointer;
   transition: transform 140ms ease;
 }
@@ -129,16 +287,30 @@ input[type="range"].apple-slider::-webkit-slider-thumb:hover {
 }
 
 input[type="range"].apple-slider::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 2px solid rgb(var(--accent-blue));
+  background: rgb(var(--bg-elevated));
+  border: 2px solid rgb(var(--accent-sage));
   cursor: pointer;
+}
+
+/* Pause decorative loops in Senior/Calm Mode or prefers-reduced-motion */
+[data-senior="true"] .wip-cta-ring,
+[data-senior="true"] .mark-scan-line,
+[data-senior="true"] .wf-fade,
+[data-senior="true"] .bar-grow {
+  animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .wip-cta-ring,
+  .mark-scan-line,
+  .wf-fade,
+  .bar-grow {
+    animation: none !important;
   }
 }

@@ -7,7 +7,7 @@ import { SpotlightModal } from "@/components/shell/SpotlightModal";
 export const metadata: Metadata = {
   title: "WhatsInPolicy.in — India's Zero-Login Insurance Truth Engine",
   description:
-    "Audit hidden clauses locally in your browser, compare 10+ distinct IRDAI insurers per category with Count vs Amount CSR analytics, and simulate exact rupee claims with zero login and zero spam calls.",
+    "Audit hidden clauses locally in your browser, compare 10+ distinct IRDAI insurers per category with Count vs Amount CSR analytics, search Supreme Court rulings & Central/State/LIC/Post Office schemes with zero login and zero spam calls.",
   manifest: "/manifest.json",
   icons: { icon: "/icon.svg" },
 };
@@ -18,8 +18,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
-      <body className="min-h-screen bg-canvas font-sans text-ink antialiased selection:bg-accent/25">
+    <html lang="en" data-theme="light" suppressHydrationWarning>
+      <body className="min-h-screen bg-canvas font-sans text-ink antialiased selection:bg-sage/20">
         <AppProvider>
           <FloatingGlassNav />
           <SpotlightModal />

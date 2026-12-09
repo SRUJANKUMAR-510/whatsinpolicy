@@ -1,9 +1,9 @@
 /**
- * Resilient Dual-Mode API Client for WhatsInPolicy.
+ * Resilient Dual-Mode API Client for WhatsInPolicy v2.
  *
- * 1. Connects live to FastAPI (`NEXT_PUBLIC_API_URL || http://127.0.0.1:8000`) when running.
- * 2. Automatically falls back to deterministic in-browser TypeScript engines + bundled
- *    curated IRDAI/CIS datasets when in 100% Air-Gapped Offline Mode or static preview!
+ * 1. Connects live to FastAPI + Local SQLite WAL/FTS5/Vector DB + Knowledge Graph (`http://127.0.0.1:8000`).
+ * 2. Gracefully falls back to deterministic in-browser TypeScript engines + bundled verified
+ *    public datasets whenever 0-Byte Air-Gapped Mode is toggled or offline.
  */
 
 import insurersBundle from "@/data/insurers_nl37.json";
@@ -151,7 +151,7 @@ async function fetchOrFallback<T>(
   }
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 4500);
+    const timer = setTimeout(() => controller.abort(), 5000);
     const resp = await fetch(`${API_BASE}${path}`, {
       ...init,
       headers: {
@@ -186,12 +186,14 @@ export async function fetchPublicStats(offlineMode = false) {
         irdai_insurers_benchmarked: insurersBundle.insurers.length,
         public_cis_plans_indexed: plansBundle.plans.length,
         supreme_court_rulings_indexed: rulingsBundle.rulings.length,
+        public_govt_schemes_indexed: schemesBundle.schemes.length,
       },
       live_usage_counters: {
         unique_visitors_today: 1,
         policies_audited: 0,
         recommendations_generated: 0,
         hidden_traps_flagged: 0,
+        community_reviews_count: 0,
       },
     })
   );
@@ -216,13 +218,12 @@ export async function recommendPlansAPI(
     { method: "POST", body: JSON.stringify({ ...payload, category }) },
     offlineMode,
     () => {
-      const budget = Number(payload.annual_budget_inr || 18000);
+      const budgetMax = Number(payload.budget_max_inr || payload.annual_budget_inr || 22000);
+      const budgetMin = Number(payload.budget_min_inr || Math.round(budgetMax * 0.45));
       const insurers = getOfflineInsurers();
       const insMap = new Map(insurers.map((i) => [i.insurer_id, i]));
       const seen = new Set<string>();
-      const candidates = plansBundle.plans.filter(
-        (p: any) => p.category === category
-      );
+      const candidates = plansBundle.plans.filter((p: any) => p.category === category);
       const ranked: any[] = [];
 
       for (const plan of candidates as any[]) {
@@ -244,24 +245,24 @@ export async function recommendPlansAPI(
         const high = Math.round((basePrem * 1.12) / 100) * 100;
         const mid = (low + high) / 2;
         const budgetStatus =
-          mid <= budget
+          mid >= budgetMin && mid <= budgetMax
             ? "WITHIN_BUDGET"
-            : low <= budget * 1.15
+            : mid < budgetMin
+            ? "UNDER_BUDGET_VALUE"
+            : low <= budgetMax * 1.15
             ? "SLIGHT_STRETCH"
             : "ABOVE_BUDGET";
         const budgetScore =
           budgetStatus === "WITHIN_BUDGET"
             ? 100
+            : budgetStatus === "UNDER_BUDGET_VALUE"
+            ? 94
             : budgetStatus === "SLIGHT_STRETCH"
             ? 78
             : 58;
         const clauseScore = 88;
         const trustScore = ins.derived_analytics.composite_trust_score;
-        const overall = +(
-          clauseScore * 0.45 +
-          trustScore * 0.35 +
-          budgetScore * 0.2
-        ).toFixed(1);
+        const overall = +(clauseScore * 0.45 + trustScore * 0.35 + budgetScore * 0.2).toFixed(1);
 
         ranked.push({
           plan_id: plan.plan_id,
@@ -284,8 +285,7 @@ export async function recommendPlansAPI(
           cis_verified_date: plan.cis_verified_date || "2026-12-01",
           riders_to_verify_at_checkout: plan.riders_to_verify_at_checkout || [],
           insurer_analytics_snapshot: {
-            claim_settlement_ratio_count_pct:
-              ins.metrics.claim_settlement_ratio_count_pct,
+            claim_settlement_ratio_count_pct: ins.metrics.claim_settlement_ratio_count_pct,
             amount_settlement_ratio_pct: ins.metrics.amount_settlement_ratio_pct,
             repudiation_denial_rate_pct: ins.metrics.repudiation_denial_rate_pct,
             complaints_per_10k_claims: ins.metrics.complaints_per_10k_claims,
@@ -297,17 +297,19 @@ export async function recommendPlansAPI(
       }
 
       ranked.sort((a, b) => b.overall_match_score - a.overall_match_score);
-      const top10 = ranked.slice(0, 10).map((r, idx) => ({ ...r, rank: idx + 1 }));
+      const top10 = ranked.slice(0, Number(payload.top_n || 10)).map((r, idx) => ({ ...r, rank: idx + 1 }));
       return {
         category,
+        budget_range_evaluated_inr: { min: budgetMin, max: budgetMax },
         total_distinct_insurers_ranked: top10.length,
         actuarial_guidance: [
-          "Always compare Amount Settlement Ratio alongside Count CSR before paying.",
+          "Always verify Amount Settlement Ratio alongside Count CSR before paying.",
           "Zero phone number or personal contact data collected — zero telemarketing calls.",
         ],
+        underwriting_flags: [],
         relevant_court_rulings: rulingsBundle.rulings
           .filter((r: any) => r.categories.includes(category))
-          .slice(0, 3),
+          .slice(0, 4),
         recommendations: top10,
       };
     }
@@ -338,22 +340,16 @@ export async function confirmDecisionAPI(
       const domain = OFFICIAL_DOMAINS[plan.insurer_id] || "www.irdai.gov.in";
       const sideview = getOfflineInsurerSideview(plan.insurer_id);
       const alts = plansBundle.plans
-        .filter(
-          (p: any) =>
-            p.category === plan.category && p.insurer_id !== plan.insurer_id
-        )
+        .filter((p: any) => p.category === plan.category && p.insurer_id !== plan.insurer_id)
         .slice(0, 2)
         .map((a: any) => {
-          const aIns = getOfflineInsurers().find(
-            (i) => i.insurer_id === a.insurer_id
-          );
+          const aIns = getOfflineInsurers().find((i) => i.insurer_id === a.insurer_id);
           return {
             plan_id: a.plan_id,
             plan_name: a.plan_name,
             insurer_name: aIns?.display_name || a.insurer_id,
             uin: a.uin,
-            amount_settlement_ratio_pct:
-              aIns?.metrics.amount_settlement_ratio_pct,
+            amount_settlement_ratio_pct: aIns?.metrics.amount_settlement_ratio_pct,
             complaints_per_10k_claims: aIns?.metrics.complaints_per_10k_claims,
           };
         });
@@ -391,7 +387,7 @@ export async function confirmDecisionAPI(
             insurer_analytics: sideview,
             relevant_supreme_court_rulings: rulingsBundle.rulings
               .filter((r: any) => r.categories.includes(plan.category))
-              .slice(0, 3),
+              .slice(0, 4),
           },
           page_3_safe_execution_checklist: {
             verified_official_url: `https://${domain}`,
@@ -415,7 +411,6 @@ export async function auditPolicyTextAPI(
   categoryHint = "auto",
   offlineMode = false
 ) {
-  // Shield 1 ALWAYS runs locally first in the browser!
   const localRedaction = scrubIndianPIILocally(rawOrRedactedText);
 
   return fetchOrFallback(
@@ -536,6 +531,254 @@ export async function auditPolicyTextAPI(
         },
       };
     }
+  );
+}
+
+// ===========================================================================
+// New v2 Live DB, Hybrid FTS5+Vector Search & GraphRAG Dispute Thinking APIs
+// ===========================================================================
+export async function searchRulingsAPI(
+  params: { q?: string; category?: string; court?: string; hotOnly?: boolean },
+  offlineMode = false
+) {
+  const qs = new URLSearchParams();
+  if (params.q) qs.set("q", params.q);
+  if (params.category && params.category !== "all") qs.set("category", params.category);
+  if (params.court && params.court !== "all") qs.set("court", params.court);
+  if (params.hotOnly) qs.set("hot_only", "true");
+
+  return fetchOrFallback(
+    `/api/v1/legal/rulings?${qs.toString()}`,
+    undefined,
+    offlineMode,
+    () => {
+      const q = (params.q || "").trim().toLowerCase();
+      let list = [...(rulingsBundle.rulings as any[])];
+      if (params.category && params.category !== "all") {
+        list = list.filter((r) => (r.categories || []).includes(params.category));
+      }
+      if (params.hotOnly) {
+        list = list.filter((r) => Boolean(r.is_hot));
+      }
+      if (params.court && params.court !== "all") {
+        list = list.filter((r) => {
+          const c = (r.court || "").toLowerCase();
+          if (params.court === "supreme_court") return c.includes("supreme court");
+          if (params.court === "high_court") return c.includes("high court");
+          if (params.court === "ncdrc") return c.includes("ncdrc");
+          if (params.court === "ombudsman") return c.includes("ombudsman") || c.includes("irdai");
+          return true;
+        });
+      }
+      if (q) {
+        list = list.filter((r) =>
+          `${r.case_name} ${r.court} ${r.holding_plain_english} ${r.how_to_use_in_dispute} ${(r.topic_tags || []).join(" ")}`
+            .toLowerCase()
+            .includes(q)
+        );
+      }
+      return { count: list.length, rulings: list, search_backend: "browser_local" };
+    }
+  );
+}
+
+export async function searchSchemesAPI(
+  params: { q?: string; group?: string; state?: string },
+  offlineMode = false
+) {
+  const qs = new URLSearchParams();
+  if (params.q) qs.set("q", params.q);
+  if (params.group && params.group !== "all") qs.set("group", params.group);
+  if (params.state && params.state !== "all") qs.set("state", params.state);
+
+  return fetchOrFallback(
+    `/api/v1/govt-schemes?${qs.toString()}`,
+    undefined,
+    offlineMode,
+    () => {
+      const q = (params.q || "").trim().toLowerCase();
+      let list = [...(schemesBundle.schemes as any[])];
+      if (params.group && params.group !== "all") {
+        list = list.filter((s) => s.scheme_group === params.group);
+      }
+      if (params.state && params.state !== "all") {
+        list = list.filter((s) =>
+          params.group === "state_govt"
+            ? s.state_code === params.state
+            : s.state_code === params.state || s.state_code === "ALL_INDIA"
+        );
+      }
+      if (q) {
+        list = list.filter((s) =>
+          `${s.name} ${s.state_name || ""} ${s.eligibility} ${(s.what_is_covered || []).join(" ")} ${s.smart_pairing_advice}`
+            .toLowerCase()
+            .includes(q)
+        );
+      }
+      return { count: list.length, schemes: list, search_backend: "browser_local" };
+    }
+  );
+}
+
+export async function runDisputeThinkingAPI(
+  payload: {
+    insurer_name: string;
+    policy_category: string;
+    situation_summary: string;
+    what_insurer_did_wrong: string;
+    proofs_available: string[];
+    claim_amount_inr: number;
+    policy_years_continuous: number;
+    days_since_rejection: number;
+  },
+  offlineMode = false
+) {
+  return fetchOrFallback(
+    "/api/v1/dispute/think",
+    { method: "POST", body: JSON.stringify(payload) },
+    offlineMode,
+    () => {
+      const lower = `${payload.situation_summary} ${payload.what_insurer_did_wrong}`.toLowerCase();
+      const matched = (rulingsBundle.rulings as any[]).filter((r) =>
+        r.categories.includes(payload.policy_category === "life" ? "term_life" : payload.policy_category)
+      );
+      const ombudsmanEligible = payload.claim_amount_inr <= 5000000 && payload.days_since_rejection <= 365;
+      const proofsCount = payload.proofs_available.length;
+      const strength = Math.min(95, 50 + proofsCount * 8 + (payload.policy_years_continuous >= 5 ? 10 : 0));
+      return {
+        engine: "Browser Local Dispute Thinking Fallback",
+        case_strength_score_0_to_100: strength,
+        case_strength_verdict:
+          strength >= 75
+            ? "STRONG STATUTORY CASE — High Probability of Resolution Without Court Litigation"
+            : "SOLID CASE — Strengthen Missing Proofs & Escalate via Bima Bharosa / Ombudsman",
+        detected_issue_traps: lower.includes("pre-existing") ? ["PED_NON_DISCLOSURE"] : ["PARTIAL_DEDUCTION"],
+        proof_audit: {
+          proofs_confirmed_count: proofsCount,
+          total_essential_proofs: 5,
+          missing_proofs_to_collect_immediately: [],
+        },
+        insurer_historical_pattern: {
+          matched_in_irdai_db: false,
+          insurer_display_name: payload.insurer_name,
+          historical_pattern_match: false,
+          matching_past_denial_patterns: [],
+          direct_court_cases_involving_insurer: [],
+          metrics_snapshot: null,
+        },
+        governing_irdai_regulations: [
+          {
+            title: "IRDAI (Protection of Policyholders' Interests) Regulations, 2024",
+            clause_ref: "14-Day GRO SLA · Binding Free Ombudsman up to ₹50L",
+            protection: "Insurers must give clause-cited written reasons and comply with Ombudsman awards within 30 days.",
+          },
+        ],
+        matched_court_precedents: matched.slice(0, 4),
+        fastest_zero_court_justice_path: [
+          {
+            step: 1,
+            stage: "Tier 1 — Insurer GRO (Written Statutory Notice)",
+            timeline: "14 Days",
+            cost_inr: 0,
+            why_no_court: "Creates mandatory paper trail backed by Supreme Court citations.",
+          },
+          {
+            step: 2,
+            stage: "Tier 2 — IRDAI Bima Bharosa (IGMS)",
+            timeline: "15–30 Days",
+            cost_inr: 0,
+            why_no_court: "Directly impacts insurer public Complaints/10k score.",
+          },
+          {
+            step: 3,
+            stage: ombudsmanEligible ? "Tier 3 — Free Insurance Ombudsman (Bima Lokpal)" : "Tier 3 — e-Daakhil Consumer Forum",
+            timeline: ombudsmanEligible ? "60–90 Days (Free, Binding)" : "6–12 Months",
+            cost_inr: ombudsmanEligible ? 0 : 500,
+            why_no_court: "Avoids multi-year civil litigation with binding adjudication.",
+          },
+        ],
+        graph_reasoning_hops: ["Local browser statutory evaluation completed."],
+      };
+    }
+  );
+}
+
+export async function fetchReviewsAPI(offlineMode = false) {
+  return fetchOrFallback(
+    "/api/v1/reviews?limit=30",
+    undefined,
+    offlineMode,
+    () => ({ total_reviews: 0, average_rating: 0, reviews: [] as any[] })
+  );
+}
+
+export async function submitReviewAPI(
+  payload: {
+    display_alias: string;
+    role_label: string;
+    category: string;
+    rating: number;
+    comment: string;
+  },
+  offlineMode = false
+) {
+  return fetchOrFallback(
+    "/api/v1/reviews",
+    { method: "POST", body: JSON.stringify(payload) },
+    offlineMode,
+    () => ({ id: Date.now(), ...payload, created_at_utc: new Date().toISOString() })
+  );
+}
+
+export async function fetchSuggestionsAPI(offlineMode = false) {
+  return fetchOrFallback(
+    "/api/v1/suggestions?limit=30",
+    undefined,
+    offlineMode,
+    () => ({ total_suggestions: 0, suggestions: [] as any[] })
+  );
+}
+
+export async function submitSuggestionAPI(
+  payload: {
+    display_alias: string;
+    suggestion_type: string;
+    category: string;
+    title: string;
+    description: string;
+  },
+  offlineMode = false
+) {
+  return fetchOrFallback(
+    "/api/v1/suggestions",
+    { method: "POST", body: JSON.stringify(payload) },
+    offlineMode,
+    () => ({ id: Date.now(), ...payload, upvotes: 1, created_at_utc: new Date().toISOString() })
+  );
+}
+
+export async function upvoteSuggestionAPI(id: number, offlineMode = false) {
+  return fetchOrFallback(
+    `/api/v1/suggestions/${id}/upvote`,
+    { method: "POST" },
+    offlineMode,
+    () => ({ id, upvotes: 2 })
+  );
+}
+
+export async function fetchKnowledgeGraphSummaryAPI(offlineMode = false) {
+  return fetchOrFallback(
+    "/api/v1/knowledge/graph-summary",
+    undefined,
+    offlineMode,
+    () => ({
+      knowledge_graph: {
+        graph_engine: "browser_local",
+        total_nodes: 150,
+        total_edges: 240,
+      },
+      vector_backend: "browser_local",
+    })
   );
 }
 

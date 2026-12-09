@@ -11,7 +11,7 @@ export interface EphemeralHistoryItem {
 }
 
 interface AppContextValue {
-  theme: "dark" | "light";
+  theme: "light" | "dark";
   toggleTheme: () => void;
   seniorMode: boolean;
   toggleSeniorMode: () => void;
@@ -31,7 +31,8 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  // Editorial Paper Daylight default with Warm Obsidian Dark toggle
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const [seniorMode, setSeniorMode] = useState(false);
   const [airGappedMode, setAirGappedMode] = useState(false);
   const [spotlightOpen, setSpotlightOpen] = useState(false);
@@ -101,7 +102,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     <AppContext.Provider
       value={{
         theme,
-        toggleTheme: () => setTheme((t) => (t === "dark" ? "light" : "dark")),
+        toggleTheme: () => setTheme((t) => (t === "light" ? "dark" : "light")),
         seniorMode,
         toggleSeniorMode: () => setSeniorMode((s) => !s),
         airGappedMode,
