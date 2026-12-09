@@ -5,9 +5,14 @@ pydantic-settings>=2.6.0
 python-multipart>=0.0.12
 httpx>=0.27.0
 pypdf>=5.0.0
-# Optional production integrations (graceful local fallback when not installed):
-# google-genai>=1.0.0
+networkx>=3.4.0
+# Optional AI, Data Engineering, Vector DB & MCP integrations (graceful zero-crash local fallback when unset):
 # langgraph>=0.2.50
+# langchain-core>=0.3.0
+# polars>=1.15.0
+# qdrant-client>=1.12.0
+# mcp>=1.2.0
+# apache-airflow>=2.10.0
+# google-genai>=1.0.0
 # databricks-sql-connector>=3.5.0
-# databricks-sdk>=0.36.0
 # mlflow>=2.17.0

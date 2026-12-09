@@ -1,10 +1,11 @@
-"""Pure-Python Deterministic Top-10 Diverse-Insurer Recommender & Insurer Analytics Engine.
+"""Pure-Python Deterministic Top-10+ Diverse-Insurer Recommender & Insurer Analytics Engine.
 
 Strictly commission-free & IRDAI Safe-Harbor compliant:
-- Estimates indicative annual premium bands from public brochure parameters (NOT binding quotes).
-- Guarantees insurer diversity (max 1 top plan per insurer -> up to 10 distinct insurers).
-- Attaches full IRDAI Annual Report + NL-37 analytics side-view for every insurer
-  (Count CSR vs Amount Settlement Ratio, Denial Rate, Complaints/10k, ICR, Solvency, YoY trends).
+- Incorporates full Indian IRDAI underwriting parameters across all 6 insurance categories
+  (Health, Term Life, Motor & EV, Travel, Home BGR, Jewellery / Non-Living Assets).
+- Evaluates Min–Max Annual Budget Range (`budget_min_inr` – `budget_max_inr`) so users can
+  tweak cover, riders, and budget live across 10+ distinct insurers.
+- Attaches full IRDAI Annual Report + NL-37 analytics side-view for every insurer.
 """
 
 from __future__ import annotations
@@ -23,11 +24,16 @@ def _estimate_health_premium(
     city_tier: str,
     target_si_lakhs: int,
     pre_existing_conditions: list[str],
+    occupation_risk: str = "desk_salaried",
+    recent_surgeries_2yrs: bool = False,
+    is_smoker_or_tobacco: bool = False,
+    wants_opd_cover: bool = False,
+    wants_maternity_cover: bool = False,
+    existing_cover_lakhs: int = 0,
 ) -> tuple[int, int]:
     """Deterministic indicative annual premium range (low, high) in INR."""
     base = float(plan.get("indicative_annual_premium_10l_age30_metro", 12500))
 
-    # Age factor
     if age <= 25:
         age_mult = 0.85
     elif age <= 35:
@@ -41,23 +47,39 @@ def _estimate_health_premium(
     else:
         age_mult = 3.80
 
-    # Family floater scaling
     family_mult = 1.0 + max(0, family_size - 1) * 0.42
     if covers_seniors_60plus and age < 60:
         family_mult += 1.25
 
-    # Sum Insured scaling (non-linear — doubling SI adds ~35-45% premium, not 100%)
     si_ratio = max(5, target_si_lakhs) / 10.0
     si_mult = si_ratio**0.55
 
-    # City zone multiplier
     tier_mult = {"metro": 1.0, "tier1": 0.90, "tier2": 0.82}.get(city_tier, 1.0)
+    occ_mult = {
+        "desk_salaried": 1.0,
+        "self_employed": 1.02,
+        "field_travel": 1.06,
+        "hazardous_industrial": 1.14,
+    }.get(occupation_risk, 1.0)
 
-    # PED underwriting loading
     active_peds = [c for c in pre_existing_conditions if c != "none"]
-    ped_mult = 1.0 + min(0.30, len(active_peds) * 0.08)
+    ped_mult = 1.0 + min(0.32, len(active_peds) * 0.08)
+    if recent_surgeries_2yrs:
+        ped_mult += 0.10
+    if is_smoker_or_tobacco:
+        ped_mult += 0.12
 
-    est = base * age_mult * family_mult * si_mult * tier_mult * ped_mult
+    rider_mult = 1.0
+    if wants_opd_cover:
+        rider_mult += 0.14
+    if wants_maternity_cover:
+        rider_mult += 0.16
+
+    # If user already has >=5L base cover & seeks high SI, deductible-style top-up savings are noted separately
+    est = base * age_mult * family_mult * si_mult * tier_mult * occ_mult * ped_mult * rider_mult
+    if existing_cover_lakhs >= 10 and target_si_lakhs >= 20:
+        est *= 0.88  # deductible-assisted blended option estimate
+
     low = int(round((est * 0.92) / 100.0) * 100)
     high = int(round((est * 1.12) / 100.0) * 100)
     return max(4000, low), max(5000, high)
@@ -67,33 +89,58 @@ def _estimate_motor_premium(
     plan: dict[str, Any],
     *,
     vehicle_type: str,
+    fuel_type: str,
     idv_inr: int,
     ncb_pct: int,
+    rto_zone: str,
+    policy_cover_type: str,
+    claim_made_last_year: bool,
     wants_zero_dep: bool,
     wants_engine_protect: bool,
+    wants_ev_battery_protect: bool,
     wants_rti: bool,
+    wants_rsa: bool,
+    wants_consumables: bool,
 ) -> tuple[int, int]:
     rate_pct = float(plan.get("indicative_annual_premium_base_rate_pct_idv", 2.2))
     if vehicle_type == "two_wheeler":
         rate_pct *= 0.85
         tp_statutory = 750
-    elif vehicle_type == "ev":
-        rate_pct *= 0.92  # IRDAI 15% TP discount on EVs
+    elif vehicle_type == "ev" or fuel_type == "ev":
+        rate_pct *= 0.92
         tp_statutory = 2900
     else:
         tp_statutory = 3416
 
+    if rto_zone == "zone_b_rest":
+        rate_pct *= 0.92
+
+    effective_ncb = 0 if claim_made_last_year else min(50, max(0, ncb_pct))
+
+    if policy_cover_type == "third_party_only":
+        subtotal = tp_statutory * 1.18
+        low = int(round((subtotal * 0.95) / 50.0) * 50)
+        high = int(round((subtotal * 1.05) / 50.0) * 50)
+        return max(850, low), max(1000, high)
+
     od_base = idv_inr * (rate_pct / 100.0)
-    od_after_ncb = od_base * (1.0 - min(50, max(0, ncb_pct)) / 100.0)
+    od_after_ncb = od_base * (1.0 - effective_ncb / 100.0)
     addons = 0.0
     if wants_zero_dep:
         addons += idv_inr * 0.0045
     if wants_engine_protect:
         addons += idv_inr * 0.0020
+    if wants_ev_battery_protect or vehicle_type == "ev":
+        addons += idv_inr * 0.0028
     if wants_rti:
         addons += idv_inr * 0.0025
+    if wants_consumables:
+        addons += idv_inr * 0.0012
+    if wants_rsa:
+        addons += 450.0
 
-    subtotal = (od_after_ncb + addons + tp_statutory) * 1.18  # incl 18% GST
+    tp_part = 0.0 if policy_cover_type == "own_damage_only" else tp_statutory
+    subtotal = (od_after_ncb + addons + tp_part) * 1.18
     low = int(round((subtotal * 0.92) / 100.0) * 100)
     high = int(round((subtotal * 1.10) / 100.0) * 100)
     return max(1200, low), max(1600, high)
@@ -103,17 +150,35 @@ def _estimate_term_premium(
     plan: dict[str, Any],
     *,
     age: int,
+    gender: str,
     cover_crores: float,
     is_smoker: bool,
+    has_health_history: bool,
+    cover_till_age: int,
+    wants_ci_rider: bool,
+    wants_adb_rider: bool,
+    wants_waiver_of_premium: bool,
 ) -> tuple[int, int]:
     base = float(plan.get("indicative_annual_premium_1cr_age30_nonsmoker", 12000))
     age_mult = max(0.75, 1.0 + (age - 30) * 0.055) if age >= 30 else max(0.70, 1.0 - (30 - age) * 0.025)
+    gender_mult = 0.87 if gender == "female" else 1.0
     smoker_mult = 1.48 if is_smoker else 1.0
+    health_mult = 1.15 if has_health_history else 1.0
+    term_years = max(15, cover_till_age - age)
+    term_mult = 1.0 + max(0, term_years - 30) * 0.015
     cover_mult = max(0.35, cover_crores**0.92)
-    est = base * age_mult * smoker_mult * cover_mult
+    rider_mult = 1.0
+    if wants_ci_rider:
+        rider_mult += 0.22
+    if wants_adb_rider:
+        rider_mult += 0.08
+    if wants_waiver_of_premium:
+        rider_mult += 0.06
+
+    est = base * age_mult * gender_mult * smoker_mult * health_mult * term_mult * cover_mult * rider_mult
     low = int(round((est * 0.93) / 100.0) * 100)
     high = int(round((est * 1.10) / 100.0) * 100)
-    return max(4500, low), max(5500, high)
+    return max(4200, low), max(5200, high)
 
 
 def _estimate_home_premium(
@@ -123,6 +188,9 @@ def _estimate_home_premium(
     rebuild_value_inr: int,
     contents_value_inr: int,
     flood_or_quake_zone: bool,
+    tenure_years: int,
+    wants_burglary_cover: bool,
+    wants_alternate_accommodation: bool,
 ) -> tuple[int, int]:
     rate_per_lakh = float(plan.get("indicative_annual_premium_per_lakh_inr", 58))
     insured_lakhs = (
@@ -131,7 +199,10 @@ def _estimate_home_premium(
         else contents_value_inr / 100000.0
     )
     zone_mult = 1.12 if flood_or_quake_zone else 1.0
-    est = insured_lakhs * rate_per_lakh * zone_mult * 1.18
+    addon_mult = 1.0 + (0.08 if wants_burglary_cover else 0.0) + (0.06 if wants_alternate_accommodation else 0.0)
+    # Multi-year BGR discount (annualized)
+    tenure_disc = 0.88 if tenure_years >= 5 else (0.94 if tenure_years >= 3 else 1.0)
+    est = insured_lakhs * rate_per_lakh * zone_mult * addon_mult * tenure_disc * 1.18
     low = int(round((est * 0.90) / 50.0) * 50)
     high = int(round((est * 1.12) / 50.0) * 50)
     return max(600, low), max(900, high)
@@ -141,10 +212,13 @@ def _estimate_travel_premium(
     plan: dict[str, Any],
     *,
     destination_region: str,
+    trip_type: str,
     trip_days: int,
     traveller_age: int,
     travellers_count: int,
     wants_ped_cover: bool,
+    wants_adventure_sports: bool,
+    wants_gadget_baggage_cover: bool,
 ) -> tuple[int, int]:
     base_7d = float(plan.get("indicative_7day_premium_usd100k_age30", 1250))
     region_mult = {
@@ -155,9 +229,15 @@ def _estimate_travel_premium(
         "domestic": 0.35,
     }.get(destination_region, 1.15)
     duration_mult = max(0.65, (max(1, trip_days) / 7.0) ** 0.78)
+    if trip_type == "business_multi_trip":
+        duration_mult = max(duration_mult, 2.4)
     age_mult = 1.0 if traveller_age <= 40 else (1.45 if traveller_age <= 60 else 2.40)
-    ped_mult = 1.25 if wants_ped_cover else 1.0
-    est = base_7d * region_mult * duration_mult * age_mult * ped_mult * max(1, travellers_count)
+    addon_mult = (
+        (1.25 if wants_ped_cover else 1.0)
+        * (1.15 if wants_adventure_sports else 1.0)
+        * (1.10 if wants_gadget_baggage_cover else 1.0)
+    )
+    est = base_7d * region_mult * duration_mult * age_mult * addon_mult * max(1, travellers_count)
     low = int(round((est * 0.90) / 50.0) * 50)
     high = int(round((est * 1.14) / 50.0) * 50)
     return max(350, low), max(500, high)
@@ -168,10 +248,15 @@ def _estimate_jewellery_premium(
     *,
     jewellery_value_inr: int,
     worn_outside_home: bool,
+    storage_mode: str,
     international_travel_needed: bool,
 ) -> tuple[int, int]:
     rate_pct = float(plan.get("indicative_annual_rate_pct_value", 0.95))
     scope_mult = 1.0 if worn_outside_home else 0.72
+    if storage_mode == "bank_locker":
+        scope_mult *= 0.80
+    elif storage_mode == "frequent_wear":
+        scope_mult *= 1.08
     if international_travel_needed:
         scope_mult *= 1.22
     est = jewellery_value_inr * (rate_pct / 100.0) * scope_mult * 1.18
@@ -184,77 +269,100 @@ def recommend_policies(
     payload: dict[str, Any],
     repo: LakehouseRepository | None = None,
 ) -> dict[str, Any]:
-    """Rank up to Top 10 diverse-insurer plans with embedded IRDAI analytics & budget fit."""
+    """Rank 10+ diverse-insurer plans using full IRDAI underwriting rules & budget range."""
     repo = repo or get_lakehouse_repo()
     category = payload["category"]
     top_n = int(payload.get("top_n", 10))
-    budget = int(payload.get("annual_budget_inr", 20000))
+
+    # Support both legacy single `annual_budget_inr` and C3 `budget_min_inr`..`budget_max_inr`
+    budget_max = int(payload.get("budget_max_inr") or payload.get("annual_budget_inr", 20000))
+    budget_min = int(payload.get("budget_min_inr") or max(300, int(budget_max * 0.45)))
+    if budget_min > budget_max:
+        budget_min, budget_max = budget_max, budget_min
 
     plans = repo.list_plans(category=category)
     scored_results: list[dict[str, Any]] = []
     seen_insurers: set[str] = set()
 
-    # Smart actuarial recommendations to display alongside the Top 10 list
+    # Smart actuarial & IRDAI underwriting guidance
     actuarial_guidance: list[str] = []
+    underwriting_flags: list[str] = []
+
     if category == "health":
+        existing_corp = int(payload.get("existing_corporate_cover_lakhs", 0))
+        existing_ind = int(payload.get("existing_individual_cover_lakhs", 0))
         if payload.get("covers_seniors_60plus") and payload.get("age", 30) < 55:
             actuarial_guidance.append(
-                "Pro Tip: Keep Senior Parents (60+) on a SEPARATE Senior policy instead of your family floater — floater premiums are priced on the oldest member's age."
+                "Separate Senior Policy Tip: Keep 60+ parents on a separate policy rather than your young family floater — floater premiums price on the oldest member."
             )
-        if payload.get("existing_corporate_cover_lakhs", 0) > 0:
+        if existing_corp > 0 or existing_ind > 0:
+            total_existing = existing_corp + existing_ind
             actuarial_guidance.append(
-                f"You already have ₹{payload['existing_corporate_cover_lakhs']}L corporate cover — consider pairing with a ₹15L–₹25L deductible-matched Personal Super Top-Up or standalone Base plan."
+                f"Top-Up Architecture: Since you already hold ₹{total_existing}L existing cover, consider pairing with an aggregate-deductible Personal Super Top-Up (₹{min(10, total_existing)}L deductible) or an independent no-cap Base plan."
+            )
+        if payload.get("recent_surgeries_2yrs"):
+            underwriting_flags.append(
+                "Recent Surgery Underwriting Note: Declare exact discharge summary & histopathology reports upfront; insurers may apply a 24–36 month specific waiting period or loading."
+            )
+        if payload.get("wants_opd_cover"):
+            actuarial_guidance.append(
+                "OPD Reality Check: Standalone OPD riders raise annual premiums by 12%–20% and often cap per-visit claims. Verify if cashless pharmacy/diagnostics match your actual annual spend."
             )
         if payload.get("city_tier") == "metro" and payload.get("target_sum_insured_lakhs", 10) < 10:
             actuarial_guidance.append(
-                "Metro Medical Inflation Alert: Target at least ₹10L–₹15L cover in metros where a single ICU/surgery bill often crosses ₹7L–₹12L."
+                "Metro Medical Inflation Alert: Target at least ₹10L–₹15L cover in Tier-1 metros where a single ICU/surgery bill often exceeds ₹7L–₹12L."
             )
     elif category == "term_life":
-        recommended_cover_inr = (
-            payload.get("annual_income_inr", 1200000) * 12 + payload.get("existing_loans_inr", 0)
-        )
-        recommended_crores = round(max(0.5, recommended_cover_inr / 10000000.0), 2)
-        cover_crores = float(payload.get("target_cover_crores") or recommended_crores)
+        existing_life = int(payload.get("existing_life_cover_inr", 0))
+        gross_need = int(payload.get("annual_income_inr", 1200000)) * 12 + int(payload.get("existing_loans_inr", 0))
+        net_need = max(5000000, gross_need - existing_life)
+        recommended_crores = round(net_need / 10000000.0, 2)
         actuarial_guidance.append(
-            f"Recommended Pure Term Cover: ~₹{recommended_crores:.2f} Cr (12× annual income + existing loans). Never mix Term Life with Return-of-Premium or Endowment riders."
+            f"IRDAI Human Life Value Target: ~₹{recommended_crores:.2f} Cr net pure term cover (12× income + loans − existing cover). Avoid Return-of-Premium or Endowment mixes."
         )
+        if payload.get("education_level") != "graduate_plus" or payload.get("occupation_class") == "homemaker_or_other":
+            underwriting_flags.append(
+                "Eligibility Note: High-cover private term plans often require graduate/ITR proof; if restricted, IRDAI's standardized Saral Jeevan Bima guarantees universal eligibility up to ₹25L."
+            )
         if payload.get("dependents_count", 1) == 0 and payload.get("existing_loans_inr", 0) == 0:
             actuarial_guidance.append(
-                "Zero Dependents Check: If nobody depends on your income and you have no co-signed loans, you may not need Term Life yet — prioritize Health Insurance first."
+                "Zero Dependents Check: If nobody relies on your income and you have zero loans, prioritize comprehensive Health Insurance first."
             )
     elif category == "motor":
+        if payload.get("claim_made_last_year"):
+            underwriting_flags.append(
+                "GR-27 NCB Reset: A claim in the expiring year resets No-Claim Bonus (NCB) to 0% unless you held an NCB Protector endorsement — declare accurately to avoid claim rejection."
+            )
         if payload.get("flood_prone_city"):
             actuarial_guidance.append(
                 "Monsoon Safety: Always include Engine / Hydrostatic Lock Protect in flood-prone Indian cities."
             )
-        if payload.get("vehicle_type") == "ev":
+        if payload.get("vehicle_type") == "ev" or payload.get("fuel_type") == "ev":
             actuarial_guidance.append(
-                "EV Specific: Confirm explicit EV Battery & Charger Protect endorsement (battery accounts for ~40% of vehicle cost)."
+                "EV Specific: Confirm explicit EV Battery, Motor & Charger Protect endorsement (battery pack is ~40% of EV replacement cost)."
             )
     elif category == "home":
         actuarial_guidance.append(
-            "Always pick IRDAI-standard Bharat Griha Raksha (BGR) — it carries a mandatory Waiver of Under-Insurance so partial claims aren't cut."
+            "IRDAI Bharat Griha Raksha (BGR): Carries a mandatory Waiver of Under-Insurance so partial fire/flood claims aren't slashed proportionately."
         )
     elif category == "travel":
         region = str(payload.get("destination_region", "schengen_europe"))
         if region == "schengen_europe":
             actuarial_guidance.append(
-                "Schengen Visa Mandate: Minimum €30,000 (~$35K–$50K) medical + repatriation cover required with zero sub-limit exceptions."
+                "Schengen Mandate: Minimum €30,000 (~$35K–$50K) medical + repatriation cover with zero sub-limit exceptions is mandatory for visa issuance."
             )
         elif region == "us_canada":
             actuarial_guidance.append(
-                "US/Canada Healthcare Alert: Target at least $250,000–$500,000 medical cover — a single US ER/hospital stay can exceed $50,000."
+                "US/Canada Healthcare Alert: Select $250K–$500K medical cover — a single US emergency surgery can exceed $50,000."
             )
-        actuarial_guidance.append(
-            "Baggage Trap Warning: Standard travel baggage cover imposes tiny single-item caps — never pack uninsured gold or luxury jewellery in checked bags."
-        )
     elif category == "jewellery":
         actuarial_guidance.append(
-            "Critical Distinction: Standard Bharat Griha Raksha covers gold ONLY inside home premises. If worn at weddings or carried during travel, choose an All-Risk / Worldwide Valuables plan."
+            "Critical Distinction: Standard Home (BGR) policies cover gold ONLY inside home premises. For wedding/travel wear, pick an All-Risk Valuables policy."
         )
-        actuarial_guidance.append(
-            "Valuation Rule: Many insurers waive a formal valuation certificate up to ₹5 Lakh total (with no single item > ₹1 Lakh); always keep hallmark invoices & photos."
-        )
+        if not payload.get("has_valuation_certificate") and int(payload.get("jewellery_value_inr", 0)) > 500000:
+            underwriting_flags.append(
+                "Valuation Certificate Needed: Above ₹5 Lakh total value (or >₹1 Lakh per single item), insurers normally require a government-approved jeweller's valuation certificate."
+            )
 
     for plan in plans:
         ins_id = plan["insurer_id"]
@@ -277,12 +385,23 @@ def recommend_policies(
                 city_tier=str(payload.get("city_tier", "metro")),
                 target_si_lakhs=int(payload.get("target_sum_insured_lakhs", 10)),
                 pre_existing_conditions=list(payload.get("pre_existing_conditions", ["none"])),
+                occupation_risk=str(payload.get("occupation_risk", "desk_salaried")),
+                recent_surgeries_2yrs=bool(payload.get("recent_surgeries_2yrs", False)),
+                is_smoker_or_tobacco=bool(payload.get("is_smoker_or_tobacco", False)),
+                wants_opd_cover=bool(payload.get("wants_opd_cover", False)),
+                wants_maternity_cover=bool(payload.get("wants_maternity_cover", False)),
+                existing_cover_lakhs=int(payload.get("existing_corporate_cover_lakhs", 0))
+                + int(payload.get("existing_individual_cover_lakhs", 0)),
             )
             if plan.get("room_rent_limit") == "no_limit":
                 clause_score += 12
                 match_reasons.append("Zero room-rent cap")
             if plan.get("copay_pct", 0) == 0:
                 clause_score += 6
+                if payload.get("wants_zero_copay", True):
+                    match_reasons.append("0% Co-pay")
+            elif payload.get("wants_zero_copay", True):
+                clause_score -= 10
             if payload.get("wants_consumables_cover") and plan.get("consumables_covered"):
                 clause_score += 8
                 match_reasons.append("Consumables covered")
@@ -297,11 +416,18 @@ def recommend_policies(
             est_low, est_high = _estimate_motor_premium(
                 plan,
                 vehicle_type=str(payload.get("vehicle_type", "car")),
+                fuel_type=str(payload.get("fuel_type", "petrol")),
                 idv_inr=int(payload.get("idv_inr", 700000)),
                 ncb_pct=int(payload.get("ncb_pct", 20)),
+                rto_zone=str(payload.get("rto_zone", "zone_a_metro")),
+                policy_cover_type=str(payload.get("policy_cover_type", "comprehensive")),
+                claim_made_last_year=bool(payload.get("claim_made_last_year", False)),
                 wants_zero_dep=bool(payload.get("wants_zero_dep", True)),
                 wants_engine_protect=bool(payload.get("wants_engine_protect", True)),
+                wants_ev_battery_protect=bool(payload.get("wants_ev_battery_protect", False)),
                 wants_rti=bool(payload.get("wants_rti", False)),
+                wants_rsa=bool(payload.get("wants_rsa", False)),
+                wants_consumables=bool(payload.get("wants_consumables", True)),
             )
             if payload.get("wants_zero_dep") and plan.get("zero_dep_available"):
                 clause_score += 10
@@ -309,7 +435,7 @@ def recommend_policies(
             if payload.get("wants_engine_protect") and plan.get("engine_hydrostatic_protect"):
                 clause_score += 10
                 match_reasons.append("Engine/Hydrostatic Protect")
-            if payload.get("vehicle_type") == "ev":
+            if payload.get("vehicle_type") == "ev" or payload.get("wants_ev_battery_protect"):
                 if plan.get("ev_battery_protect"):
                     clause_score += 10
                     match_reasons.append("EV Battery Protect")
@@ -318,12 +444,14 @@ def recommend_policies(
             if plan.get("consumables_covered"):
                 clause_score += 4
         elif category == "term_life":
+            existing_life = int(payload.get("existing_life_cover_inr", 0))
             recommended_crores = round(
                 max(
                     0.5,
                     (
                         int(payload.get("annual_income_inr", 1200000)) * 12
                         + int(payload.get("existing_loans_inr", 0))
+                        - existing_life
                     )
                     / 10000000.0,
                 ),
@@ -333,8 +461,14 @@ def recommend_policies(
             est_low, est_high = _estimate_term_premium(
                 plan,
                 age=int(payload.get("age", 30)),
+                gender=str(payload.get("gender", "male")),
                 cover_crores=cover_crores,
                 is_smoker=bool(payload.get("is_smoker", False)),
+                has_health_history=bool(payload.get("has_health_history", False)),
+                cover_till_age=int(payload.get("cover_till_age", 65)),
+                wants_ci_rider=bool(payload.get("wants_ci_rider", False)),
+                wants_adb_rider=bool(payload.get("wants_adb_rider", False)),
+                wants_waiver_of_premium=bool(payload.get("wants_waiver_of_premium", False)),
             )
             if plan.get("terminal_illness_built_in"):
                 clause_score += 8
@@ -342,8 +476,9 @@ def recommend_policies(
             if plan.get("special_exit_value"):
                 clause_score += 7
                 match_reasons.append("Zero-cost Special Exit Value")
-            if plan.get("critical_illness_rider"):
-                clause_score += 5
+            if payload.get("wants_ci_rider") and plan.get("critical_illness_rider"):
+                clause_score += 6
+                match_reasons.append("Critical Illness Rider")
         elif category == "home":
             est_low, est_high = _estimate_home_premium(
                 plan,
@@ -351,6 +486,9 @@ def recommend_policies(
                 rebuild_value_inr=int(payload.get("rebuild_value_inr", 5000000)),
                 contents_value_inr=int(payload.get("contents_value_inr", 1000000)),
                 flood_or_quake_zone=bool(payload.get("flood_or_quake_zone", True)),
+                tenure_years=int(payload.get("tenure_years", 1)),
+                wants_burglary_cover=bool(payload.get("wants_burglary_cover", True)),
+                wants_alternate_accommodation=bool(payload.get("wants_alternate_accommodation", False)),
             )
             if plan.get("waiver_of_underinsurance"):
                 clause_score += 16
@@ -359,10 +497,13 @@ def recommend_policies(
             est_low, est_high = _estimate_travel_premium(
                 plan,
                 destination_region=str(payload.get("destination_region", "schengen_europe")),
+                trip_type=str(payload.get("trip_type", "single_leisure")),
                 trip_days=int(payload.get("trip_days", 7)),
                 traveller_age=int(payload.get("traveller_age", 30)),
                 travellers_count=int(payload.get("travellers_count", 1)),
                 wants_ped_cover=bool(payload.get("wants_ped_cover", False)),
+                wants_adventure_sports=bool(payload.get("wants_adventure_sports", False)),
+                wants_gadget_baggage_cover=bool(payload.get("wants_gadget_baggage_cover", False)),
             )
             if plan.get("schengen_compliant"):
                 clause_score += 8
@@ -380,6 +521,7 @@ def recommend_policies(
                 plan,
                 jewellery_value_inr=int(payload.get("jewellery_value_inr", 500000)),
                 worn_outside_home=bool(payload.get("worn_outside_home", True)),
+                storage_mode=str(payload.get("storage_mode", "frequent_wear")),
                 international_travel_needed=bool(payload.get("international_travel_needed", False)),
             )
             if payload.get("worn_outside_home") and plan.get("all_risk_outside_home"):
@@ -395,21 +537,22 @@ def recommend_policies(
 
         clause_score = max(30.0, min(100.0, clause_score))
 
-        # Budget fit score (0-100)
+        # Budget range fit score (0-100)
         est_mid = (est_low + est_high) / 2.0
-        if est_mid <= budget:
+        if budget_min <= est_mid <= budget_max:
             budget_status = "WITHIN_BUDGET"
             budget_score = 100.0
-        elif est_low <= budget * 1.15:
+        elif est_mid < budget_min:
+            budget_status = "UNDER_BUDGET_VALUE"
+            budget_score = 94.0
+        elif est_low <= budget_max * 1.15:
             budget_status = "SLIGHT_STRETCH"
             budget_score = 78.0
         else:
             budget_status = "ABOVE_BUDGET"
-            overshoot = min(1.0, (est_mid - budget) / max(budget, 1.0))
+            overshoot = min(1.0, (est_mid - budget_max) / max(budget_max, 1.0))
             budget_score = max(35.0, 75.0 - overshoot * 45.0)
 
-        # Weighted transparent composite match score:
-        # 45% Clause Quality + 35% IRDAI Insurer Track Record + 20% Budget Fit
         overall_match = round(clause_score * 0.45 + trust_score * 0.35 + budget_score * 0.20, 1)
 
         seen_insurers.add(ins_id)
@@ -440,15 +583,9 @@ def recommend_policies(
                 "riders_to_verify_at_checkout": plan.get("riders_to_verify_at_checkout", []),
                 "confirm_endpoint": "/api/v1/decision/confirm",
                 "insurer_analytics_snapshot": {
-                    "claim_settlement_ratio_count_pct": insurer["metrics"][
-                        "claim_settlement_ratio_count_pct"
-                    ],
-                    "amount_settlement_ratio_pct": insurer["metrics"][
-                        "amount_settlement_ratio_pct"
-                    ],
-                    "repudiation_denial_rate_pct": insurer["metrics"][
-                        "repudiation_denial_rate_pct"
-                    ],
+                    "claim_settlement_ratio_count_pct": insurer["metrics"]["claim_settlement_ratio_count_pct"],
+                    "amount_settlement_ratio_pct": insurer["metrics"]["amount_settlement_ratio_pct"],
+                    "repudiation_denial_rate_pct": insurer["metrics"]["repudiation_denial_rate_pct"],
                     "complaints_per_10k_claims": insurer["metrics"]["complaints_per_10k_claims"],
                     "incurred_claim_ratio_pct": insurer["metrics"].get("incurred_claim_ratio_pct"),
                     "solvency_ratio": insurer["metrics"]["solvency_ratio"],
@@ -467,14 +604,17 @@ def recommend_policies(
 
     return {
         "category": category,
-        "zero_pii_guarantee": "No phone number, email, name, or login collected. Zero affiliate links or commissions.",
+        "budget_range_evaluated_inr": {"min": budget_min, "max": budget_max},
+        "zero_pii_guarantee": "No phone number, email, legal name, or login collected. Zero affiliate links or commissions.",
         "data_source": repo.backend_source,
         "total_distinct_insurers_ranked": len(ranked),
         "actuarial_guidance": actuarial_guidance,
-        "relevant_court_rulings": repo.list_court_rulings(category=category)[:3],
+        "underwriting_flags": underwriting_flags,
+        "relevant_court_rulings": repo.list_court_rulings(category=category)[:4],
         "recommendations": ranked,
         "disclaimer": (
-            "Indicative public CIS & IRDAI NL-37 educational ranking only. Not a binding insurer quote or IRDAI solicitation."
+            "Educational IRDAI underwriting & public CIS benchmark only. Indicative premium ranges are deterministic estimates "
+            "and NOT binding insurer quotes or IRDAI solicitation."
         ),
     }
 
@@ -508,13 +648,14 @@ def get_insurer_analytics_sideview(
         2,
     )
 
-    # Plans offered by this insurer in our public CIS catalog
     insurer_plans = [
         {
             "plan_id": p["plan_id"],
             "plan_name": p["plan_name"],
             "category": p["category"],
             "uin": p["uin"],
+            "key_pros": p.get("key_pros", [])[:2],
+            "key_watchouts": p.get("key_watchouts", [])[:2],
         }
         for p in repo.list_plans()
         if p["insurer_id"] == insurer["insurer_id"]

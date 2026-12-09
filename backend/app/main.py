@@ -21,7 +21,6 @@ from app.security.hardening import (
     PIISafeLogFilter,
 )
 
-# Attach PII-safe log filter to root logger so accidental PII never reaches container logs
 logging.getLogger().addFilter(PIISafeLogFilter())
 
 
@@ -30,7 +29,7 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=__version__,
         description=(
-            "India's Zero-Login, Spam-Free Agentic AI Insurance Truth Engine & Databricks Analytics API.\n\n"
+            "India's Zero-Login, Spam-Free Agentic AI Insurance Truth Engine, Knowledge Graph & Analytics API.\n\n"
             "**Zero-PII Guarantee:** No phone numbers, emails, Aadhaar, PAN, tracking cookies, "
             "or user policy documents are stored. Traffic metrics use rotating daily HMAC salts."
         ),
@@ -72,7 +71,6 @@ def create_app() -> FastAPI:
 
         for hdr, val in SECURITY_HEADERS.items():
             response.headers[hdr] = val
-        # Allow Swagger UI / ReDoc CDN assets ONLY on interactive docs routes; keep strict CSP on all API routes
         if request.url.path in ("/docs", "/redoc", "/docs/oauth2-redirect"):
             response.headers["Content-Security-Policy"] = (
                 "default-src 'self'; "
@@ -84,7 +82,6 @@ def create_app() -> FastAPI:
         response.headers["X-RateLimit-Remaining"] = str(remaining)
         response.headers["X-Response-Time-Ms"] = str(latency_ms)
 
-        # Record lightweight page/API hit without storing IP or request body
         if request.url.path.startswith(settings.api_prefix) and request.method == "GET":
             get_telemetry_store(settings.telemetry_db_path).record_visit_and_event(
                 client_ip=client_ip,
@@ -101,18 +98,29 @@ def create_app() -> FastAPI:
     @app.get("/health", tags=["System"])
     def health_check() -> dict[str, Any]:
         repo = get_lakehouse_repo()
+        kg = repo.get_knowledge_graph().get_summary()
+        db_health = repo.db.get_db_health()
         return {
             "status": "healthy",
             "service": settings.app_name,
             "version": __version__,
             "environment": settings.app_env,
             "lakehouse_source": repo.backend_source,
+            "vector_backend": repo.vector_store.active_backend,
+            "database": db_health,
+            "knowledge_graph": {
+                "engine": kg["graph_engine"],
+                "nodes": kg["total_nodes"],
+                "edges": kg["total_edges"],
+            },
             "insurers_indexed": len(repo.list_insurers()),
             "plans_indexed": len(repo.list_plans()),
+            "rulings_indexed": len(repo.list_court_rulings()),
+            "schemes_indexed": len(repo.list_govt_schemes()),
             "ai_extraction_mode": (
                 f"gemini_structured+{settings.gemini_fast_model}"
                 if settings.gemini_enabled
-                else "deterministic_clause_parser"
+                else "deterministic_cyclic_langgraph_parser"
             ),
             "zero_pii_storage": True,
             "dpdp_2023_compliant": True,

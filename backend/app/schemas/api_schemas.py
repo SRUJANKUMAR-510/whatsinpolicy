@@ -1,7 +1,7 @@
 """Strict Pydantic v2 request/response contracts for WhatsInPolicy API.
 
 ZERO-PII CONTRACT: Notice that NO intake schema accepts phone number, email,
-full name, Aadhaar, PAN, or residential address. `extra='forbid'` actively
+full legal name, Aadhaar, PAN, or residential address. `extra='forbid'` actively
 rejects accidental PII keys at the API boundary.
 """
 
@@ -17,7 +17,7 @@ class ZeroPIIModel(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Pillar 1: New Insurance Plan Recommender (Needs & Budget -> Top 10 Plans)
+# Pillar 1: Compare & Buy — Full IRDAI Underwriting Intake -> 10+ Ranked Plans
 # ---------------------------------------------------------------------------
 class HealthNeedsRequest(ZeroPIIModel):
     category: Literal["health"] = "health"
@@ -27,54 +27,91 @@ class HealthNeedsRequest(ZeroPIIModel):
         False, description="Whether any covered member is aged 60+"
     )
     city_tier: Literal["metro", "tier1", "tier2"] = "metro"
+    occupation_risk: Literal["desk_salaried", "self_employed", "field_travel", "hazardous_industrial"] = "desk_salaried"
     target_sum_insured_lakhs: int = Field(10, ge=5, le=100)
     annual_budget_inr: int = Field(18000, ge=3000, le=500000)
+    budget_min_inr: int | None = Field(None, ge=2000, le=500000)
+    budget_max_inr: int | None = Field(None, ge=3000, le=500000)
     pre_existing_conditions: list[
         Literal["none", "diabetes", "hypertension", "thyroid", "asthma", "cardiac", "other"]
     ] = Field(default_factory=lambda: ["none"])
+    recent_surgeries_2yrs: bool = False
+    is_smoker_or_tobacco: bool = False
     room_preference: Literal["single_private", "any_room", "shared"] = "single_private"
     wants_consumables_cover: bool = True
+    wants_opd_cover: bool = False
+    wants_maternity_cover: bool = False
+    wants_zero_copay: bool = True
     existing_corporate_cover_lakhs: int = Field(0, ge=0, le=50)
-    top_n: int = Field(10, ge=1, le=12, description="Number of diverse insurers to rank")
+    existing_individual_cover_lakhs: int = Field(0, ge=0, le=100)
+    top_n: int = Field(10, ge=1, le=14, description="Number of diverse insurers to rank")
 
 
 class MotorNeedsRequest(ZeroPIIModel):
     category: Literal["motor"] = "motor"
     vehicle_type: Literal["car", "two_wheeler", "ev"] = "car"
+    fuel_type: Literal["petrol", "diesel", "cng", "ev"] = "petrol"
     vehicle_age_years: float = Field(2.0, ge=0.0, le=20.0)
     idv_inr: int = Field(700000, ge=25000, le=15000000)
     city_tier: Literal["metro", "tier1", "tier2"] = "metro"
+    rto_zone: Literal["zone_a_metro", "zone_b_rest"] = "zone_a_metro"
+    policy_cover_type: Literal["comprehensive", "own_damage_only", "third_party_only"] = "comprehensive"
     flood_prone_city: bool = True
     ncb_pct: int = Field(20, ge=0, le=50)
+    claim_made_last_year: bool = False
     annual_budget_inr: int = Field(22000, ge=1000, le=300000)
+    budget_min_inr: int | None = Field(None, ge=800, le=300000)
+    budget_max_inr: int | None = Field(None, ge=1000, le=300000)
     wants_zero_dep: bool = True
     wants_engine_protect: bool = True
+    wants_ev_battery_protect: bool = False
     wants_rti: bool = False
-    top_n: int = Field(10, ge=1, le=10)
+    wants_rsa: bool = False
+    wants_consumables: bool = True
+    top_n: int = Field(10, ge=1, le=12)
 
 
 class TermLifeNeedsRequest(ZeroPIIModel):
     category: Literal["term_life"] = "term_life"
     age: int = Field(30, ge=18, le=65)
+    gender: Literal["male", "female", "other"] = "male"
     annual_income_inr: int = Field(1200000, ge=200000, le=100000000)
+    occupation_class: Literal["salaried", "self_employed", "professional", "homemaker_or_other"] = "salaried"
+    education_level: Literal["graduate_plus", "diploma_12th", "other"] = "graduate_plus"
     dependents_count: int = Field(2, ge=0, le=10)
     existing_loans_inr: int = Field(0, ge=0, le=200000000)
+    existing_life_cover_inr: int = Field(0, ge=0, le=200000000)
     is_smoker: bool = False
+    has_health_history: bool = False
+    cover_till_age: int = Field(65, ge=45, le=85)
+    payout_mode: Literal["lump_sum", "monthly_income", "combo"] = "lump_sum"
+    wants_ci_rider: bool = False
+    wants_adb_rider: bool = False
+    wants_waiver_of_premium: bool = False
     target_cover_crores: float | None = Field(
         None, ge=0.25, le=25.0, description="Optional override; computed deterministically if omitted"
     )
     annual_budget_inr: int = Field(18000, ge=3000, le=500000)
-    top_n: int = Field(10, ge=1, le=10)
+    budget_min_inr: int | None = Field(None, ge=2000, le=500000)
+    budget_max_inr: int | None = Field(None, ge=3000, le=500000)
+    top_n: int = Field(10, ge=1, le=12)
 
 
 class HomeNeedsRequest(ZeroPIIModel):
     category: Literal["home"] = "home"
     ownership: Literal["owner", "renter"] = "owner"
+    property_type: Literal["apartment", "independent_house", "villa"] = "apartment"
+    carpet_area_sqft: int = Field(1200, ge=200, le=25000)
     rebuild_value_inr: int = Field(5000000, ge=500000, le=200000000)
     contents_value_inr: int = Field(1000000, ge=100000, le=50000000)
+    tenure_years: int = Field(1, ge=1, le=10)
     flood_or_quake_zone: bool = True
+    wants_burglary_cover: bool = True
+    wants_alternate_accommodation: bool = False
     annual_budget_inr: int = Field(6000, ge=500, le=100000)
-    top_n: int = Field(10, ge=1, le=10)
+    budget_min_inr: int | None = Field(None, ge=400, le=100000)
+    budget_max_inr: int | None = Field(None, ge=500, le=100000)
+    top_n: int = Field(10, ge=1, le=12)
 
 
 class TravelNeedsRequest(ZeroPIIModel):
@@ -82,22 +119,34 @@ class TravelNeedsRequest(ZeroPIIModel):
     destination_region: Literal[
         "schengen_europe", "us_canada", "asia_middle_east", "worldwide", "domestic"
     ] = "schengen_europe"
+    trip_type: Literal["single_leisure", "business_multi_trip", "student_abroad"] = "single_leisure"
     trip_days: int = Field(10, ge=1, le=365)
     traveller_age: int = Field(30, ge=1, le=85)
     travellers_count: int = Field(1, ge=1, le=10)
     wants_ped_cover: bool = False
     wants_adventure_sports: bool = False
+    wants_flight_delay_cover: bool = True
+    wants_gadget_baggage_cover: bool = False
     annual_budget_inr: int = Field(3500, ge=300, le=100000)
-    top_n: int = Field(10, ge=1, le=10)
+    budget_min_inr: int | None = Field(None, ge=250, le=100000)
+    budget_max_inr: int | None = Field(None, ge=300, le=100000)
+    top_n: int = Field(10, ge=1, le=12)
 
 
 class JewelleryNeedsRequest(ZeroPIIModel):
     category: Literal["jewellery"] = "jewellery"
     jewellery_value_inr: int = Field(500000, ge=50000, le=50000000)
+    asset_types: list[Literal["gold", "diamond", "luxury_watches", "silver_art"]] = Field(
+        default_factory=lambda: ["gold"]
+    )
+    storage_mode: Literal["home_safe", "bank_locker", "frequent_wear"] = "frequent_wear"
+    has_valuation_certificate: bool = False
     worn_outside_home: bool = True
     international_travel_needed: bool = False
     annual_budget_inr: int = Field(7000, ge=500, le=500000)
-    top_n: int = Field(10, ge=1, le=10)
+    budget_min_inr: int | None = Field(None, ge=400, le=500000)
+    budget_max_inr: int | None = Field(None, ge=500, le=500000)
+    top_n: int = Field(10, ge=1, le=12)
 
 
 class DecisionConfirmRequest(ZeroPIIModel):
@@ -113,6 +162,14 @@ class CommunityReviewRequest(ZeroPIIModel):
     category: Literal["health", "term_life", "motor", "travel", "home", "jewellery", "corporate_ghi", "general"] = "general"
     rating: int = Field(..., ge=1, le=5)
     comment: str = Field(..., min_length=12, max_length=800)
+
+
+class FeatureSuggestionRequest(ZeroPIIModel):
+    display_alias: str = Field(..., min_length=2, max_length=40)
+    suggestion_type: Literal["feature", "change_request", "bug_fix", "new_instrument"] = "feature"
+    category: Literal["health", "term_life", "motor", "travel", "home", "jewellery", "legal", "bonds_safety_haven", "general"] = "general"
+    title: str = Field(..., min_length=5, max_length=120)
+    description: str = Field(..., min_length=12, max_length=1000)
 
 
 # ---------------------------------------------------------------------------
@@ -215,6 +272,7 @@ class CorporateGHIGapRequest(ZeroPIIModel):
 
 class GovtSchemeCheckRequest(ZeroPIIModel):
     age: int = Field(35, ge=1, le=100)
+    state_code: str = Field("ALL_INDIA", max_length=16)
     monthly_salary_inr: int | None = Field(None, ge=0)
     is_central_govt_employee_or_pensioner: bool = False
     is_low_income_secc_eligible: bool = False
@@ -223,7 +281,7 @@ class GovtSchemeCheckRequest(ZeroPIIModel):
 
 
 # ---------------------------------------------------------------------------
-# Pillar 4: Claim Rescue & 3-Tier Dispute Escalation Dossier
+# Pillar 4: Claim Rescue, GraphRAG Dispute Thinking Engine & Escalation Drafter
 # ---------------------------------------------------------------------------
 class DisputeDossierRequest(ZeroPIIModel):
     insurer_name: str = Field(..., min_length=2, max_length=120)
@@ -234,6 +292,25 @@ class DisputeDossierRequest(ZeroPIIModel):
     cited_policy_clause: str | None = Field(None, max_length=500)
     days_since_rejection: int = Field(10, ge=0, le=1000)
     discharge_delay_hours: float | None = Field(None, ge=0.0)
+
+
+class DisputeThinkRequest(ZeroPIIModel):
+    insurer_name: str = Field(..., min_length=2, max_length=120)
+    policy_category: Literal["health", "motor", "life", "term_life", "home", "travel", "jewellery"] = "health"
+    situation_summary: str = Field(..., min_length=15, max_length=1500)
+    what_insurer_did_wrong: str = Field(..., min_length=10, max_length=1200)
+    proofs_available: list[
+        Literal[
+            "policy_copy_cis",
+            "rejection_letter",
+            "bills_and_records",
+            "written_communication",
+            "proposal_form",
+        ]
+    ] = Field(default_factory=list)
+    claim_amount_inr: float = Field(..., gt=0)
+    policy_years_continuous: float = Field(1.0, ge=0.0, le=40.0)
+    days_since_rejection: int = Field(10, ge=0, le=2000)
 
 
 class GenericJSONResponse(BaseModel):

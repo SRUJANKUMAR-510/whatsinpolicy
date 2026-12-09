@@ -1,6 +1,10 @@
-"""WhatsInPolicy v1 REST API Router covering all 5 Indian Insurance Categories,
-Insurer Analytics Side-View, 7-Node Policy X-Ray, Deliberate Zero-Data Confirmation Gate,
-Indian Court Rulings & IRDAI Guides, and DPDP-Safe Traffic/Trust Telemetry.
+"""WhatsInPolicy v2 REST API Router covering:
+- Pillar 1: Compare & Buy (Full IRDAI Underwriting Intake -> 10+ Ranked Insurer Plans)
+- Insurer Analytics Side-View (Indian Insurers' Track Record & Side-by-Side Analytics)
+- Pillar 2: 7-Node Cyclic Reflective Policy X-Ray + Deterministic ₹ Simulators
+- Pillar 3: Corporate GHI Gap + Searchable Central, State, LIC & India Post Schemes
+- Pillar 4: Searchable Supreme Court / HC / NCDRC / Ombudsman Rulings + GraphRAG Dispute Thinking Engine
+- Pillar 5: Live SQLite-Backed Zero-PII Reviews, Feature Suggestions & Operator Telemetry
 """
 
 from __future__ import annotations
@@ -36,7 +40,9 @@ from app.schemas.api_schemas import (
     CorporateGHIGapRequest,
     DecisionConfirmRequest,
     DisputeDossierRequest,
+    DisputeThinkRequest,
     EndowmentExitRequest,
+    FeatureSuggestionRequest,
     GovtSchemeCheckRequest,
     HealthClaimSimRequest,
     HealthNeedsRequest,
@@ -60,9 +66,9 @@ def _client_meta(request: Request) -> tuple[str, str]:
 
 
 # ===========================================================================
-# Pillar 1: New Insurance Plan Recommender (Zero-PII -> Top 10 Distinct Insurers)
+# Pillar 1: Compare & Buy (Zero-PII IRDAI Underwriting -> 10+ Ranked Plans)
 # ===========================================================================
-@router.post("/recommend/health", tags=["Pillar 1: New Plan Recommender"])
+@router.post("/recommend/health", tags=["Pillar 1: Compare & Buy Plan Matcher"])
 def recommend_health_plans(req: HealthNeedsRequest, request: Request) -> dict[str, Any]:
     res = recommend_policies(req.model_dump())
     ip, ua = _client_meta(request)
@@ -72,7 +78,7 @@ def recommend_health_plans(req: HealthNeedsRequest, request: Request) -> dict[st
     return res
 
 
-@router.post("/recommend/motor", tags=["Pillar 1: New Plan Recommender"])
+@router.post("/recommend/motor", tags=["Pillar 1: Compare & Buy Plan Matcher"])
 def recommend_motor_plans(req: MotorNeedsRequest, request: Request) -> dict[str, Any]:
     res = recommend_policies(req.model_dump())
     ip, ua = _client_meta(request)
@@ -82,7 +88,7 @@ def recommend_motor_plans(req: MotorNeedsRequest, request: Request) -> dict[str,
     return res
 
 
-@router.post("/recommend/term-life", tags=["Pillar 1: New Plan Recommender"])
+@router.post("/recommend/term-life", tags=["Pillar 1: Compare & Buy Plan Matcher"])
 def recommend_term_life_plans(req: TermLifeNeedsRequest, request: Request) -> dict[str, Any]:
     res = recommend_policies(req.model_dump())
     ip, ua = _client_meta(request)
@@ -92,7 +98,7 @@ def recommend_term_life_plans(req: TermLifeNeedsRequest, request: Request) -> di
     return res
 
 
-@router.post("/recommend/home", tags=["Pillar 1: New Plan Recommender"])
+@router.post("/recommend/home", tags=["Pillar 1: Compare & Buy Plan Matcher"])
 def recommend_home_plans(req: HomeNeedsRequest, request: Request) -> dict[str, Any]:
     res = recommend_policies(req.model_dump())
     ip, ua = _client_meta(request)
@@ -102,7 +108,7 @@ def recommend_home_plans(req: HomeNeedsRequest, request: Request) -> dict[str, A
     return res
 
 
-@router.post("/recommend/travel", tags=["Pillar 1: New Plan Recommender"])
+@router.post("/recommend/travel", tags=["Pillar 1: Compare & Buy Plan Matcher"])
 def recommend_travel_plans(req: TravelNeedsRequest, request: Request) -> dict[str, Any]:
     res = recommend_policies(req.model_dump())
     ip, ua = _client_meta(request)
@@ -112,7 +118,7 @@ def recommend_travel_plans(req: TravelNeedsRequest, request: Request) -> dict[st
     return res
 
 
-@router.post("/recommend/jewellery", tags=["Pillar 1: New Plan Recommender"])
+@router.post("/recommend/jewellery", tags=["Pillar 1: Compare & Buy Plan Matcher"])
 def recommend_jewellery_plans(req: JewelleryNeedsRequest, request: Request) -> dict[str, Any]:
     res = recommend_policies(req.model_dump())
     ip, ua = _client_meta(request)
@@ -148,9 +154,9 @@ def confirm_final_plan_choice(req: DecisionConfirmRequest, request: Request) -> 
 
 
 # ===========================================================================
-# Insurer Analytics Side-View (26 IRDAI-Licensed Insurers)
+# Indian Insurers Track Record & Side-by-Side Analytics
 # ===========================================================================
-@router.get("/insurers", tags=["Insurer Analytics Side-View"])
+@router.get("/insurers", tags=["Indian Insurers Track Record"])
 def list_insurers(
     segment: str | None = Query(
         None,
@@ -170,7 +176,7 @@ def list_insurers(
     }
 
 
-@router.get("/insurers/compare", tags=["Insurer Analytics Side-View"])
+@router.get("/insurers/compare", tags=["Indian Insurers Track Record"])
 def compare_insurers(
     ids: str = Query(
         ...,
@@ -193,7 +199,7 @@ def compare_insurers(
     return {"compared_count": len(compared), "missing_ids": missing, "insurers": compared}
 
 
-@router.get("/insurers/{insurer_id}/analytics", tags=["Insurer Analytics Side-View"])
+@router.get("/insurers/{insurer_id}/analytics", tags=["Indian Insurers Track Record"])
 def insurer_analytics_sideview(insurer_id: str) -> dict[str, Any]:
     sideview = get_insurer_analytics_sideview(insurer_id)
     if not sideview:
@@ -205,7 +211,7 @@ def insurer_analytics_sideview(insurer_id: str) -> dict[str, Any]:
 
 
 # ===========================================================================
-# Pillar 2: Existing Insurance Policy X-Ray ("All-in-One") & Simulators
+# Pillar 2: Existing Policy X-Ray (Cyclic LangGraph) & ₹ Simulators
 # ===========================================================================
 @router.post("/audit/text", tags=["Pillar 2: Existing Policy X-Ray"])
 def audit_existing_policy_text(req: PolicyTextAuditRequest, request: Request) -> dict[str, Any]:
@@ -339,9 +345,9 @@ def simulate_endowment_exit_endpoint(req: EndowmentExitRequest, request: Request
 
 
 # ===========================================================================
-# Pillar 3: Corporate GHI & Indian Government Schemes
+# Pillar 3: Corporate GHI & Central / State / LIC / India Post Schemes
 # ===========================================================================
-@router.post("/corporate/ghi-gap", tags=["Pillar 3: Corporate & Govt Cover"])
+@router.post("/corporate/ghi-gap", tags=["Pillar 3: Corporate & Public Schemes"])
 def corporate_ghi_gap(req: CorporateGHIGapRequest, request: Request) -> dict[str, Any]:
     res = analyze_corporate_ghi_gap(req.model_dump())
     ip, ua = _client_meta(request)
@@ -351,7 +357,7 @@ def corporate_ghi_gap(req: CorporateGHIGapRequest, request: Request) -> dict[str
     return res
 
 
-@router.post("/govt-schemes/check", tags=["Pillar 3: Corporate & Govt Cover"])
+@router.post("/govt-schemes/check", tags=["Pillar 3: Corporate & Public Schemes"])
 def check_govt_schemes(req: GovtSchemeCheckRequest, request: Request) -> dict[str, Any]:
     res = check_govt_insurance_schemes(req.model_dump())
     ip, ua = _client_meta(request)
@@ -361,33 +367,60 @@ def check_govt_schemes(req: GovtSchemeCheckRequest, request: Request) -> dict[st
     return res
 
 
-@router.get("/govt-schemes", tags=["Pillar 3: Corporate & Govt Cover"])
-def list_govt_schemes() -> dict[str, Any]:
+@router.get("/govt-schemes", tags=["Pillar 3: Corporate & Public Schemes"])
+def list_govt_schemes(
+    q: str = Query("", description="Hybrid FTS5 + Vector search query"),
+    group: str = Query("all", description="Filter: all, central_govt, state_govt, lic_public, india_post"),
+    state: str = Query("all", description="State code filter (e.g. KA, TN, MH, AP, TS, KL, RJ, GJ, WB, OD, DL, UP, PB, MP)"),
+) -> dict[str, Any]:
     repo = get_lakehouse_repo()
-    schemes = repo.list_govt_schemes()
-    return {"count": len(schemes), "schemes": schemes}
+    schemes = repo.search_govt_schemes(query=q, scheme_group=group, state_code=state)
+    return {
+        "search_backend": repo.vector_store.active_backend,
+        "group_filter": group,
+        "state_filter": state,
+        "query": q,
+        "count": len(schemes),
+        "schemes": schemes,
+    }
 
 
 # ===========================================================================
-# Pillar 4: Market Pulse, Indian Court Rulings, IRDAI Guides & Dispute Rescue
+# Pillar 4: Market Pulse, Searchable Indian Rulings, GraphRAG Dispute Engine
 # ===========================================================================
-@router.get("/market-pulse", tags=["Pillar 4: Legal, IRDAI & Claim Rescue"])
+@router.get("/market-pulse", tags=["Pillar 4: Legal, IRDAI & Dispute Thinking"])
 def market_pulse(
     category: str = Query("all", description="Filter by category: all, health, life, govt_scheme"),
 ) -> dict[str, Any]:
     return get_market_pulse_feed(category=category)
 
 
-@router.get("/legal/rulings", tags=["Pillar 4: Legal, IRDAI & Claim Rescue"])
+@router.get("/legal/rulings", tags=["Pillar 4: Legal, IRDAI & Dispute Thinking"])
 def list_supreme_court_rulings(
+    q: str = Query("", description="Hybrid FTS5 + Vector search query across SC/HC/NCDRC/Ombudsman rulings"),
     category: str = Query("all", description="Filter by category: all, health, motor, term_life, home, travel, jewellery"),
+    court: str = Query("all", description="Filter: all, supreme_court, high_court, ncdrc, ombudsman"),
+    hot_only: bool = Query(False, description="Show only hottest/most-cited landmark rulings"),
 ) -> dict[str, Any]:
     repo = get_lakehouse_repo()
-    rulings = repo.list_court_rulings(category=category)
-    return {"category_filter": category, "count": len(rulings), "rulings": rulings}
+    rulings = repo.search_court_rulings(
+        query=q,
+        category=category,
+        court_filter=court,
+        hot_only=hot_only,
+    )
+    return {
+        "search_backend": repo.vector_store.active_backend,
+        "query": q,
+        "category_filter": category,
+        "court_filter": court,
+        "hot_only": hot_only,
+        "count": len(rulings),
+        "rulings": rulings,
+    }
 
 
-@router.get("/guides", tags=["Pillar 4: Legal, IRDAI & Claim Rescue"])
+@router.get("/guides", tags=["Pillar 4: Legal, IRDAI & Dispute Thinking"])
 def list_irdai_guides(
     category: str = Query("all", description="Filter by category"),
 ) -> dict[str, Any]:
@@ -396,7 +429,7 @@ def list_irdai_guides(
     return {"category_filter": category, "count": len(guides), "guides": guides}
 
 
-@router.get("/guides/{slug}", tags=["Pillar 4: Legal, IRDAI & Claim Rescue"])
+@router.get("/guides/{slug}", tags=["Pillar 4: Legal, IRDAI & Dispute Thinking"])
 def get_irdai_guide_detail(slug: str) -> dict[str, Any]:
     repo = get_lakehouse_repo()
     guide = repo.get_process_guide(slug)
@@ -405,7 +438,7 @@ def get_irdai_guide_detail(slug: str) -> dict[str, Any]:
     return guide
 
 
-@router.post("/dispute/dossier", tags=["Pillar 4: Legal, IRDAI & Claim Rescue"])
+@router.post("/dispute/dossier", tags=["Pillar 4: Legal, IRDAI & Dispute Thinking"])
 def generate_dispute_dossier(req: DisputeDossierRequest, request: Request) -> dict[str, Any]:
     res = generate_dispute_escalation_dossier(req.model_dump())
     ip, ua = _client_meta(request)
@@ -419,32 +452,71 @@ def generate_dispute_dossier(req: DisputeDossierRequest, request: Request) -> di
     return res
 
 
+@router.post("/dispute/think", tags=["Pillar 4: Legal, IRDAI & Dispute Thinking"])
+def run_dispute_thinking_engine(req: DisputeThinkRequest, request: Request) -> dict[str, Any]:
+    """C2 GraphRAG Dispute Thinking Engine: audits proofs, insurer patterns, IRDAI rules & SC precedents."""
+    repo = get_lakehouse_repo()
+    kg = repo.get_knowledge_graph()
+    res = kg.run_dispute_thinking_graph(
+        insurer_name=req.insurer_name,
+        policy_category=req.policy_category,
+        situation_summary=req.situation_summary,
+        what_insurer_did_wrong=req.what_insurer_did_wrong,
+        proofs_available=req.proofs_available,
+        claim_amount_inr=req.claim_amount_inr,
+        policy_years_continuous=req.policy_years_continuous,
+        days_since_rejection=req.days_since_rejection,
+    )
+    ip, ua = _client_meta(request)
+    get_telemetry_store(settings.telemetry_db_path).record_visit_and_event(
+        client_ip=ip,
+        user_agent=ua,
+        event_type="dispute_think",
+        tool_name="dispute_thinking_graphrag",
+        category=req.policy_category,
+    )
+    return res
+
+
+@router.get("/knowledge/graph-summary", tags=["Pillar 4: Legal, IRDAI & Dispute Thinking"])
+def knowledge_graph_summary() -> dict[str, Any]:
+    """Expose live Indian Insurance Knowledge Graph & Ontology node/edge statistics."""
+    repo = get_lakehouse_repo()
+    return {
+        "knowledge_graph": repo.get_knowledge_graph().get_summary(),
+        "database_health": repo.db.get_db_health(),
+        "vector_backend": repo.vector_store.active_backend,
+    }
+
+
 # ===========================================================================
-# Pillar 5: DPDP-Safe Public Trust Strip, Operator Traffic Analytics & Reviews
+# Pillar 5: Live DB Reviews, Feature Suggestions & DPDP-Safe Trust Telemetry
 # ===========================================================================
-@router.get("/stats/public", tags=["Trust, Popularity & Zero-PII Analytics"])
+@router.get("/stats/public", tags=["Trust, Reviews & Zero-PII Analytics"])
 def get_public_trust_strip() -> dict[str, Any]:
     """Powers homepage Trust Seal & Live Usage Counters without cookies or fake numbers."""
     repo = get_lakehouse_repo()
     store = get_telemetry_store(settings.telemetry_db_path)
-    return store.get_public_trust_stats(
+    stats = store.get_public_trust_stats(
         insurers_indexed=len(repo.list_insurers()),
         plans_indexed=len(repo.list_plans()),
         court_rulings_indexed=len(repo.list_court_rulings()),
     )
+    stats["verified_catalog_coverage"]["public_govt_schemes_indexed"] = len(repo.list_govt_schemes())
+    stats["verified_catalog_coverage"]["knowledge_graph_nodes"] = repo.get_knowledge_graph().get_summary()["total_nodes"]
+    return stats
 
 
-@router.get("/stats/operator", tags=["Trust, Popularity & Zero-PII Analytics"])
+@router.get("/stats/operator", tags=["Trust, Reviews & Zero-PII Analytics"])
 def get_operator_traffic_dashboard(
     x_operator_key: str | None = Header(default=None),
 ) -> dict[str, Any]:
-    """Operator-only aggregate traffic, DAU, tool popularity & latency p50/p95 dashboard (zero PII)."""
     if settings.operator_api_key and x_operator_key != settings.operator_api_key:
         raise HTTPException(status_code=401, detail="Valid X-Operator-Key header required.")
     return get_telemetry_store(settings.telemetry_db_path).get_operator_analytics()
 
 
-@router.get("/reviews", tags=["Trust, Popularity & Zero-PII Analytics"])
+@router.get("/reviews", tags=["Trust, Reviews & Zero-PII Analytics"])
 def list_community_reviews(
     category: str = Query("all"),
     limit: int = Query(20, ge=1, le=100),
@@ -454,7 +526,29 @@ def list_community_reviews(
     )
 
 
-@router.post("/reviews", tags=["Trust, Popularity & Zero-PII Analytics"])
+@router.post("/reviews", tags=["Trust, Reviews & Zero-PII Analytics"])
 def submit_community_review(req: CommunityReviewRequest) -> dict[str, Any]:
-    """Accept an anonymous community review (automatically scrubbed of any accidental Indian PII)."""
+    """Persist an anonymous community review in local SQLite (automatically scrubbed of Indian PII)."""
     return get_telemetry_store(settings.telemetry_db_path).add_review(**req.model_dump())
+
+
+@router.get("/suggestions", tags=["Trust, Reviews & Zero-PII Analytics"])
+def list_feature_suggestions(limit: int = Query(30, ge=1, le=100)) -> dict[str, Any]:
+    repo = get_lakehouse_repo()
+    return repo.db.list_feature_suggestions(limit=limit)
+
+
+@router.post("/suggestions", tags=["Trust, Reviews & Zero-PII Analytics"])
+def submit_feature_suggestion(req: FeatureSuggestionRequest) -> dict[str, Any]:
+    """Persist a user feature suggestion / change request in local SQLite (PII-scrubbed)."""
+    repo = get_lakehouse_repo()
+    return repo.db.add_feature_suggestion(**req.model_dump())
+
+
+@router.post("/suggestions/{suggestion_id}/upvote", tags=["Trust, Reviews & Zero-PII Analytics"])
+def upvote_feature_suggestion(suggestion_id: int) -> dict[str, Any]:
+    repo = get_lakehouse_repo()
+    updated = repo.db.upvote_feature_suggestion(suggestion_id)
+    if not updated:
+        raise HTTPException(status_code=404, detail=f"Suggestion #{suggestion_id} not found.")
+    return updated

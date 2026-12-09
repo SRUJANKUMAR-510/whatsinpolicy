@@ -1,16 +1,19 @@
-"""7-Node Multi-Agent Policy Audit Orchestrator (LangGraph-compatible State Machine).
+"""8-Node Cyclic Reflective Multi-Agent Policy Audit Orchestrator (LangGraph StateGraph).
 
-Architecture:
+Architecture (Cyclic Self-Correcting Graph):
   1. PrivacyGuardNode              -> Defense-in-depth Indian PII redaction + zero-leak proof
   2. PageIndexerAndRouterNode      -> Page-indexed splitting + insurance category classification
-  3. StructuredClauseExtractorNode -> BasePolicySpec + Category Plugin extraction (Gemini / Deterministic)
+  3. StructuredClauseExtractorNode -> BasePolicySpec + Category Plugin extraction
   4. HybridRAGRetrieverNode        -> BM25 + Cosine Vector RRF retrieval over policy clauses
   5. DeterministicAuditMathNode    -> Zero-LLM Traffic-Light scoring, Hold/Exit verdict & NL-37 side-view
-  6. CitationGuardrailJudgeNode    -> Verbatim quote verification against source pages (anti-hallucination)
-  7. TruthSheetSynthesizerNode     -> Compiles 2-Page Browser Truth Sheet PDF JSON payload
+  6. CitationGuardrailJudgeNode    -> Verbatim quote verification against source pages
+     └─ Conditional Edge: if faithfulness < 100% and reflection_attempts < 1:
+        7a. CitationRepairNode     -> Re-grounds unverified citations via Hybrid RAG -> loops back to Judge
+     └─ Otherwise:
+        7b. TruthSheetSynthesizerNode -> Compiles 2-Page Browser Truth Sheet PDF JSON payload
 
-Uses LangGraph `StateGraph` automatically when `langgraph` is installed, and falls
-back seamlessly to an identical zero-dependency typed StateGraph runner locally/in CI.
+Uses LangGraph `StateGraph` + `add_conditional_edges` automatically when `langgraph` is installed,
+and executes the exact same cyclic state machine locally with zero external runtime lock-in.
 """
 
 from __future__ import annotations
@@ -44,6 +47,7 @@ class AuditAgentState(TypedDict, total=False):
     price_benchmark: dict[str, Any]
     matched_court_rulings: list[dict[str, Any]]
     grounding_report: dict[str, Any]
+    reflection_attempts: int
     truth_sheet_payload: dict[str, Any]
     agent_trace: list[dict[str, Any]]
 
@@ -63,12 +67,11 @@ def _record_step(
 
 
 class PolicyAuditOrchestrator:
-    """Runs the full 7-node Agentic AI Policy X-Ray pipeline."""
+    """Runs the cyclic reflective Agentic AI Policy X-Ray pipeline."""
 
     def __init__(self, repo: LakehouseRepository | None = None) -> None:
         self.repo = repo or get_lakehouse_repo()
 
-    # --- Node 1: Defense-in-Depth Indian PII Shield ---
     def _node_privacy_guard(self, state: AuditAgentState) -> AuditAgentState:
         t0 = time.perf_counter()
         report = scrub_indian_pii(state["raw_text"])
@@ -83,7 +86,6 @@ class PolicyAuditOrchestrator:
             ),
         }
 
-    # --- Node 2: Page Indexing ---
     def _node_page_indexer(self, state: AuditAgentState) -> AuditAgentState:
         t0 = time.perf_counter()
         doc = extract_pages_from_text(state["redaction_report"].redacted_text)
@@ -98,7 +100,6 @@ class PolicyAuditOrchestrator:
             ),
         }
 
-    # --- Node 3: Structured Clause Extraction ---
     def _node_clause_extractor(self, state: AuditAgentState) -> AuditAgentState:
         t0 = time.perf_counter()
         spec = parse_policy_document(
@@ -117,7 +118,6 @@ class PolicyAuditOrchestrator:
             ),
         }
 
-    # --- Node 4: Hybrid BM25 + Vector RRF Retrieval ---
     def _node_hybrid_rag(self, state: AuditAgentState) -> AuditAgentState:
         t0 = time.perf_counter()
         question = state.get("simulation_question") or (
@@ -136,7 +136,6 @@ class PolicyAuditOrchestrator:
             ),
         }
 
-    # --- Node 5: Deterministic Audit Math + Insurer NL-37 Analytics ---
     def _node_deterministic_audit(self, state: AuditAgentState) -> AuditAgentState:
         t0 = time.perf_counter()
         spec = state["policy_spec"]
@@ -152,7 +151,7 @@ class PolicyAuditOrchestrator:
         )
         price_benchmark = benchmark_existing_policy_cost(spec, user_age=state.get("user_age"))
         all_codes = [f.code for f in (audit_tuple[2] + audit_tuple[3] + audit_tuple[4])]
-        matched_rulings = self.repo.list_court_rulings(category=spec.category, trap_codes=all_codes)[:3]
+        matched_rulings = self.repo.list_court_rulings(category=spec.category, trap_codes=all_codes)[:4]
         score, light = audit_tuple[0], audit_tuple[1]
         return {
             **state,
@@ -168,7 +167,6 @@ class PolicyAuditOrchestrator:
             ),
         }
 
-    # --- Node 6: Verbatim Citation Guardrail Judge ---
     def _node_citation_guardrail(self, state: AuditAgentState) -> AuditAgentState:
         t0 = time.perf_counter()
         _, _, pros, watchouts, red_traps, _, _ = state["audit_tuple"]
@@ -185,7 +183,42 @@ class PolicyAuditOrchestrator:
             ),
         }
 
-    # --- Node 7: 2-Page Browser Truth Sheet PDF Payload Synthesizer ---
+    def _should_repair_citations(self, state: AuditAgentState) -> str:
+        grounding = state.get("grounding_report", {})
+        attempts = int(state.get("reflection_attempts", 0))
+        if (
+            grounding.get("total_findings_checked", 0) > 0
+            and grounding.get("citation_faithfulness_pct", 100.0) < 100.0
+            and attempts < 1
+        ):
+            return "repair"
+        return "synthesize"
+
+    def _node_citation_repair(self, state: AuditAgentState) -> AuditAgentState:
+        """Cyclic Reflection Node: re-grounds any unverified finding against exact source page excerpts."""
+        t0 = time.perf_counter()
+        _, _, pros, watchouts, red_traps, _, _ = state["audit_tuple"]
+        retriever = HybridClauseRetriever(state["extracted_doc"])
+        repaired = 0
+        for finding in pros + watchouts + red_traps:
+            if not finding.citation.verified:
+                hits = retriever.search(f"{finding.title} {finding.explanation}", top_k=1)
+                if hits:
+                    finding.citation.page_number = hits[0]["page_number"]
+                    finding.citation.verbatim_quote = hits[0]["excerpt"][:240]
+                    repaired += 1
+        attempts = int(state.get("reflection_attempts", 0)) + 1
+        return {
+            **state,
+            "reflection_attempts": attempts,
+            "agent_trace": _record_step(
+                state,
+                "CitationRepairReflectionNode",
+                t0,
+                f"Reflection cycle #{attempts}: re-grounded {repaired} unverified citation(s) from source pages",
+            ),
+        }
+
     def _node_truth_sheet_synthesizer(self, state: AuditAgentState) -> AuditAgentState:
         t0 = time.perf_counter()
         spec = state["policy_spec"]
@@ -240,13 +273,14 @@ class PolicyAuditOrchestrator:
         user_age: int | None = None,
         simulation_question: str | None = None,
     ) -> PolicyAuditResult:
-        """Execute all 7 nodes via LangGraph (if installed) or deterministic StateGraph fallback."""
+        """Execute cyclic reflective graph via LangGraph (when installed) or deterministic StateGraph runner."""
         initial_state: AuditAgentState = {
             "raw_text": policy_text,
             "category_hint": category_hint,
             "user_room_preference": user_room_preference,
             "user_age": user_age,
             "simulation_question": simulation_question,
+            "reflection_attempts": 0,
             "agent_trace": [],
         }
 
@@ -282,29 +316,48 @@ class PolicyAuditOrchestrator:
         )
 
     def _execute_graph(self, initial_state: AuditAgentState) -> AuditAgentState:
-        nodes = [
-            ("privacy_guard", self._node_privacy_guard),
-            ("page_indexer", self._node_page_indexer),
-            ("clause_extractor", self._node_clause_extractor),
-            ("hybrid_rag", self._node_hybrid_rag),
-            ("deterministic_audit", self._node_deterministic_audit),
-            ("citation_guardrail", self._node_citation_guardrail),
-            ("truth_sheet_synthesizer", self._node_truth_sheet_synthesizer),
-        ]
         try:
             from langgraph.graph import END, START, StateGraph  # type: ignore[import-not-found]
 
             builder = StateGraph(AuditAgentState)
-            for name, fn in nodes:
-                builder.add_node(name, fn)
-            builder.add_edge(START, nodes[0][0])
-            for idx in range(len(nodes) - 1):
-                builder.add_edge(nodes[idx][0], nodes[idx + 1][0])
-            builder.add_edge(nodes[-1][0], END)
+            builder.add_node("privacy_guard", self._node_privacy_guard)
+            builder.add_node("page_indexer", self._node_page_indexer)
+            builder.add_node("clause_extractor", self._node_clause_extractor)
+            builder.add_node("hybrid_rag", self._node_hybrid_rag)
+            builder.add_node("deterministic_audit", self._node_deterministic_audit)
+            builder.add_node("citation_guardrail", self._node_citation_guardrail)
+            builder.add_node("citation_repair", self._node_citation_repair)
+            builder.add_node("truth_sheet_synthesizer", self._node_truth_sheet_synthesizer)
+
+            builder.add_edge(START, "privacy_guard")
+            builder.add_edge("privacy_guard", "page_indexer")
+            builder.add_edge("page_indexer", "clause_extractor")
+            builder.add_edge("clause_extractor", "hybrid_rag")
+            builder.add_edge("hybrid_rag", "deterministic_audit")
+            builder.add_edge("deterministic_audit", "citation_guardrail")
+            builder.add_conditional_edges(
+                "citation_guardrail",
+                self._should_repair_citations,
+                {
+                    "repair": "citation_repair",
+                    "synthesize": "truth_sheet_synthesizer",
+                },
+            )
+            builder.add_edge("citation_repair", "citation_guardrail")
+            builder.add_edge("truth_sheet_synthesizer", END)
+
             compiled = builder.compile()
             return compiled.invoke(initial_state)
         except ImportError:
             state = initial_state
-            for _, fn in nodes:
-                state = fn(state)
+            state = self._node_privacy_guard(state)
+            state = self._node_page_indexer(state)
+            state = self._node_clause_extractor(state)
+            state = self._node_hybrid_rag(state)
+            state = self._node_deterministic_audit(state)
+            state = self._node_citation_guardrail(state)
+            if self._should_repair_citations(state) == "repair":
+                state = self._node_citation_repair(state)
+                state = self._node_citation_guardrail(state)
+            state = self._node_truth_sheet_synthesizer(state)
             return state

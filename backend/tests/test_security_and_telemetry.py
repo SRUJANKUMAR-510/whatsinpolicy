@@ -14,10 +14,10 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from app.analytics.telemetry import PrivacyFirstTelemetryStore  # noqa: E402
-from app.domain.models import BasePolicySpec  # noqa: E402
 from app.engines.decision_engine import build_final_decision_dossier  # noqa: E402
 from app.engines.policy_auditor import benchmark_existing_policy_cost  # noqa: E402
 from app.engines.policy_recommender import recommend_policies  # noqa: E402
+from app.domain.models import BasePolicySpec  # noqa: E402
 from app.integrations.lakehouse_repo import get_lakehouse_repo  # noqa: E402
 from app.security.hardening import (  # noqa: E402
     DailySaltedRateLimiter,
@@ -194,7 +194,7 @@ class TestTelemetryReviewsAndDecisionGate(unittest.TestCase):
         self.assertGreater(chk["estimated_annual_savings_inr"], 5000)
 
         repo = get_lakehouse_repo()
-        self.assertEqual(len(repo.list_court_rulings()), 7)
+        self.assertGreaterEqual(len(repo.list_court_rulings()), 20)
         self.assertEqual(len(repo.list_process_guides()), 7)
         self.assertIsNotNone(repo.get_process_guide("health-portability-45-day-rule"))
 
