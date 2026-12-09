@@ -1,13 +1,13 @@
-"""Databricks Lakehouse Repository with zero-config local JSON mirror fallback.
+"""Databricks Lakehouse + Local SQLite/FTS5/Vector & Knowledge Graph Repository.
 
 In production (when DATABRICKS_HOST, DATABRICKS_HTTP_PATH, and DATABRICKS_TOKEN
-are configured), queries Gold Delta tables served by Databricks SQL Warehouse:
-  - <catalog>.<schema>.gold_insurer_analytics
-  - <catalog>.<schema>.gold_policy_benchmarks
-  - <catalog>.<schema>.gold_market_regulatory_pulse
+are configured), queries Gold Delta tables served by Databricks SQL Warehouse.
 
-In local development and CI, automatically serves the exact same schema from
-the curated local Lakehouse mirror under `data/`.
+Locally (zero-install on Windows/macOS/Linux), automatically loads the curated
+Lakehouse JSON mirror under `data/`, syncs all verified catalogs into the persistent
+local SQLite WAL + FTS5 + Dense Vector DB (`whatsinpolicy_local.db`), and builds
+the live Indian Insurance Knowledge Graph (`IndianInsuranceKnowledgeGraph`) for
+multi-hop GraphRAG reasoning.
 """
 
 from __future__ import annotations
@@ -19,6 +19,9 @@ from pathlib import Path
 from typing import Any
 
 from app.config import settings
+from app.db.local_store import WhatsInPolicyDatabase, get_local_db
+from app.knowledge.ontology_graph import IndianInsuranceKnowledgeGraph
+from app.retrieval.vector_store import HybridVectorStore
 
 logger = logging.getLogger(__name__)
 
@@ -38,21 +41,18 @@ def compute_insurer_trust_score(insurer: dict[str, Any]) -> dict[str, Any]:
     solvency_headroom = round(solvency - 1.5, 2)
 
     if segment == "life":
-        # Life insurers cluster between 96.5% and 99.7% CSR
         csr_component = max(0.0, min(35.0, (asr_amount - 90.0) * 3.5))
         complaint_component = max(0.0, min(25.0, 25.0 - complaints * 2.2))
         denial_component = max(0.0, min(20.0, 20.0 - denial_rate * 8.0))
         solvency_component = max(0.0, min(10.0, (solvency - 1.5) * 10.0))
         speed_component = max(0.0, min(10.0, (turnaround_30d - 85.0) * 0.67))
     else:
-        # General & standalone health insurers
         csr_component = max(0.0, min(35.0, (asr_amount - 70.0) * 1.65))
         complaint_component = max(0.0, min(25.0, 25.0 - complaints * 0.55))
         denial_component = max(0.0, min(20.0, 20.0 - denial_rate * 1.8))
         solvency_component = max(0.0, min(10.0, (solvency - 1.5) * 8.0))
         speed_component = max(0.0, min(10.0, (turnaround_30d - 80.0) * 0.55))
 
-    # Penalize wide count-vs-amount CSR gaps (indicator of big-claim rejections/deductions)
     gap_penalty = min(8.0, max(0.0, (csr_gap - 4.0) * 1.4))
     composite = round(
         max(
@@ -96,39 +96,68 @@ def compute_insurer_trust_score(insurer: dict[str, Any]) -> dict[str, Any]:
 
 
 class LakehouseRepository:
-    """Unified analytics & catalog data access layer (Databricks SQL -> Local JSON mirror)."""
+    """Unified analytics, SQLite/FTS5/Vector DB, and Knowledge Graph access layer."""
 
-    def __init__(self, data_dir: Path | None = None) -> None:
+    def __init__(
+        self,
+        data_dir: Path | None = None,
+        db: WhatsInPolicyDatabase | None = None,
+    ) -> None:
         self.data_dir = data_dir or settings.data_dir
+        self._db = db or get_local_db()
+        self._vector_store = HybridVectorStore(self._db)
         self._insurers_cache: list[dict[str, Any]] | None = None
         self._plans_cache: list[dict[str, Any]] | None = None
         self._market_pulse_cache: list[dict[str, Any]] | None = None
         self._govt_schemes_cache: list[dict[str, Any]] | None = None
         self._rulings_cache: list[dict[str, Any]] | None = None
         self._guides_cache: list[dict[str, Any]] | None = None
+        self._knowledge_graph: IndianInsuranceKnowledgeGraph | None = None
+        self._db_synced = False
 
     @property
     def backend_source(self) -> str:
-        return "databricks_sql_warehouse" if settings.databricks_enabled else "local_lakehouse_mirror"
+        if settings.databricks_enabled:
+            return "databricks_sql_warehouse"
+        if settings.supabase_enabled:
+            return "supabase_pgvector+local_sqlite_mirror"
+        return "local_sqlite_wal_fts5_vector_lakehouse"
 
-    def _query_databricks_sql(self, query: str) -> list[dict[str, Any]] | None:
-        if not settings.databricks_enabled:
-            return None
-        try:
-            from databricks import sql as dbsql  # type: ignore[import-not-found]
+    @property
+    def db(self) -> WhatsInPolicyDatabase:
+        self._ensure_synced()
+        return self._db
 
-            with dbsql.connect(
-                server_hostname=settings.databricks_host,
-                http_path=settings.databricks_http_path,
-                access_token=settings.databricks_token,
-            ) as conn:
-                with conn.cursor() as cursor:
-                    cursor.execute(query)
-                    cols = [desc[0] for desc in cursor.description]
-                    return [dict(zip(cols, row, strict=False)) for row in cursor.fetchall()]
-        except Exception as exc:  # pragma: no cover - graceful runtime fallback
-            logger.warning("Databricks SQL unavailable, using local Lakehouse mirror: %s", exc)
-            return None
+    @property
+    def vector_store(self) -> HybridVectorStore:
+        self._ensure_synced()
+        return self._vector_store
+
+    def _ensure_synced(self) -> None:
+        if self._db_synced:
+            return
+        insurers = self.list_insurers()
+        plans = self.list_plans()
+        rulings = self.list_court_rulings()
+        schemes = self.list_govt_schemes()
+        self._db.sync_reference_catalogs(
+            insurers=insurers,
+            plans=plans,
+            rulings=rulings,
+            schemes=schemes,
+        )
+        self._db_synced = True
+
+    def get_knowledge_graph(self) -> IndianInsuranceKnowledgeGraph:
+        if self._knowledge_graph is None:
+            self._ensure_synced()
+            self._knowledge_graph = IndianInsuranceKnowledgeGraph(
+                insurers=self.list_insurers(),
+                plans=self.list_plans(),
+                rulings=self.list_court_rulings(),
+                schemes=self.list_govt_schemes(),
+            )
+        return self._knowledge_graph
 
     def _load_json(self, relative_path: str) -> dict[str, Any]:
         full_path = self.data_dir / relative_path
@@ -144,7 +173,6 @@ class LakehouseRepository:
                 copy["derived_analytics"] = compute_insurer_trust_score(copy)
                 copy["data_source"] = self.backend_source
                 enriched.append(copy)
-            # Compute peer percentile within segment
             by_segment: dict[str, list[dict[str, Any]]] = {}
             for ins in enriched:
                 group = "life" if ins["segment"] == "life" else "non_life"
@@ -251,6 +279,23 @@ class LakehouseRepository:
             return [r for r in items if category in r.get("categories", [])]
         return items
 
+    def search_court_rulings(
+        self,
+        *,
+        query: str = "",
+        category: str = "all",
+        court_filter: str = "all",
+        hot_only: bool = False,
+        limit: int = 40,
+    ) -> list[dict[str, Any]]:
+        return self.vector_store.search_rulings(
+            query=query,
+            category=category,
+            court_filter=court_filter,
+            hot_only=hot_only,
+            limit=limit,
+        )
+
     def list_process_guides(self, category: str | None = None) -> list[dict[str, Any]]:
         if self._guides_cache is None:
             raw = self._load_json("irdai_metrics/process_guides.json")
@@ -281,6 +326,21 @@ class LakehouseRepository:
             raw = self._load_json("irdai_metrics/govt_schemes.json")
             self._govt_schemes_cache = raw.get("schemes", [])
         return list(self._govt_schemes_cache)
+
+    def search_govt_schemes(
+        self,
+        *,
+        query: str = "",
+        scheme_group: str = "all",
+        state_code: str = "all",
+        limit: int = 60,
+    ) -> list[dict[str, Any]]:
+        return self.vector_store.search_schemes(
+            query=query,
+            scheme_group=scheme_group,
+            state_code=state_code,
+            limit=limit,
+        )
 
 
 @lru_cache(maxsize=1)
