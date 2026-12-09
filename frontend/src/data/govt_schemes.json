@@ -1,122 +1,650 @@
 {
   "metadata": {
-    "dataset": "whatsinpolicy_india_govt_schemes",
-    "version": "2026.1"
+    "dataset": "whatsinpolicy_india_public_schemes_directory",
+    "version": "2026.2",
+    "note": "Comprehensive verified Indian Central Govt, State Govt, LIC Public/Social-Security, and India Post (PLI/RPLI) insurance schemes with honest gap analysis."
   },
   "schemes": [
     {
       "scheme_id": "pmjay_ayushman_bharat",
       "name": "Ayushman Bharat — PM-JAY",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
       "category": "govt_health",
       "cover_amount_inr": 500000,
       "annual_premium_inr": 0,
-      "eligibility": "Economically vulnerable families under SECC-2011 / state ration lists; cashless & paperless.",
+      "official_portal": "https://beneficiary.nha.gov.in",
+      "eligibility": "Economically vulnerable families under SECC-2011 / state ration priority lists; 100% cashless & paperless.",
       "what_is_covered": [
         "₹5,00,000 per family per year for secondary and tertiary hospitalization",
-        "Covers pre-existing diseases from Day 1 with zero waiting period",
+        "Day-1 pre-existing disease coverage with zero waiting period",
         "3 days pre-hospitalization and 15 days post-hospitalization expenses",
         "No cap on family size or age"
       ],
       "critical_gaps_and_watchouts": [
-        "Works ONLY at PM-JAY empanelled public/private hospitals (many premium metro corporate hospitals are NOT empanelled)",
-        "Zero OPD (outpatient doctor visits/medicines) coverage",
-        "Fixed CGHS/PM-JAY package rates — high-cost robotic/cancer/ICU stays exceeding ₹5L leave an uncovered gap"
+        "Works ONLY at PM-JAY empanelled hospitals (many top private corporate hospitals in metros are not empanelled)",
+        "Zero OPD (outpatient doctor visits/routine medicines) coverage",
+        "Fixed package rates — complex robotic/cancer/ICU stays exceeding ₹5L leave an uncovered gap"
       ],
-      "smart_pairing_advice": "Keep PM-JAY for Day-1 PED & empanelled procedures; if your budget allows, add a ₹15L–₹25L private Super Top-Up (₹5L deductible) or Personal Base plan for top private hospitals."
+      "smart_pairing_advice": "Keep PM-JAY for Day-1 PED & empanelled care; if budget permits, add a personal Base or ₹15L–₹25L Super Top-Up for non-empanelled private hospitals."
     },
     {
       "scheme_id": "ayushman_vaya_vandana_70plus",
       "name": "Ayushman Vaya Vandana (70+ Universal Senior Cover)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
       "category": "govt_health",
       "cover_amount_inr": 500000,
       "annual_premium_inr": 0,
-      "eligibility": "ALL Indian citizens aged 70 and above regardless of income (Aadhaar-based e-KYC card).",
+      "official_portal": "https://beneficiary.nha.gov.in",
+      "eligibility": "ALL Indian citizens aged 70 and above regardless of income (Aadhaar e-KYC enrollment).",
       "what_is_covered": [
-        "₹5,00,000 free annual hospitalization cover for all 70+ citizens",
+        "₹5,00,000 free annual hospitalization cover for all 70+ senior citizens",
         "Additional ₹5,00,000 exclusive top-up if family already holds PM-JAY",
-        "Day-1 coverage of all pre-existing conditions with zero co-pay at empanelled hospitals"
+        "Day-1 coverage of all pre-existing illnesses with zero co-pay at empanelled hospitals"
       ],
       "critical_gaps_and_watchouts": [
-        "Restricted strictly to PM-JAY empanelled hospitals and standardized package rates",
-        "Private tertiary hospitals in metros often do not accept PM-JAY packages for elective surgeries",
+        "Restricted strictly to PM-JAY empanelled hospitals & standardized package rates",
         "No OPD or home-care coverage"
       ],
-      "smart_pairing_advice": "Enroll 70+ parents immediately (it's free!), and pair with an existing senior private policy or emergency medical corpus for non-empanelled private hospitals."
+      "smart_pairing_advice": "Enroll 70+ parents immediately (100% free!) and pair with an existing private senior policy or medical corpus for private metro hospitals."
     },
     {
       "scheme_id": "cghs",
       "name": "CGHS (Central Government Health Scheme)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
       "category": "govt_health",
       "cover_amount_inr": 0,
-      "cover_note": "No fixed annual sum-insured ceiling for eligible central govt employees/pensioners at CGHS rates",
+      "cover_note": "No fixed annual ceiling at CGHS Wellness Centres & approved rates",
       "annual_premium_inr": 3000,
+      "official_portal": "https://cghs.gov.in",
       "eligibility": "Central Government employees, pensioners, MPs, ex-MPs, and dependent family members in CGHS cities.",
       "what_is_covered": [
-        "Comprehensive OPD (Wellness Centres), medicines, diagnostics, and IPD hospitalization",
-        "No fixed annual rupee ceiling for approved treatments",
-        "Covers pre-existing diseases from Day 1"
+        "Comprehensive OPD, diagnostics, chronic medicines, and IPD hospitalization",
+        "Day-1 pre-existing disease coverage with no fixed rupee ceiling"
       ],
       "critical_gaps_and_watchouts": [
-        "Hospital room entitlement is strictly tied to Basic Pay / Pay Level (General / Semi-Private / Private Ward)",
-        "Reimbursement in non-empanelled private hospitals during non-emergency is capped at CGHS package rates (often 40–60% below actual private metro hospital bills)",
-        "Referral approvals from Wellness Centres add paperwork delays for planned procedures"
+        "Ward entitlement is tied strictly to Basic Pay / Pay Level",
+        "Non-emergency reimbursement at non-empanelled private hospitals is capped at CGHS package rates (40–60% below private tariffs)"
       ],
-      "smart_pairing_advice": "CGHS is strong, especially for OPD and chronic meds — consider a personal Super Top-Up (₹5L deductible) ONLY if you want hassle-free cashless single-private-room access at non-CGHS corporate hospitals."
+      "smart_pairing_advice": "Strong OPD & chronic backbone; add a ₹5L-deductible Super Top-Up only if you want seamless private single-room cashless care outside CGHS rates."
     },
     {
       "scheme_id": "esic",
       "name": "ESIC (Employees' State Insurance Corporation)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
       "category": "govt_health",
       "cover_amount_inr": 0,
-      "cover_note": "Full medical care with no fixed ceiling at ESIC dispensaries/hospitals",
+      "cover_note": "Full medical care with no fixed rupee ceiling at ESIC hospitals",
       "annual_premium_inr": 0,
-      "eligibility": "Formal-sector employees earning gross monthly wages <= ₹21,000 (₹25,000 for persons with disabilities) in notified factories/establishments.",
+      "official_portal": "https://www.esic.gov.in",
+      "eligibility": "Formal-sector employees earning gross monthly wages <= ₹21,000 (₹25,000 for PwD) in covered establishments.",
       "what_is_covered": [
-        "Full medical, maternity, sickness cash benefit (70% wage), and disablement/dependent pension benefits",
-        "Covers insured worker and dependent family from Day 1"
+        "Full medical, maternity, sickness cash benefit (70% wages), and disablement/dependent pensions",
+        "Covers worker and dependent family from Day 1"
       ],
       "critical_gaps_and_watchouts": [
-        "Coverage terminates if your monthly salary crosses ₹21,000 beyond the current contribution period",
-        "Primary treatment routes through ESIC dispensaries/hospitals (long wait times; private tie-up referrals require authorization)",
-        "Does not build a personal no-claim bonus or waiting-period credit for private health plans"
+        "Cover terminates if monthly wages cross ₹21,000 beyond the current contribution period",
+        "Primary routing via ESIC dispensaries/hospitals with referral queues"
       ],
-      "smart_pairing_advice": "Once salary approaches ₹21,000/month, buy a small ₹5L–₹10L personal base health policy early while young and healthy so you don't lose cover abruptly on a promotion."
+      "smart_pairing_advice": "Once salary approaches ₹21,000/month, lock a small personal ₹5L–₹10L health policy while healthy so a promotion doesn't leave you uninsured."
+    },
+    {
+      "scheme_id": "echs_defence",
+      "name": "ECHS (Ex-Servicemen Contributory Health Scheme)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_health",
+      "cover_amount_inr": 0,
+      "cover_note": "Comprehensive cashless medical care with no upper financial cap",
+      "annual_premium_inr": 0,
+      "official_portal": "https://echs.gov.in",
+      "eligibility": "Ex-servicemen pensioners of the Indian Armed Forces (Army, Navy, Air Force) and eligible dependents.",
+      "what_is_covered": [
+        "Cashless OPD & IPD care across ECHS Polyclinics, Military Hospitals, and empanelled private hospitals",
+        "Covers pre-existing and chronic conditions without age cap"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Non-emergency referrals require ECHS Polyclinic authorization",
+        "Non-empanelled private hospitals reimburse only up to CGHS/ECHS rates"
+      ],
+      "smart_pairing_advice": "Excellent lifelong cover; keep an emergency buffer only for non-empanelled private specialists."
     },
     {
       "scheme_id": "pmjjby",
       "name": "PMJJBY (Pradhan Mantri Jeevan Jyoti Bima Yojana)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
       "category": "govt_life",
       "cover_amount_inr": 200000,
       "annual_premium_inr": 436,
-      "eligibility": "Bank/Post Office account holders aged 18–50 (renewable up to age 55).",
+      "official_portal": "https://jansuraksha.gov.in",
+      "eligibility": "Bank or Post Office savings account holders aged 18–50 (renewable up to age 55).",
       "what_is_covered": [
-        "₹2,00,000 term life death payout for death due to any cause (after initial 30-day lien period)",
-        "Auto-debit ₹436/year — zero medical test required"
+        "₹2,00,000 term life payout for death due to any cause (after 30-day initial lien)",
+        "Ultra-low ₹436/year auto-debit — zero medical test"
       ],
       "critical_gaps_and_watchouts": [
-        "₹2 lakh is far too small for primary breadwinners with dependents (target 10–15x annual income)",
-        "Cover stops completely at age 55",
-        "If bank account lacks ₹436 on auto-debit date (May 31), policy lapses silently"
+        "₹2 Lakh is far too small for breadwinners with dependents (target 10–15x income)",
+        "Cover stops completely at age 55; lapses silently if bank balance is low on May 31"
       ],
-      "smart_pairing_advice": "Great ₹436/year baseline layer — pair with a pure Term Life policy (₹50L–₹2Cr) if anyone depends on your income."
+      "smart_pairing_advice": "Great ₹436/yr starter layer; pair with pure Term Life (₹50L–₹2Cr) if family depends on your income."
     },
     {
       "scheme_id": "pmsby",
       "name": "PMSBY (Pradhan Mantri Suraksha Bima Yojana)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
       "category": "govt_accident",
       "cover_amount_inr": 200000,
       "annual_premium_inr": 20,
-      "eligibility": "Bank/Post Office account holders aged 18–70.",
+      "official_portal": "https://jansuraksha.gov.in",
+      "eligibility": "Bank or Post Office account holders aged 18–70.",
       "what_is_covered": [
-        "₹2,00,000 for accidental death or permanent total disability",
-        "₹1,00,000 for permanent partial disability",
-        "Ultra-low ₹20/year auto-debit premium"
+        "₹2,00,000 accidental death or permanent total disability",
+        "₹1,00,000 permanent partial disability for just ₹20/year"
       ],
       "critical_gaps_and_watchouts": [
-        "Covers ACCIDENTS ONLY — zero payout for natural death, heart attack, or illness",
-        "₹2 lakh does not replace multi-year lost income after permanent disability"
+        "Covers ACCIDENTS ONLY — zero payout for natural illness or heart attack",
+        "₹2 Lakh does not replace multi-year lost wages after severe disability"
       ],
-      "smart_pairing_advice": "Essential ₹20/year starter cover for every adult aged 18–70; supplement with a ₹25L–₹50L standalone Personal Accident cover if you commute daily."
+      "smart_pairing_advice": "Must-have ₹20/yr layer for every adult 18–70; supplement with a ₹25L–₹50L Personal Accident cover for commuters."
+    },
+    {
+      "scheme_id": "pmfby_crop",
+      "name": "PMFBY (Pradhan Mantri Fasal Bima Yojana)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_asset",
+      "cover_amount_inr": 0,
+      "cover_note": "Scale-of-Finance crop sum insured (farmer pays capped 1.5%–2% premium)",
+      "annual_premium_inr": 0,
+      "official_portal": "https://pmfby.gov.in",
+      "eligibility": "All farmers (loanee and non-loanee, including sharecroppers/tenants) growing notified crops in notified areas.",
+      "what_is_covered": [
+        "Crop yield loss from drought, flood, hailstorm, pests, and post-harvest cyclone losses (14 days)",
+        "Heavily subsidized farmer premium: max 2% Kharif, 1.5% Rabi, 5% commercial/horticultural crops"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Localized calamity claims must be intimated within 72 hours via Krishi Rakshak helpline (14447) or Crop Insurance App",
+        "Area-yield settlement depends on state Crop Cutting Experiment (CCE) data timelines"
+      ],
+      "smart_pairing_advice": "Always save digital crop sowing & premium receipt snapshots and report weather damage within 72 hours on helpline 14447."
+    },
+    {
+      "scheme_id": "state_ka_ab_ark",
+      "name": "Ayushman Bharat — Arogya Karnataka (AB-ArK)",
+      "scheme_group": "state_govt",
+      "state_code": "KA",
+      "state_name": "Karnataka",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://arogya.karnataka.gov.in",
+      "eligibility": "BPL residents (100% free up to ₹5L/yr) and APL residents of Karnataka (co-pay 30% Govt contribution up to ₹1.5L/yr on referral).",
+      "what_is_covered": [
+        "BPL families: ₹5,00,000/year free secondary & tertiary hospitalization",
+        "APL families: 30% government subsidy up to ₹1,50,000/year on govt-referred tertiary procedures",
+        "Day-1 PED coverage across Suvarna Arogya Suraksha Trust empanelled hospitals"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Mandatory referral from Government Hospital required for non-emergency private hospital treatment",
+        "APL subsidy is limited to 30% up to ₹1.5L — insufficient for Bengaluru corporate hospital bills"
+      ],
+      "smart_pairing_advice": "Karnataka APL salaried households should treat AB-ArK strictly as an emergency backup and maintain a ₹10L–₹15L personal health policy."
+    },
+    {
+      "scheme_id": "state_tn_cmchis",
+      "name": "Tamil Nadu Chief Minister's Comprehensive Health Insurance Scheme (CMCHIS)",
+      "scheme_group": "state_govt",
+      "state_code": "TN",
+      "state_name": "Tamil Nadu",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://www.cmchistn.com",
+      "eligibility": "Tamil Nadu residents with annual family income below ₹1,20,000 (family ration card + income certificate).",
+      "what_is_covered": [
+        "₹5,00,000 per family per year across 1,000+ procedures, diagnostics, and follow-up care",
+        "High-end organ transplants and cochlear implants supported via state corpus"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Strict ₹1.2L annual income eligibility cap",
+        "Valid only at CMCHIS empanelled hospitals within Tamil Nadu / PM-JAY portability network"
+      ],
+      "smart_pairing_advice": "Eligible TN families get one of India's strongest public cashless networks; households above ₹1.2L income need personal private cover."
+    },
+    {
+      "scheme_id": "state_mh_mjpjay",
+      "name": "Maharashtra Mahatma Jyotirao Phule Jan Arogya Yojana (MJPJAY)",
+      "scheme_group": "state_govt",
+      "state_code": "MH",
+      "state_name": "Maharashtra",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://www.jeevandayee.gov.in",
+      "eligibility": "Expanded to cover ALL Maharashtra ration card holders (Yellow, Orange, White) & domicile residents up to ₹5L/family/year.",
+      "what_is_covered": [
+        "₹5,00,000 cashless cover per family per year across 1,356+ medical & surgical packages",
+        "Includes road accident trauma care (Balasaheb Thackeray Accidental Insurance integration)"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Restricted to MJPJAY empanelled hospitals & fixed state tariff packages",
+        "Mumbai/Pune top-tier private hospitals frequently exclude elective MJPJAY slots"
+      ],
+      "smart_pairing_advice": "Register your MJPJAY/Ayushman e-card for free trauma/base protection, and keep personal private cover for non-empanelled Mumbai/Pune hospitals."
+    },
+    {
+      "scheme_id": "state_ap_ntr_vaidya",
+      "name": "Andhra Pradesh Dr. NTR Vaidya Seva (Aarogyasri)",
+      "scheme_group": "state_govt",
+      "state_code": "AP",
+      "state_name": "Andhra Pradesh",
+      "category": "govt_health",
+      "cover_amount_inr": 2500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://drntrvaidyaseva.ap.gov.in",
+      "eligibility": "Andhra Pradesh families with annual income up to ₹5,00,000 holding Rice Card / eligible criteria.",
+      "what_is_covered": [
+        "Up to ₹25,00,000 per family per year for 3,257+ tertiary & secondary procedures",
+        "Includes post-operative sustenance allowance (Aasara) and free follow-up medicines"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Restricted to network hospitals & listed procedures",
+        "Routine outpatient consultations and minor hospitalizations outside listed packages are excluded"
+      ],
+      "smart_pairing_advice": "One of India's highest public cover caps (₹25L) for eligible AP families; pair with personal cover only if earning >₹5L or seeking out-of-network care."
+    },
+    {
+      "scheme_id": "state_ts_aarogyasri",
+      "name": "Telangana Rajiv Aarogyasri Health Care Trust",
+      "scheme_group": "state_govt",
+      "state_code": "TS",
+      "state_name": "Telangana",
+      "category": "govt_health",
+      "cover_amount_inr": 1000000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://aarogyasri.telangana.gov.in",
+      "eligibility": "Telangana BPL / Food Security Card (White Ration Card) families.",
+      "what_is_covered": [
+        "Up to ₹10,00,000 per family per year for 1,672+ tertiary & surgical procedures",
+        "Cashless care across empanelled government and private network hospitals in Telangana"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Restricted to Food Security Card holders and empanelled hospitals",
+        "No OPD or non-listed procedure coverage"
+      ],
+      "smart_pairing_advice": "Strong ₹10L safety net for eligible families; Hyderabad IT/salaried households without BPL card need independent personal cover."
+    },
+    {
+      "scheme_id": "state_kl_kasp",
+      "name": "Kerala Karunya Arogya Suraksha Padhathi (KASP)",
+      "scheme_group": "state_govt",
+      "state_code": "KL",
+      "state_name": "Kerala",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://sha.kerala.gov.in",
+      "eligibility": "Over 42 lakh poor and vulnerable families in Kerala identified via SECC + state RSBY/CHIS database.",
+      "what_is_covered": [
+        "₹5,00,000 cashless secondary & tertiary hospitalization per family per year",
+        "Covers pre-existing conditions from Day 1 with 3-day pre and 15-day post hospitalization"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Empanelled hospitals & fixed KASP package tariffs only",
+        "Middle-income Kerala families outside priority lists are not covered under KASP (State Govt employees use MEDISEP)"
+      ],
+      "smart_pairing_advice": "Check KASP/MEDISEP eligibility first; non-eligible households should carry personal health cover without room-rent caps."
+    },
+    {
+      "scheme_id": "state_rj_maa_chiranjeevi",
+      "name": "Rajasthan Mukhyamantri Ayushman Arogya (MAA / Chiranjeevi)",
+      "scheme_group": "state_govt",
+      "state_code": "RJ",
+      "state_name": "Rajasthan",
+      "category": "govt_health",
+      "cover_amount_inr": 2500000,
+      "annual_premium_inr": 850,
+      "official_portal": "https://maa.rajasthan.gov.in",
+      "eligibility": "Free for NFSA/SECC/small farmers in Rajasthan; ANY other Rajasthan resident family can enroll by paying ₹850/year via Jan Aadhaar.",
+      "what_is_covered": [
+        "Up to ₹25,00,000/year cashless health cover across 1,800+ packages",
+        "Includes ₹10,00,000 accidental death/disability cover under MAA Accident Scheme"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Valid primarily at Rajasthan empanelled network hospitals & listed package rates",
+        "Annual ₹850 renewal must be maintained continuously by paid-category residents"
+      ],
+      "smart_pairing_advice": "Extraordinary ₹850/yr value for ALL Rajasthan families; pair with a private policy if you travel/work outside Rajasthan."
+    },
+    {
+      "scheme_id": "state_gj_pmjay_ma",
+      "name": "Gujarat PMJAY-MA (Mukhyamantri Amrutum)",
+      "scheme_group": "state_govt",
+      "state_code": "GJ",
+      "state_name": "Gujarat",
+      "category": "govt_health",
+      "cover_amount_inr": 1000000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://ma.gujarat.gov.in",
+      "eligibility": "Gujarat BPL and middle-income families with annual income up to ₹4,00,000 (Senior citizens up to ₹6,00,000).",
+      "what_is_covered": [
+        "₹10,00,000 per family per year cashless hospitalization across empanelled Gujarat hospitals",
+        "Covers cardiac, cancer, neurosurgery, renal, and neonatal tertiary care"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Requires valid MA/Ayushman card and empanelled hospital admission",
+        "Excludes routine OPD"
+      ],
+      "smart_pairing_advice": "Strong ₹10L cover for Gujarat families under ₹4L income; higher-income households should buy personal base + Super Top-Up."
+    },
+    {
+      "scheme_id": "state_wb_swasthya_sathi",
+      "name": "West Bengal Swasthya Sathi",
+      "scheme_group": "state_govt",
+      "state_code": "WB",
+      "state_name": "West Bengal",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://swasthyasathi.gov.in",
+      "eligibility": "Universal for ALL permanent residents of West Bengal not receiving government medical allowance (Smart Card issued in female head's name).",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless secondary & tertiary care",
+        "No family size cap; covers parents of both spouses and pre-existing illnesses from Day 1"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Empanelled hospitals & fixed Swasthya Sathi package rates only",
+        "Premium private hospitals in Kolkata often have limited Swasthya Sathi bed allocation"
+      ],
+      "smart_pairing_advice": "Enroll for the free Swasthya Sathi Smart Card, and layer a personal health plan for guaranteed private-room admission."
+    },
+    {
+      "scheme_id": "state_od_gjay",
+      "name": "Odisha Gopabandhu Jan Arogya Yojana (GJAY / Converged PM-JAY)",
+      "scheme_group": "state_govt",
+      "state_code": "OD",
+      "state_name": "Odisha",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://health.odisha.gov.in",
+      "eligibility": "NFSA & SFSS ration card holding families in Odisha (converged with Ayushman Bharat PM-JAY).",
+      "what_is_covered": [
+        "₹5,00,000 per family/year + additional ₹5,00,000 exclusively for female family members (up to ₹10L total)",
+        "Cashless across pan-India PM-JAY & Odisha empanelled network hospitals"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Ration card eligibility required; restricted to empanelled hospitals & package rates"
+      ],
+      "smart_pairing_advice": "Notable ₹5L extra women's health cover; households outside NFSA/SFSS need personal cover."
+    },
+    {
+      "scheme_id": "state_dl_arogya_kosh",
+      "name": "Delhi Arogya Kosh (DAK) & Farishtey Dilli Ke",
+      "scheme_group": "state_govt",
+      "state_code": "DL",
+      "state_name": "Delhi",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://health.delhi.gov.in",
+      "eligibility": "Bonafide Delhi residents (3+ yrs domicile, income <= ₹3L/yr for DAK; universal road-accident cashless rescue under Farishtey).",
+      "what_is_covered": [
+        "Financial assistance up to ₹5,00,000 for treatments in Delhi government hospitals & referred private diagnostics",
+        "Cashless emergency stabilization for road/burn/acid victims in Delhi"
+      ],
+      "critical_gaps_and_watchouts": [
+        "DAK requires Delhi Govt hospital referral & income cap <= ₹3L",
+        "Does not cover elective private corporate hospital bills across NCR"
+      ],
+      "smart_pairing_advice": "Delhi-NCR medical inflation is India's highest; private households should hold at least ₹15L personal health cover."
+    },
+    {
+      "scheme_id": "state_up_pmjay_setu",
+      "name": "Uttar Pradesh Ayushman Bharat & Pt. Deen Dayal Upadhyay State Employee Cashless Scheme",
+      "scheme_group": "state_govt",
+      "state_code": "UP",
+      "state_name": "Uttar Pradesh",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://sects.up.gov.in",
+      "eligibility": "UP Antyodaya / SECC / 6+ member ration families (₹5L/yr PM-JAY) + UP State Govt employees & pensioners (cashless up to ₹5L private / unlimited govt).",
+      "what_is_covered": [
+        "₹5,00,000 cashless hospitalization at empanelled hospitals across UP & pan-India PM-JAY",
+        "Unlimited cashless care at UP Government Medical Colleges for state employees"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Private hospital coverage for state employees is capped at ₹5L/yr at CGHS rates",
+        "Non-eligible private sector residents must carry personal cover"
+      ],
+      "smart_pairing_advice": "UP state employees should consider a ₹15L Super Top-Up (₹5L deductible) for private metro hospitals."
+    },
+    {
+      "scheme_id": "state_pb_sarbat_sehat",
+      "name": "Punjab Mukh Mantri Sarbat Sehat Bima Yojana",
+      "scheme_group": "state_govt",
+      "state_code": "PB",
+      "state_name": "Punjab",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://sha.punjab.gov.in",
+      "eligibility": "Smart Ration Card holders, J-Form farmers, small traders, construction workers, and SECC families in Punjab.",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless hospitalization across 1,500+ packages",
+        "Day-1 PED cover at empanelled public & private hospitals"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Empanelled hospitals & package ceilings only; zero OPD"
+      ],
+      "smart_pairing_advice": "Verify e-card activation before any planned admission; layer personal cover for private tertiary hospitals."
+    },
+    {
+      "scheme_id": "state_mp_niramayam",
+      "name": "Madhya Pradesh Ayushman Bharat Niramayam",
+      "scheme_group": "state_govt",
+      "state_code": "MP",
+      "state_name": "Madhya Pradesh",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://ayushmanbharat.mp.gov.in",
+      "eligibility": "MP Sambal cardholders, Food Security Slip holders, and SECC-2011 families.",
+      "what_is_covered": [
+        "₹5,00,000 cashless hospitalization per family/year across PM-JAY & MP empanelled hospitals",
+        "Day-1 PED & tertiary surgery packages"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Restricted to empanelled hospitals & fixed rates; no OPD"
+      ],
+      "smart_pairing_advice": "Keep Ayushman card active and pair with a personal health policy if earning salaried income."
+    },
+    {
+      "scheme_id": "lic_saral_jeevan_bima",
+      "name": "LIC Saral Jeevan Bima (IRDAI Standard Pure Term Plan)",
+      "scheme_group": "lic_public",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (LIC Public)",
+      "category": "lic_term",
+      "cover_amount_inr": 2500000,
+      "annual_premium_inr": 11500,
+      "official_portal": "https://licindia.in",
+      "eligibility": "Any Indian citizen aged 18–65 regardless of education, occupation, or rural/urban residence (₹5L–₹25L pure term).",
+      "what_is_covered": [
+        "Standardized IRDAI zero-ambiguity pure term life protection (₹5 Lakh to ₹25 Lakh)",
+        "Backed by LIC's sovereign guarantee under Section 37 of the LIC Act",
+        "No strict graduate/high-income underwriting barriers faced in private ₹1Cr+ term plans"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Maximum Sum Assured capped at ₹25 Lakh (salaried high earners should evaluate LIC New Tech-Term or private ₹1Cr+ pure term plans)",
+        "45-day initial waiting period for non-accidental death"
+      ],
+      "smart_pairing_advice": "Ideal honest pure-term protection for self-employed, rural, or non-graduate earners who get declined by private high-cover term underwriters."
+    },
+    {
+      "scheme_id": "lic_new_tech_term",
+      "name": "LIC New Tech-Term (Online Pure Term — UIN 512N351V01)",
+      "scheme_group": "lic_public",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (LIC Public)",
+      "category": "lic_term",
+      "cover_amount_inr": 10000000,
+      "annual_premium_inr": 17500,
+      "official_portal": "https://licindia.in",
+      "eligibility": "Indian citizens aged 18–65 with verifiable income; minimum Sum Assured ₹50 Lakh (online direct purchase).",
+      "what_is_covered": [
+        "Pure term cover from ₹50 Lakh with no upper ceiling (subject to underwriting)",
+        "Choice of Level or Increasing Sum Assured & Lump Sum / Installment nominee payout",
+        "Zero agent commission markup when purchased directly online on licindia.in"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Premium is typically 20%–35% higher than top private pure-term insurers for identical age/cover",
+        "Zero maturity return (which is GOOD for pure term — avoid mixing with endowment plans)"
+      ],
+      "smart_pairing_advice": "Best LIC pure-term option if your family specifically values sovereign LIC backing; compare side-by-side against top private term plans in Compare & Buy."
+    },
+    {
+      "scheme_id": "lic_micro_bachat",
+      "name": "LIC Micro Bachat (Micro-Insurance Protection + Savings)",
+      "scheme_group": "lic_public",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (LIC Public)",
+      "category": "lic_savings",
+      "cover_amount_inr": 200000,
+      "annual_premium_inr": 6500,
+      "official_portal": "https://licindia.in",
+      "eligibility": "Low-to-moderate income individuals aged 18–55 (Sum Assured ₹1 Lakh to ₹2 Lakh, zero medical exam for standard lives).",
+      "what_is_covered": [
+        "Basic life protection + guaranteed maturity sum + loyalty additions + policy loan liquidity",
+        "Designed for unbanked/micro-income households with 10–15 year term"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Typical net IRR is ~4.5%–5.5% (below PPF/EPF/FD post-inflation) — NOT meant for wealth creation",
+        "Always check our ₹ Endowment Exit / IRR Simulator before buying any savings-linked policy"
+      ],
+      "smart_pairing_advice": "Useful only for disciplined micro-savers with zero access to bank/PPF; urban earners get far higher protection + returns via Pure Term + PPF/Index Fund."
+    },
+    {
+      "scheme_id": "lic_jeevan_shanti",
+      "name": "LIC New Jeevan Shanti (Deferred Sovereign Annuity)",
+      "scheme_group": "lic_public",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (LIC Public)",
+      "category": "lic_pension",
+      "cover_amount_inr": 0,
+      "cover_note": "Lifetime guaranteed pension locked at purchase (min ₹1.5L single premium)",
+      "annual_premium_inr": 0,
+      "official_portal": "https://licindia.in",
+      "eligibility": "Indian citizens aged 30–79 planning guaranteed retirement income (Single or Joint Life with Return of Purchase Price).",
+      "what_is_covered": [
+        "Guaranteed lifelong annuity rate locked on Day 1 regardless of future RBI interest rate cuts",
+        "Option for Joint Life annuity continuing for spouse + 100% Return of Purchase Price to nominee"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Annuity pension payouts are fully taxable at your income-tax slab rate",
+        "Once locked, capital is illiquid; inflation erodes fixed nominal pension over 20+ years"
+      ],
+      "smart_pairing_advice": "Consider only as a conservative 20%–30% floor of retirement corpus after maxing SCSS (Senior Citizens Savings Scheme) and inflation-beating assets."
+    },
+    {
+      "scheme_id": "indiapost_pli_santosh",
+      "name": "India Post PLI — Santosh (Endowment Assurance)",
+      "scheme_group": "india_post",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (India Post)",
+      "category": "post_office_life",
+      "cover_amount_inr": 5000000,
+      "annual_premium_inr": 24000,
+      "official_portal": "https://pli.indiapost.gov.in",
+      "eligibility": "Central/State Govt employees, PSU/Bank staff, Armed Forces, professionals (Doctors, Engineers, CAs, MBAs, Lawyers), and graduates/diploma holders of recognized universities (age 19–55).",
+      "what_is_covered": [
+        "Sovereign Government-of-India backed life cover up to ₹50,00,000",
+        "Significantly lower premiums & historically higher bonus (~₹52 per ₹1,000 SA) than private/LIC endowment plans due to zero heavy commission overhead",
+        "Policy loan available after 3 years; tax benefit under applicable old-regime Section 80C"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Bonus rates are declared annually (not fixed forever); overall IRR (~6%–6.8%) still trails long-term equity/EPF",
+        "Claims & servicing happen via Post Office / PLI portal — slower digital UX than modern private term insurers"
+      ],
+      "smart_pairing_advice": "If you specifically want a sovereign-backed guaranteed endowment, India Post PLI Santosh typically delivers 1.2%–1.8% higher IRR than traditional LIC/private endowments."
+    },
+    {
+      "scheme_id": "indiapost_pli_suraksha",
+      "name": "India Post PLI — Suraksha (Whole Life Assurance)",
+      "scheme_group": "india_post",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (India Post)",
+      "category": "post_office_life",
+      "cover_amount_inr": 5000000,
+      "annual_premium_inr": 18000,
+      "official_portal": "https://pli.indiapost.gov.in",
+      "eligibility": "All PLI-eligible citizens (Govt/PSU/Professionals/Graduates) aged 19–55; Sum Assured ₹20,000 to ₹50,00,000.",
+      "what_is_covered": [
+        "Lifelong sovereign-backed protection up to age 80 with highest PLI bonus tier (~₹76 per ₹1,000 SA)",
+        "Option to convert into an Endowment Assurance policy before age 59"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Maturity payout occurs only at age 80 (or earlier on death) — primarily a legacy/estate product",
+        "Do NOT confuse with ₹1Cr+ pure term cover needed during prime earning years"
+      ],
+      "smart_pairing_advice": "Use only for legacy/estate building after securing a primary ₹1Cr+ pure term policy and comprehensive health cover."
+    },
+    {
+      "scheme_id": "indiapost_pli_yugal_suraksha",
+      "name": "India Post PLI — Yugal Suraksha (Joint Life Spouse Cover)",
+      "scheme_group": "india_post",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (India Post)",
+      "category": "post_office_life",
+      "cover_amount_inr": 5000000,
+      "annual_premium_inr": 26000,
+      "official_portal": "https://pli.indiapost.gov.in",
+      "eligibility": "Married couples aged 21–45 where at least ONE spouse is eligible for PLI (Govt/PSU/Graduate/Professional).",
+      "what_is_covered": [
+        "Single low-cost sovereign policy covering BOTH spouses up to ₹50,00,000 + accrued bonus (~₹52 per ₹1,000 SA)",
+        "Term 5 to 20 years with policy loan facility after 3 years"
+      ],
+      "critical_gaps_and_watchouts": [
+        "If one spouse passes away, policy pays out and terminates — leaving the surviving spouse needing fresh cover",
+        "Two separate pure term policies are safer for young couples with home loans"
+      ],
+      "smart_pairing_advice": "Good secondary sovereign savings-protection plan for couples where one partner is a homemaker."
+    },
+    {
+      "scheme_id": "indiapost_rpli_gram_santosh",
+      "name": "India Post RPLI — Gram Santosh & Gram Suraksha (Rural Postal Life Insurance)",
+      "scheme_group": "india_post",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (India Post Rural)",
+      "category": "post_office_life",
+      "cover_amount_inr": 1000000,
+      "annual_premium_inr": 9500,
+      "official_portal": "https://pli.indiapost.gov.in",
+      "eligibility": "ALL rural Indian residents aged 19–55 (zero occupation/degree restriction; Sum Assured ₹10,000 to ₹10,00,000).",
+      "what_is_covered": [
+        "Government-of-India guaranteed life cover + high rural bonus (~₹48–₹60 per ₹1,000 SA) through local village Post Offices",
+        "Extremely low operational cost with zero predatory private agent commissions",
+        "Also includes Gram Priya (10-yr money-back) and Bal Jeevan Bima (children's protection up to ₹3L)"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Maximum Sum Assured capped at ₹10 Lakh",
+        "Non-medical cover ceiling applies above ₹5L/age 35 — check local Head Post Office rules"
+      ],
+      "smart_pairing_advice": "India's safest, highest-bonus public life cover for rural families — pair with PMJJBY (₹436/yr) and PMSBY (₹20/yr)."
     }
   ]
 }
