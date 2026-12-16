@@ -12,6 +12,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { formatINR } from "@/lib/localPrivacy";
+import { useAppShell } from "@/components/shell/AppContext";
 
 function solveAnnualIRR(cashflows: number[]): number {
   const npv = (r: number) =>
@@ -34,6 +35,7 @@ function solveAnnualIRR(cashflows: number[]): number {
 }
 
 export default function SimulatorsPage() {
+  const { t } = useAppShell();
   const [tab, setTab] = useState<"health" | "motor" | "endowment" | "ghi">("health");
 
   // 1. Health Room-Rent State (Clean Blank Initial Inputs — Zero Prefilled User Numbers!)
@@ -134,14 +136,13 @@ export default function SimulatorsPage() {
     <div className="space-y-6 pb-20">
       <div className="border-b border-hairline pb-5">
         <span className="editorial-eyebrow text-sage">
-          Zero LLM Arithmetic · Pure Deterministic Indian Clause Math
+          {t.tools.simEyebrow}
         </span>
         <h1 className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
-          Interactive ₹ Claim, Endowment Exit IRR &amp; Corporate Gap Simulators
+          {t.tools.simTitle}
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm text-muted">
-          Enter your real policy numbers below to calculate proportionate room-rent cuts, monsoon
-          hydrostatic lock exposure, LIC/endowment net IRR, and corporate Super Top-Up deductibles.
+          {t.tools.simSub}
         </p>
       </div>
 
@@ -151,7 +152,7 @@ export default function SimulatorsPage() {
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-copper" />
           <div>
             <strong className="font-semibold text-ink">
-              Educational Math Disclaimer (₹ Simulators):
+              {t.tools.simDisclaimerTitle}
             </strong>{" "}
             All rupee outputs below are <strong>deterministic educational illustrations</strong>{" "}
             computed from standard IRDAI clause mechanics (proportionate room-rent deduction, IMT
@@ -211,7 +212,7 @@ export default function SimulatorsPage() {
                 <RotateCcw className="h-3 w-3" /> Reset
               </button>
             </div>
-            <div className="grid gap-3.5 sm:grid-cols-2">
+            <div className="grid items-end gap-3.5 sm:grid-cols-2">
               <div>
                 <label className="editorial-eyebrow">Policy Sum Insured (₹) *</label>
                 <input
@@ -345,7 +346,7 @@ export default function SimulatorsPage() {
         <div className="grid gap-5 lg:grid-cols-12">
           <div className="bento-card space-y-4 rounded-[20px] bg-surface p-6 lg:col-span-6">
             <span className="editorial-eyebrow">Enter Vehicle &amp; Repair Estimate Details</span>
-            <div className="grid gap-3.5 sm:grid-cols-2">
+            <div className="grid items-end gap-3.5 sm:grid-cols-2">
               <div>
                 <label className="editorial-eyebrow">Vehicle Age (Years) *</label>
                 <input
@@ -437,7 +438,7 @@ export default function SimulatorsPage() {
         <div className="grid gap-5 lg:grid-cols-12">
           <div className="bento-card space-y-4 rounded-[20px] bg-surface p-6 lg:col-span-6">
             <span className="editorial-eyebrow">Enter Traditional Endowment / LIC / ULIP Numbers</span>
-            <div className="grid gap-3.5 sm:grid-cols-2">
+            <div className="grid items-end gap-3.5 sm:grid-cols-2">
               <div>
                 <label className="editorial-eyebrow">Annual Premium (₹) *</label>
                 <input
@@ -537,7 +538,7 @@ export default function SimulatorsPage() {
         <div className="grid gap-5 lg:grid-cols-12">
           <div className="bento-card space-y-4 rounded-[20px] bg-surface p-6 lg:col-span-6">
             <span className="editorial-eyebrow">Enter Your Employer Group Health (GHI) Details</span>
-            <div className="grid gap-3.5 sm:grid-cols-2">
+            <div className="grid items-end gap-3.5 sm:grid-cols-2">
               <div>
                 <label className="editorial-eyebrow">Employer GHI Cover (₹ Lakhs) *</label>
                 <input

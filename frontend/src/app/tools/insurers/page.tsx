@@ -6,9 +6,11 @@ import { useSearchParams } from "next/navigation";
 import { Building2, Search, BarChart3, Check, ArrowRight } from "lucide-react";
 import { getOfflineInsurers, getOfflineInsurerSideview } from "@/lib/api";
 import { InsurerSideSheet } from "@/components/tools/InsurerSideSheet";
+import { useAppShell } from "@/components/shell/AppContext";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default function InsurersPage() {
+  const { t } = useAppShell();
   const searchParams = useSearchParams();
   const focusId = searchParams?.get("focus");
   const [segment, setSegment] = useState("all");
@@ -53,15 +55,13 @@ export default function InsurersPage() {
     <div className="space-y-6 pb-20">
       <div className="border-b border-hairline pb-5">
         <span className="editorial-eyebrow text-sage">
-          IRDAI Annual Report · Public Disclosures NL-37 &amp; L-39
+          {t.tools.insurersEyebrow}
         </span>
         <h1 className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
-          Indian Insurers&rsquo; Track Record &amp; Side-by-Side Analytics
+          {t.tools.insurersTitle}
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm text-muted">
-          Check any Indian insurer&rsquo;s claim-payment track record first—Count CSR vs. Amount
-          Settled, Complaints per 10,000 claims, Solvency, and 3-year trends—then inspect its
-          plans, features, and estimated premiums.
+          {t.tools.insurersSub}
         </p>
       </div>
 

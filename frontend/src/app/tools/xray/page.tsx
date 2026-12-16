@@ -20,7 +20,7 @@ import { exportAuditTruthSheetPDF } from "@/lib/pdfExporter";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default function PolicyXRayPage() {
-  const { airGappedMode, pushHistory } = useAppShell();
+  const { airGappedMode, pushHistory, t } = useAppShell();
   // Clean blank state (zero prefilled sample policies — A3)
   const [rawText, setRawText] = useState("");
   const [categoryHint, setCategoryHint] = useState("auto");
@@ -114,16 +114,14 @@ export default function PolicyXRayPage() {
   return (
     <div className="space-y-6 pb-20">
       <div className="border-b border-hairline pb-5">
-        <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-sage">
-          <ShieldCheck className="h-3.5 w-3.5" /> Local Browser PII Redaction · 8-Node Cyclic Reflective LangGraph
+        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-sage">
+          <ShieldCheck className="h-3.5 w-3.5" /> {t.tools.xrayEyebrow}
         </span>
         <h1 className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
-          Existing &amp; Office Policy X-Ray Auditor
+          {t.tools.xrayTitle}
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm text-muted">
-          Upload any Indian health, motor, life/LIC, or employer GHI policy PDF or paste your
-          Customer Information Sheet (CIS) text. Personal IDs are scrubbed locally before clause
-          traps, cost overpayment, and Hold/Port/Exit verdicts are calculated.
+          {t.tools.xraySub}
         </p>
       </div>
 
@@ -192,7 +190,7 @@ export default function PolicyXRayPage() {
                 className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2 text-xs font-semibold text-canvas disabled:opacity-50"
               >
                 <ScanLine className="h-3.5 w-3.5 text-copper" />
-                {auditing ? "Running 8-Node Cyclic X-Ray..." : "Run Policy X-Ray Audit"}
+                {auditing ? "Running 8-Node Cyclic X-Ray..." : t.tools.runAuditButton}
               </button>
             </span>
           </div>

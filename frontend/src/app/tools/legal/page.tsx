@@ -68,7 +68,7 @@ const PROOF_OPTIONS = [
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default function LegalHubPage() {
   const searchParams = useSearchParams();
-  const { airGappedMode, pushHistory } = useAppShell();
+  const { airGappedMode, pushHistory, t } = useAppShell();
   const initialTab = (searchParams?.get("tab") as LegalTab) || "rulings";
   const [tab, setTab] = useState<LegalTab>(
     ["rulings", "govt", "think", "dispute", "pulse", "guides"].includes(initialTab)
@@ -242,15 +242,13 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
     <div className="space-y-6 pb-20">
       <div className="border-b border-hairline pb-5">
         <span className="editorial-eyebrow text-sage">
-          Hybrid Vector Search · Knowledge Graph · Indian Insurance Law &amp; Public Schemes
+          {t.tools.legalEyebrow}
         </span>
         <h1 className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
-          Supreme Court Rulings, Public Schemes &amp; Dispute Thinking Engine
+          {t.tools.legalTitle}
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm text-muted">
-          Search landmark Supreme Court, High Court &amp; NCDRC insurance rulings, explore Central,
-          State, LIC &amp; India Post schemes, or analyze a claim dispute with our GraphRAG
-          Thinking Engine to resolve without years in civil court.
+          {t.tools.legalSub}
         </p>
       </div>
 
@@ -575,7 +573,7 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
               </button>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-5">
               <div className="lg:col-span-2">
                 <label className="editorial-eyebrow">Insurance Company *</label>
                 <input
@@ -853,7 +851,7 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                 className="field-input mt-1.5"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid items-end gap-3 grid-cols-2">
               <div>
                 <label className="editorial-eyebrow">Claim Amount (₹) *</label>
                 <input

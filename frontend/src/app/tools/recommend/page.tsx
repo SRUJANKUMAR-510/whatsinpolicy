@@ -52,7 +52,7 @@ const PED_OPTIONS = [
 export default function RecommendPage() {
   const searchParams = useSearchParams();
   const initialCat = searchParams?.get("category") || "health";
-  const { airGappedMode, pushHistory } = useAppShell();
+  const { airGappedMode, pushHistory, t } = useAppShell();
 
   const [category, setCategory] = useState(
     CAT_TABS.some((t) => t.key === initialCat) ? initialCat : "health"
@@ -444,15 +444,14 @@ export default function RecommendPage() {
       {/* Editorial Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
         <div>
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-sage">
-            <Lock className="h-3 w-3" /> Compare &amp; Buy · Zero Phone Number · Zero Commissions
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-sage">
+            <Lock className="security-lock-blink h-3.5 w-3.5" /> {t.tools.compareEyebrow}
           </span>
           <h1 className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
-            Compare 10+ Distinct Indian Insurers by IRDAI Underwriting &amp; Budget
+            {t.tools.compareTitle}
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-muted">
-            Enter the base underwriting details Indian insurers actually price on—plus your budget
-            range—to rank 10+ transparent plans you can tweak live before deciding.
+            {t.tools.compareSub}
           </p>
         </div>
         {dataSource && (
@@ -512,22 +511,22 @@ export default function RecommendPage() {
           </button>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {/* Optional Local-Only Name for PDF Header */}
-          <div>
+          <div className="form-field">
             <label className="editorial-eyebrow">Your Name / Label (Local PDF Only)</label>
             <input
               type="text"
               value={localPdfLabel}
               onChange={(e) => setLocalPdfLabel(e.target.value)}
               placeholder="Optional (never leaves browser)"
-              className="field-input mt-1.5"
+              className="field-input"
             />
           </div>
 
           {/* Age (Health / Term / Travel) */}
           {(category === "health" || category === "term_life" || category === "travel") && (
-            <div>
+            <div className="form-field">
               <label className="editorial-eyebrow">
                 {category === "travel" ? "Eldest Traveller Age *" : "Primary Applicant Age *"}
               </label>
@@ -538,7 +537,7 @@ export default function RecommendPage() {
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
                 placeholder="e.g. 32"
-                className="field-input mt-1.5 font-mono"
+                className="field-input font-mono"
               />
             </div>
           )}
@@ -1210,7 +1209,7 @@ export default function RecommendPage() {
               className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-2.5 text-xs font-semibold text-canvas transition hover:opacity-95"
             >
               <Sparkles className="h-3.5 w-3.5 text-copper" />
-              {loading ? "Running Underwriting Engine..." : "Match 10+ Plans for My Profile"}
+              {loading ? "Running Underwriting Engine..." : t.tools.matchButton}
             </button>
           </span>
         </div>
