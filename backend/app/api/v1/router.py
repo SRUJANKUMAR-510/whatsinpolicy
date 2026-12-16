@@ -16,6 +16,7 @@ from fastapi import APIRouter, File, Form, Header, HTTPException, Query, Request
 from app.agents.orchestrator import PolicyAuditOrchestrator
 from app.analytics.telemetry import get_telemetry_store
 from app.config import settings
+from app.db.postgres_store import get_postgres_store
 from app.engines.claim_simulator import simulate_health_claim
 from app.engines.corporate_gov_engine import (
     analyze_corporate_ghi_gap,
@@ -521,6 +522,12 @@ def list_community_reviews(
     category: str = Query("all"),
     limit: int = Query(20, ge=1, le=100),
 ) -> dict[str, Any]:
+    pg = get_postgres_store()
+    if pg is not None:
+        try:
+            return pg.list_reviews(category=category, limit=limit)
+        except Exception:
+            pass
     return get_telemetry_store(settings.telemetry_db_path).list_reviews(
         category=category, limit=limit
     )
@@ -528,25 +535,54 @@ def list_community_reviews(
 
 @router.post("/reviews", tags=["Trust, Reviews & Zero-PII Analytics"])
 def submit_community_review(req: CommunityReviewRequest) -> dict[str, Any]:
-    """Persist an anonymous community review in local SQLite (automatically scrubbed of Indian PII)."""
+    """Persist an anonymous community review in Supabase Postgres (if set) or local SQLite."""
+    pg = get_postgres_store()
+    if pg is not None:
+        try:
+            return pg.add_review(**req.model_dump())
+        except Exception:
+            pass
     return get_telemetry_store(settings.telemetry_db_path).add_review(**req.model_dump())
 
 
 @router.get("/suggestions", tags=["Trust, Reviews & Zero-PII Analytics"])
 def list_feature_suggestions(limit: int = Query(30, ge=1, le=100)) -> dict[str, Any]:
+    pg = get_postgres_store()
+    if pg is not None:
+        try:
+            return pg.list_feature_suggestions(limit=limit)
+        except Exception:
+            pass
     repo = get_lakehouse_repo()
     return repo.db.list_feature_suggestions(limit=limit)
 
 
 @router.post("/suggestions", tags=["Trust, Reviews & Zero-PII Analytics"])
 def submit_feature_suggestion(req: FeatureSuggestionRequest) -> dict[str, Any]:
-    """Persist a user feature suggestion / change request in local SQLite (PII-scrubbed)."""
+    """Persist a user feature suggestion / change request in Supabase Postgres or local SQLite."""
+    pg = get_postgres_store()
+    if pg is not None:
+        try:
+            return pg.add_feature_suggestion(**req.model_dump())
+        except Exception:
+            pass
     repo = get_lakehouse_repo()
     return repo.db.add_feature_suggestion(**req.model_dump())
 
 
 @router.post("/suggestions/{suggestion_id}/upvote", tags=["Trust, Reviews & Zero-PII Analytics"])
 def upvote_feature_suggestion(suggestion_id: int) -> dict[str, Any]:
+    pg = get_postgres_store()
+    if pg is not None:
+        try:
+            updated = pg.upvote_feature_suggestion(suggestion_id)
+            if not updated:
+                raise HTTPException(status_code=404, detail=f"Suggestion #{suggestion_id} not found.")
+            return updated
+        except HTTPException:
+            raise
+        except Exception:
+            pass
     repo = get_lakehouse_repo()
     updated = repo.db.upvote_feature_suggestion(suggestion_id)
     if not updated:

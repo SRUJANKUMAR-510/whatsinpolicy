@@ -98,6 +98,18 @@ CREATE TABLE IF NOT EXISTS public.community_reviews (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- 6. PII-Scrubbed Feature & Next-Version Instrument Suggestions
+CREATE TABLE IF NOT EXISTS public.feature_suggestions (
+    id BIGSERIAL PRIMARY KEY,
+    display_alias TEXT NOT NULL,
+    suggestion_type TEXT NOT NULL DEFAULT 'feature',
+    category TEXT NOT NULL DEFAULT 'general',
+    title TEXT NOT NULL,
+    description TEXT NOT NULL,
+    upvotes INT NOT NULL DEFAULT 1,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Row-Level Security (Read-only public access to benchmark tables; writes strictly via service role)
 ALTER TABLE public.irdai_insurers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.public_cis_plans ENABLE ROW LEVEL SECURITY;
@@ -105,9 +117,11 @@ ALTER TABLE public.public_cis_clause_chunks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.court_rulings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.anonymous_daily_telemetry ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.community_reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.feature_suggestions ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "public_read_insurers" ON public.irdai_insurers FOR SELECT USING (true);
 CREATE POLICY "public_read_plans" ON public.public_cis_plans FOR SELECT USING (true);
 CREATE POLICY "public_read_chunks" ON public.public_cis_clause_chunks FOR SELECT USING (true);
 CREATE POLICY "public_read_rulings" ON public.court_rulings FOR SELECT USING (true);
 CREATE POLICY "public_read_approved_reviews" ON public.community_reviews FOR SELECT USING (approved = true);
+CREATE POLICY "public_read_suggestions" ON public.feature_suggestions FOR SELECT USING (true);
