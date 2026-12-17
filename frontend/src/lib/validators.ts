@@ -1,7 +1,7 @@
 /**
- * Pure, deterministic frontend input validation layer for WhatsInPolicy.
+ * Pure frontend input validation layer for WhatsInPolicy v4.
  * Tested independently via automated unit tests (`frontend/tests/validators.test.mjs`)
- * so every single input field boundary is verified before hitting the API.
+ * so every single input field boundary is verified cleanly before hitting the API.
  */
 
 export interface ValidationResult {
@@ -11,16 +11,13 @@ export interface ValidationResult {
 
 export function validateBudgetRange(minStr: string, maxStr: string): ValidationResult {
   const maxNum = Number(maxStr);
-  if (!maxStr.trim() || Number.isNaN(maxNum) || maxNum < 300) {
-    return { valid: false, error: "Please enter your maximum annual budget (minimum ₹300)." };
-  }
-  if (maxNum > 1000000) {
-    return { valid: false, error: "Maximum annual budget cannot exceed ₹10,00,000." };
+  if (!maxStr.trim() || !Number.isFinite(maxNum) || maxNum <= 0) {
+    return { valid: false, error: "Please enter a positive maximum annual budget (greater than ₹0)." };
   }
   if (minStr.trim()) {
     const minNum = Number(minStr);
-    if (Number.isNaN(minNum) || minNum < 250) {
-      return { valid: false, error: "Minimum annual budget must be at least ₹250." };
+    if (!Number.isFinite(minNum) || minNum <= 0) {
+      return { valid: false, error: "Minimum annual budget must be a positive number greater than ₹0." };
     }
     if (minNum > maxNum) {
       return { valid: false, error: "Minimum budget cannot be greater than maximum budget." };
@@ -39,15 +36,23 @@ export function validateCompareInputs(
   if (category === "health") {
     const age = Number(fields.age);
     const si = Number(fields.sumInsuredLakhs);
-    const fam = Number(fields.familySize || "1");
-    if (!age || age < 18 || age > 85) {
+    const fam = fields.familySize?.trim() ? Number(fields.familySize) : 1;
+    const corp = fields.existingCorpLakhs?.trim() ? Number(fields.existingCorpLakhs) : 0;
+    const ind = fields.existingIndLakhs?.trim() ? Number(fields.existingIndLakhs) : 0;
+    if (!Number.isFinite(age) || age < 18 || age > 85) {
       return { valid: false, error: "Applicant age must be between 18 and 85 years." };
     }
-    if (!si || si < 5 || si > 100) {
-      return { valid: false, error: "Target Health Cover must be between ₹5 Lakhs and ₹100 Lakhs." };
+    if (!Number.isFinite(si) || si <= 0 || si > 500) {
+      return {
+        valid: false,
+        error: "Target Health Cover must be a positive amount in ₹ Lakhs (decimals allowed).",
+      };
     }
-    if (fam < 1 || fam > 8) {
+    if (!Number.isFinite(fam) || fam < 1 || fam > 8) {
       return { valid: false, error: "Members covered must be between 1 and 8." };
+    }
+    if (!Number.isFinite(corp) || corp < 0 || !Number.isFinite(ind) || ind < 0) {
+      return { valid: false, error: "Existing office and personal covers cannot be negative." };
     }
     return { valid: true };
   }
@@ -55,11 +60,11 @@ export function validateCompareInputs(
   if (category === "term_life") {
     const age = Number(fields.age);
     const income = Number(fields.annualIncome);
-    if (!age || age < 18 || age > 65) {
+    if (!Number.isFinite(age) || age < 18 || age > 65) {
       return { valid: false, error: "Term life applicant age must be between 18 and 65 years." };
     }
-    if (!income || income < 200000) {
-      return { valid: false, error: "Annual income must be at least ₹2,00,000 for IRDAI HLV calculation." };
+    if (!Number.isFinite(income) || income <= 0) {
+      return { valid: false, error: "Annual income must be a positive number greater than ₹0." };
     }
     return { valid: true };
   }
@@ -67,10 +72,10 @@ export function validateCompareInputs(
   if (category === "motor") {
     const idv = Number(fields.idvInr);
     const ncb = Number(fields.ncbPct || "0");
-    if (!idv || idv < 25000) {
-      return { valid: false, error: "Vehicle IDV / value must be at least ₹25,000." };
+    if (!Number.isFinite(idv) || idv <= 0) {
+      return { valid: false, error: "Vehicle IDV / value must be greater than ₹0." };
     }
-    if (ncb < 0 || ncb > 50) {
+    if (!Number.isFinite(ncb) || ncb < 0 || ncb > 50) {
       return { valid: false, error: "Existing NCB must be between 0% and 50%." };
     }
     return { valid: true };
@@ -79,33 +84,109 @@ export function validateCompareInputs(
   if (category === "travel") {
     const age = Number(fields.age);
     const days = Number(fields.tripDays);
-    if (!age || age < 1 || age > 85) {
+    if (!Number.isFinite(age) || age < 1 || age > 85) {
       return { valid: false, error: "Traveller age must be between 1 and 85 years." };
     }
-    if (!days || days < 1 || days > 365) {
+    if (!Number.isFinite(days) || days < 1 || days > 365) {
       return { valid: false, error: "Trip duration must be between 1 and 365 days." };
     }
     return { valid: true };
   }
 
   if (category === "home") {
-    const reb = Number(fields.rebuildValue || "0");
-    const cont = Number(fields.contentsValue || "0");
-    if (reb < 500000 && cont < 100000) {
-      return { valid: false, error: "Enter building rebuilding value (≥ ₹5L) or contents value (≥ ₹1L)." };
+    const reb = fields.rebuildValue?.trim() ? Number(fields.rebuildValue) : 0;
+    const cont = fields.contentsValue?.trim() ? Number(fields.contentsValue) : 0;
+    if ((reb <= 0 && cont <= 0) || reb < 0 || cont < 0) {
+      return {
+        valid: false,
+        error: "Enter a positive building rebuilding value and/or contents value (no negatives).",
+      };
     }
     return { valid: true };
   }
 
   if (category === "jewellery") {
     const val = Number(fields.jewelleryValue);
-    if (!val || val < 50000) {
-      return { valid: false, error: "Declared jewellery value must be at least ₹50,000." };
+    if (!Number.isFinite(val) || val <= 0) {
+      return { valid: false, error: "Declared jewellery value must be greater than ₹0." };
     }
     return { valid: true };
   }
 
   return { valid: false, error: "Unsupported insurance category." };
+}
+
+export function validateHealthSimInputs(input: {
+  sumInsured: string;
+  hospitalBill: string;
+  days: string;
+  roomRent: string;
+  copayPct?: string;
+}): ValidationResult {
+  const si = Number(input.sumInsured);
+  const bill = Number(input.hospitalBill);
+  const days = Number(input.days);
+  const rent = Number(input.roomRent);
+  const copay = Number(input.copayPct || "0");
+  if (!Number.isFinite(si) || si <= 0 || !Number.isFinite(bill) || bill <= 0) {
+    return { valid: false, error: "Sum Insured and Hospital Bill must be positive numbers." };
+  }
+  if (!Number.isFinite(days) || days <= 0 || !Number.isFinite(rent) || rent <= 0) {
+    return { valid: false, error: "Days admitted and daily room rent must be greater than 0." };
+  }
+  if (!Number.isFinite(copay) || copay < 0 || copay > 80) {
+    return { valid: false, error: "Co-pay must be between 0% and 80%." };
+  }
+  return { valid: true };
+}
+
+export function validateTermHlvInputs(input: {
+  age: string;
+  annualIncome: string;
+  loans?: string;
+  existingCover?: string;
+  assets?: string;
+}): ValidationResult {
+  const age = Number(input.age);
+  const inc = Number(input.annualIncome);
+  const loans = Number(input.loans || "0");
+  const existing = Number(input.existingCover || "0");
+  const assets = Number(input.assets || "0");
+  if (!Number.isFinite(age) || age < 18 || age > 65) {
+    return { valid: false, error: "Applicant age must be between 18 and 65." };
+  }
+  if (!Number.isFinite(inc) || inc <= 0) {
+    return { valid: false, error: "Annual income must be greater than ₹0." };
+  }
+  if (loans < 0 || existing < 0 || assets < 0) {
+    return { valid: false, error: "Loans, existing cover, and liquid savings cannot be negative." };
+  }
+  return { valid: true };
+}
+
+export function validateHomeBgrInputs(input: {
+  carpetArea: string;
+  ratePerSqft: string;
+  sumInsured: string;
+  damageClaim: string;
+}): ValidationResult {
+  const area = Number(input.carpetArea);
+  const rate = Number(input.ratePerSqft);
+  const si = Number(input.sumInsured);
+  const claim = Number(input.damageClaim);
+  if (
+    !Number.isFinite(area) ||
+    area <= 0 ||
+    !Number.isFinite(rate) ||
+    rate <= 0 ||
+    !Number.isFinite(si) ||
+    si <= 0 ||
+    !Number.isFinite(claim) ||
+    claim <= 0
+  ) {
+    return { valid: false, error: "All Home BGR calculator inputs must be greater than 0." };
+  }
+  return { valid: true };
 }
 
 export function validateXRayText(text: string): ValidationResult {
@@ -129,7 +210,7 @@ export function validateDisputeThinkInputs(input: {
     return { valid: false, error: "Enter the insurance company name (at least 2 characters)." };
   }
   const amt = Number(input.claimAmount);
-  if (!amt || amt <= 0) {
+  if (!Number.isFinite(amt) || amt <= 0) {
     return { valid: false, error: "Enter a valid disputed claim amount greater than ₹0." };
   }
   if (input.situation.trim().length < 15) {

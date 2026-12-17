@@ -1,96 +1,105 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Scale,
   Newspaper,
-  Landmark,
   FileWarning,
   BookOpen,
   Copy,
   Check,
   Search,
   Flame,
-  BrainCircuit,
-  CheckCircle2,
+  ShieldCheck,
   AlertTriangle,
-  ExternalLink,
   RotateCcw,
+  Info,
+  Landmark,
+  X,
 } from "lucide-react";
 import { useAppShell } from "@/components/shell/AppContext";
-import {
-  BUNDLED_DATA,
-  runDisputeThinkingAPI,
-  searchRulingsAPI,
-  searchSchemesAPI,
-} from "@/lib/api";
+import { BUNDLED_DATA, runDisputeThinkingAPI } from "@/lib/api";
 import { formatINR } from "@/lib/localPrivacy";
 
-type LegalTab = "rulings" | "govt" | "think" | "dispute" | "pulse" | "guides";
-
-const INDIAN_STATES = [
-  { code: "all", label: "All States & All-India Schemes" },
-  { code: "KA", label: "Karnataka (AB-ArK)" },
-  { code: "TN", label: "Tamil Nadu (CMCHIS)" },
-  { code: "MH", label: "Maharashtra (MJPJAY)" },
-  { code: "AP", label: "Andhra Pradesh (NTR Vaidya Seva)" },
-  { code: "TS", label: "Telangana (Rajiv Aarogyasri)" },
-  { code: "KL", label: "Kerala (KASP)" },
-  { code: "RJ", label: "Rajasthan (MAA / Chiranjeevi)" },
-  { code: "GJ", label: "Gujarat (PMJAY-MA)" },
-  { code: "WB", label: "West Bengal (Swasthya Sathi)" },
-  { code: "OD", label: "Odisha (GJAY)" },
-  { code: "DL", label: "Delhi (DAK / Farishtey)" },
-  { code: "UP", label: "Uttar Pradesh (PM-JAY / Setu)" },
-  { code: "PB", label: "Punjab (Sarbat Sehat)" },
-  { code: "MP", label: "Madhya Pradesh (Niramayam)" },
-];
+type LegalTab = "rulings" | "think" | "dispute" | "pulse" | "guides";
 
 const HOT_RULING_CHIPS = [
-  "Pre-existing disease",
-  "Hidden exclusion",
-  "Delayed intimation",
-  "Discharge voucher",
-  "Surveyor report",
-  "Robotic surgery",
-  "Death claim burden",
+  { label: "Pre-existing disease", labelHi: "पुरानी बीमारी (PED)", query: "pre-existing" },
+  { label: "Hidden exclusion", labelHi: "छिपी शर्तें", query: "hidden exclusion" },
+  { label: "Delayed intimation", labelHi: "सूचना में देरी", query: "delayed intimation" },
+  { label: "Discharge voucher", labelHi: "डिस्चार्ज वाउचर", query: "discharge voucher" },
+  { label: "Surveyor report", labelHi: "सर्वेयर रिपोर्ट", query: "surveyor report" },
+  { label: "Robotic surgery", labelHi: "रोबोटिक सर्जरी", query: "robotic surgery" },
+  { label: "Death claim burden", labelHi: "डेथ क्लेम प्रमाण", query: "death claim burden" },
 ];
 
 const PROOF_OPTIONS = [
-  { code: "policy_copy_cis", label: "Policy Schedule & Customer Information Sheet (CIS)" },
-  { code: "rejection_letter", label: "Written Rejection / Partial Deduction Letter" },
-  { code: "bills_and_records", label: "Hospital Final Bill + Discharge Summary / Surveyor Report" },
-  { code: "written_communication", label: "Email / Portal Escalation Trail with Dates" },
-  { code: "proposal_form", label: "Signed Proposal Form / Continuity Renewal Copies" },
+  {
+    code: "policy_copy_cis",
+    label: "Policy Schedule & Customer Information Sheet (CIS)",
+    labelHi: "पॉलिसी शेड्यूल और कस्टमर इंफ़ॉर्मेशन शीट (CIS)",
+  },
+  {
+    code: "rejection_letter",
+    label: "Written Rejection / Partial Deduction Letter",
+    labelHi: "लिखित क्लेम अस्वीकृति या कटौती पत्र",
+  },
+  {
+    code: "bills_and_records",
+    label: "Hospital Final Bill + Discharge Summary / Surveyor Report",
+    labelHi: "अस्पताल का अंतिम बिल + डिस्चार्ज समरी / सर्वेयर रिपोर्ट",
+  },
+  {
+    code: "written_communication",
+    label: "Email / Portal Escalation Trail with Dates",
+    labelHi: "तारीखों सहित ईमेल या पोर्टल शिकायत रिकॉर्ड",
+  },
+  {
+    code: "proposal_form",
+    label: "Signed Proposal Form / Continuity Renewal Copies",
+    labelHi: "हस्ताक्षरित प्रपोज़ल फ़ॉर्म / पिछली रिन्यूअल कॉपियाँ",
+  },
 ];
+
+function normalizeSearchText(str: string): string {
+  return str.toLowerCase().replace(/[-_/.,()]+/g, " ").replace(/\s+/g, " ").trim();
+}
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default function LegalHubPage() {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const { airGappedMode, pushHistory, t } = useAppShell();
-  const initialTab = (searchParams?.get("tab") as LegalTab) || "rulings";
-  const [tab, setTab] = useState<LegalTab>(
-    ["rulings", "govt", "think", "dispute", "pulse", "guides"].includes(initialTab)
-      ? initialTab
-      : "rulings"
-  );
+  const { airGappedMode, pushHistory, lang, t } = useAppShell();
 
-  // 1. Searchable Jurisprudence State (Hybrid FTS5 + Vector Search)
+  const rawTabParam = searchParams?.get("tab") || "rulings";
+  const initialTab: LegalTab = ["rulings", "think", "dispute", "pulse", "guides"].includes(
+    rawTabParam
+  )
+    ? (rawTabParam as LegalTab)
+    : "rulings";
+
+  const [tab, setTab] = useState<LegalTab>(initialTab);
+
+  // Redirect legacy ?tab=govt bookmarks directly to the new dedicated Public Schemes engine
+  useEffect(() => {
+    if (rawTabParam === "govt") {
+      router.replace("/tools/schemes");
+      return;
+    }
+    if (["rulings", "think", "dispute", "pulse", "guides"].includes(rawTabParam)) {
+      setTab(rawTabParam as LegalTab);
+    }
+  }, [rawTabParam, router]);
+
+  // 1. Court Rulings Filters — Hottest Landmark Rulings ON by default!
   const [rulingQuery, setRulingQuery] = useState("");
   const [rulingCat, setRulingCat] = useState("all");
   const [rulingCourt, setRulingCourt] = useState("all");
-  const [hotOnly, setHotOnly] = useState(false);
-  const [rulings, setRulings] = useState<any[]>(BUNDLED_DATA.rulings);
-  const [rulingBackend, setRulingBackend] = useState("");
+  const [hotOnly, setHotOnly] = useState(true);
 
-  // 2. Central / State / LIC / India Post Schemes Search State
-  const [schemeQuery, setSchemeQuery] = useState("");
-  const [schemeGroup, setSchemeGroup] = useState("all");
-  const [stateCode, setStateCode] = useState("all");
-  const [schemes, setSchemes] = useState<any[]>(BUNDLED_DATA.govtSchemes);
-
-  // 3. C2 GraphRAG Dispute Thinking Engine State (Clean Blank Initial Inputs — A3!)
+  // 2. Claim Dispute Analyzer State (Zero Prefilled Inputs)
   const [thinkInsurer, setThinkInsurer] = useState("");
   const [thinkCategory, setThinkCategory] = useState("health");
   const [thinkAmount, setThinkAmount] = useState("");
@@ -103,7 +112,7 @@ export default function LegalHubPage() {
   const [thinkLoading, setThinkLoading] = useState(false);
   const [thinkError, setThinkError] = useState("");
 
-  // 4. 3-Tier Dispute Escalation Drafter State (Clean Blank Initial Inputs — A3!)
+  // 3. 3-Tier Dispute Escalation Drafter State (Zero Prefilled Inputs)
   const [insurerName, setInsurerName] = useState("");
   const [claimAmountStr, setClaimAmountStr] = useState("");
   const [tier, setTier] = useState<"tier1_gro" | "tier2_bima_bharosa" | "tier3_ombudsman">(
@@ -113,39 +122,41 @@ export default function LegalHubPage() {
   const [reason, setReason] = useState("");
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    const q = searchParams?.get("tab") as LegalTab | null;
-    if (q && ["rulings", "govt", "think", "dispute", "pulse", "guides"].includes(q)) {
-      setTab(q);
-    }
-  }, [searchParams]);
-
-  // Live Hybrid FTS5+Vector Search on Rulings
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      searchRulingsAPI(
-        { q: rulingQuery, category: rulingCat, court: rulingCourt, hotOnly },
-        airGappedMode
-      ).then(({ data }) => {
-        setRulings(data?.rulings || []);
-        setRulingBackend(data?.search_backend || "");
-      });
-    }, 150);
-    return () => clearTimeout(timer);
-  }, [rulingQuery, rulingCat, rulingCourt, hotOnly, airGappedMode]);
-
-  // Live Hybrid FTS5+Vector Search on Central / State / LIC / India Post Schemes
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      searchSchemesAPI(
-        { q: schemeQuery, group: schemeGroup, state: stateCode },
-        airGappedMode
-      ).then(({ data }) => {
-        setSchemes(data?.schemes || []);
-      });
-    }, 150);
-    return () => clearTimeout(timer);
-  }, [schemeQuery, schemeGroup, stateCode, airGappedMode]);
+  // Instant, deterministic, zero-race-condition Court Rulings filtering
+  const filteredRulings = useMemo(() => {
+    const tokens = normalizeSearchText(rulingQuery).split(" ").filter(Boolean);
+    return (BUNDLED_DATA.rulings as any[]).filter((r) => {
+      if (hotOnly && !r.is_hot) return false;
+      if (rulingCat !== "all" && !(r.categories || []).includes(rulingCat)) {
+        return false;
+      }
+      if (rulingCourt !== "all") {
+        const c = (r.court || "").toLowerCase();
+        if (rulingCourt === "supreme_court" && !c.includes("supreme court")) return false;
+        if (rulingCourt === "high_court" && !c.includes("high court")) return false;
+        if (rulingCourt === "ncdrc" && !c.includes("ncdrc")) return false;
+        if (
+          rulingCourt === "ombudsman" &&
+          !c.includes("ombudsman") &&
+          !c.includes("irdai") &&
+          !c.includes("lokpal")
+        ) {
+          return false;
+        }
+      }
+      if (tokens.length > 0) {
+        const hay = normalizeSearchText(
+          `${r.case_name} ${r.court} ${r.year} ${r.citation_ref || ""} ${
+            r.holding_plain_english || ""
+          } ${r.how_to_use_in_dispute || ""} ${(r.topic_tags || []).join(" ")} ${(
+            r.trap_codes || []
+          ).join(" ")} ${(r.insurers_named || []).join(" ")}`
+        );
+        return tokens.every((tok) => hay.includes(tok));
+      }
+      return true;
+    });
+  }, [rulingQuery, rulingCat, rulingCourt, hotOnly]);
 
   const toggleProof = (code: string) => {
     setThinkProofs((prev) =>
@@ -157,12 +168,42 @@ export default function LegalHubPage() {
     e.preventDefault();
     setThinkError("");
     const amt = Number(thinkAmount);
-    if (!thinkInsurer.trim() || !amt || thinkSituation.trim().length < 15 || thinkWrong.trim().length < 10) {
+    const yrs = thinkYears.trim() === "" ? 1 : Number(thinkYears);
+    const days = thinkDays.trim() === "" ? 10 : Number(thinkDays);
+
+    if (!thinkInsurer.trim() || thinkInsurer.trim().length < 2) {
       setThinkError(
-        "Please enter the Insurer Name, Claim Amount (₹), a brief summary of what happened (15+ chars), and what the insurer did wrong (10+ chars)."
+        lang === "hi"
+          ? "कृपया बीमा कंपनी का नाम लिखें।"
+          : "Please enter the insurance company name."
       );
       return;
     }
+    if (!Number.isFinite(amt) || amt <= 0) {
+      setThinkError(
+        lang === "hi"
+          ? "विवादित क्लेम राशि ₹0 से अधिक होनी चाहिए (कोई ऋणात्मक संख्या नहीं)।"
+          : "Disputed claim amount must be a positive number greater than ₹0."
+      );
+      return;
+    }
+    if (!Number.isFinite(yrs) || yrs < 0 || !Number.isFinite(days) || days < 0) {
+      setThinkError(
+        lang === "hi"
+          ? "रिन्यूअल वर्ष और दिन 0 या उससे अधिक होने चाहिए।"
+          : "Continuous renewal years and days since rejection cannot be negative."
+      );
+      return;
+    }
+    if (thinkSituation.trim().length < 15 || thinkWrong.trim().length < 10) {
+      setThinkError(
+        lang === "hi"
+          ? "कृपया क्या हुआ (कम से कम 15 अक्षर) और कंपनी ने क्या गलत किया (कम से कम 10 अक्षर) संक्षेप में लिखें।"
+          : "Please describe what happened (15+ chars) and what the insurer did wrong (10+ chars)."
+      );
+      return;
+    }
+
     setThinkLoading(true);
     const { data } = await runDisputeThinkingAPI(
       {
@@ -172,14 +213,14 @@ export default function LegalHubPage() {
         what_insurer_did_wrong: thinkWrong.trim(),
         proofs_available: thinkProofs,
         claim_amount_inr: amt,
-        policy_years_continuous: Number(thinkYears || 1),
-        days_since_rejection: Number(thinkDays || 10),
+        policy_years_continuous: yrs,
+        days_since_rejection: Math.round(days),
       },
       airGappedMode
     );
     setThinkResult(data);
     setThinkLoading(false);
-    pushHistory(`Dispute Engine · ${thinkInsurer.trim()}`, "/tools/legal?tab=think");
+    pushHistory(`Dispute Check · ${thinkInsurer.trim()}`, "/tools/legal?tab=think");
   };
 
   const sendToDrafter = () => {
@@ -189,10 +230,14 @@ export default function LegalHubPage() {
     setTab("dispute");
   };
 
-  // Drafter letter builder (only renders when user enters details)
+  // Drafter letter builder with strict positive amount validation
   const claimAmount = Number(claimAmountStr || 0);
-  const delayHours = Number(delayHoursStr || 0);
-  const drafterReady = insurerName.trim().length >= 2 && claimAmount > 0 && reason.trim().length >= 10;
+  const delayHours = Math.max(0, Number(delayHoursStr || 0));
+  const drafterReady =
+    insurerName.trim().length >= 2 &&
+    Number.isFinite(claimAmount) &&
+    claimAmount > 0 &&
+    reason.trim().length >= 10;
 
   const authorityLabel =
     tier === "tier1_gro"
@@ -238,36 +283,44 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const tabItems: { k: LegalTab; l: string; i: React.ElementType }[] = [
+    { k: "rulings", l: t.legal.tabRulings, i: Scale },
+    { k: "think", l: t.legal.tabThink, i: ShieldCheck },
+    { k: "dispute", l: t.legal.tabDrafter, i: FileWarning },
+    { k: "pulse", l: t.legal.tabPulse, i: Newspaper },
+    { k: "guides", l: t.legal.tabGuides, i: BookOpen },
+  ];
+
   return (
     <div className="space-y-6 pb-20">
-      <div className="border-b border-hairline pb-5">
-        <span className="editorial-eyebrow text-sage">
-          {t.tools.legalEyebrow}
-        </span>
-        <h1 className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
-          {t.tools.legalTitle}
-        </h1>
-        <p className="mt-1.5 max-w-2xl text-sm text-muted">
-          {t.tools.legalSub}
-        </p>
+      {/* Clean Header — Zero Tech Jargon */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
+        <div>
+          <span className="editorial-eyebrow text-sage">{t.legal.eyebrow}</span>
+          <h1 className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
+            {t.legal.title}
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">{t.legal.sub}</p>
+        </div>
+        <Link
+          href="/tools/schemes"
+          className="inline-flex items-center gap-2 rounded-full border border-hairline bg-elevated px-4 py-2 text-xs font-semibold text-sage shadow-specular transition hover:border-sage/50"
+        >
+          <Landmark className="h-3.5 w-3.5" />
+          {t.nav.publicSchemes} →
+        </Link>
       </div>
 
-      {/* Navigation Tabs (Dynamic — Zero Hardcoded "7 Rulings" or "6 Schemes"!) */}
+      {/* Navigation Tabs */}
       <div className="flex flex-wrap gap-2">
-        {[
-          { k: "rulings", l: "Supreme Court & Court Rulings", i: Scale },
-          { k: "govt", l: "Central, State, LIC & Post Schemes", i: Landmark },
-          { k: "think", l: "Dispute Thinking Engine (GraphRAG)", i: BrainCircuit },
-          { k: "dispute", l: "3-Tier Dispute Drafter", i: FileWarning },
-          { k: "pulse", l: "IRDAI Market Pulse", i: Newspaper },
-          { k: "guides", l: "IRDAI Process Playbooks", i: BookOpen },
-        ].map((item) => {
+        {tabItems.map((item) => {
           const Icon = item.i;
           const active = tab === item.k;
           return (
             <button
               key={item.k}
-              onClick={() => setTab(item.k as LegalTab)}
+              type="button"
+              onClick={() => setTab(item.k)}
               className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
                 active
                   ? "border-ink bg-ink text-canvas shadow-pill"
@@ -282,137 +335,222 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
       </div>
 
       {/* =====================================================================
-          TAB 1: SEARCHABLE SUPREME COURT, HIGH COURT, NCDRC & IRDAI RULINGS
+          TAB 1: COURT RULINGS (Hottest Landmark Rulings ON by Default!)
          ===================================================================== */}
       {tab === "rulings" && (
         <div className="space-y-5">
-          <div className="bento-card rounded-[20px] bg-surface p-5 space-y-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="relative min-w-[260px] flex-1">
-                <Search className="pointer-events-none absolute left-3.5 top-2.5 h-4 w-4 text-sage" />
+          <div className="bento-card space-y-4 rounded-[20px] bg-surface p-5">
+            <div className="grid gap-3 md:grid-cols-12">
+              <div className="relative md:col-span-6">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sage" />
                 <input
+                  type="text"
                   value={rulingQuery}
                   onChange={(e) => setRulingQuery(e.target.value)}
-                  placeholder="Search Supreme Court rulings by issue (e.g. pre-existing diabetes, delayed theft, room rent, robotic surgery)..."
-                  className="field-input pl-10"
+                  placeholder={t.legal.searchPlaceholder}
+                  className="field-input search-input pr-9"
+                  aria-label={t.legal.searchPlaceholder}
                 />
+                {rulingQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setRulingQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted hover:bg-hoverwash hover:text-ink"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
-              <select
-                value={rulingCourt}
-                onChange={(e) => setRulingCourt(e.target.value)}
-                className="field-input w-auto"
-              >
-                <option value="all">All Courts &amp; Tribunals</option>
-                <option value="supreme_court">Supreme Court of India</option>
-                <option value="high_court">High Courts</option>
-                <option value="ncdrc">NCDRC</option>
-                <option value="ombudsman">IRDAI / Ombudsman</option>
-              </select>
-              <select
-                value={rulingCat}
-                onChange={(e) => setRulingCat(e.target.value)}
-                className="field-input w-auto"
-              >
-                <option value="all">All Insurance Categories</option>
-                <option value="health">Health</option>
-                <option value="motor">Motor &amp; EV</option>
-                <option value="term_life">Term / Life</option>
-                <option value="home">Home</option>
-                <option value="travel">Travel</option>
-                <option value="jewellery">Jewellery</option>
-              </select>
+
+              <div className="md:col-span-3">
+                <select
+                  value={rulingCourt}
+                  onChange={(e) => setRulingCourt(e.target.value)}
+                  className="field-input"
+                  aria-label={t.legal.allCourts}
+                >
+                  <option value="all">{t.legal.allCourts}</option>
+                  <option value="supreme_court">
+                    {lang === "hi" ? "भारत का सर्वोच्च न्यायालय" : "Supreme Court of India"}
+                  </option>
+                  <option value="high_court">{lang === "hi" ? "उच्च न्यायालय" : "High Courts"}</option>
+                  <option value="ncdrc">NCDRC</option>
+                  <option value="ombudsman">
+                    {lang === "hi" ? "IRDAI / बीमा लोकपाल" : "IRDAI / Ombudsman"}
+                  </option>
+                </select>
+              </div>
+
+              <div className="md:col-span-3">
+                <select
+                  value={rulingCat}
+                  onChange={(e) => setRulingCat(e.target.value)}
+                  className="field-input"
+                  aria-label={t.legal.allCategories}
+                >
+                  <option value="all">{t.legal.allCategories}</option>
+                  <option value="health">{t.nav.catHealth}</option>
+                  <option value="motor">{t.nav.catMotor}</option>
+                  <option value="term_life">{t.nav.catTerm}</option>
+                  <option value="home">{t.nav.catHome}</option>
+                  <option value="travel">{t.nav.catTravel}</option>
+                  <option value="jewellery">{t.nav.catJewellery}</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Hottest Landmark Toggle (ON by default) + Popular Searches */}
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setHotOnly((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition ${
+                aria-pressed={hotOnly}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                   hotOnly
-                    ? "border-copper bg-copper/15 text-copper"
-                    : "border-hairline bg-elevated text-muted hover:text-ink"
+                    ? "border-copper bg-copper/15 text-copper shadow-specular"
+                    : "border-hairline bg-elevated text-muted hover:border-sage/40 hover:text-ink"
                 }`}
               >
                 <Flame className="h-3.5 w-3.5" />
-                Hottest Landmark Rulings
+                {t.legal.hottestBtn}
+                <span className="ml-0.5 font-mono text-[10px]">
+                  {hotOnly ? (lang === "hi" ? "चालू" : "ON") : lang === "hi" ? "बंद" : "OFF"}
+                </span>
               </button>
-            </div>
 
-            {/* Quick Hottest Topic Chips */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="editorial-eyebrow mr-1">Popular Searches:</span>
-              {HOT_RULING_CHIPS.map((chip) => (
+              <span className="editorial-eyebrow ml-1">{t.legal.popularSearches}</span>
+              {HOT_RULING_CHIPS.map((chip) => {
+                const chipActive =
+                  normalizeSearchText(rulingQuery) === normalizeSearchText(chip.query);
+                return (
+                  <button
+                    key={chip.query}
+                    type="button"
+                    onClick={() => setRulingQuery(chipActive ? "" : chip.query)}
+                    className={`rounded-full border px-2.5 py-1 text-xs transition ${
+                      chipActive
+                        ? "border-sage bg-sage/15 font-semibold text-sage"
+                        : "border-hairline bg-elevated text-muted hover:border-sage/50 hover:text-sage"
+                    }`}
+                  >
+                    {lang === "hi" ? chip.labelHi : chip.label}
+                  </button>
+                );
+              })}
+
+              {(rulingQuery || rulingCourt !== "all" || rulingCat !== "all" || !hotOnly) && (
                 <button
-                  key={chip}
                   type="button"
-                  onClick={() => setRulingQuery(chip)}
-                  className="rounded-full border border-hairline bg-elevated px-2.5 py-1 text-[11px] text-muted transition hover:border-sage/50 hover:text-sage"
+                  onClick={() => {
+                    setRulingQuery("");
+                    setRulingCourt("all");
+                    setRulingCat("all");
+                    setHotOnly(true);
+                  }}
+                  className="ml-auto text-xs font-semibold text-verdict-red hover:underline"
                 >
-                  {chip}
-                </button>
-              ))}
-              {rulingQuery && (
-                <button
-                  type="button"
-                  onClick={() => setRulingQuery("")}
-                  className="ml-1 text-[11px] font-semibold text-verdict-red hover:underline"
-                >
-                  Clear
+                  {lang === "hi" ? "फ़िल्टर रीसेट करें" : "Reset Filters"}
                 </button>
               )}
             </div>
           </div>
 
-          <div className="flex items-center justify-between px-1 font-mono text-xs text-muted">
+          {/* Clean Results Summary (No hardcoded "20" and NO internal "Search Engine: ..." text!) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-xs text-muted">
             <span>
-              Showing <strong className="text-ink">{rulings.length}</strong> verified Indian insurance rulings
+              <strong className="text-ink">{filteredRulings.length}</strong> {t.legal.showingRulings}
+              {hotOnly
+                ? lang === "hi"
+                  ? " (सबसे प्रमुख ऐतिहासिक फैसले)"
+                  : " (Hottest Landmark Rulings)"
+                : lang === "hi"
+                ? " (सभी न्यायालय)"
+                : " (All Rulings)"}
             </span>
-            {rulingBackend && <span>Search Engine: {rulingBackend}</span>}
+            {hotOnly && (
+              <button
+                type="button"
+                onClick={() => setHotOnly(false)}
+                className="font-sans text-xs font-semibold text-sage hover:underline"
+              >
+                {lang === "hi"
+                  ? `सभी ${BUNDLED_DATA.rulings.length} फैसले देखें →`
+                  : `View all ${BUNDLED_DATA.rulings.length} rulings →`}
+              </button>
+            )}
           </div>
 
           <div className="editorial-feed divide-y divide-hairline">
-            {rulings.map((r) => (
+            {filteredRulings.map((r) => (
               <article key={r.ruling_id} className="editorial-row p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       {r.is_hot && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-copper/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-copper">
-                          <Flame className="h-3 w-3" /> HOTTEST PRECEDENT
+                          <Flame className="h-3 w-3" />{" "}
+                          {lang === "hi" ? "प्रमुख ऐतिहासिक फैसला" : "LANDMARK RULING"}
                         </span>
                       )}
-                      <span className="font-mono text-[10.5px] uppercase tracking-wider text-sage">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-sage">
                         {r.court} · {r.year}
                       </span>
                       {r.citation_ref && (
-                        <span className="font-mono text-[10.5px] text-subtle">
-                          {r.citation_ref}
-                        </span>
+                        <span className="font-mono text-[11px] text-subtle">{r.citation_ref}</span>
                       )}
                     </div>
-                    <h2 className="mt-1.5 font-serif text-xl font-medium text-ink">
-                      {r.case_name}
-                    </h2>
+                    <h2 className="mt-1.5 font-serif text-xl font-medium text-ink">{r.case_name}</h2>
                   </div>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                    className={`rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-semibold ${
                       r.stance === "policyholder_protection"
                         ? "bg-verdict-green/12 text-verdict-green"
                         : "bg-verdict-amber/12 text-verdict-amber"
                     }`}
                   >
                     {r.stance === "policyholder_protection"
-                      ? "Policyholder Shield"
-                      : "Policyholder Warning"}
+                      ? t.legal.shieldBadge
+                      : t.legal.warningBadge}
                   </span>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{r.holding_plain_english}</p>
                 <div className="mt-3 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs text-ink">
-                  <strong className="text-sage">How to cite in your dispute:</strong>{" "}
-                  {r.how_to_use_in_dispute}
+                  <strong className="text-sage">{t.legal.howToCite}</strong> {r.how_to_use_in_dispute}
                 </div>
               </article>
             ))}
-            {rulings.length === 0 && (
-              <div className="p-8 text-center text-sm text-muted">
-                No rulings matched &ldquo;{rulingQuery}&rdquo;. Try broader terms like &ldquo;pre-existing&rdquo;, &ldquo;surveyor&rdquo;, or &ldquo;delay&rdquo;.
+
+            {filteredRulings.length === 0 && (
+              <div className="p-10 text-center text-sm text-muted">
+                <p>
+                  {lang === "hi"
+                    ? `"${rulingQuery || rulingCourt}" के लिए वर्तमान फ़िल्टर में कोई फैसला नहीं मिला।`
+                    : `No rulings matched your current filter${rulingQuery ? ` for "${rulingQuery}"` : ""}.`}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  {hotOnly && (
+                    <button
+                      type="button"
+                      onClick={() => setHotOnly(false)}
+                      className="rounded-full border border-sage/40 bg-sage/10 px-4 py-1.5 text-xs font-semibold text-sage"
+                    >
+                      {lang === "hi" ? "सभी फैसले शामिल करें" : "Include All Non-Hot Rulings"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRulingQuery("");
+                      setRulingCourt("all");
+                      setRulingCat("all");
+                      setHotOnly(false);
+                    }}
+                    className="rounded-full border border-hairline bg-elevated px-4 py-1.5 text-xs font-semibold text-ink"
+                  >
+                    {lang === "hi" ? "सभी फ़िल्टर हटाएं" : "Show All Rulings"}
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -420,139 +558,21 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
       )}
 
       {/* =====================================================================
-          TAB 2: CENTRAL, STATE (BY STATE SELECTOR), LIC & INDIA POST SCHEMES
-         ===================================================================== */}
-      {tab === "govt" && (
-        <div className="space-y-5">
-          <div className="bento-card rounded-[20px] bg-surface p-5 space-y-4">
-            <div className="grid gap-3 md:grid-cols-3">
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3.5 top-2.5 h-4 w-4 text-sage" />
-                <input
-                  value={schemeQuery}
-                  onChange={(e) => setSchemeQuery(e.target.value)}
-                  placeholder="Search PM-JAY, PLI Santosh, Arogya Karnataka, LIC..."
-                  className="field-input pl-10"
-                />
-              </div>
-              <select
-                value={schemeGroup}
-                onChange={(e) => setSchemeGroup(e.target.value)}
-                className="field-input"
-              >
-                <option value="all">All Public Pillars (Central + State + LIC + Post)</option>
-                <option value="central_govt">Central Government Schemes</option>
-                <option value="state_govt">State Government Insurance Schemes</option>
-                <option value="lic_public">LIC Public &amp; Social-Security Schemes</option>
-                <option value="india_post">India Post Insurance (PLI &amp; RPLI)</option>
-              </select>
-              <select
-                value={stateCode}
-                onChange={(e) => setStateCode(e.target.value)}
-                className="field-input"
-              >
-                {INDIAN_STATES.map((st) => (
-                  <option key={st.code} value={st.code}>
-                    {st.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="px-1 font-mono text-xs text-muted">
-            Showing <strong className="text-ink">{schemes.length}</strong> verified public schemes
-            {stateCode !== "all" ? ` tailored for state ${stateCode}` : ""}
-          </div>
-
-          <div className="editorial-feed divide-y divide-hairline">
-            {schemes.map((s) => (
-              <article key={s.scheme_id} className="editorial-row p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-sage/30 bg-sage/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-sage">
-                        {String(s.scheme_group || "central_govt").replace("_", " ")}
-                      </span>
-                      {s.state_name && (
-                        <span className="font-mono text-[10.5px] text-subtle">{s.state_name}</span>
-                      )}
-                    </div>
-                    <h2 className="mt-1.5 font-serif text-xl font-medium text-ink">{s.name}</h2>
-                    <p className="mt-1 text-xs text-muted">{s.eligibility}</p>
-                  </div>
-                  <div className="text-right font-mono text-xs">
-                    <div className="font-semibold text-ink">
-                      {s.cover_amount_inr > 0
-                        ? `Up to ${formatINR(s.cover_amount_inr)}`
-                        : s.cover_note || "Comprehensive"}
-                    </div>
-                    <div className="text-sage">
-                      {s.annual_premium_inr === 0
-                        ? "₹0 / Free or Subsidized"
-                        : `~${formatINR(s.annual_premium_inr)}/yr`}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-3 grid gap-3 text-xs md:grid-cols-2">
-                  <div className="space-y-1">
-                    <div className="editorial-eyebrow text-verdict-green">What Is Covered</div>
-                    {(s.what_is_covered || []).map((w: string) => (
-                      <div key={w} className="flex items-start gap-1.5 text-muted">
-                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-verdict-green" />
-                        <span>{w}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="space-y-1">
-                    <div className="editorial-eyebrow text-verdict-amber">Honest Gaps &amp; Watchouts</div>
-                    {(s.critical_gaps_and_watchouts || []).map((g: string) => (
-                      <div key={g} className="flex items-start gap-1.5 text-muted">
-                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-verdict-amber" />
-                        <span>{g}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs">
-                  <span className="text-ink">
-                    <strong className="text-sage">Smart Pairing Advice:</strong>{" "}
-                    {s.smart_pairing_advice}
-                  </span>
-                  {s.official_portal && (
-                    <a
-                      href={s.official_portal}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                      referrerPolicy="no-referrer"
-                      className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold text-sage hover:underline"
-                    >
-                      Official Portal <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* =====================================================================
-          TAB 3: C2 GRAPHRAG DISPUTE THINKING ENGINE (ZERO PREFILLED DATA!)
+          TAB 2: CLAIM DISPUTE ANALYZER (Zero Tech / GraphRAG Jargon!)
          ===================================================================== */}
       {tab === "think" && (
         <div className="space-y-5">
-          <form onSubmit={runDisputeThink} className="paper-grain bento-card rounded-[22px] bg-surface p-6 space-y-4">
+          <form
+            onSubmit={runDisputeThink}
+            className="paper-grain bento-card space-y-4 rounded-[22px] bg-surface p-6"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
               <div>
-                <span className="editorial-eyebrow text-sage">
-                  C2 GraphRAG Thinking Engine · Resolve Without Multi-Year Civil Courts
-                </span>
+                <span className="editorial-eyebrow text-sage">{t.legal.tabThink}</span>
                 <h2 className="mt-1 font-serif text-2xl font-medium text-ink">
-                  Brief Your Situation → Audit Proofs, Insurer History &amp; Supreme Court Shield
+                  {t.legal.thinkTitle}
                 </h2>
+                <p className="mt-1 text-xs leading-relaxed text-muted">{t.legal.thinkSub}</p>
               </div>
               <button
                 type="button"
@@ -567,90 +587,119 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                   setThinkResult(null);
                   setThinkError("");
                 }}
-                className="inline-flex items-center gap-1 rounded-full border border-hairline bg-elevated px-3 py-1 text-[11px] text-muted hover:text-ink"
+                className="inline-flex items-center gap-1 rounded-full border border-hairline bg-elevated px-3 py-1.5 text-xs text-muted hover:text-ink"
               >
-                <RotateCcw className="h-3 w-3" /> Clear
+                <RotateCcw className="h-3 w-3" /> {lang === "hi" ? "साफ़ करें" : "Clear"}
               </button>
             </div>
 
             <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <div className="lg:col-span-2">
-                <label className="editorial-eyebrow">Insurance Company *</label>
+              <div className="form-field lg:col-span-2">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "बीमा कंपनी का नाम *" : "Insurance Company *"}
+                </label>
                 <input
                   value={thinkInsurer}
                   onChange={(e) => setThinkInsurer(e.target.value)}
                   placeholder="e.g. Star Health, HDFC ERGO, ICICI Lombard, LIC"
-                  className="field-input mt-1.5"
+                  className="field-input"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Policy Type</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "पॉलिसी का प्रकार" : "Policy Type"}
+                </label>
                 <select
                   value={thinkCategory}
                   onChange={(e) => setThinkCategory(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
-                  <option value="health">Health</option>
-                  <option value="motor">Motor / EV</option>
-                  <option value="term_life">Term / Life</option>
-                  <option value="home">Home</option>
-                  <option value="travel">Travel</option>
-                  <option value="jewellery">Jewellery</option>
+                  <option value="health">{t.nav.catHealth}</option>
+                  <option value="motor">{t.nav.catMotor}</option>
+                  <option value="term_life">{t.nav.catTerm}</option>
+                  <option value="home">{t.nav.catHome}</option>
+                  <option value="travel">{t.nav.catTravel}</option>
+                  <option value="jewellery">{t.nav.catJewellery}</option>
                 </select>
               </div>
-              <div>
-                <label className="editorial-eyebrow">Disputed Amount (₹) *</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "विवादित राशि (₹) *" : "Disputed Amount (₹) *"}
+                </label>
                 <input
                   type="number"
+                  min={1}
+                  step="any"
                   value={thinkAmount}
                   onChange={(e) => setThinkAmount(e.target.value)}
                   placeholder="e.g. 380000"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Continuous Renewal Years</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "लगातार रिन्यूअल वर्ष" : "Continuous Renewal Years"}
+                </label>
                 <input
                   type="number"
-                  step={0.5}
+                  min={0}
+                  step="any"
                   value={thinkYears}
                   onChange={(e) => setThinkYears(e.target.value)}
                   placeholder="e.g. 6"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <div>
-                <label className="editorial-eyebrow">1. What Happened? (Your Situation) *</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "1. क्या हुआ? (आपकी स्थिति) *" : "1. What Happened? (Your Situation) *"}
+                </label>
                 <textarea
                   rows={3}
                   value={thinkSituation}
                   onChange={(e) => setThinkSituation(e.target.value)}
-                  placeholder="Briefly describe the hospitalization, accident, or claim event (without sharing Aadhaar/PAN/mobile)..."
-                  className="field-input mt-1.5"
+                  placeholder={
+                    lang === "hi"
+                      ? "अस्पताल में भर्ती, दुर्घटना या क्लेम घटना का संक्षिप्त विवरण लिखें (आधार/पैन/फ़ोन न लिखें)..."
+                      : "Briefly describe the hospitalization, accident, or claim event (without sharing Aadhaar/PAN/mobile)..."
+                  }
+                  className="field-input"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">2. What Did the Insurer / TPA Do Wrong? *</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi"
+                    ? "2. बीमा कंपनी / TPA ने क्या गलत किया? *"
+                    : "2. What Did the Insurer / TPA Do Wrong? *"}
+                </label>
                 <textarea
                   rows={3}
                   value={thinkWrong}
                   onChange={(e) => setThinkWrong(e.target.value)}
-                  placeholder="e.g. Rejected cashless citing unrelated old BP checkup, slashed 40% citing reasonable & customary, or delayed discharge by 6 hours..."
-                  className="field-input mt-1.5"
+                  placeholder={
+                    lang === "hi"
+                      ? "जैसे: पुरानी असंबंधित बीमारी बताकर कैशलेस रोका, मनमानी कटौती की, या डिस्चार्ज 6 घंटे टाला..."
+                      : "e.g. Rejected cashless citing unrelated old BP checkup, slashed 40% citing reasonable & customary, or delayed discharge by 6 hours..."
+                  }
+                  className="field-input"
                 />
               </div>
             </div>
 
             <div>
-              <label className="editorial-eyebrow">3. Check Which Proofs You Currently Have</label>
+              <label className="editorial-eyebrow">
+                {lang === "hi"
+                  ? "3. आपके पास कौन से दस्तावेज़ / सबूत उपलब्ध हैं?"
+                  : "3. Check Which Proofs You Currently Have"}
+              </label>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {PROOF_OPTIONS.map((p) => (
                   <label
                     key={p.code}
-                    className="flex items-center gap-2 rounded-xl border border-hairline bg-elevated px-3 py-2 text-xs text-ink"
+                    className="flex cursor-pointer items-center gap-2 rounded-xl border border-hairline bg-elevated px-3 py-2.5 text-xs text-ink"
                   >
                     <input
                       type="checkbox"
@@ -658,7 +707,7 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                       onChange={() => toggleProof(p.code)}
                       className="accent-sage"
                     />
-                    <span>{p.label}</span>
+                    <span>{lang === "hi" ? p.labelHi : p.label}</span>
                   </label>
                 ))}
               </div>
@@ -670,15 +719,18 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="w-48">
-                <label className="editorial-eyebrow">Days Since Rejection</label>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="form-field w-52">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "अस्वीकृति के कितने दिन हुए?" : "Days Since Rejection"}
+                </label>
                 <input
                   type="number"
+                  min={0}
                   value={thinkDays}
                   onChange={(e) => setThinkDays(e.target.value)}
                   placeholder="e.g. 14"
-                  className="field-input mt-1 font-mono text-xs"
+                  className="field-input font-mono text-xs"
                 />
               </div>
               <span className="wip-cta-ring">
@@ -687,30 +739,32 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                   disabled={thinkLoading}
                   className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-2.5 text-xs font-semibold text-canvas"
                 >
-                  <BrainCircuit className="h-4 w-4 text-copper" />
-                  {thinkLoading ? "Traversing Insurance Knowledge Graph..." : "Run Dispute Thinking Engine"}
+                  <ShieldCheck className="h-4 w-4 text-copper" />
+                  {thinkLoading ? t.legal.thinkRunning : t.legal.thinkBtn}
                 </button>
               </span>
             </div>
           </form>
 
-          {/* GraphRAG Thinking Output */}
+          {/* Clean Consumer Resolution Output */}
           {thinkResult && (
             <div className="wf-fade space-y-5">
-              <div className="bento-card rounded-[22px] p-6 space-y-5">
+              <div className="bento-card space-y-5 rounded-[22px] p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-hairline pb-4">
                   <div>
-                    <span className="editorial-eyebrow text-sage">{thinkResult.engine}</span>
+                    <span className="editorial-eyebrow text-sage">
+                      {lang === "hi" ? "क्लेम विवाद मूल्यांकन" : "Claim Dispute Assessment"}
+                    </span>
                     <h3 className="mt-1 font-serif text-2xl font-medium text-ink">
                       {thinkResult.case_strength_verdict}
                     </h3>
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      {(thinkResult.detected_issue_traps || []).map((t: string) => (
+                      {(thinkResult.detected_issue_traps || []).map((trap: string) => (
                         <span
-                          key={t}
+                          key={trap}
                           className="rounded-full border border-copper/40 bg-copper/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-copper"
                         >
-                          {t}
+                          {trap.replace(/_/g, " ")}
                         </span>
                       ))}
                     </div>
@@ -720,31 +774,43 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                       <div className="font-mono text-2xl font-bold text-sage">
                         {thinkResult.case_strength_score_0_to_100}/100
                       </div>
-                      <div className="font-mono text-[10px] uppercase text-muted">Case Strength</div>
+                      <div className="font-mono text-[10px] uppercase text-muted">
+                        {lang === "hi" ? "केस मजबूती" : "Case Strength"}
+                      </div>
                     </div>
                     <button
                       type="button"
                       onClick={sendToDrafter}
                       className="rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-canvas"
                     >
-                      Draft Escalation Notice →
+                      {lang === "hi" ? "शिकायत पत्र बनाएं →" : "Draft Escalation Notice →"}
                     </button>
                   </div>
                 </div>
 
-                {/* Fastest Zero-Court Justice Path */}
+                {/* Fastest Free Statutory Resolution Path */}
                 <div>
                   <div className="editorial-eyebrow mb-2.5">
-                    Fastest Zero-Court Justice Path (Avoid Years of Civil Litigation)
+                    {lang === "hi"
+                      ? "बिना सालों कोर्ट जाए सबसे तेज़ मुफ़्त समाधान रास्ता"
+                      : "Fastest Free Statutory Path (Avoid Years in Civil Court)"}
                   </div>
                   <div className="grid gap-3 md:grid-cols-3">
                     {(thinkResult.fastest_zero_court_justice_path || []).map((st: any) => (
                       <div key={st.step} className="rounded-2xl border border-hairline bg-surface p-4">
                         <div className="flex items-center justify-between font-mono text-[10.5px] text-sage">
-                          <span>STAGE 0{st.step}</span>
-                          <span>{st.cost_inr === 0 ? "₹0 FREE" : formatINR(st.cost_inr)}</span>
+                          <span>
+                            {lang === "hi" ? `चरण 0${st.step}` : `STAGE 0${st.step}`}
+                          </span>
+                          <span>
+                            {st.cost_inr === 0
+                              ? lang === "hi"
+                                ? "₹0 मुफ़्त"
+                                : "₹0 FREE"
+                              : formatINR(st.cost_inr)}
+                          </span>
                         </div>
-                        <div className="mt-1 font-semibold text-sm text-ink">{st.stage}</div>
+                        <div className="mt-1 text-sm font-semibold text-ink">{st.stage}</div>
                         <div className="font-mono text-[11px] text-copper">{st.timeline}</div>
                         <p className="mt-2 text-xs leading-relaxed text-muted">{st.why_no_court}</p>
                       </div>
@@ -755,7 +821,11 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                 {/* Insurer Historical Pattern + Missing Proofs */}
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="rounded-2xl border border-hairline bg-surface p-4">
-                    <div className="editorial-eyebrow">Insurer Past Pattern &amp; Litigation Check</div>
+                    <div className="editorial-eyebrow">
+                      {lang === "hi"
+                        ? "कंपनी का पिछला रिकॉर्ड व शिकायत इतिहास"
+                        : "Insurer Past Record & Pattern Check"}
+                    </div>
                     {thinkResult.insurer_historical_pattern?.metrics_snapshot ? (
                       <div className="mt-2 space-y-2 text-xs">
                         <p className="font-semibold text-ink">
@@ -763,14 +833,23 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                           {thinkResult.insurer_historical_pattern.metrics_snapshot.trust_tier}
                         </p>
                         <div className="font-mono text-[11px] text-muted">
-                          Amount Settled:{" "}
-                          {thinkResult.insurer_historical_pattern.metrics_snapshot.amount_settlement_ratio_pct}% ·
-                          Complaints/10k:{" "}
-                          {thinkResult.insurer_historical_pattern.metrics_snapshot.complaints_per_10k_claims}
+                          Amount Paid:{" "}
+                          {
+                            thinkResult.insurer_historical_pattern.metrics_snapshot
+                              .amount_settlement_ratio_pct
+                          }
+                          % · Complaints/10k:{" "}
+                          {
+                            thinkResult.insurer_historical_pattern.metrics_snapshot
+                              .complaints_per_10k_claims
+                          }
                         </div>
-                        {thinkResult.insurer_historical_pattern.matching_past_denial_patterns?.length > 0 && (
+                        {thinkResult.insurer_historical_pattern.matching_past_denial_patterns
+                          ?.length > 0 && (
                           <div className="rounded-xl border border-verdict-amber/30 bg-verdict-amber/10 p-2.5 text-ink">
-                            <strong>Historical Pattern Confirmed:</strong>{" "}
+                            <strong>
+                              {lang === "hi" ? "पिछला पैटर्न मिला:" : "Past Pattern Noted:"}
+                            </strong>{" "}
                             {thinkResult.insurer_historical_pattern.matching_past_denial_patterns
                               .map((x: any) => x.irdai_pattern)
                               .join(" · ")}
@@ -779,15 +858,19 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                       </div>
                     ) : (
                       <p className="mt-2 text-xs text-muted">
-                        Standard IRDAI statutory rules apply even when insurer is outside our core NL-37 top-26 alias table.
+                        {lang === "hi"
+                          ? "सभी IRDAI पंजीकृत भारतीय बीमा कंपनियों पर यही बाध्यकारी नियम और लोकपाल अधिकार लागू होते हैं।"
+                          : "Binding IRDAI statutory rules and Insurance Ombudsman protections apply uniformly across every licensed Indian insurer."}
                       </p>
                     )}
                   </div>
 
                   <div className="rounded-2xl border border-hairline bg-surface p-4">
                     <div className="editorial-eyebrow">
-                      Proof Audit ({thinkResult.proof_audit?.proofs_confirmed_count}/
-                      {thinkResult.proof_audit?.total_essential_proofs} Ready)
+                      {lang === "hi" ? "दस्तावेज़ जांच" : "Proof Checklist"} (
+                      {thinkResult.proof_audit?.proofs_confirmed_count}/
+                      {thinkResult.proof_audit?.total_essential_proofs}{" "}
+                      {lang === "hi" ? "तैयार" : "Ready"})
                     </div>
                     {thinkResult.proof_audit?.missing_proofs_to_collect_immediately?.length > 0 ? (
                       <ul className="mt-2 space-y-1.5 text-xs text-muted">
@@ -795,24 +878,30 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                           (m: any) => (
                             <li key={m.code} className="flex items-start gap-1.5">
                               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-verdict-amber" />
-                              <span>Collect: {m.label}</span>
+                              <span>
+                                {lang === "hi" ? "जुटायें:" : "Collect:"} {m.label}
+                              </span>
                             </li>
                           )
                         )}
                       </ul>
                     ) : (
                       <p className="mt-2 text-xs font-medium text-verdict-green">
-                        All 5 essential documentary proofs confirmed—ready to file GRO / Bima Bharosa immediately!
+                        {lang === "hi"
+                          ? "सभी 5 ज़रूरी दस्तावेज़ तैयार हैं—आप तुरंत GRO / बीमा भरोसा में शिकायत दर्ज कर सकते हैं!"
+                          : "All 5 essential documentary proofs confirmed—ready to file with GRO / Bima Bharosa right away."}
                       </p>
                     )}
                   </div>
                 </div>
 
-                {/* Matched Precedents from GraphRAG */}
+                {/* Matching Court Precedents */}
                 {thinkResult.matched_court_precedents?.length > 0 && (
                   <div>
                     <div className="editorial-eyebrow mb-2">
-                      Matched Supreme Court / High Court / NCDRC Precedents (From Knowledge Graph)
+                      {lang === "hi"
+                        ? "आपके मामले से जुड़े प्रमुख अदालती फैसले"
+                        : "Matching Supreme Court, High Court & Consumer Commission Rulings"}
                     </div>
                     <div className="editorial-feed divide-y divide-hairline">
                       {thinkResult.matched_court_precedents.map((r: any) => (
@@ -823,7 +912,9 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                               ({r.court}, {r.year})
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-muted">{r.holding_plain_english}</p>
+                          <p className="mt-1 text-xs leading-relaxed text-muted">
+                            {r.holding_plain_english}
+                          </p>
                         </div>
                       ))}
                     </div>
@@ -836,77 +927,112 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
       )}
 
       {/* =====================================================================
-          TAB 4: 3-TIER DISPUTE ESCALATION DRAFTER (CLEAN BLANK INPUTS — A3)
+          TAB 3: 3-TIER DISPUTE ESCALATION DRAFTER
          ===================================================================== */}
       {tab === "dispute" && (
         <div className="grid gap-5 lg:grid-cols-12">
           <div className="bento-card space-y-4 rounded-[20px] bg-surface p-6 lg:col-span-5">
-            <span className="editorial-eyebrow">Enter Your Dispute Details (Zero PII Stored)</span>
-            <div>
-              <label className="editorial-eyebrow">Insurance Company *</label>
+            <span className="editorial-eyebrow">{t.legal.drafterTitle}</span>
+            <div className="form-field">
+              <label className="editorial-eyebrow">
+                {lang === "hi" ? "बीमा कंपनी *" : "Insurance Company *"}
+              </label>
               <input
                 value={insurerName}
                 onChange={(e) => setInsurerName(e.target.value)}
                 placeholder="e.g. HDFC ERGO / Star Health / ICICI Lombard"
-                className="field-input mt-1.5"
+                className="field-input"
               />
             </div>
-            <div className="grid items-end gap-3 grid-cols-2">
-              <div>
-                <label className="editorial-eyebrow">Claim Amount (₹) *</label>
+            <div className="grid grid-cols-2 items-end gap-3">
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "क्लेम राशि (₹) *" : "Claim Amount (₹) *"}
+                </label>
                 <input
                   type="number"
+                  min={1}
+                  step="any"
                   value={claimAmountStr}
                   onChange={(e) => setClaimAmountStr(e.target.value)}
                   placeholder="e.g. 320000"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Discharge Delay (Hours)</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "डिस्चार्ज देरी (घंटे)" : "Discharge Delay (Hours)"}
+                </label>
                 <input
                   type="number"
+                  min={0}
+                  step="any"
                   value={delayHoursStr}
                   onChange={(e) => setDelayHoursStr(e.target.value)}
                   placeholder="e.g. 5 (0 if N/A)"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
             </div>
-            <div>
-              <label className="editorial-eyebrow">Escalation Tier</label>
+            <div className="form-field">
+              <label className="editorial-eyebrow">
+                {lang === "hi" ? "शिकायत स्तर चुनें" : "Escalation Tier"}
+              </label>
               <select
                 value={tier}
                 onChange={(e) => setTier(e.target.value as any)}
-                className="field-input mt-1.5"
+                className="field-input"
               >
-                <option value="tier1_gro">Tier 1 — Insurer GRO (14-Day SLA)</option>
-                <option value="tier2_bima_bharosa">Tier 2 — IRDAI Bima Bharosa (155255)</option>
-                <option value="tier3_ombudsman">Tier 3 — Free Binding Ombudsman (≤ ₹50L)</option>
+                <option value="tier1_gro">
+                  {lang === "hi"
+                    ? "स्तर 1 — कंपनी GRO (14 दिन समय-सीमा)"
+                    : "Tier 1 — Insurer GRO (14-Day SLA)"}
+                </option>
+                <option value="tier2_bima_bharosa">
+                  {lang === "hi"
+                    ? "स्तर 2 — IRDAI बीमा भरोसा (155255)"
+                    : "Tier 2 — IRDAI Bima Bharosa (155255)"}
+                </option>
+                <option value="tier3_ombudsman">
+                  {lang === "hi"
+                    ? "स्तर 3 — मुफ़्त बाध्यकारी बीमा लोकपाल (≤ ₹50L)"
+                    : "Tier 3 — Free Binding Ombudsman (≤ ₹50L)"}
+                </option>
               </select>
             </div>
-            <div>
-              <label className="editorial-eyebrow">Reason Cited by Insurer / TPA *</label>
+            <div className="form-field">
+              <label className="editorial-eyebrow">
+                {lang === "hi" ? "कंपनी / TPA द्वारा दिया गया कारण *" : "Reason Cited by Insurer / TPA *"}
+              </label>
               <textarea
                 rows={4}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Paste the rejection or deduction reason from your insurer letter..."
-                className="field-input mt-1.5"
+                placeholder={
+                  lang === "hi"
+                    ? "बीमा कंपनी के अस्वीकृति या कटौती पत्र में लिखा कारण यहाँ पेस्ट करें..."
+                    : "Paste the rejection or deduction reason from your insurer letter..."
+                }
+                className="field-input"
               />
             </div>
           </div>
 
           <div className="bento-card flex flex-col justify-between rounded-[20px] p-6 lg:col-span-7">
             <div className="flex items-center justify-between border-b border-hairline pb-3">
-              <span className="editorial-eyebrow">Generated Clause-Cited Statutory Notice</span>
+              <span className="editorial-eyebrow">{t.legal.draftNoticeTitle}</span>
               {drafterReady && (
                 <button
+                  type="button"
                   onClick={copyLetter}
                   className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold text-canvas"
                 >
-                  {copied ? <Check className="h-3.5 w-3.5 text-copper" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied ? "Copied!" : "Copy Draft"}
+                  {copied ? (
+                    <Check className="h-3.5 w-3.5 text-copper" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  {copied ? t.legal.copied : t.legal.copyDraft}
                 </button>
               )}
             </div>
@@ -914,7 +1040,9 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
               <div className="my-auto py-12 text-center">
                 <FileWarning className="mx-auto h-6 w-6 text-sage" />
                 <p className="mt-2 font-serif text-xl text-ink">
-                  Fill insurer name, claim amount, and rejection reason on the left to generate your legal notice.
+                  {lang === "hi"
+                    ? "अपना शिकायत पत्र तैयार करने के लिए बाईं ओर कंपनी का नाम, क्लेम राशि (> ₹0) और कारण भरें।"
+                    : "Fill insurer name, positive claim amount, and rejection reason on the left to generate your notice."}
                 </p>
               </div>
             ) : (
@@ -927,46 +1055,77 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
       )}
 
       {/* =====================================================================
-          TAB 5: MARKET PULSE & TAB 6: IRDAI PROCESS PLAYBOOKS
+          TAB 4: IRDAI MARKET PULSE (With Clear Human Explanation & Disclaimer)
          ===================================================================== */}
       {tab === "pulse" && (
-        <div className="editorial-feed divide-y divide-hairline">
-          {BUNDLED_DATA.marketPulse.map((u) => (
-            <article key={u.id} className="editorial-row p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full border border-sage/30 bg-sage/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-sage">
-                  {u.impact_badge} · {u.regulator}
-                </span>
-                <span className="font-mono text-[10.5px] text-subtle">
-                  Effective {u.effective_date}
-                </span>
-              </div>
-              <h2 className="mt-2 font-serif text-xl font-medium text-ink">{u.title}</h2>
-              <p className="mt-1 text-sm leading-relaxed text-muted">{u.summary}</p>
-              <div className="mt-3 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs text-ink">
-                <strong className="text-sage">What to do:</strong> {u.action_for_consumer}
-              </div>
-            </article>
-          ))}
+        <div className="space-y-4">
+          <div className="flex items-start gap-3 rounded-2xl border border-sage/25 bg-surface px-5 py-4">
+            <Info className="mt-0.5 h-5 w-5 shrink-0 text-sage" />
+            <div>
+              <div className="text-sm font-semibold text-ink">{t.legal.pulseDisclaimerTitle}</div>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                {t.legal.pulseDisclaimerBody}
+              </p>
+            </div>
+          </div>
+
+          <div className="editorial-feed divide-y divide-hairline">
+            {BUNDLED_DATA.marketPulse.map((u) => (
+              <article key={u.id} className="editorial-row p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="rounded-full border border-sage/30 bg-sage/10 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold uppercase text-sage">
+                    {u.impact_badge} · {u.regulator}
+                  </span>
+                  <span className="font-mono text-[11px] text-subtle">
+                    {lang === "hi" ? "प्रभावी तिथि:" : "Effective"} {u.effective_date}
+                  </span>
+                </div>
+                <h2 className="mt-2 font-serif text-xl font-medium text-ink">{u.title}</h2>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{u.summary}</p>
+                <div className="mt-3 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs text-ink">
+                  <strong className="text-sage">
+                    {lang === "hi" ? "पॉलिसीधारक क्या करें:" : "What you should do:"}
+                  </strong>{" "}
+                  {u.action_for_consumer}
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       )}
 
+      {/* =====================================================================
+          TAB 5: IRDAI PROCESS PLAYBOOKS (With Clear Intro & How-It-Works Banner)
+         ===================================================================== */}
       {tab === "guides" && (
-        <div className="editorial-feed divide-y divide-hairline">
-          {BUNDLED_DATA.guides.map((g) => (
-            <article key={g.slug} className="editorial-row p-5">
-              <span className="editorial-eyebrow text-sage">
-                {g.category} Playbook · ~{g.estimated_minutes} min
-              </span>
-              <h2 className="mt-1 font-serif text-xl font-medium text-ink">{g.title}</h2>
-              <p className="mt-1 text-xs text-muted">{g.legal_anchor}</p>
-              <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-ink">
-                {g.steps.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ol>
-            </article>
-          ))}
+        <div className="space-y-4">
+          <div className="flex items-start gap-3 rounded-2xl border border-sage/25 bg-surface px-5 py-4">
+            <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-sage" />
+            <div>
+              <div className="text-sm font-semibold text-ink">{t.legal.guidesDisclaimerTitle}</div>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                {t.legal.guidesDisclaimerBody}
+              </p>
+            </div>
+          </div>
+
+          <div className="editorial-feed divide-y divide-hairline">
+            {BUNDLED_DATA.guides.map((g) => (
+              <article key={g.slug} className="editorial-row p-5">
+                <span className="editorial-eyebrow text-sage">
+                  {g.category} {lang === "hi" ? "प्लेबुक" : "Playbook"} · ~{g.estimated_minutes}{" "}
+                  {lang === "hi" ? "मिनट" : "min"}
+                </span>
+                <h2 className="mt-1 font-serif text-xl font-medium text-ink">{g.title}</h2>
+                <p className="mt-1 text-xs text-muted">{g.legal_anchor}</p>
+                <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-ink">
+                  {g.steps.map((s) => (
+                    <li key={s}>{s}</li>
+                  ))}
+                </ol>
+              </article>
+            ))}
+          </div>
         </div>
       )}
     </div>

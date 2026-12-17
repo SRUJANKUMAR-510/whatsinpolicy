@@ -13,6 +13,7 @@ import {
   Home,
   FileSearch,
   Building2,
+  Landmark,
   Scale,
   ArrowRight,
   Lock,
@@ -27,6 +28,7 @@ import {
   Calculator,
   PhoneOff,
   MailX,
+  Info,
 } from "lucide-react";
 import { useAppShell } from "@/components/shell/AppContext";
 import { HowItWorksShowcase } from "@/components/landing/HowItWorksShowcase";
@@ -46,7 +48,7 @@ const CATEGORIES = [
     label: "Health & Medical",
     labelHi: "हेल्थ और मेडिकल बीमा",
     sub: "Individual · Family Floater · Super Top-Up · 60+ Parents",
-    badge: "10+ Insurers",
+    subHi: "व्यक्तिगत · फैमिली फ्लोटर · सुपर टॉप-अप · 60+ माता-पिता",
     icon: HeartPulse,
     href: "/tools/recommend?category=health",
   },
@@ -54,8 +56,8 @@ const CATEGORIES = [
     key: "term_life",
     label: "Life & Pure Term",
     labelHi: "लाइफ और प्योर टर्म बीमा",
-    sub: "IRDAI HLV Term Match · LIC & Endowment IRR Check",
-    badge: "10+ Insurers",
+    sub: "Income-Based Term Match · LIC & Endowment Return Check",
+    subHi: "आय आधारित प्योर टर्म चयन · LIC और एंडोमेंट रिटर्न जांच",
     icon: ShieldCheck,
     href: "/tools/recommend?category=term_life",
   },
@@ -64,7 +66,7 @@ const CATEGORIES = [
     label: "Motor & EV",
     labelHi: "मोटर और ईवी बीमा",
     sub: "Car · 2-Wheeler · EV Battery · Monsoon Hydrostatic Lock",
-    badge: "10+ Insurers",
+    subHi: "कार · टू-व्हीलर · ईवी बैटरी · मानसून फ्लड इंजन लॉक",
     icon: Car,
     href: "/tools/recommend?category=motor",
   },
@@ -73,7 +75,7 @@ const CATEGORIES = [
     label: "Travel Insurance",
     labelHi: "ट्रैवल बीमा",
     sub: "Schengen €30k Mandate · US/Canada · Student · Multi-Trip",
-    badge: "10+ Insurers",
+    subHi: "शेंगेन €30k नियम · अमेरिका/कनाडा · छात्र · मल्टी-ट्रिप",
     icon: Plane,
     href: "/tools/recommend?category=travel",
   },
@@ -82,7 +84,7 @@ const CATEGORIES = [
     label: "Home (Bharat Griha Raksha)",
     labelHi: "होम बीमा (भारत गृह रक्षा)",
     sub: "Owner & Tenant · Mandatory Waiver of Under-Insurance",
-    badge: "10+ Insurers",
+    subHi: "मकान मालिक व किरायेदार · अंडर-इंश्योरेंस छूट नियम",
     icon: Home,
     href: "/tools/recommend?category=home",
   },
@@ -90,8 +92,8 @@ const CATEGORIES = [
     key: "jewellery",
     label: "Jewellery & Valuables",
     labelHi: "ज्वेलरी और कीमती सामान",
-    sub: "All-Risk Gold & Diamond · Locker vs Frequent Wear",
-    badge: "10+ Insurers",
+    sub: "All-Risk Gold & Diamond · Locker vs. Regular Wear",
+    subHi: "सोना व हीरा ऑल-रिस्क · लॉकर बनाम नियमित उपयोग",
     icon: Gem,
     href: "/tools/recommend?category=jewellery",
   },
@@ -99,76 +101,109 @@ const CATEGORIES = [
 
 const WORKFLOW_TILES = [
   {
-    title: "Compare & Buy (IRDAI Underwriting Intake)",
-    titleHi: "तुलना करें और चुनें (IRDAI अंडरराइटिंग)",
-    desc: "Enter real Indian underwriting details & your budget range. Our engine ranks 10+ distinct insurers with pros, watchouts & Amount CSR before you ever visit a checkout page.",
+    title: "Compare & Buy",
+    titleHi: "तुलना करें और चुनें",
+    desc: "Enter your real Indian underwriting details and budget range. Compare matching plans transparently with pros, watchouts, and Amount Paid ratios before visiting any insurer checkout.",
+    descHi: "अपनी असली ज़रूरतें और बजट भरें। किसी भी कंपनी की वेबसाइट पर जाने से पहले सभी योग्य प्लान के फायदे, कमियाँ और अमाउंट पेमेंट रिकॉर्ड निष्पक्ष रूप से देखें।",
+    disclaimer: "Educational comparison from public CIS brochures & IRDAI filings; indicative estimates, not binding quotes.",
+    disclaimerHi: "सार्वजनिक CIS ब्रोशर व IRDAI आंकड़ों पर आधारित शैक्षिक तुलना; दिखाए गए प्रीमियम अनुमानित हैं।",
     tag: "COMPARE FIRST · THEN BUY",
+    tagHi: "पहले तुलना · फिर चुनाव",
     href: "/tools/recommend?category=health",
     icon: ShieldCheck,
+    spanClass: "lg:col-span-2",
   },
   {
     title: "Existing Policy X-Ray",
     titleHi: "मौजूदा पॉलिसी एक्स-रे",
-    desc: "Drop any health, motor, office GHI, or LIC PDF. Scrubbed locally in your browser. Exposes room-rent caps, co-pay traps, overpayment, and Hold/Port/Surrender verdicts.",
-    tag: "8-NODE CYCLIC LANGGRAPH",
+    desc: "Upload any health, motor, office GHI, or LIC PDF—or paste policy wording. Personal IDs are masked inside your browser before scanning for room-rent caps, co-pay traps, and Hold/Port/Exit advice.",
+    descHi: "अपनी हेल्थ, मोटर, ऑफ़िस GHI या LIC पॉलिसी PDF अपलोड करें। निजी जानकारी ब्राउज़र में ही छिपती है और रूम-रेंट कैप, को-पे व पोर्टिंग सलाह तुरंत मिलती है।",
+    disclaimer: "Informational clause check; always verify final coverage against your signed policy schedule.",
+    disclaimerHi: "शैक्षिक शर्त जांच; अंतिम पुष्टि हमेशा अपनी हस्ताक्षरित पॉलिसी कॉपी से करें।",
+    tag: "PRIVATE BROWSER SCAN",
+    tagHi: "सुरक्षित ब्राउज़र स्कैन",
     href: "/tools/xray",
     icon: FileSearch,
+    spanClass: "lg:col-span-2",
   },
   {
     title: "Indian Insurers Track Record",
     titleHi: "भारतीय बीमा कंपनियों का ट्रैक रिकॉर्ड",
-    desc: "Inspect any Indian insurer's real IRDAI NL-37 history—Count CSR vs Amount Paid, Denials, Complaints/10k, Solvency & 3-year trends—and jump straight to their plans.",
-    tag: "IRDAI NL-37 ANALYTICS",
+    desc: "Check any IRDAI-licensed Indian insurer's real history—Count CSR vs. Amount Paid, Complaints per 10,000 claims, Solvency, and 3-year trends—side by side before trusting their plans.",
+    descHi: "किसी भी कंपनी का प्लान चुनने से पहले उसका IRDAI रिकॉर्ड—काउंट बनाम अमाउंट सेटलमेंट, शिकायत दर, सॉल्वेंसी व 3 साल का रुझान—आमने-सामने जांचें।",
+    disclaimer: "Compiled from public IRDAI Annual Reports & insurer NL-37 / L-39 public disclosures.",
+    disclaimerHi: "सार्वजनिक IRDAI वार्षिक रिपोर्टों व आधिकारिक NL-37 / L-39 आंकड़ों पर आधारित।",
+    tag: "IRDAI NL-37 & L-39",
+    tagHi: "IRDAI आधिकारिक रिकॉर्ड",
     href: "/tools/insurers",
     icon: Building2,
+    spanClass: "lg:col-span-2",
   },
   {
-    title: "Rulings, Schemes & Dispute Thinking Engine",
-    titleHi: "कोर्ट फैसले, योजनाएँ व विवाद समाधान इंजन",
-    desc: "Search 20+ Supreme Court, High Court & NCDRC rulings, 30+ Central/State/LIC/India Post schemes, and run our GraphRAG Dispute Thinking Engine to win without years in court.",
-    tag: "GRAPHRAG + VECTOR SEARCH",
+    title: "Public & Govt Schemes",
+    titleHi: "केंद्र, राज्य, LIC, डाक व PPP योजनाएँ",
+    desc: "Dedicated directory of Central Government schemes (PM-JAY, PMSBY, PMJJBY), State health schemes, LIC public plans, India Post (PLI/RPLI), and Public-Private Partnerships—with honest coverage gaps.",
+    descHi: "केंद्र सरकार (आयुष्मान भारत, PMSBY), राज्य सरकार, LIC पब्लिक, भारतीय डाक जीवन बीमा (PLI/RPLI) व PPP योजनाओं की पूरी सूची—सीमाओं और आधिकारिक लिंक के साथ।",
+    disclaimer: "Always confirm latest income limits & empaneled hospitals on the linked government portal.",
+    disclaimerHi: "नवीनतम पात्रता व अस्पताल सूची के लिए हमेशा आधिकारिक सरकारी पोर्टल जांचें।",
+    tag: "CENTRAL · STATE · LIC · POST · PPP",
+    tagHi: "केंद्र · राज्य · LIC · डाक · PPP",
+    href: "/tools/schemes",
+    icon: Landmark,
+    spanClass: "lg:col-span-3",
+  },
+  {
+    title: "Court Rulings & Dispute Resolution",
+    titleHi: "कोर्ट फैसले व विवाद समाधान",
+    desc: "Search landmark Supreme Court, High Court & Consumer Commission rulings, check your claim dispute strength without years in court, draft 3-tier escalation notices, and read IRDAI Market Pulse & Playbooks.",
+    descHi: "सुप्रीम कोर्ट व हाई कोर्ट के प्रमुख फैसले खोजें, अपने क्लेम विवाद की मजबूती जांचें, 3-स्तरीय शिकायत नोटिस तैयार करें और IRDAI नियम प्लेबुक पढ़ें।",
+    disclaimer: "Consumer legal reference & self-help templates; not formal legal representation.",
+    disclaimerHi: "उपभोक्ता कानूनी मार्गदर्शिका; यह औपचारिक वकील की सलाह का विकल्प नहीं है।",
+    tag: "RULINGS · ANALYZER · PLAYBOOKS",
+    tagHi: "फैसले · विवाद जांच · प्लेबुक",
     href: "/tools/legal",
     icon: Scale,
+    spanClass: "lg:col-span-3",
   },
 ];
 
-// C1 + v3: High-Trust Consumer FAQs led by our 0-Spam Calls & Emails Guarantee
+// High-Trust Consumer FAQs led by our 0-Spam Calls & Emails Guarantee (Zero Tech Jargon)
 const FAQS = [
   {
     q: "How can WhatsInPolicy guarantee 0 telemarketing calls and 0 spam emails—what makes it special?",
     qHi: "WhatsInPolicy 0 स्पैम कॉल और 0 स्पैम ईमेल की गारंटी कैसे देता है—इसमें क्या खास है?",
-    a: "Traditional insurance portals and brokers make money by capturing your mobile number behind mandatory OTP walls and selling your lead to call centers for 15%–35% commissions. WhatsInPolicy is architecturally incapable of spamming you: our API strictly blocks phone, email, and name fields (HTTP 422 Zero-PII contract), accepts ₹0 insurer commission, strips personal IDs from uploaded PDFs inside your browser RAM, and opens verified bare official insurer URLs with Referrer-Policy: no-referrer.",
-    aHi: "अन्य बीमा पोर्टल OTP के ज़रिए आपका फ़ोन नंबर लेकर कॉल-सेंटर को बेचते हैं। WhatsInPolicy में फ़ोन, ईमेल या लॉगिन कभी माँगा ही नहीं जाता—हमारा API किसी भी निजी नंबर को स्वतः अस्वीकार करता है, हम ₹0 कमीशन लेते हैं, और आपकी PDF की निजी जानकारी आपके ब्राउज़र में ही छिपा दी जाती है।",
+    a: "Traditional insurance portals and brokers make money by capturing your mobile number behind mandatory OTP walls and selling your lead to call centers for 15%–35% commissions. WhatsInPolicy is built from the ground up so spam is impossible: we never ask for your mobile number, email, or login, our system actively rejects personal contact fields, we accept ₹0 commission from any insurer, personal IDs in your policy PDF are masked locally in your browser, and checkout links open clean official insurer websites without tracking tags.",
+    aHi: "अन्य बीमा पोर्टल OTP के ज़रिए आपका फ़ोन नंबर लेकर कॉल-सेंटर को बेचते हैं और 15%–35% कमीशन कमाते हैं। WhatsInPolicy में फ़ोन, ईमेल या लॉगिन कभी माँगा ही नहीं जाता—हम ₹0 कमीशन लेते हैं, आपकी PDF की निजी जानकारी आपके ब्राउज़र में ही छिपा दी जाती है, और आप बिना किसी ट्रैकिंग के सीधे कंपनी की आधिकारिक वेबसाइट पर जाते हैं।",
   },
   {
-    q: "How is WhatsInPolicy better and safer than other insurance apps and generic AI tools?",
-    qHi: "यह अन्य बीमा ऐप्स और सामान्य AI चैटबॉट (जैसे ChatGPT) से बेहतर और सुरक्षित क्यों है?",
-    a: "Broker apps hide unfavorable clauses behind sales pitches, while generic AI chatbots frequently hallucinate Indian clauses, miscalculate proportionate room-rent deductions & LIC IRR, lack live IRDAI Count-vs-Amount CSR datasets, and upload your unredacted private PDFs to cloud servers. WhatsInPolicy combines deterministic actuarial math, local browser PII scrubbing, verified IRDAI NL-37 data, and a legal Knowledge Graph—100% free and commission-free.",
-    aHi: "सामान्य AI चैटबॉट भारतीय बीमा शर्तों का गलत अनुमान लगा सकते हैं और आपकी निजी PDF क्लाउड पर भेजते हैं। WhatsInPolicy में 100% शुद्ध गणितीय गणना, स्थानीय ब्राउज़र PII सुरक्षा, असली IRDAI NL-37 डेटा और सुप्रीम कोर्ट नॉलेज ग्राफ़ एक साथ मिलता है।",
+    q: "How is WhatsInPolicy better and safer than other insurance apps and generic chatbots?",
+    qHi: "यह अन्य बीमा ऐप्स और सामान्य चैटबॉट (जैसे ChatGPT) से बेहतर और सुरक्षित क्यों है?",
+    a: "Broker apps hide unfavorable policy clauses behind sales pitches, while generic chatbots often guess Indian policy clauses wrongly, miscalculate proportionate room-rent deductions and LIC returns, lack verified insurer Count-vs-Amount settlement records, and require uploading your private unmasked PDF to external servers. WhatsInPolicy pairs exact Indian insurance math, automatic on-device privacy masking, official IRDAI public disclosure data, and verified court rulings—100% free and commission-free.",
+    aHi: "ब्रोकर ऐप्स बिक्री के चक्कर में कठिन शर्तें छिपाते हैं, जबकि सामान्य चैटबॉट भारतीय बीमा नियमों का गलत अनुमान लगा सकते हैं और आपकी निजी PDF बाहरी सर्वर पर भेजते हैं। WhatsInPolicy में सटीक भारतीय बीमा गणना, ब्राउज़र में निजी सुरक्षा, आधिकारिक IRDAI रिकॉर्ड और प्रमाणित अदालती फैसले एक साथ मुफ़्त मिलते हैं।",
   },
   {
     q: "Most salaried employees already have employer-provided health insurance—why is this tool still needed?",
     qHi: "अधिकांश कर्मचारियों के पास ऑफ़िस का हेल्थ बीमा होता है—फिर भी इस टूल की ज़रूरत क्यों है?",
-    a: "Corporate Group Health Insurance (GHI) terminates the day you resign, switch jobs, or face a layoff—often right after a chronic illness is diagnosed. Many HR policies also carry hidden 1% room-rent caps, 20%–30% parental co-pays, and zero personal health tax deduction. WhatsInPolicy audits your HR benefit sheet, helps you use your 30–45 day IRDAI migration right, and designs the cheapest Personal Base + aggregate Super Top-Up architecture.",
-    aHi: "नौकरी बदलने या छंटनी होते ही कॉर्पोरेट बीमा खत्म हो जाता है, और कई HR पॉलिसियों में रूम-रेंट कैप व पैरेंट्स को-पे छिपा होता है। WhatsInPolicy आपको सही समय पर पर्सनल बेस या सुपर टॉप-अप चुनने में मदद करता है।",
+    a: "Corporate Group Health Insurance (GHI) ends the day you resign, switch jobs, retire, or face a layoff—often right after a health condition is diagnosed. Many HR policies also include hidden 1% room-rent limits, 20%–30% parental co-pays, or tight disease sub-limits. WhatsInPolicy checks your HR benefit summary, explains your 30–45 day IRDAI migration window, and helps you pair an affordable personal base cover or Super Top-Up safely.",
+    aHi: "नौकरी बदलने, रिटायर होने या छंटनी होते ही कॉर्पोरेट बीमा खत्म हो जाता है—अक्सर किसी बीमारी के पता चलने के ठीक बाद। कई HR पॉलिसियों में रूम-रेंट सीमा और माता-पिता पर 20%–30% को-पे छिपा होता है। WhatsInPolicy आपके ऑफ़िस कवर की कमियाँ दिखाकर सही पर्सनल बेस या सुपर टॉप-अप चुनने में मदद करता है।",
   },
   {
     q: "Why should anyone use WhatsInPolicy before buying, renewing, or disputing a policy?",
     qHi: "कोई भी पॉलिसी खरीदने, रिन्यू करने या विवाद से पहले WhatsInPolicy का उपयोग क्यों करे?",
-    a: "It is an all-in-one truth engine built solely for Indian policyholders: scan your entire policy wording for hidden clauses, inspect an insurer's multi-year claim-settlement & complaint track record, detect premium overpayment vs peer plans, and verify 20+ Supreme Court, High Court, NCDRC & Ombudsman rulings tied to that insurer and dispute type—all in one zero-spam workspace.",
-    aHi: "यह एक ऑल-इन-वन प्लेटफॉर्म है जहाँ आप पूरी पॉलिसी की छिपी शर्तें स्कैन कर सकते हैं, कंपनी का क्लेम व शिकायत रिकॉर्ड देख सकते हैं, प्रीमियम की सही कीमत जांच सकते हैं और सुप्रीम कोर्ट के फैसले देख सकते हैं।",
+    a: "It puts every check an Indian policyholder needs in one calm, independent place: scan your entire policy wording for hidden clauses, verify an insurer's multi-year claim-settlement and complaint record, check if you are overpaying compared to peer plans, browse Central, State, LIC, India Post & PPP public schemes, and verify Supreme Court and Ombudsman rulings tied to your exact dispute—with zero spam calls.",
+    aHi: "यह भारतीय पॉलिसीधारकों के लिए एक ही जगह हर ज़रूरी जांच देता है: अपनी पॉलिसी की छिपी शर्तें स्कैन करें, कंपनी का कई सालों का क्लेम व शिकायत रिकॉर्ड देखें, प्रीमियम की सही तुलना करें, केंद्र/राज्य/LIC/डाक/PPP सरकारी योजनाएँ खोजें और अपने विवाद से जुड़े सुप्रीम कोर्ट फैसले पढ़ें—बिना किसी स्पैम कॉल के।",
   },
   {
     q: "Does my policy PDF stay safe under India's DPDP Act?",
     qHi: "क्या मेरी पॉलिसी PDF भारत के DPDP कानून के तहत सुरक्षित है?",
-    a: "Yes. Personal identifiers (Name, Aadhaar, PAN, Mobile, Email, Policy#, Vehicle#) are redacted locally inside your browser RAM first. You can also toggle '0-Byte Local' mode in the top bar so literally zero bytes leave your computer, and every 2-Page / 3-Page PDF report is generated 100% locally in your browser.",
-    aHi: "हाँ। आपका नाम, आधार, पैन, मोबाइल, ईमेल और पॉलिसी नंबर पहले आपके ब्राउज़र में ही छिपा दिया जाता है। आप टॉप बार में '0-बाइट लोकल' मोड भी चालू कर सकते हैं।",
+    a: "Yes. Personal identifiers (Name, Aadhaar, PAN, Mobile, Email, Policy Number, and Vehicle Number) are masked locally inside your browser before anything is processed. You can also turn on '0-Byte Local' mode in the top bar so zero bytes leave your computer, and every 2-Page or 3-Page PDF report is generated directly in your browser.",
+    aHi: "हाँ। आपका नाम, आधार, पैन, मोबाइल, ईमेल, पॉलिसी नंबर और वाहन नंबर आपके ब्राउज़र में ही स्वतः छिपा दिए जाते हैं। आप ऊपर दिए '0-बाइट लोकल' मोड को चालू कर सकते हैं जिससे एक भी बाइट आपके डिवाइस से बाहर नहीं जाता।",
   },
   {
     q: "How can I contest a wrongful claim rejection without spending years in civil court?",
     qHi: "बिना सालों कोर्ट के चक्कर लगाए गलत क्लेम रिजेक्शन के खिलाफ न्याय कैसे पाएं?",
-    a: "Our GraphRAG Dispute Thinking Engine audits your documentary proofs, checks if the insurer has a past pattern of that exact rejection, maps binding IRDAI circulars (60-month moratorium, 3-hour discharge SLA, Section 45) & Supreme Court precedents, and routes you through India's fastest free statutory path: Tier 1 GRO (14 days) → IRDAI Bima Bharosa (30 days) → Free Binding Insurance Ombudsman up to ₹50 Lakh (₹5,000/day insurer delay penalty).",
-    aHi: "हमारा विवाद समाधान इंजन आपके सबूतों की जांच कर IRDAI नियमों व सुप्रीम कोर्ट के फैसलों के साथ सबसे तेज़ और मुफ़्त रास्ता (GRO → बीमा भरोसा → ₹50 लाख तक बाध्यकारी बीमा लोकपाल) तैयार करता है।",
+    a: "Our Claim Dispute Analyzer checks the proofs you hold, flags any past rejection pattern, matches binding IRDAI circulars (such as the 60-month moratorium, 3-hour cashless discharge rule, and Section 45) plus Supreme Court precedents, and guides you through India's fastest free resolution ladder: Tier 1 Company GRO (14 days) → IRDAI Bima Bharosa (30 days) → Free Binding Insurance Ombudsman up to ₹50 Lakh.",
+    aHi: "हमारा क्लेम विवाद विश्लेषक आपके दस्तावेज़ों की जांच कर IRDAI नियमों (60-माह सुरक्षा, 3-घंटे कैशलेस डिस्चार्ज नियम, धारा 45) और सुप्रीम कोर्ट के फैसलों के साथ सबसे तेज़ और मुफ़्त रास्ता (GRO → बीमा भरोसा → ₹50 लाख तक बाध्यकारी बीमा लोकपाल) तैयार करता है।",
   },
 ];
 
@@ -184,7 +219,7 @@ export default function HomePage() {
     schemes: BUNDLED_DATA.govtSchemes.length,
   });
 
-  // Live DB-backed Reviews & Feature Suggestions (Zero Fake/Prefilled Data!)
+  // Live Community Reviews & Feature Suggestions (Zero Fake/Prefilled Data)
   const [reviews, setReviews] = useState<any[]>([]);
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [feedbackTab, setFeedbackTab] = useState<"reviews" | "suggestions">("reviews");
@@ -211,12 +246,22 @@ export default function HomePage() {
     fetchPublicStats(airGappedMode).then(({ data }) => {
       if (data?.verified_catalog_coverage) {
         setStats({
-          insurers: data.verified_catalog_coverage.irdai_insurers_benchmarked,
-          plans: data.verified_catalog_coverage.public_cis_plans_indexed,
-          rulings: data.verified_catalog_coverage.supreme_court_rulings_indexed,
-          schemes:
-            (data.verified_catalog_coverage as any).public_govt_schemes_indexed ||
-            BUNDLED_DATA.govtSchemes.length,
+          insurers: Math.max(
+            data.verified_catalog_coverage.irdai_insurers_benchmarked,
+            BUNDLED_DATA.insurers.length
+          ),
+          plans: Math.max(
+            data.verified_catalog_coverage.public_cis_plans_indexed,
+            BUNDLED_DATA.plans.length
+          ),
+          rulings: Math.max(
+            data.verified_catalog_coverage.supreme_court_rulings_indexed,
+            BUNDLED_DATA.rulings.length
+          ),
+          schemes: Math.max(
+            (data.verified_catalog_coverage as any).public_govt_schemes_indexed || 0,
+            BUNDLED_DATA.govtSchemes.length
+          ),
         });
       }
     });
@@ -231,7 +276,11 @@ export default function HomePage() {
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (revAlias.trim().length < 2 || revComment.trim().length < 12) {
-      setRevNotice("Please enter a short alias (2+ chars) and review (12+ chars).");
+      setRevNotice(
+        lang === "hi"
+          ? "कृपया एक छोटा नाम (कम से कम 2 अक्षर) और अनुभव (कम से कम 12 अक्षर) लिखें।"
+          : "Please enter a short alias (2+ chars) and review (12+ chars)."
+      );
       return;
     }
     setRevSubmitting(true);
@@ -239,7 +288,7 @@ export default function HomePage() {
     const { data } = await submitReviewAPI(
       {
         display_alias: revAlias.trim(),
-        role_label: revRole.trim() || "Policyholder",
+        role_label: revRole.trim() || (lang === "hi" ? "पॉलिसीधारक" : "Policyholder"),
         category: revCategory,
         rating: revRating,
         comment: revComment.trim(),
@@ -253,13 +302,21 @@ export default function HomePage() {
     setRevRating(5);
     setRevSubmitting(false);
     setShowReviewForm(false);
-    setRevNotice("Thank you! Your PII-scrubbed review is saved live in the database.");
+    setRevNotice(
+      lang === "hi"
+        ? "धन्यवाद! आपका सुरक्षित रिव्यू प्रकाशित हो गया है।"
+        : "Thank you! Your review has been published."
+    );
   };
 
   const handleSubmitSuggestion = async (e: React.FormEvent) => {
     e.preventDefault();
     if (sugAlias.trim().length < 2 || sugTitle.trim().length < 5 || sugDesc.trim().length < 12) {
-      setSugNotice("Please fill alias, concise title (5+ chars), and details (12+ chars).");
+      setSugNotice(
+        lang === "hi"
+          ? "कृपया नाम, छोटा शीर्षक (5+ अक्षर) और विवरण (12+ अक्षर) भरें।"
+          : "Please fill alias, concise title (5+ chars), and details (12+ chars)."
+      );
       return;
     }
     setSugSubmitting(true);
@@ -280,7 +337,11 @@ export default function HomePage() {
     setSugDesc("");
     setSugSubmitting(false);
     setShowSuggestionForm(false);
-    setSugNotice("Saved to the live roadmap database! Thank you for helping shape future versions.");
+    setSugNotice(
+      lang === "hi"
+        ? "धन्यवाद! आपका सुझाव समुदाय सूची में जुड़ गया है।"
+        : "Thank you! Your suggestion has been added to our community list."
+    );
   };
 
   const handleUpvote = async (id: number) => {
@@ -355,7 +416,7 @@ export default function HomePage() {
             </div>
           </motion.div>
 
-          {/* Primary Focal CTAs */}
+          {/* Primary Focal CTAs (Clean — No redundant 10+ clutter) */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -393,13 +454,25 @@ export default function HomePage() {
             </button>
           </motion.div>
 
-          {/* Open-Ended `+` Verified Coverage Strip (26+ IRDAI, 64+ Plans, 20+ Rulings, 30+ Schemes) */}
+          {/* Open-Ended `+` Verified Coverage Strip */}
           <div className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4">
             {[
-              { label: t.hero.statInsurers, val: `${stats.insurers}+ IRDAI` },
-              { label: t.hero.statPlans, val: `${stats.plans}+ Plans` },
-              { label: t.hero.statRulings, val: `${stats.rulings}+ Rulings` },
-              { label: t.hero.statSchemes, val: `${stats.schemes}+ Schemes` },
+              {
+                label: t.hero.statInsurers,
+                val: lang === "hi" ? `${stats.insurers}+ IRDAI` : `${stats.insurers}+ IRDAI`,
+              },
+              {
+                label: t.hero.statPlans,
+                val: lang === "hi" ? `${stats.plans}+ प्लान` : `${stats.plans}+ Plans`,
+              },
+              {
+                label: t.hero.statRulings,
+                val: lang === "hi" ? `${stats.rulings}+ फैसले` : `${stats.rulings}+ Rulings`,
+              },
+              {
+                label: t.hero.statSchemes,
+                val: lang === "hi" ? `${stats.schemes}+ योजनाएँ` : `${stats.schemes}+ Schemes`,
+              },
             ].map((item) => (
               <div
                 key={item.label}
@@ -416,7 +489,7 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          UNIFIED EDITORIAL WORKSPACE DIRECTORY
+          CHOOSE WHERE TO START — 5 Dedicated Truth Tools with Plain Disclaimers
          ===================================================================== */}
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -435,28 +508,34 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
           {WORKFLOW_TILES.map((tile) => {
             const Icon = tile.icon;
             return (
               <Link
                 key={tile.title}
                 href={tile.href}
-                className="bento-card group flex flex-col justify-between rounded-[20px] p-6"
+                className={`bento-card group flex flex-col justify-between rounded-[20px] p-6 ${tile.spanClass}`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-surface text-sage">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-hairline bg-surface text-sage">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className="editorial-eyebrow rounded-full border border-hairline bg-surface px-2.5 py-1">
-                      {tile.tag}
+                    <span className="editorial-eyebrow rounded-full border border-hairline bg-surface px-2.5 py-1 text-right">
+                      {lang === "hi" ? tile.tagHi : tile.tag}
                     </span>
                   </div>
                   <h3 className="mt-4 font-serif text-2xl font-medium text-ink transition group-hover:text-sage">
                     {lang === "hi" ? tile.titleHi : tile.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{tile.desc}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                    {lang === "hi" ? tile.descHi : tile.desc}
+                  </p>
+                  <p className="mt-3 flex items-start gap-1.5 rounded-xl border border-hairline bg-surface/75 px-3 py-2 text-[11.5px] leading-relaxed text-subtle">
+                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage" />
+                    <span>{lang === "hi" ? tile.disclaimerHi : tile.disclaimer}</span>
+                  </p>
                 </div>
                 <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-sage">
                   {t.landing.openWorkspace}
@@ -467,7 +546,7 @@ export default function HomePage() {
           })}
         </div>
 
-        {/* Category Directory */}
+        {/* Category Directory (Clean — No redundant 10+ Insurers badge) */}
         <div className="mt-10">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="editorial-eyebrow">{t.landing.catEyebrow}</span>
@@ -490,15 +569,12 @@ export default function HomePage() {
                       <div className="text-[15.5px] font-medium text-ink transition group-hover:text-sage">
                         {lang === "hi" ? c.labelHi : c.label}
                       </div>
-                      <div className="truncate text-xs text-muted">{c.sub}</div>
+                      <div className="truncate text-xs text-muted">
+                        {lang === "hi" ? c.subHi : c.sub}
+                      </div>
                     </div>
                   </div>
-                  <div className="flex shrink-0 items-center gap-3">
-                    <span className="hidden rounded-full border border-hairline bg-surface px-2.5 py-1 font-mono text-xs tabular-nums text-muted sm:inline">
-                      {c.badge}
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-subtle transition-transform duration-150 group-hover:translate-x-1 group-hover:text-sage" />
-                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-subtle transition-transform duration-150 group-hover:translate-x-1 group-hover:text-sage" />
                 </Link>
               );
             })}
@@ -510,7 +586,7 @@ export default function HomePage() {
       <HowItWorksShowcase />
 
       {/* =====================================================================
-          LIVE DATABASE REVIEWS & FEATURE SUGGESTIONS (Uniform Aligned Forms)
+          COMMUNITY REVIEWS & FEATURE SUGGESTIONS (100% Bilingual, Zero Version Jargon)
          ===================================================================== */}
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -559,7 +635,7 @@ export default function HomePage() {
                 : "text-muted hover:bg-hoverwash hover:text-ink"
             }`}
           >
-            Reviews ({reviews.length})
+            {t.landing.reviewsTab} ({reviews.length})
           </button>
           <button
             type="button"
@@ -570,7 +646,7 @@ export default function HomePage() {
                 : "text-muted hover:bg-hoverwash hover:text-ink"
             }`}
           >
-            Feature &amp; v3 Suggestions ({suggestions.length})
+            {t.landing.suggestionsTab} ({suggestions.length})
           </button>
         </div>
 
@@ -591,43 +667,57 @@ export default function HomePage() {
             className="bento-card wf-fade mt-5 grid gap-4 rounded-3xl p-6 sm:grid-cols-2"
           >
             <div className="form-field">
-              <label className="editorial-eyebrow">Display Alias (No Real Name Needed)</label>
+              <label className="editorial-eyebrow">
+                {lang === "hi" ? "डिस्प्ले नाम (असली नाम ज़रूरी नहीं)" : "Display Alias (No Real Name Needed)"}
+              </label>
               <input
                 value={revAlias}
                 onChange={(e) => setRevAlias(e.target.value)}
-                placeholder="e.g. BengaluruTester"
+                placeholder={lang === "hi" ? "जैसे: BengaluruReader" : "e.g. BengaluruReader"}
                 className="field-input"
                 required
               />
             </div>
             <div className="form-field">
-              <label className="editorial-eyebrow">City / Context (Optional)</label>
+              <label className="editorial-eyebrow">
+                {lang === "hi" ? "शहर / संदर्भ (वैकल्पिक)" : "City / Context (Optional)"}
+              </label>
               <input
                 value={revRole}
                 onChange={(e) => setRevRole(e.target.value)}
-                placeholder="e.g. Checked Parents' Health Policy"
+                placeholder={
+                  lang === "hi"
+                    ? "जैसे: माता-पिता की हेल्थ पॉलिसी जांची"
+                    : "e.g. Checked Parents' Health Policy"
+                }
                 className="field-input"
               />
             </div>
             <div className="form-field">
-              <label className="editorial-eyebrow">Category</label>
+              <label className="editorial-eyebrow">{lang === "hi" ? "श्रेणी" : "Category"}</label>
               <select
                 value={revCategory}
                 onChange={(e) => setRevCategory(e.target.value)}
                 className="field-input"
               >
-                <option value="health">Health &amp; Medical</option>
-                <option value="term_life">Life &amp; Pure Term</option>
-                <option value="motor">Motor &amp; EV</option>
-                <option value="travel">Travel</option>
-                <option value="home">Home (BGR)</option>
-                <option value="jewellery">Jewellery</option>
-                <option value="corporate_ghi">Corporate GHI</option>
-                <option value="general">General Experience</option>
+                <option value="health">{t.nav.catHealth}</option>
+                <option value="term_life">{t.nav.catTerm}</option>
+                <option value="motor">{t.nav.catMotor}</option>
+                <option value="travel">{t.nav.catTravel}</option>
+                <option value="home">{t.nav.catHome}</option>
+                <option value="jewellery">{t.nav.catJewellery}</option>
+                <option value="corporate_ghi">
+                  {lang === "hi" ? "कॉर्पोरेट GHI" : "Corporate GHI"}
+                </option>
+                <option value="general">
+                  {lang === "hi" ? "सामान्य अनुभव" : "General Experience"}
+                </option>
               </select>
             </div>
             <div className="form-field">
-              <label className="editorial-eyebrow">Rating (1–5)</label>
+              <label className="editorial-eyebrow">
+                {lang === "hi" ? "रेटिंग (1–5)" : "Rating (1–5)"}
+              </label>
               <div className="flex h-11 items-center gap-2">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <button
@@ -646,12 +736,20 @@ export default function HomePage() {
               </div>
             </div>
             <div className="form-field sm:col-span-2">
-              <label className="editorial-eyebrow">Your Honest Review (Auto-Scrubbed of PII)</label>
+              <label className="editorial-eyebrow">
+                {lang === "hi"
+                  ? "आपका ईमानदार अनुभव (निजी जानकारी स्वतः छिप जाती है)"
+                  : "Your Honest Review (Personal IDs Masked Automatically)"}
+              </label>
               <textarea
                 rows={3}
                 value={revComment}
                 onChange={(e) => setRevComment(e.target.value)}
-                placeholder="Share what worked well, what clause trap you caught, or what felt smooth..."
+                placeholder={
+                  lang === "hi"
+                    ? "बताएं क्या उपयोगी लगा, कौन सी छिपी शर्त पकड़ी गई, या क्या बेहतर हो सकता है..."
+                    : "Share what worked well, what clause trap you caught, or what felt helpful..."
+                }
                 className="field-input"
                 required
               />
@@ -662,14 +760,20 @@ export default function HomePage() {
                 onClick={() => setShowReviewForm(false)}
                 className="rounded-full border border-hairline px-4 py-2 text-xs text-muted hover:text-ink"
               >
-                Cancel
+                {lang === "hi" ? "रद्द करें" : "Cancel"}
               </button>
               <button
                 type="submit"
                 disabled={revSubmitting}
                 className="rounded-full bg-ink px-5 py-2 text-xs font-semibold text-canvas"
               >
-                {revSubmitting ? "Saving..." : "Publish Review to Live DB"}
+                {revSubmitting
+                  ? lang === "hi"
+                    ? "सहेजा जा रहा है..."
+                    : "Saving..."
+                  : lang === "hi"
+                  ? "रिव्यू प्रकाशित करें"
+                  : "Publish Review"}
               </button>
             </div>
           </form>
@@ -681,60 +785,84 @@ export default function HomePage() {
             className="bento-card wf-fade mt-5 grid gap-4 rounded-3xl p-6 sm:grid-cols-2"
           >
             <div className="form-field">
-              <label className="editorial-eyebrow">Display Alias</label>
+              <label className="editorial-eyebrow">
+                {lang === "hi" ? "डिस्प्ले नाम" : "Display Alias"}
+              </label>
               <input
                 value={sugAlias}
                 onChange={(e) => setSugAlias(e.target.value)}
-                placeholder="e.g. FirstUser"
+                placeholder={lang === "hi" ? "जैसे: ReaderIN" : "e.g. ReaderIN"}
                 className="field-input"
                 required
               />
             </div>
             <div className="form-field">
-              <label className="editorial-eyebrow">Type</label>
+              <label className="editorial-eyebrow">{lang === "hi" ? "प्रकार" : "Type"}</label>
               <select
                 value={sugType}
                 onChange={(e) => setSugType(e.target.value)}
                 className="field-input"
               >
-                <option value="feature">New Feature Idea</option>
-                <option value="new_instrument">New Safety-Haven Instrument (Bonds / Annuities / Group)</option>
-                <option value="change_request">UI / Workflow Improvement</option>
-                <option value="bug_fix">Bug / Data Correction</option>
+                <option value="feature">
+                  {lang === "hi" ? "नया फीचर विचार" : "New Feature Idea"}
+                </option>
+                <option value="new_instrument">
+                  {lang === "hi"
+                    ? "नया सुरक्षा विकल्प (बॉन्ड / एन्युटी / ग्रुप)"
+                    : "New Safety-Haven Plan (Bonds / Annuities / Group)"}
+                </option>
+                <option value="change_request">
+                  {lang === "hi" ? "डिज़ाइन या उपयोगिता सुधार" : "UI / Workflow Improvement"}
+                </option>
+                <option value="bug_fix">
+                  {lang === "hi" ? "त्रुटि या डेटा सुधार" : "Bug / Data Correction"}
+                </option>
               </select>
             </div>
             <div className="form-field">
-              <label className="editorial-eyebrow">Area</label>
+              <label className="editorial-eyebrow">{lang === "hi" ? "क्षेत्र" : "Area"}</label>
               <select
                 value={sugCategory}
                 onChange={(e) => setSugCategory(e.target.value)}
                 className="field-input"
               >
-                <option value="general">General</option>
-                <option value="bonds_safety_haven">Bonds &amp; Safety-Haven Plans</option>
-                <option value="health">Health Insurance</option>
-                <option value="term_life">Term / Life</option>
-                <option value="motor">Motor / EV</option>
-                <option value="legal">Court Rulings &amp; Disputes</option>
+                <option value="general">{lang === "hi" ? "सामान्य" : "General"}</option>
+                <option value="bonds_safety_haven">
+                  {lang === "hi" ? "बॉन्ड व सुरक्षा योजनाएँ" : "Bonds & Safety-Haven Plans"}
+                </option>
+                <option value="health">{t.nav.catHealth}</option>
+                <option value="term_life">{t.nav.catTerm}</option>
+                <option value="motor">{t.nav.catMotor}</option>
+                <option value="legal">{t.nav.rulingsDisputes}</option>
               </select>
             </div>
             <div className="form-field">
-              <label className="editorial-eyebrow">Short Title</label>
+              <label className="editorial-eyebrow">
+                {lang === "hi" ? "संक्षिप्त शीर्षक" : "Short Title"}
+              </label>
               <input
                 value={sugTitle}
                 onChange={(e) => setSugTitle(e.target.value)}
-                placeholder="e.g. Add Sovereign Bond & Annuity safety comparator"
+                placeholder={
+                  lang === "hi"
+                    ? "जैसे: सॉवरेन बॉन्ड और एन्युटी तुलना जोड़ें"
+                    : "e.g. Add Sovereign Bond & Annuity comparator"
+                }
                 className="field-input"
                 required
               />
             </div>
             <div className="form-field sm:col-span-2">
-              <label className="editorial-eyebrow">Details</label>
+              <label className="editorial-eyebrow">{lang === "hi" ? "विवरण" : "Details"}</label>
               <textarea
                 rows={3}
                 value={sugDesc}
                 onChange={(e) => setSugDesc(e.target.value)}
-                placeholder="Describe the problem you want solved or change needed in upcoming versions..."
+                placeholder={
+                  lang === "hi"
+                    ? "बताएं आप कौन सी समस्या हल करवाना चाहते हैं या क्या नया फीचर जोड़ना चाहिए..."
+                    : "Describe the problem you want solved or the feature you would like added..."
+                }
                 className="field-input"
                 required
               />
@@ -745,14 +873,20 @@ export default function HomePage() {
                 onClick={() => setShowSuggestionForm(false)}
                 className="rounded-full border border-hairline px-4 py-2 text-xs text-muted hover:text-ink"
               >
-                Cancel
+                {lang === "hi" ? "रद्द करें" : "Cancel"}
               </button>
               <button
                 type="submit"
                 disabled={sugSubmitting}
                 className="rounded-full bg-ink px-5 py-2 text-xs font-semibold text-canvas"
               >
-                {sugSubmitting ? "Saving..." : "Submit Suggestion to Live DB"}
+                {sugSubmitting
+                  ? lang === "hi"
+                    ? "सहेजा जा रहा है..."
+                    : "Saving..."
+                  : lang === "hi"
+                  ? "सुझाव सबमिट करें"
+                  : "Submit Suggestion"}
               </button>
             </div>
           </form>
@@ -763,11 +897,10 @@ export default function HomePage() {
             <div className="mt-6 rounded-[20px] border border-dashed border-hairline bg-surface/65 px-6 py-10 text-center">
               <Sparkles className="mx-auto h-6 w-6 text-sage" />
               <h3 className="mt-2 font-serif text-xl font-medium text-ink">
-                No prefilled or fake reviews—the database starts completely clean.
+                {t.landing.emptyReviewsTitle}
               </h3>
               <p className="mx-auto mt-1.5 max-w-lg text-xs leading-relaxed text-muted">
-                Test Compare &amp; Buy, Policy X-Ray, Indian Insurers, or the Dispute Thinking
-                Engine and post the very first verified review live into SQLite.
+                {t.landing.emptyReviewsBody}
               </p>
             </div>
           ) : (
@@ -796,11 +929,10 @@ export default function HomePage() {
           <div className="mt-6 rounded-[20px] border border-dashed border-hairline bg-surface/65 px-6 py-10 text-center">
             <MessageSquarePlus className="mx-auto h-6 w-6 text-sage" />
             <h3 className="mt-2 font-serif text-xl font-medium text-ink">
-              No feature requests yet—shape what we build next.
+              {t.landing.emptySugTitle}
             </h3>
             <p className="mx-auto mt-1.5 max-w-lg text-xs leading-relaxed text-muted">
-              Want us to expand into Sovereign Bonds, Corporate/Group Safety-Haven Plans, or add
-              new IRDAI calculators? Submit the first live roadmap item above.
+              {t.landing.emptySugBody}
             </p>
           </div>
         ) : (
@@ -819,7 +951,7 @@ export default function HomePage() {
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-muted">{s.description}</p>
                   <div className="mt-1.5 font-mono text-[11px] text-subtle">
-                    Submitted by {s.display_alias} · {s.category}
+                    {lang === "hi" ? "सुझावकर्ता:" : "Submitted by"} {s.display_alias} · {s.category}
                   </div>
                 </div>
                 <button
@@ -837,7 +969,7 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          C1 + v3: HIGH-TRUST FAQS (LED BY 0-SPAM GUARANTEE) + FREE BANNER
+          HIGH-TRUST FAQS + FREE BANNER
          ===================================================================== */}
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="grid gap-8 lg:grid-cols-12">
@@ -910,7 +1042,7 @@ export default function HomePage() {
               onClick={() => setInfoModal("donate")}
               className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:opacity-90"
             >
-              <HeartHandshake className="h-3.5 w-3.5 text-copper" /> Donate
+              <HeartHandshake className="h-3.5 w-3.5 text-copper" /> {t.nav.donateFree}
             </button>
           </div>
         </div>
@@ -921,18 +1053,16 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid gap-8 pb-10 sm:grid-cols-3">
             <div>
-              <span className="editorial-eyebrow">Independent Consumer Utility</span>
+              <span className="editorial-eyebrow">{t.landing.footerAboutTitle}</span>
               <p className="mt-2 text-xs leading-relaxed text-muted">
-                Educational software for Indian insurance transparency. Not an IRDAI broker, agent,
-                or intermediary. Always read the official insurer Customer Information Sheet (CIS)
-                before purchasing.
+                {t.landing.footerAboutBody}
               </p>
             </div>
             <div className="space-y-2 text-sm">
-              <div className="editorial-eyebrow mb-2">Core Workspaces</div>
+              <div className="editorial-eyebrow mb-2">{t.landing.footerCoreTitle}</div>
               <div>
                 <Link href="/tools/recommend?category=health" className="text-muted hover:text-sage">
-                  {t.nav.compareBuy} (10+ Insurers) ↗
+                  {t.nav.compareBuy} ↗
                 </Link>
               </div>
               <div>
@@ -947,20 +1077,20 @@ export default function HomePage() {
               </div>
             </div>
             <div className="space-y-2 text-sm">
-              <div className="editorial-eyebrow mb-2">Intelligence &amp; Law</div>
+              <div className="editorial-eyebrow mb-2">{t.landing.footerLawTitle}</div>
               <div>
                 <Link href="/tools/insurers" className="text-muted hover:text-sage">
                   {t.nav.insurers} ↗
                 </Link>
               </div>
               <div>
-                <Link href="/tools/legal?tab=rulings" className="text-muted hover:text-sage">
-                  20+ Supreme Court &amp; Ombudsman Rulings ↗
+                <Link href="/tools/schemes" className="text-muted hover:text-sage">
+                  {t.nav.publicSchemes} ↗
                 </Link>
               </div>
               <div>
-                <Link href="/tools/legal?tab=govt" className="text-muted hover:text-sage">
-                  30+ Central, State, LIC &amp; India Post Schemes ↗
+                <Link href="/tools/legal" className="text-muted hover:text-sage">
+                  {t.nav.rulingsDisputes} ↗
                 </Link>
               </div>
             </div>
@@ -968,7 +1098,7 @@ export default function HomePage() {
 
           <div className="select-none overflow-hidden border-t border-hairline pt-6 text-center">
             <div className="font-serif text-5xl font-medium tracking-tight text-ink/15 sm:text-7xl md:text-8xl">
-              whatsinpolicy.in
+              WhatsInPolicy
             </div>
             <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-subtle">
               {t.landing.footerTagline}

@@ -18,6 +18,7 @@ import {
   Sparkles,
   Search,
   RotateCcw,
+  Info,
 } from "lucide-react";
 import { useAppShell } from "@/components/shell/AppContext";
 import {
@@ -29,52 +30,60 @@ import { formatINR } from "@/lib/localPrivacy";
 import { InsurerSideSheet } from "@/components/tools/InsurerSideSheet";
 import { DecisionConfirmDrawer } from "@/components/tools/DecisionConfirmDrawer";
 
-const CAT_TABS = [
-  { key: "health", label: "Health & Medical", icon: HeartPulse },
-  { key: "term_life", label: "Life & Pure Term", icon: ShieldCheck },
-  { key: "motor", label: "Motor & EV", icon: Car },
-  { key: "travel", label: "Travel", icon: Plane },
-  { key: "home", label: "Home (BGR)", icon: Home },
-  { key: "jewellery", label: "Jewellery & Valuables", icon: Gem },
+const PED_OPTIONS = [
+  { key: "none", label: "None", labelHi: "कोई नहीं" },
+  { key: "diabetes", label: "Diabetes", labelHi: "मधुमेह (Diabetes)" },
+  { key: "hypertension", label: "BP / Hypertension", labelHi: "उच्च रक्तचाप (BP)" },
+  { key: "thyroid", label: "Thyroid", labelHi: "थायरॉइड" },
+  { key: "asthma", label: "Asthma", labelHi: "दमा (Asthma)" },
+  { key: "cardiac", label: "Cardiac", labelHi: "हृदय रोग" },
+  { key: "other", label: "Other PED", labelHi: "अन्य पुरानी बीमारी" },
 ];
 
-const PED_OPTIONS = [
-  { key: "none", label: "None" },
-  { key: "diabetes", label: "Diabetes" },
-  { key: "hypertension", label: "BP / Hypertension" },
-  { key: "thyroid", label: "Thyroid" },
-  { key: "asthma", label: "Asthma" },
-  { key: "cardiac", label: "Cardiac" },
-  { key: "other", label: "Other PED" },
-];
+const CATEGORY_KEYS = ["health", "term_life", "motor", "travel", "home", "jewellery"] as const;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default function RecommendPage() {
   const searchParams = useSearchParams();
   const initialCat = searchParams?.get("category") || "health";
-  const { airGappedMode, pushHistory, t } = useAppShell();
+  const { airGappedMode, pushHistory, lang, t } = useAppShell();
+
+  const catTabs = [
+    { key: "health", label: t.nav.catHealth, icon: HeartPulse },
+    { key: "term_life", label: t.nav.catTerm, icon: ShieldCheck },
+    { key: "motor", label: t.nav.catMotor, icon: Car },
+    { key: "travel", label: t.nav.catTravel, icon: Plane },
+    { key: "home", label: t.nav.catHome, icon: Home },
+    { key: "jewellery", label: t.nav.catJewellery, icon: Gem },
+  ];
 
   const [category, setCategory] = useState(
-    CAT_TABS.some((t) => t.key === initialCat) ? initialCat : "health"
+    CATEGORY_KEYS.includes(initialCat as any) ? initialCat : "health"
   );
 
-  // Local-only optional display label (NEVER sent to backend — strictly browser RAM for PDF header)
+  // User chooses how many ranked plans they want to review (no forced 10+ label!)
+  const [resultsLimit, setResultsLimit] = useState<number>(10);
+
+  // Local-only optional display label (NEVER sent to server — strictly browser RAM for PDF header)
   const [localPdfLabel, setLocalPdfLabel] = useState("");
 
-  // Shared blank inputs (Zero prefilled user numbers — A3)
+  // Shared blank inputs (Zero prefilled user numbers)
   const [age, setAge] = useState("");
   const [budgetMin, setBudgetMin] = useState("");
   const [budgetMax, setBudgetMax] = useState("");
 
-  // Health IRDAI Underwriting Intake
+  // Health IRDAI Underwriting Intake (True IRDAI Zones 1/2/3 + Decimal Lakhs + Alcohol + Implants + BMI)
   const [familySize, setFamilySize] = useState("");
-  const [cityTier, setCityTier] = useState("metro");
+  const [cityTier, setCityTier] = useState("zone_1");
   const [occupationRisk, setOccupationRisk] = useState("desk_salaried");
   const [sumInsuredLakhs, setSumInsuredLakhs] = useState("");
   const [peds, setPeds] = useState<string[]>(["none"]);
   const [coversSeniors, setCoversSeniors] = useState(false);
   const [recentSurgeries, setRecentSurgeries] = useState(false);
+  const [hasImplantsOrStents, setHasImplantsOrStents] = useState(false);
   const [smokerTobacco, setSmokerTobacco] = useState(false);
+  const [alcoholUse, setAlcoholUse] = useState("none");
+  const [bmiCategory, setBmiCategory] = useState("normal");
   const [existingCorpLakhs, setExistingCorpLakhs] = useState("");
   const [existingIndLakhs, setExistingIndLakhs] = useState("");
   const [wantsConsumables, setWantsConsumables] = useState(true);
@@ -141,9 +150,8 @@ export default function RecommendPage() {
   const [wornOutside, setWornOutside] = useState(true);
   const [intlTravelJewel, setIntlTravelJewel] = useState(false);
 
-  // Engine Output + myjobb.ai-style Post-Match Filter Rail
+  // Engine Output + Post-Match Filter Rail
   const [result, setResult] = useState<any>(null);
-  const [dataSource, setDataSource] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState("");
   const [shortlist, setShortlist] = useState<string[]>([]);
@@ -159,7 +167,7 @@ export default function RecommendPage() {
 
   useEffect(() => {
     const qCat = searchParams?.get("category");
-    if (qCat && CAT_TABS.some((t) => t.key === qCat)) {
+    if (qCat && CATEGORY_KEYS.includes(qCat as any)) {
       setCategory(qCat);
       setResult(null);
       setFormError("");
@@ -189,6 +197,11 @@ export default function RecommendPage() {
     setSumInsuredLakhs("");
     setExistingCorpLakhs("");
     setExistingIndLakhs("");
+    setAlcoholUse("none");
+    setBmiCategory("normal");
+    setHasImplantsOrStents(false);
+    setRecentSurgeries(false);
+    setSmokerTobacco(false);
     setAnnualIncome("");
     setDependents("");
     setExistingLoans("");
@@ -212,74 +225,156 @@ export default function RecommendPage() {
     if (e) e.preventDefault();
     setFormError("");
 
+    // Unrestricted positive budget validation (> ₹0, no negatives, min <= max)
     const parsedMaxBudget = Number(budgetMax);
-    const parsedMinBudget = budgetMin ? Number(budgetMin) : undefined;
-    if (!parsedMaxBudget || parsedMaxBudget < 300) {
-      setFormError("Please enter your maximum annual budget (₹) so we can map plans accurately.");
+    const hasMin = budgetMin.trim() !== "";
+    const parsedMinBudget = hasMin ? Number(budgetMin) : undefined;
+
+    if (!Number.isFinite(parsedMaxBudget) || parsedMaxBudget <= 0) {
+      setFormError(
+        lang === "hi"
+          ? "कृपया अधिकतम वार्षिक बजट (₹0 से अधिक सकारात्मक संख्या) भरें।"
+          : "Please enter a positive maximum annual budget (greater than ₹0)."
+      );
+      return;
+    }
+    if (hasMin && (!Number.isFinite(parsedMinBudget!) || parsedMinBudget! <= 0)) {
+      setFormError(
+        lang === "hi"
+          ? "न्यूनतम बजट ₹0 से अधिक सकारात्मक संख्या होनी चाहिए।"
+          : "Minimum budget must be a positive number greater than ₹0."
+      );
+      return;
+    }
+    if (hasMin && parsedMinBudget! > parsedMaxBudget) {
+      setFormError(
+        lang === "hi"
+          ? "न्यूनतम बजट अधिकतम बजट से अधिक नहीं हो सकता।"
+          : "Minimum annual budget cannot exceed maximum annual budget."
+      );
       return;
     }
 
     let payload: Record<string, any> = {
-      annual_budget_inr: parsedMaxBudget,
-      budget_max_inr: parsedMaxBudget,
-      ...(parsedMinBudget ? { budget_min_inr: parsedMinBudget } : {}),
-      top_n: 10,
+      annual_budget_inr: Math.round(parsedMaxBudget),
+      budget_max_inr: Math.round(parsedMaxBudget),
+      ...(parsedMinBudget ? { budget_min_inr: Math.round(parsedMinBudget) } : {}),
+      top_n: resultsLimit,
     };
 
     if (category === "health") {
       const ageNum = Number(age);
       const siNum = Number(sumInsuredLakhs);
-      const famNum = Number(familySize || 1);
-      if (!ageNum || ageNum < 18 || ageNum > 85) {
-        setFormError("Please enter Applicant Age (18–85 years) per IRDAI health underwriting rules.");
+      const famNum = familySize.trim() === "" ? 1 : Number(familySize);
+      const corpLakhs = existingCorpLakhs.trim() === "" ? 0 : Number(existingCorpLakhs);
+      const indLakhs = existingIndLakhs.trim() === "" ? 0 : Number(existingIndLakhs);
+
+      if (!Number.isFinite(ageNum) || ageNum < 18 || ageNum > 85) {
+        setFormError(
+          lang === "hi"
+            ? "कृपया मुख्य आवेदक की आयु 18 से 85 वर्ष के बीच भरें।"
+            : "Please enter Primary Applicant Age between 18 and 85 years."
+        );
         return;
       }
-      if (!siNum || siNum < 5) {
-        setFormError("Please enter Target Cover in ₹ Lakhs (minimum ₹5 Lakhs).");
+      if (!Number.isFinite(famNum) || famNum < 1 || famNum > 8) {
+        setFormError(
+          lang === "hi"
+            ? "कवर किए जाने वाले सदस्यों की संख्या 1 से 8 के बीच होनी चाहिए।"
+            : "Members to cover must be between 1 and 8."
+        );
+        return;
+      }
+      if (!Number.isFinite(siNum) || siNum <= 0 || siNum > 500) {
+        setFormError(
+          lang === "hi"
+            ? "कृपया लक्ष्य कवर (₹ लाख में, दशमलव जैसे 7.5 भी मान्य) ₹0 से अधिक भरें।"
+            : "Please enter a positive Target Cover in ₹ Lakhs (decimals like 7.5 are supported)."
+        );
+        return;
+      }
+      if (!Number.isFinite(corpLakhs) || corpLakhs < 0 || !Number.isFinite(indLakhs) || indLakhs < 0) {
+        setFormError(
+          lang === "hi"
+            ? "मौजूदा ऑफ़िस या पर्सनल कवर ऋणात्मक (negative) नहीं हो सकता।"
+            : "Existing Office GHI and Personal Cover cannot be negative."
+        );
         return;
       }
       payload = {
         ...payload,
-        age: ageNum,
-        family_size: Math.min(8, Math.max(1, famNum)),
+        age: Math.round(ageNum),
+        family_size: Math.round(famNum),
         covers_seniors_60plus: coversSeniors,
         city_tier: cityTier,
         occupation_risk: occupationRisk,
-        target_sum_insured_lakhs: Math.min(100, siNum),
+        target_sum_insured_lakhs: siNum,
         pre_existing_conditions: peds,
         recent_surgeries_2yrs: recentSurgeries,
+        has_implants_or_stents: hasImplantsOrStents,
         is_smoker_or_tobacco: smokerTobacco,
+        alcohol_use: alcoholUse,
+        bmi_category: bmiCategory,
         wants_consumables_cover: wantsConsumables,
         wants_opd_cover: wantsOpd,
         wants_maternity_cover: wantsMaternity,
         wants_zero_copay: wantsZeroCopay,
-        existing_corporate_cover_lakhs: Number(existingCorpLakhs || 0),
-        existing_individual_cover_lakhs: Number(existingIndLakhs || 0),
+        existing_corporate_cover_lakhs: corpLakhs,
+        existing_individual_cover_lakhs: indLakhs,
       };
     } else if (category === "term_life") {
       const ageNum = Number(age);
       const incNum = Number(annualIncome);
-      if (!ageNum || ageNum < 18 || ageNum > 65) {
-        setFormError("Please enter Applicant Age (18–65 years) for pure term underwriting.");
+      const depNum = dependents.trim() === "" ? 0 : Number(dependents);
+      const loansNum = existingLoans.trim() === "" ? 0 : Number(existingLoans);
+      const existingLifeNum = existingLifeCover.trim() === "" ? 0 : Number(existingLifeCover);
+      const tillAgeNum = coverTillAge.trim() === "" ? 65 : Number(coverTillAge);
+
+      if (!Number.isFinite(ageNum) || ageNum < 18 || ageNum > 65) {
+        setFormError(
+          lang === "hi"
+            ? "प्योर टर्म के लिए आवेदक की आयु 18 से 65 वर्ष के बीच होनी चाहिए।"
+            : "Please enter Applicant Age between 18 and 65 years for pure term insurance."
+        );
         return;
       }
-      if (!incNum || incNum < 200000) {
-        setFormError("Please enter Annual Income (₹2,00,000+) for IRDAI Human Life Value calculation.");
+      if (!Number.isFinite(incNum) || incNum <= 0) {
+        setFormError(
+          lang === "hi"
+            ? "कृपया ₹0 से अधिक वार्षिक आय भरें।"
+            : "Please enter a positive Annual Income (greater than ₹0)."
+        );
+        return;
+      }
+      if (depNum < 0 || loansNum < 0 || existingLifeNum < 0) {
+        setFormError(
+          lang === "hi"
+            ? "आश्रित, लोन या मौजूदा जीवन बीमा राशि ऋणात्मक नहीं हो सकती।"
+            : "Dependents, existing loans, and existing life cover cannot be negative."
+        );
+        return;
+      }
+      if (tillAgeNum <= ageNum || tillAgeNum > 85) {
+        setFormError(
+          lang === "hi"
+            ? "कवर समाप्त होने की आयु आपकी वर्तमान आयु से अधिक (अधिकतम 85) होनी चाहिए।"
+            : "Cover Till Age must be higher than your current age (up to 85)."
+        );
         return;
       }
       payload = {
         ...payload,
-        age: ageNum,
+        age: Math.round(ageNum),
         gender,
-        annual_income_inr: incNum,
+        annual_income_inr: Math.round(incNum),
         occupation_class: occupationClass,
         education_level: educationLevel,
-        dependents_count: Number(dependents || 0),
-        existing_loans_inr: Number(existingLoans || 0),
-        existing_life_cover_inr: Number(existingLifeCover || 0),
+        dependents_count: Math.round(depNum),
+        existing_loans_inr: Math.round(loansNum),
+        existing_life_cover_inr: Math.round(existingLifeNum),
         is_smoker: smokerTobacco,
         has_health_history: hasHealthHistory,
-        cover_till_age: Number(coverTillAge || 65),
+        cover_till_age: Math.round(tillAgeNum),
         payout_mode: payoutMode,
         wants_ci_rider: wantsCiRider,
         wants_adb_rider: wantsAdbRider,
@@ -287,19 +382,41 @@ export default function RecommendPage() {
       };
     } else if (category === "motor") {
       const idvNum = Number(idvInr);
-      if (!idvNum || idvNum < 25000) {
-        setFormError("Please enter Vehicle IDV / Ex-Showroom Value (₹25,000+).");
+      const vAge = vehicleAge.trim() === "" ? 0 : Number(vehicleAge);
+      const ncbVal = ncbPct.trim() === "" ? 0 : Number(ncbPct);
+      if (!Number.isFinite(idvNum) || idvNum <= 0) {
+        setFormError(
+          lang === "hi"
+            ? "कृपया वाहन का सही मूल्य / IDV (₹0 से अधिक) भरें।"
+            : "Please enter a positive Vehicle IDV / Ex-Showroom Value (greater than ₹0)."
+        );
+        return;
+      }
+      if (!Number.isFinite(vAge) || vAge < 0 || vAge > 25) {
+        setFormError(
+          lang === "hi"
+            ? "वाहन की आयु 0 से 25 वर्ष के बीच होनी चाहिए।"
+            : "Vehicle age must be between 0 and 25 years."
+        );
+        return;
+      }
+      if (!Number.isFinite(ncbVal) || ncbVal < 0 || ncbVal > 50) {
+        setFormError(
+          lang === "hi"
+            ? "मौजूदा NCB प्रतिशत 0% से 50% के बीच होना चाहिए।"
+            : "Existing No-Claim Bonus (NCB) must be between 0% and 50%."
+        );
         return;
       }
       payload = {
         ...payload,
         vehicle_type: vehicleType,
         fuel_type: vehicleType === "ev" ? "ev" : fuelType,
-        vehicle_age_years: Number(vehicleAge || 0),
-        idv_inr: idvNum,
+        vehicle_age_years: vAge,
+        idv_inr: Math.round(idvNum),
         rto_zone: rtoZone,
         policy_cover_type: policyCoverType,
-        ncb_pct: Number(ncbPct || 0),
+        ncb_pct: Math.round(ncbVal),
         claim_made_last_year: claimLastYear,
         flood_prone_city: floodProne,
         wants_zero_dep: wantsZeroDep,
@@ -312,36 +429,62 @@ export default function RecommendPage() {
     } else if (category === "travel") {
       const ageNum = Number(age);
       const daysNum = Number(tripDays);
-      if (!ageNum || !daysNum) {
-        setFormError("Please enter Traveller Age and Trip Duration (days).");
+      const countNum = travellersCount.trim() === "" ? 1 : Number(travellersCount);
+      if (!Number.isFinite(ageNum) || ageNum < 1 || ageNum > 85) {
+        setFormError(
+          lang === "hi"
+            ? "यात्री की आयु 1 से 85 वर्ष के बीच होनी चाहिए।"
+            : "Please enter Eldest Traveller Age between 1 and 85 years."
+        );
+        return;
+      }
+      if (!Number.isFinite(daysNum) || daysNum < 1 || daysNum > 365) {
+        setFormError(
+          lang === "hi"
+            ? "यात्रा की अवधि 1 से 365 दिन के बीच होनी चाहिए।"
+            : "Please enter Trip Duration between 1 and 365 days."
+        );
+        return;
+      }
+      if (!Number.isFinite(countNum) || countNum < 1 || countNum > 10) {
+        setFormError(
+          lang === "hi"
+            ? "यात्रियों की संख्या 1 से 10 के बीच होनी चाहिए।"
+            : "Number of travellers must be between 1 and 10."
+        );
         return;
       }
       payload = {
         ...payload,
         destination_region: travelRegion,
         trip_type: tripType,
-        trip_days: daysNum,
-        traveller_age: ageNum,
-        travellers_count: Number(travellersCount || 1),
+        trip_days: Math.round(daysNum),
+        traveller_age: Math.round(ageNum),
+        travellers_count: Math.round(countNum),
         wants_ped_cover: wantsPedTravel,
         wants_adventure_sports: wantsAdventure,
         wants_flight_delay_cover: wantsFlightDelay,
         wants_gadget_baggage_cover: wantsGadgetCover,
       };
     } else if (category === "home") {
-      const rebNum = Number(rebuildValue);
-      const contNum = Number(contentsValue);
-      if (!rebNum && !contNum) {
-        setFormError("Please enter Building Rebuilding Value and/or Contents Value (₹).");
+      const rebNum = rebuildValue.trim() === "" ? 0 : Number(rebuildValue);
+      const contNum = contentsValue.trim() === "" ? 0 : Number(contentsValue);
+      const areaNum = carpetArea.trim() === "" ? 1200 : Number(carpetArea);
+      if ((rebNum <= 0 && contNum <= 0) || rebNum < 0 || contNum < 0 || areaNum <= 0) {
+        setFormError(
+          lang === "hi"
+            ? "कृपया घर निर्माण मूल्य और/या सामान का मूल्य ₹0 से अधिक भरें (कोई ऋणात्मक संख्या नहीं)।"
+            : "Please enter a positive Building Rebuilding Value and/or Contents Value (no negative numbers)."
+        );
         return;
       }
       payload = {
         ...payload,
         ownership,
         property_type: propertyType,
-        carpet_area_sqft: Number(carpetArea || 1200),
-        rebuild_value_inr: Math.max(500000, rebNum || 500000),
-        contents_value_inr: Math.max(100000, contNum || 100000),
+        carpet_area_sqft: Math.round(areaNum),
+        rebuild_value_inr: Math.round(rebNum > 0 ? rebNum : 500000),
+        contents_value_inr: Math.round(contNum > 0 ? contNum : 100000),
         tenure_years: Number(homeTenure || 1),
         flood_or_quake_zone: floodQuake,
         wants_burglary_cover: wantsBurglary,
@@ -349,13 +492,17 @@ export default function RecommendPage() {
       };
     } else if (category === "jewellery") {
       const jVal = Number(jewelleryValue);
-      if (!jVal || jVal < 50000) {
-        setFormError("Please enter Total Declared Jewellery / Asset Value (minimum ₹50,000).");
+      if (!Number.isFinite(jVal) || jVal <= 0) {
+        setFormError(
+          lang === "hi"
+            ? "कृपया आभूषण / कीमती सामान का घोषित मूल्य ₹0 से अधिक भरें।"
+            : "Please enter a positive Declared Jewellery / Asset Value (greater than ₹0)."
+        );
         return;
       }
       payload = {
         ...payload,
-        jewellery_value_inr: jVal,
+        jewellery_value_inr: Math.round(jVal),
         storage_mode: storageMode,
         has_valuation_certificate: hasValuationCert,
         worn_outside_home: wornOutside,
@@ -364,12 +511,11 @@ export default function RecommendPage() {
     }
 
     setLoading(true);
-    const { data, source } = await recommendPlansAPI(category, payload, airGappedMode);
+    const { data } = await recommendPlansAPI(category, payload, airGappedMode);
     setResult(data);
-    setDataSource(source);
     setLoading(false);
     pushHistory(
-      `Compare & Buy · ${category.replace("_", " ")} (10+ Plans)`,
+      `${t.nav.compareBuy} · ${category.replace("_", " ")}`,
       `/tools/recommend?category=${category}`
     );
   };
@@ -393,7 +539,9 @@ export default function RecommendPage() {
         return false;
       }
       if (q) {
-        const hay = `${item.plan_name} ${item.insurer_name} ${item.uin} ${(item.key_pros || []).join(" ")}`.toLowerCase();
+        const hay = `${item.plan_name} ${item.insurer_name} ${item.uin} ${(item.key_pros || []).join(
+          " "
+        )}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -441,39 +589,28 @@ export default function RecommendPage() {
 
   return (
     <div className="space-y-6 pb-20">
-      {/* Editorial Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
-        <div>
-          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-sage">
-            <Lock className="security-lock-blink h-3.5 w-3.5" /> {t.tools.compareEyebrow}
-          </span>
-          <h1 className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
-            {t.tools.compareTitle}
-          </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-muted">
-            {t.tools.compareSub}
-          </p>
-        </div>
-        {dataSource && (
-          <span className="rounded-full border border-hairline bg-surface px-3 py-1 font-mono text-[11px] text-muted">
-            {dataSource === "fastapi_live"
-              ? "Live FastAPI + SQLite Engine"
-              : "Browser Offline Engine"}
-          </span>
-        )}
+      {/* Editorial Header (Zero Internal Engine Jargon) */}
+      <div className="border-b border-hairline pb-5">
+        <span className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-semibold uppercase tracking-[0.11em] text-sage">
+          <Lock className="security-lock-blink h-3.5 w-3.5" /> {t.compare.eyebrow}
+        </span>
+        <h1 className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
+          {t.compare.title}
+        </h1>
+        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">{t.compare.sub}</p>
       </div>
 
       {/* 6 Insurance Category Tabs */}
       <div className="flex flex-wrap gap-2">
-        {CAT_TABS.map((t) => {
-          const Icon = t.icon;
-          const active = category === t.key;
+        {catTabs.map((item) => {
+          const Icon = item.icon;
+          const active = category === item.key;
           return (
             <button
-              key={t.key}
+              key={item.key}
               type="button"
               onClick={() => {
-                setCategory(t.key);
+                setCategory(item.key);
                 setResult(null);
                 setShortlist([]);
                 setFormError("");
@@ -485,41 +622,39 @@ export default function RecommendPage() {
               }`}
             >
               <Icon className={`h-3.5 w-3.5 ${active ? "text-copper" : "text-sage"}`} />
-              {t.label}
+              {item.label}
             </button>
           );
         })}
       </div>
 
-      {/* IRDAI Underwriting Intake Form (100% Blank Initially — Zero Prefilled User Numbers!) */}
+      {/* IRDAI Underwriting Intake Form */}
       <form onSubmit={runMatch} className="paper-grain bento-card rounded-[22px] bg-surface p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
           <div>
-            <span className="editorial-eyebrow">
-              Step 1 · IRDAI Underwriting Profile ({category.replace("_", " ")})
-            </span>
-            <p className="mt-0.5 text-xs text-muted">
-              All fields start clean. Optional PDF label stays strictly in browser RAM—never sent to any server.
-            </p>
+            <span className="editorial-eyebrow">{t.compare.stepTitle}</span>
+            <p className="mt-0.5 text-xs text-muted">{t.compare.stepSub}</p>
           </div>
           <button
             type="button"
             onClick={resetAllFields}
-            className="inline-flex items-center gap-1 rounded-full border border-hairline bg-elevated px-3 py-1 text-[11px] font-medium text-muted hover:text-ink"
+            className="inline-flex items-center gap-1 rounded-full border border-hairline bg-elevated px-3 py-1.5 text-xs font-medium text-muted hover:text-ink"
           >
-            <RotateCcw className="h-3 w-3" /> Clear Form
+            <RotateCcw className="h-3 w-3" /> {t.compare.clearForm}
           </button>
         </div>
 
         <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {/* Optional Local-Only Name for PDF Header */}
+          {/* Optional Local-Only Label for PDF Header */}
           <div className="form-field">
-            <label className="editorial-eyebrow">Your Name / Label (Local PDF Only)</label>
+            <label className="editorial-eyebrow">
+              {lang === "hi" ? "नाम / लेबल (केवल PDF हेतु)" : "Your Name / Label (Local PDF Only)"}
+            </label>
             <input
               type="text"
               value={localPdfLabel}
               onChange={(e) => setLocalPdfLabel(e.target.value)}
-              placeholder="Optional (never leaves browser)"
+              placeholder={lang === "hi" ? "वैकल्पिक (ब्राउज़र में ही रहेगा)" : "Optional (never leaves browser)"}
               className="field-input"
             />
           </div>
@@ -528,7 +663,13 @@ export default function RecommendPage() {
           {(category === "health" || category === "term_life" || category === "travel") && (
             <div className="form-field">
               <label className="editorial-eyebrow">
-                {category === "travel" ? "Eldest Traveller Age *" : "Primary Applicant Age *"}
+                {category === "travel"
+                  ? lang === "hi"
+                    ? "सबसे बड़े यात्री की आयु *"
+                    : "Eldest Traveller Age *"
+                  : lang === "hi"
+                  ? "मुख्य आवेदक की आयु *"
+                  : "Primary Applicant Age *"}
               </label>
               <input
                 type="number"
@@ -542,11 +683,13 @@ export default function RecommendPage() {
             </div>
           )}
 
-          {/* HEALTH FIELDS */}
+          {/* HEALTH FIELDS — Authentic IRDAI Zones + Decimal Lakhs + Alcohol + BMI */}
           {category === "health" && (
             <>
-              <div>
-                <label className="editorial-eyebrow">Members to Cover *</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "कुल सदस्य *" : "Members to Cover *"}
+                </label>
                 <input
                   type="number"
                   min={1}
@@ -554,70 +697,130 @@ export default function RecommendPage() {
                   value={familySize}
                   onChange={(e) => setFamilySize(e.target.value)}
                   placeholder="e.g. 2"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">City / Hospital Zone</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "IRDAI शहर / अस्पताल ज़ोन" : "IRDAI Hospital Pricing Zone"}
+                </label>
                 <select
                   value={cityTier}
                   onChange={(e) => setCityTier(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
-                  <option value="metro">Zone A Metro (BLR / MUM / DEL / HYD)</option>
-                  <option value="tier1">Zone B (Tier-1 City)</option>
-                  <option value="tier2">Zone C (Tier-2 / Tier-3 Town)</option>
+                  <option value="zone_1">
+                    {lang === "hi"
+                      ? "ज़ोन 1 — दिल्ली NCR, मुंबई MMR व गुजरात मेट्रो"
+                      : "Zone 1 — Delhi NCR, Mumbai MMR & Gujarat Metros"}
+                  </option>
+                  <option value="zone_2">
+                    {lang === "hi"
+                      ? "ज़ोन 2 — बेंगलुरु, हैदराबाद, चेन्नई, पुणे व कोलकाता"
+                      : "Zone 2 — Bengaluru, Hyderabad, Chennai, Pune & Kolkata"}
+                  </option>
+                  <option value="zone_3">
+                    {lang === "hi"
+                      ? "ज़ोन 3 — शेष भारत (टियर-2 / टियर-3 शहर)"
+                      : "Zone 3 — Rest of India (Tier-2 / Tier-3 Cities)"}
+                  </option>
                 </select>
               </div>
-              <div>
-                <label className="editorial-eyebrow">Occupation Risk Class</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "पेशा / जोखिम श्रेणी" : "Occupation Risk Class"}
+                </label>
                 <select
                   value={occupationRisk}
                   onChange={(e) => setOccupationRisk(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
-                  <option value="desk_salaried">Desk / Salaried / IT</option>
-                  <option value="self_employed">Self-Employed / Business</option>
-                  <option value="field_travel">Frequent Field / Travel</option>
-                  <option value="hazardous_industrial">Industrial / High-Risk Site</option>
+                  <option value="desk_salaried">
+                    {lang === "hi" ? "ऑफ़िस / वेतनभोगी / IT" : "Desk / Salaried / IT"}
+                  </option>
+                  <option value="self_employed">
+                    {lang === "hi" ? "स्व-रोज़गार / व्यवसाय" : "Self-Employed / Business"}
+                  </option>
+                  <option value="field_travel">
+                    {lang === "hi" ? "नियमित फ़ील्ड / यात्रा कार्य" : "Frequent Field / Travel"}
+                  </option>
+                  <option value="hazardous_industrial">
+                    {lang === "hi" ? "औद्योगिक / उच्च-जोखिम साइट" : "Industrial / High-Risk Site"}
+                  </option>
                 </select>
               </div>
-              <div>
-                <label className="editorial-eyebrow">Target Cover (₹ Lakhs) *</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "लक्ष्य कवर (₹ लाख — दशमलव मान्य) *" : "Target Cover (₹ Lakhs) *"}
+                </label>
                 <input
                   type="number"
-                  min={5}
-                  max={100}
-                  step={5}
+                  min={0.5}
+                  step="any"
                   value={sumInsuredLakhs}
                   onChange={(e) => setSumInsuredLakhs(e.target.value)}
-                  placeholder="e.g. 15"
-                  className="field-input mt-1.5 font-mono"
+                  placeholder="e.g. 15 or 7.5"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Existing Office GHI (₹ Lakhs)</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "मौजूदा ऑफ़िस GHI (₹ लाख)" : "Existing Office GHI (₹ Lakhs)"}
+                </label>
                 <input
                   type="number"
                   min={0}
-                  max={50}
+                  step="any"
                   value={existingCorpLakhs}
                   onChange={(e) => setExistingCorpLakhs(e.target.value)}
-                  placeholder="e.g. 5 (0 if none)"
-                  className="field-input mt-1.5 font-mono"
+                  placeholder="e.g. 5 or 3.5 (0 if none)"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Existing Personal Cover (₹ Lakhs)</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "मौजूदा पर्सनल कवर (₹ लाख)" : "Existing Personal Cover (₹ Lakhs)"}
+                </label>
                 <input
                   type="number"
                   min={0}
-                  max={100}
+                  step="any"
                   value={existingIndLakhs}
                   onChange={(e) => setExistingIndLakhs(e.target.value)}
-                  placeholder="e.g. 0"
-                  className="field-input mt-1.5 font-mono"
+                  placeholder="e.g. 0 or 5.5"
+                  className="field-input font-mono"
                 />
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "अल्कोहल सेवन (IRDAI प्रकटीकरण)" : "Alcohol Use (IRDAI Disclosure)"}
+                </label>
+                <select
+                  value={alcoholUse}
+                  onChange={(e) => setAlcoholUse(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="none">{lang === "hi" ? "नहीं" : "None"}</option>
+                  <option value="occasional">
+                    {lang === "hi" ? "कभी-कभार (सामाजिक)" : "Occasional / Social"}
+                  </option>
+                  <option value="regular">{lang === "hi" ? "नियमित" : "Regular"}</option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "BMI स्वास्थ्य श्रेणी" : "BMI Category"}
+                </label>
+                <select
+                  value={bmiCategory}
+                  onChange={(e) => setBmiCategory(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="normal">{lang === "hi" ? "सामान्य (18.5–24.9)" : "Normal (18.5–24.9)"}</option>
+                  <option value="overweight">{lang === "hi" ? "अधिक वजन (25–29.9)" : "Overweight (25–29.9)"}</option>
+                  <option value="obese">{lang === "hi" ? "उच्च BMI (30+)" : "High BMI / Obese (30+)"}</option>
+                  <option value="underweight">{lang === "hi" ? "कम वजन (< 18.5)" : "Underweight (< 18.5)"}</option>
+                </select>
               </div>
             </>
           )}
@@ -625,57 +828,73 @@ export default function RecommendPage() {
           {/* TERM LIFE FIELDS */}
           {category === "term_life" && (
             <>
-              <div>
-                <label className="editorial-eyebrow">Gender (Mortality Table)</label>
-                <select
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value)}
-                  className="field-input mt-1.5"
-                >
-                  <option value="male">Male</option>
-                  <option value="female">Female (Lower IRDAI Rate)</option>
-                  <option value="other">Other</option>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "लिंग (मृत्यु दर तालिका)" : "Gender (Mortality Table)"}
+                </label>
+                <select value={gender} onChange={(e) => setGender(e.target.value)} className="field-input">
+                  <option value="male">{lang === "hi" ? "पुरुष" : "Male"}</option>
+                  <option value="female">
+                    {lang === "hi" ? "महिला (कम प्रीमियम दर)" : "Female (Lower Rate)"}
+                  </option>
+                  <option value="other">{lang === "hi" ? "अन्य" : "Other"}</option>
                 </select>
               </div>
-              <div>
-                <label className="editorial-eyebrow">Annual Income (₹) *</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "वार्षिक आय (₹) *" : "Annual Income (₹) *"}
+                </label>
                 <input
                   type="number"
-                  min={200000}
-                  step={50000}
+                  min={1}
+                  step="any"
                   value={annualIncome}
                   onChange={(e) => setAnnualIncome(e.target.value)}
                   placeholder="e.g. 1400000"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Occupation Class</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "पेशा श्रेणी" : "Occupation Class"}
+                </label>
                 <select
                   value={occupationClass}
                   onChange={(e) => setOccupationClass(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
-                  <option value="salaried">Salaried Employee</option>
-                  <option value="professional">Doctor / CA / Architect / Lawyer</option>
-                  <option value="self_employed">Self-Employed / Business</option>
-                  <option value="homemaker_or_other">Homemaker / Other</option>
+                  <option value="salaried">{lang === "hi" ? "वेतनभोगी" : "Salaried Employee"}</option>
+                  <option value="professional">
+                    {lang === "hi" ? "डॉक्टर / CA / वकील / आर्किटेक्ट" : "Doctor / CA / Architect / Lawyer"}
+                  </option>
+                  <option value="self_employed">
+                    {lang === "hi" ? "स्व-रोज़गार / व्यवसाय" : "Self-Employed / Business"}
+                  </option>
+                  <option value="homemaker_or_other">
+                    {lang === "hi" ? "गृहिणी / अन्य" : "Homemaker / Other"}
+                  </option>
                 </select>
               </div>
-              <div>
-                <label className="editorial-eyebrow">Education (Underwriting Tier)</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "शिक्षा स्तर" : "Education Level"}
+                </label>
                 <select
                   value={educationLevel}
                   onChange={(e) => setEducationLevel(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
-                  <option value="graduate_plus">Graduate / Post-Graduate</option>
-                  <option value="diploma_12th">12th / Diploma</option>
-                  <option value="other">Below 12th</option>
+                  <option value="graduate_plus">
+                    {lang === "hi" ? "स्नातक / स्नातकोत्तर" : "Graduate / Post-Graduate"}
+                  </option>
+                  <option value="diploma_12th">{lang === "hi" ? "12वीं / डिप्लोमा" : "12th / Diploma"}</option>
+                  <option value="other">{lang === "hi" ? "12वीं से कम" : "Below 12th"}</option>
                 </select>
               </div>
-              <div>
-                <label className="editorial-eyebrow">Financial Dependents</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "आर्थिक आश्रित" : "Financial Dependents"}
+                </label>
                 <input
                   type="number"
                   min={0}
@@ -683,55 +902,67 @@ export default function RecommendPage() {
                   value={dependents}
                   onChange={(e) => setDependents(e.target.value)}
                   placeholder="e.g. 2"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Existing Loans (₹)</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "मौजूदा लोन (₹)" : "Existing Loans (₹)"}
+                </label>
                 <input
                   type="number"
                   min={0}
-                  step={100000}
+                  step="any"
                   value={existingLoans}
                   onChange={(e) => setExistingLoans(e.target.value)}
                   placeholder="e.g. 3500000 (0 if none)"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Existing Life Cover (₹)</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "मौजूदा जीवन कवर (₹)" : "Existing Life Cover (₹)"}
+                </label>
                 <input
                   type="number"
                   min={0}
-                  step={100000}
+                  step="any"
                   value={existingLifeCover}
                   onChange={(e) => setExistingLifeCover(e.target.value)}
                   placeholder="e.g. 0"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Cover Till Age</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "किस आयु तक कवर" : "Cover Till Age"}
+                </label>
                 <input
                   type="number"
-                  min={45}
+                  min={25}
                   max={85}
                   value={coverTillAge}
                   onChange={(e) => setCoverTillAge(e.target.value)}
                   placeholder="e.g. 65"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Nominee Payout Mode</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "नॉमिनी भुगतान तरीका" : "Nominee Payout Mode"}
+                </label>
                 <select
                   value={payoutMode}
                   onChange={(e) => setPayoutMode(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
-                  <option value="lump_sum">100% Lump Sum</option>
-                  <option value="monthly_income">Monthly Income Stream</option>
-                  <option value="combo">Lump Sum + Monthly Income</option>
+                  <option value="lump_sum">{lang === "hi" ? "100% एकमुश्त" : "100% Lump Sum"}</option>
+                  <option value="monthly_income">
+                    {lang === "hi" ? "मासिक आय रूप में" : "Monthly Income Stream"}
+                  </option>
+                  <option value="combo">
+                    {lang === "hi" ? "एकमुश्त + मासिक आय" : "Lump Sum + Monthly Income"}
+                  </option>
                 </select>
               </div>
             </>
@@ -740,90 +971,109 @@ export default function RecommendPage() {
           {/* MOTOR & EV FIELDS */}
           {category === "motor" && (
             <>
-              <div>
-                <label className="editorial-eyebrow">Vehicle Class</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "वाहन श्रेणी" : "Vehicle Class"}
+                </label>
                 <select
                   value={vehicleType}
                   onChange={(e) => setVehicleType(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
-                  <option value="car">Private Car</option>
-                  <option value="ev">Electric Vehicle (EV)</option>
-                  <option value="two_wheeler">Two-Wheeler / Scooter</option>
+                  <option value="car">{lang === "hi" ? "निजी कार" : "Private Car"}</option>
+                  <option value="ev">{lang === "hi" ? "इलेक्ट्रिक वाहन (EV)" : "Electric Vehicle (EV)"}</option>
+                  <option value="two_wheeler">
+                    {lang === "hi" ? "टू-व्हीलर / स्कूटर" : "Two-Wheeler / Scooter"}
+                  </option>
                 </select>
               </div>
-              <div>
-                <label className="editorial-eyebrow">Fuel Type</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "ईंधन प्रकार" : "Fuel Type"}
+                </label>
                 <select
                   value={vehicleType === "ev" ? "ev" : fuelType}
                   onChange={(e) => setFuelType(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
-                  <option value="petrol">Petrol</option>
-                  <option value="diesel">Diesel</option>
+                  <option value="petrol">{lang === "hi" ? "पेट्रोल" : "Petrol"}</option>
+                  <option value="diesel">{lang === "hi" ? "डीज़ल" : "Diesel"}</option>
                   <option value="cng">CNG / Hybrid</option>
-                  <option value="ev">Electric (EV)</option>
+                  <option value="ev">{lang === "hi" ? "इलेक्ट्रिक (EV)" : "Electric (EV)"}</option>
                 </select>
               </div>
-              <div>
-                <label className="editorial-eyebrow">Vehicle IDV / Value (₹) *</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "वाहन IDV / मूल्य (₹) *" : "Vehicle IDV / Value (₹) *"}
+                </label>
                 <input
                   type="number"
-                  min={25000}
-                  step={25000}
+                  min={1}
+                  step="any"
                   value={idvInr}
                   onChange={(e) => setIdvInr(e.target.value)}
                   placeholder="e.g. 850000"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Vehicle Age (Years)</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "वाहन की आयु (वर्ष)" : "Vehicle Age (Years)"}
+                </label>
                 <input
                   type="number"
                   min={0}
-                  max={20}
-                  step={0.5}
+                  max={25}
+                  step="any"
                   value={vehicleAge}
                   onChange={(e) => setVehicleAge(e.target.value)}
                   placeholder="e.g. 2"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">RTO Registration Zone</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "RTO पंजीकरण ज़ोन" : "RTO Registration Zone"}
+                </label>
                 <select
                   value={rtoZone}
                   onChange={(e) => setRtoZone(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
-                  <option value="zone_a_metro">Zone A (Top 8 Metros)</option>
-                  <option value="zone_b_rest">Zone B (Rest of India)</option>
+                  <option value="zone_a_metro">
+                    {lang === "hi" ? "ज़ोन A (शीर्ष 8 मेट्रो)" : "Zone A (Top 8 Metros)"}
+                  </option>
+                  <option value="zone_b_rest">
+                    {lang === "hi" ? "ज़ोन B (शेष भारत)" : "Zone B (Rest of India)"}
+                  </option>
                 </select>
               </div>
-              <div>
-                <label className="editorial-eyebrow">Cover Type</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "कवर प्रकार" : "Cover Type"}
+                </label>
                 <select
                   value={policyCoverType}
                   onChange={(e) => setPolicyCoverType(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
                   <option value="comprehensive">Comprehensive (OD + TP)</option>
                   <option value="own_damage_only">Standalone Own Damage (OD)</option>
                   <option value="third_party_only">Third-Party Only (Statutory)</option>
                 </select>
               </div>
-              <div>
-                <label className="editorial-eyebrow">Existing NCB % (0–50)</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "मौजूदा NCB % (0–50)" : "Existing NCB % (0–50)"}
+                </label>
                 <input
                   type="number"
                   min={0}
                   max={50}
-                  step={5}
                   value={ncbPct}
                   onChange={(e) => setNcbPct(e.target.value)}
                   placeholder="e.g. 20"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
             </>
@@ -832,12 +1082,14 @@ export default function RecommendPage() {
           {/* TRAVEL FIELDS */}
           {category === "travel" && (
             <>
-              <div>
-                <label className="editorial-eyebrow">Destination Region</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "यात्रा गंतव्य क्षेत्र" : "Destination Region"}
+                </label>
                 <select
                   value={travelRegion}
                   onChange={(e) => setTravelRegion(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
                   <option value="schengen_europe">Schengen / Europe (€30k Mandate)</option>
                   <option value="us_canada">USA &amp; Canada (High Medical Cost)</option>
@@ -846,20 +1098,24 @@ export default function RecommendPage() {
                   <option value="domestic">Domestic India</option>
                 </select>
               </div>
-              <div>
-                <label className="editorial-eyebrow">Trip Type</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "यात्रा प्रकार" : "Trip Type"}
+                </label>
                 <select
                   value={tripType}
                   onChange={(e) => setTripType(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
                   <option value="single_leisure">Single Leisure Trip</option>
                   <option value="business_multi_trip">Annual Multi-Trip Business</option>
                   <option value="student_abroad">Student Studying Abroad</option>
                 </select>
               </div>
-              <div>
-                <label className="editorial-eyebrow">Trip Duration (Days) *</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "यात्रा अवधि (दिन) *" : "Trip Duration (Days) *"}
+                </label>
                 <input
                   type="number"
                   min={1}
@@ -867,11 +1123,13 @@ export default function RecommendPage() {
                   value={tripDays}
                   onChange={(e) => setTripDays(e.target.value)}
                   placeholder="e.g. 12"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Number of Travellers</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "यात्रियों की संख्या" : "Number of Travellers"}
+                </label>
                 <input
                   type="number"
                   min={1}
@@ -879,7 +1137,7 @@ export default function RecommendPage() {
                   value={travellersCount}
                   onChange={(e) => setTravellersCount(e.target.value)}
                   placeholder="e.g. 2"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
             </>
@@ -888,70 +1146,89 @@ export default function RecommendPage() {
           {/* HOME (BGR) FIELDS */}
           {category === "home" && (
             <>
-              <div>
-                <label className="editorial-eyebrow">Occupancy</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "निवास प्रकार" : "Occupancy"}
+                </label>
                 <select
                   value={ownership}
                   onChange={(e) => setOwnership(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
-                  <option value="owner">Homeowner (Structure + Contents)</option>
-                  <option value="renter">Tenant (Contents Only)</option>
+                  <option value="owner">
+                    {lang === "hi" ? "मकान मालिक (ढांचा + सामान)" : "Homeowner (Structure + Contents)"}
+                  </option>
+                  <option value="renter">
+                    {lang === "hi" ? "किरायेदार (केवल सामान)" : "Tenant (Contents Only)"}
+                  </option>
                 </select>
               </div>
-              <div>
-                <label className="editorial-eyebrow">Property Type</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "संपत्ति प्रकार" : "Property Type"}
+                </label>
                 <select
                   value={propertyType}
                   onChange={(e) => setPropertyType(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
-                  <option value="apartment">Apartment / Flat</option>
-                  <option value="independent_house">Independent House</option>
-                  <option value="villa">Villa / Row House</option>
+                  <option value="apartment">{lang === "hi" ? "फ़्लैट / अपार्टमेंट" : "Apartment / Flat"}</option>
+                  <option value="independent_house">
+                    {lang === "hi" ? "स्वतंत्र मकान" : "Independent House"}
+                  </option>
+                  <option value="villa">{lang === "hi" ? "विला / रो-हाउस" : "Villa / Row House"}</option>
                 </select>
               </div>
-              <div>
-                <label className="editorial-eyebrow">Carpet Area (sq.ft.)</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "कार्पेट क्षेत्र (वर्ग फुट)" : "Carpet Area (sq.ft.)"}
+                </label>
                 <input
                   type="number"
-                  min={200}
+                  min={1}
+                  step="any"
                   value={carpetArea}
                   onChange={(e) => setCarpetArea(e.target.value)}
                   placeholder="e.g. 1350"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Rebuilding Value (₹) *</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "पुनर्निर्माण मूल्य (₹) *" : "Rebuilding Value (₹) *"}
+                </label>
                 <input
                   type="number"
-                  min={500000}
-                  step={100000}
+                  min={0}
+                  step="any"
                   value={rebuildValue}
                   onChange={(e) => setRebuildValue(e.target.value)}
                   placeholder="e.g. 4500000"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Contents Value (₹)</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "घरेलू सामान मूल्य (₹)" : "Contents Value (₹)"}
+                </label>
                 <input
                   type="number"
-                  min={100000}
-                  step={50000}
+                  min={0}
+                  step="any"
                   value={contentsValue}
                   onChange={(e) => setContentsValue(e.target.value)}
                   placeholder="e.g. 1000000"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">BGR Tenure (Years)</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "अवधि (वर्ष)" : "BGR Tenure (Years)"}
+                </label>
                 <select
                   value={homeTenure}
                   onChange={(e) => setHomeTenure(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
                   <option value="1">1 Year</option>
                   <option value="3">3 Years (Discounted)</option>
@@ -965,57 +1242,85 @@ export default function RecommendPage() {
           {/* JEWELLERY FIELDS */}
           {category === "jewellery" && (
             <>
-              <div>
-                <label className="editorial-eyebrow">Total Declared Value (₹) *</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "घोषित कुल मूल्य (₹) *" : "Total Declared Value (₹) *"}
+                </label>
                 <input
                   type="number"
-                  min={50000}
-                  step={50000}
+                  min={1}
+                  step="any"
                   value={jewelleryValue}
                   onChange={(e) => setJewelleryValue(e.target.value)}
                   placeholder="e.g. 750000"
-                  className="field-input mt-1.5 font-mono"
+                  className="field-input font-mono"
                 />
               </div>
-              <div>
-                <label className="editorial-eyebrow">Primary Storage Pattern</label>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "उपयोग व भंडारण तरीका" : "Primary Storage Pattern"}
+                </label>
                 <select
                   value={storageMode}
                   onChange={(e) => setStorageMode(e.target.value)}
-                  className="field-input mt-1.5"
+                  className="field-input"
                 >
-                  <option value="frequent_wear">Worn Regularly / Weddings</option>
-                  <option value="home_safe">Home Safe Mostly</option>
-                  <option value="bank_locker">Bank Locker Mostly</option>
+                  <option value="frequent_wear">
+                    {lang === "hi" ? "नियमित उपयोग / विवाह" : "Worn Regularly / Weddings"}
+                  </option>
+                  <option value="home_safe">
+                    {lang === "hi" ? "अधिकतर घर की तिजोरी में" : "Home Safe Mostly"}
+                  </option>
+                  <option value="bank_locker">
+                    {lang === "hi" ? "अधिकतर बैंक लॉकर में" : "Bank Locker Mostly"}
+                  </option>
                 </select>
               </div>
             </>
           )}
 
-          {/* BUDGET RANGE (Min - Max) FOR ALL CATEGORIES */}
-          <div>
-            <label className="editorial-eyebrow">Min Annual Budget (₹)</label>
+          {/* UNRESTRICTED POSITIVE BUDGET RANGE (> ₹0, No Spinners, No Narrow Cap) */}
+          <div className="form-field">
+            <label className="editorial-eyebrow">
+              {lang === "hi" ? "न्यूनतम वार्षिक बजट (₹)" : "Min Annual Budget (₹)"}
+            </label>
             <input
               type="number"
-              min={300}
-              step={500}
+              min={1}
+              step="any"
               value={budgetMin}
               onChange={(e) => setBudgetMin(e.target.value)}
-              placeholder="e.g. 12000"
-              className="field-input mt-1.5 font-mono"
+              placeholder={lang === "hi" ? "वैकल्पिक (जैसे 8000)" : "Optional (e.g. 8000)"}
+              className="field-input font-mono"
             />
           </div>
-          <div>
-            <label className="editorial-eyebrow">Max Annual Budget (₹) *</label>
+          <div className="form-field">
+            <label className="editorial-eyebrow">
+              {lang === "hi" ? "अधिकतम वार्षिक बजट (₹) *" : "Max Annual Budget (₹) *"}
+            </label>
             <input
               type="number"
-              min={300}
-              step={500}
+              min={1}
+              step="any"
               value={budgetMax}
               onChange={(e) => setBudgetMax(e.target.value)}
-              placeholder="e.g. 25000"
-              className="field-input mt-1.5 font-mono"
+              placeholder={lang === "hi" ? "कोई भी सकारात्मक राशि (जैसे 25000)" : "Any amount > ₹0 (e.g. 25000)"}
+              className="field-input font-mono"
             />
+          </div>
+
+          {/* USER CHOOSES HOW MANY OPTIONS TO COMPARE */}
+          <div className="form-field">
+            <label className="editorial-eyebrow">{t.compare.showOptionsLabel}</label>
+            <select
+              value={resultsLimit}
+              onChange={(e) => setResultsLimit(Number(e.target.value))}
+              className="field-input"
+            >
+              <option value={5}>{lang === "hi" ? "शीर्ष 5 विकल्प" : "Top 5 Options"}</option>
+              <option value={10}>{lang === "hi" ? "शीर्ष 10 विकल्प" : "Top 10 Options"}</option>
+              <option value={20}>{lang === "hi" ? "सभी उपलब्ध विकल्प" : "All Available Options"}</option>
+            </select>
           </div>
         </div>
 
@@ -1024,7 +1329,11 @@ export default function RecommendPage() {
           {category === "health" && (
             <>
               <div>
-                <span className="editorial-eyebrow">Pre-Existing Health Risks (IRDAI PED Disclosure)</span>
+                <span className="editorial-eyebrow">
+                  {lang === "hi"
+                    ? "पुरानी स्वास्थ्य समस्याएँ (IRDAI PED प्रकटीकरण)"
+                    : "Pre-Existing Health Risks (IRDAI PED Disclosure)"}
+                </span>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {PED_OPTIONS.map((p) => {
                     const on = peds.includes(p.key);
@@ -1039,40 +1348,88 @@ export default function RecommendPage() {
                             : "border-hairline bg-elevated text-muted hover:text-ink"
                         }`}
                       >
-                        {p.label}
+                        {lang === "hi" ? p.labelHi : p.label}
                       </button>
                     );
                   })}
                 </div>
               </div>
               <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink">
-                <label className="inline-flex items-center gap-2">
-                  <input type="checkbox" checked={coversSeniors} onChange={(e) => setCoversSeniors(e.target.checked)} className="accent-sage" />
-                  Covers 60+ Senior Parents
+                <label className="inline-flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={coversSeniors}
+                    onChange={(e) => setCoversSeniors(e.target.checked)}
+                    className="accent-sage"
+                  />
+                  {lang === "hi" ? "60+ वरिष्ठ माता-पिता शामिल" : "Covers 60+ Senior Parents"}
                 </label>
-                <label className="inline-flex items-center gap-2">
-                  <input type="checkbox" checked={recentSurgeries} onChange={(e) => setRecentSurgeries(e.target.checked)} className="accent-sage" />
-                  Recent Operation / Hospitalization (Last 2 yrs)
+                <label className="inline-flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={recentSurgeries}
+                    onChange={(e) => setRecentSurgeries(e.target.checked)}
+                    className="accent-sage"
+                  />
+                  {lang === "hi"
+                    ? "पिछले 2 वर्षों में ऑपरेशन / भर्ती"
+                    : "Recent Operation / Hospitalization (Last 2 yrs)"}
                 </label>
-                <label className="inline-flex items-center gap-2">
-                  <input type="checkbox" checked={smokerTobacco} onChange={(e) => setSmokerTobacco(e.target.checked)} className="accent-sage" />
-                  Smoking / Tobacco Use
+                <label className="inline-flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={hasImplantsOrStents}
+                    onChange={(e) => setHasImplantsOrStents(e.target.checked)}
+                    className="accent-sage"
+                  />
+                  {lang === "hi"
+                    ? "शरीर में इम्प्लांट / स्टेंट / प्लेट / कृत्रिम अंग"
+                    : "Medical Implants, Stents, Plates or Prosthetics"}
                 </label>
-                <label className="inline-flex items-center gap-2">
-                  <input type="checkbox" checked={wantsConsumables} onChange={(e) => setWantsConsumables(e.target.checked)} className="accent-sage" />
-                  100% Consumables Cover
+                <label className="inline-flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={smokerTobacco}
+                    onChange={(e) => setSmokerTobacco(e.target.checked)}
+                    className="accent-sage"
+                  />
+                  {lang === "hi" ? "धूम्रपान / तंबाकू उपयोग" : "Smoking / Tobacco Use"}
                 </label>
-                <label className="inline-flex items-center gap-2">
-                  <input type="checkbox" checked={wantsZeroCopay} onChange={(e) => setWantsZeroCopay(e.target.checked)} className="accent-sage" />
-                  Zero Co-Pay Required
+                <label className="inline-flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={wantsConsumables}
+                    onChange={(e) => setWantsConsumables(e.target.checked)}
+                    className="accent-sage"
+                  />
+                  {lang === "hi" ? "100% कंज्यूमेबल्स कवर" : "100% Consumables Cover"}
                 </label>
-                <label className="inline-flex items-center gap-2">
-                  <input type="checkbox" checked={wantsOpd} onChange={(e) => setWantsOpd(e.target.checked)} className="accent-sage" />
-                  Include OPD Cover
+                <label className="inline-flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={wantsZeroCopay}
+                    onChange={(e) => setWantsZeroCopay(e.target.checked)}
+                    className="accent-sage"
+                  />
+                  {lang === "hi" ? "शून्य को-पे (Zero Co-Pay)" : "Zero Co-Pay Required"}
                 </label>
-                <label className="inline-flex items-center gap-2">
-                  <input type="checkbox" checked={wantsMaternity} onChange={(e) => setWantsMaternity(e.target.checked)} className="accent-sage" />
-                  Include Maternity Cover
+                <label className="inline-flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={wantsOpd}
+                    onChange={(e) => setWantsOpd(e.target.checked)}
+                    className="accent-sage"
+                  />
+                  {lang === "hi" ? "OPD कवर शामिल करें" : "Include OPD Cover"}
+                </label>
+                <label className="inline-flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={wantsMaternity}
+                    onChange={(e) => setWantsMaternity(e.target.checked)}
+                    className="accent-sage"
+                  />
+                  {lang === "hi" ? "मातृत्व (Maternity) कवर" : "Include Maternity Cover"}
                 </label>
               </div>
             </>
@@ -1080,57 +1437,117 @@ export default function RecommendPage() {
 
           {category === "term_life" && (
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink">
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={smokerTobacco} onChange={(e) => setSmokerTobacco(e.target.checked)} className="accent-sage" />
-                Smoker / Tobacco User
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={smokerTobacco}
+                  onChange={(e) => setSmokerTobacco(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "धूम्रपान / तंबाकू उपयोग" : "Smoker / Tobacco User"}
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={hasHealthHistory} onChange={(e) => setHasHealthHistory(e.target.checked)} className="accent-sage" />
-                Medical History / Chronic Illness
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={hasHealthHistory}
+                  onChange={(e) => setHasHealthHistory(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "पुरानी बीमारी / मेडिकल इतिहास" : "Medical History / Chronic Illness"}
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wantsCiRider} onChange={(e) => setWantsCiRider(e.target.checked)} className="accent-sage" />
-                Critical Illness Rider
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsCiRider}
+                  onChange={(e) => setWantsCiRider(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "गंभीर बीमारी (CI) राइडर" : "Critical Illness Rider"}
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wantsAdbRider} onChange={(e) => setWantsAdbRider(e.target.checked)} className="accent-sage" />
-                Accidental Death Benefit
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsAdbRider}
+                  onChange={(e) => setWantsAdbRider(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "दुर्घटना मृत्यु लाभ राइडर" : "Accidental Death Benefit"}
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wantsWopRider} onChange={(e) => setWantsWopRider(e.target.checked)} className="accent-sage" />
-                Waiver of Premium Rider
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsWopRider}
+                  onChange={(e) => setWantsWopRider(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "प्रीमियम माफ़ी (WOP) राइडर" : "Waiver of Premium Rider"}
               </label>
             </div>
           )}
 
           {category === "motor" && (
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink">
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={claimLastYear} onChange={(e) => setClaimLastYear(e.target.checked)} className="accent-sage" />
-                Claim Made Last Year (Resets NCB)
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={claimLastYear}
+                  onChange={(e) => setClaimLastYear(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "पिछले वर्ष क्लेम लिया (NCB शून्य)" : "Claim Made Last Year (Resets NCB)"}
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={floodProne} onChange={(e) => setFloodProne(e.target.checked)} className="accent-sage" />
-                Flood / Waterlogging Prone City
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={floodProne}
+                  onChange={(e) => setFloodProne(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "जलभराव / मानसून बाढ़ क्षेत्र" : "Flood / Waterlogging Prone City"}
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wantsZeroDep} onChange={(e) => setWantsZeroDep(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsZeroDep}
+                  onChange={(e) => setWantsZeroDep(e.target.checked)}
+                  className="accent-sage"
+                />
                 Zero Depreciation
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wantsEngineProtect} onChange={(e) => setWantsEngineProtect(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsEngineProtect}
+                  onChange={(e) => setWantsEngineProtect(e.target.checked)}
+                  className="accent-sage"
+                />
                 Engine / Hydrostatic Lock Protect
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wantsEvBattery} onChange={(e) => setWantsEvBattery(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsEvBattery}
+                  onChange={(e) => setWantsEvBattery(e.target.checked)}
+                  className="accent-sage"
+                />
                 EV Battery &amp; Charger Protect
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wantsRti} onChange={(e) => setWantsRti(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsRti}
+                  onChange={(e) => setWantsRti(e.target.checked)}
+                  className="accent-sage"
+                />
                 Return-to-Invoice (RTI)
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wantsRsa} onChange={(e) => setWantsRsa(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsRsa}
+                  onChange={(e) => setWantsRsa(e.target.checked)}
+                  className="accent-sage"
+                />
                 24×7 Roadside Assistance
               </label>
             </div>
@@ -1138,20 +1555,40 @@ export default function RecommendPage() {
 
           {category === "travel" && (
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink">
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wantsPedTravel} onChange={(e) => setWantsPedTravel(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsPedTravel}
+                  onChange={(e) => setWantsPedTravel(e.target.checked)}
+                  className="accent-sage"
+                />
                 Pre-Existing Medical Emergency Cover
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wantsAdventure} onChange={(e) => setWantsAdventure(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsAdventure}
+                  onChange={(e) => setWantsAdventure(e.target.checked)}
+                  className="accent-sage"
+                />
                 Adventure Sports Cover
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wantsFlightDelay} onChange={(e) => setWantsFlightDelay(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsFlightDelay}
+                  onChange={(e) => setWantsFlightDelay(e.target.checked)}
+                  className="accent-sage"
+                />
                 Flight Delay &amp; Missed Connection
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wantsGadgetCover} onChange={(e) => setWantsGadgetCover(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsGadgetCover}
+                  onChange={(e) => setWantsGadgetCover(e.target.checked)}
+                  className="accent-sage"
+                />
                 Laptop / Gadget &amp; Baggage Protect
               </label>
             </div>
@@ -1159,16 +1596,31 @@ export default function RecommendPage() {
 
           {category === "home" && (
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink">
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={floodQuake} onChange={(e) => setFloodQuake(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={floodQuake}
+                  onChange={(e) => setFloodQuake(e.target.checked)}
+                  className="accent-sage"
+                />
                 Flood / Earthquake Risk Zone
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wantsBurglary} onChange={(e) => setWantsBurglary(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsBurglary}
+                  onChange={(e) => setWantsBurglary(e.target.checked)}
+                  className="accent-sage"
+                />
                 Burglary &amp; Theft Add-On
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wantsAltStay} onChange={(e) => setWantsAltStay(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsAltStay}
+                  onChange={(e) => setWantsAltStay(e.target.checked)}
+                  className="accent-sage"
+                />
                 Alternate Accommodation Rent
               </label>
             </div>
@@ -1176,16 +1628,31 @@ export default function RecommendPage() {
 
           {category === "jewellery" && (
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink">
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={wornOutside} onChange={(e) => setWornOutside(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wornOutside}
+                  onChange={(e) => setWornOutside(e.target.checked)}
+                  className="accent-sage"
+                />
                 Worn Outside Home (All-Risk Needed)
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={hasValuationCert} onChange={(e) => setHasValuationCert(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={hasValuationCert}
+                  onChange={(e) => setHasValuationCert(e.target.checked)}
+                  className="accent-sage"
+                />
                 Have Govt-Approved Valuation Certificate
               </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={intlTravelJewel} onChange={(e) => setIntlTravelJewel(e.target.checked)} className="accent-sage" />
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={intlTravelJewel}
+                  onChange={(e) => setIntlTravelJewel(e.target.checked)}
+                  className="accent-sage"
+                />
                 Worldwide International Travel Cover
               </label>
             </div>
@@ -1199,8 +1666,9 @@ export default function RecommendPage() {
         )}
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[11px] text-muted">
-            Deterministic IRDAI underwriting calculation · Indicative educational ranges (not binding quotes).
+          <p className="inline-flex items-center gap-1.5 text-xs text-muted">
+            <Info className="h-3.5 w-3.5 shrink-0 text-sage" />
+            {t.compare.disclaimerNote}
           </p>
           <span className="wip-cta-ring">
             <button
@@ -1209,28 +1677,24 @@ export default function RecommendPage() {
               className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-2.5 text-xs font-semibold text-canvas transition hover:opacity-95"
             >
               <Sparkles className="h-3.5 w-3.5 text-copper" />
-              {loading ? "Running Underwriting Engine..." : t.tools.matchButton}
+              {loading ? t.compare.matchingButton : t.compare.matchButton}
             </button>
           </span>
         </div>
       </form>
 
-      {/* Empty Initial Prompt (Zero Prefilled Output Until User Submits!) */}
+      {/* Empty Initial Prompt */}
       {!result && !loading && (
         <div className="rounded-[20px] border border-dashed border-hairline bg-surface/60 px-6 py-12 text-center">
           <SlidersHorizontal className="mx-auto h-6 w-6 text-sage" />
-          <h2 className="mt-2 font-serif text-2xl font-medium text-ink">
-            Ready to match your real underwriting profile across 10+ distinct Indian insurers.
-          </h2>
+          <h2 className="mt-2 font-serif text-2xl font-medium text-ink">{t.compare.emptyTitle}</h2>
           <p className="mx-auto mt-1.5 max-w-xl text-xs leading-relaxed text-muted">
-            We removed all prefilled dummy inputs so you start with a clean slate. Fill your actual
-            age/asset details and annual budget range above, then click{" "}
-            <strong className="text-ink">Match 10+ Plans for My Profile</strong>.
+            {t.compare.emptyBody}
           </p>
         </div>
       )}
 
-      {/* Results: myjobb.ai Sticky Left Filter Sidebar (252px) + Unified Rounded Hairline Feed */}
+      {/* Results: Sticky Left Filter Rail + Unified Editorial Feed */}
       {result && (
         <div className="wf-fade space-y-5">
           {/* Actuarial Guidance & IRDAI Underwriting Flags */}
@@ -1242,7 +1706,7 @@ export default function RecommendPage() {
                   className="rounded-2xl border border-sage/25 bg-sage/10 px-4 py-3 text-xs leading-relaxed text-ink"
                 >
                   <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-sage">
-                    Actuarial Guidance ·{" "}
+                    {lang === "hi" ? "मार्गदर्शन · " : "Planning Guidance · "}
                   </span>
                   {g}
                 </div>
@@ -1253,7 +1717,7 @@ export default function RecommendPage() {
                   className="rounded-2xl border border-verdict-amber/35 bg-verdict-amber/10 px-4 py-3 text-xs leading-relaxed text-ink"
                 >
                   <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-verdict-amber">
-                    IRDAI Underwriting Flag ·{" "}
+                    {lang === "hi" ? "IRDAI अंडरराइटिंग नोट · " : "IRDAI Underwriting Note · "}
                   </span>
                   {f}
                 </div>
@@ -1261,79 +1725,83 @@ export default function RecommendPage() {
             </div>
           )}
 
-          {/* Split Layout: Sticky 252px Left Filter Rail + Unified Editorial Feed */}
-          <div className="grid gap-6 lg:grid-cols-[252px_1fr]">
+          {/* Split Layout */}
+          <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
             {/* Sticky Left Filter Rail */}
             <aside className="space-y-5 lg:sticky lg:top-20 lg:self-start">
-              <div className="rounded-[18px] border border-hairline bg-surface p-4 space-y-4">
-                <div className="editorial-eyebrow">Refine {result.total_distinct_insurers_ranked} Matched Plans</div>
+              <div className="space-y-4 rounded-[18px] border border-hairline bg-surface p-4">
+                <div className="editorial-eyebrow">{t.compare.refineTitle}</div>
 
-                <div>
-                  <label className="editorial-eyebrow">Filter by Insurer or Clause</label>
-                  <div className="relative mt-1.5">
-                    <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-subtle" />
+                <div className="form-field">
+                  <label className="editorial-eyebrow">
+                    {lang === "hi" ? "कंपनी या शर्त खोजें" : "Filter by Insurer or Clause"}
+                  </label>
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
                     <input
                       value={feedSearch}
                       onChange={(e) => setFeedSearch(e.target.value)}
-                      placeholder="e.g. HDFC, Optima, EV..."
-                      className="field-input pl-8 text-xs"
+                      placeholder={t.compare.filterPlaceholder}
+                      className="field-input search-input text-xs"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label className="editorial-eyebrow">Sort Order</label>
+                <div className="form-field">
+                  <label className="editorial-eyebrow">{t.compare.sortLabel}</label>
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value as any)}
-                    className="field-input mt-1.5 text-xs"
+                    className="field-input text-xs"
                   >
-                    <option value="match">Best Overall Match</option>
-                    <option value="lowest_premium">Lowest Indicative Premium</option>
-                    <option value="highest_asr">Highest Amount CSR %</option>
+                    <option value="match">
+                      {lang === "hi" ? "सर्वश्रेष्ठ समग्र मिलान" : "Best Overall Match"}
+                    </option>
+                    <option value="lowest_premium">
+                      {lang === "hi" ? "सबसे कम अनुमानित प्रीमियम" : "Lowest Indicative Premium"}
+                    </option>
+                    <option value="highest_asr">
+                      {lang === "hi" ? "उच्चतम अमाउंट पेमेंट %" : "Highest Amount Paid %"}
+                    </option>
                   </select>
                 </div>
 
                 <div className="space-y-2 border-t border-hairline pt-3 text-xs">
-                  <div className="editorial-eyebrow">Quality Filters</div>
-                  <label className="flex items-center justify-between gap-2 text-muted hover:text-ink">
-                    <span className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={onlyWithinBudget}
-                        onChange={(e) => setOnlyWithinBudget(e.target.checked)}
-                        className="accent-sage"
-                      />
-                      Within Budget Range
-                    </span>
+                  <div className="editorial-eyebrow">
+                    {lang === "hi" ? "गुणवत्ता फ़िल्टर" : "Quality Filters"}
+                  </div>
+                  <label className="flex cursor-pointer items-center gap-2 text-muted hover:text-ink">
+                    <input
+                      type="checkbox"
+                      checked={onlyWithinBudget}
+                      onChange={(e) => setOnlyWithinBudget(e.target.checked)}
+                      className="accent-sage"
+                    />
+                    {t.compare.withinBudget}
                   </label>
-                  <label className="flex items-center justify-between gap-2 text-muted hover:text-ink">
-                    <span className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={onlyHighAsr}
-                        onChange={(e) => setOnlyHighAsr(e.target.checked)}
-                        className="accent-sage"
-                      />
-                      Amount CSR ≥ 88%
-                    </span>
+                  <label className="flex cursor-pointer items-center gap-2 text-muted hover:text-ink">
+                    <input
+                      type="checkbox"
+                      checked={onlyHighAsr}
+                      onChange={(e) => setOnlyHighAsr(e.target.checked)}
+                      className="accent-sage"
+                    />
+                    {t.compare.highAmountCsr}
                   </label>
-                  <label className="flex items-center justify-between gap-2 text-muted hover:text-ink">
-                    <span className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={onlyLowComplaints}
-                        onChange={(e) => setOnlyLowComplaints(e.target.checked)}
-                        className="accent-sage"
-                      />
-                      Complaints ≤ 15 / 10k
-                    </span>
+                  <label className="flex cursor-pointer items-center gap-2 text-muted hover:text-ink">
+                    <input
+                      type="checkbox"
+                      checked={onlyLowComplaints}
+                      onChange={(e) => setOnlyLowComplaints(e.target.checked)}
+                      className="accent-sage"
+                    />
+                    {t.compare.lowComplaints}
                   </label>
                 </div>
 
                 {result.budget_range_evaluated_inr && (
                   <div className="rounded-xl border border-hairline bg-elevated px-3 py-2 text-[11px] text-muted">
-                    Budget range evaluated:{" "}
+                    {lang === "hi" ? "मूल्यांकित बजट सीमा:" : "Budget range evaluated:"}{" "}
                     <span className="font-mono font-semibold text-ink">
                       {formatINR(result.budget_range_evaluated_inr.min)} –{" "}
                       {formatINR(result.budget_range_evaluated_inr.max)}
@@ -1343,16 +1811,16 @@ export default function RecommendPage() {
               </div>
             </aside>
 
-            {/* Right: Unified Rounded Hairline Feed (myjobb.ai Signature!) */}
+            {/* Right: Unified Editorial Feed */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                 <div className="font-mono text-xs text-muted">
                   <strong className="tabular-nums text-ink">{filteredRecommendations.length}</strong>{" "}
-                  distinct IRDAI insurers matched · ranked transparently
+                  {t.compare.resultsCountLabel}
                 </div>
                 {shortlist.length > 0 && (
                   <span className="rounded-full border border-sage/35 bg-sage/10 px-3 py-1 font-mono text-[11px] font-semibold text-sage">
-                    {shortlist.length}/3 added to 3-Page Comparison PDF
+                    {shortlist.length}/3 {lang === "hi" ? "3-पेज PDF में जुड़े" : "added to 3-Page Comparison PDF"}
                   </span>
                 )}
               </div>
@@ -1381,7 +1849,7 @@ export default function RecommendPage() {
                             <span className="font-medium text-ink">{item.insurer_name}</span>
                             <span>·</span>
                             <span>
-                              Match{" "}
+                              {lang === "hi" ? "मिलान" : "Match"}{" "}
                               <strong className="font-mono text-sage">
                                 {item.overall_match_score}/100
                               </strong>
@@ -1393,7 +1861,7 @@ export default function RecommendPage() {
                               className="inline-flex items-center gap-1 font-medium text-sage hover:underline"
                             >
                               <BarChart3 className="h-3.5 w-3.5" />
-                              Inspect Track Record
+                              {t.compare.inspectTrackRecord}
                             </button>
                           </div>
                         </div>
@@ -1401,7 +1869,9 @@ export default function RecommendPage() {
                         <div className="text-right">
                           <div className="font-mono text-lg font-semibold tabular-nums text-ink">
                             {formatINR(prem.low)} – {formatINR(prem.high)}
-                            <span className="text-xs font-normal text-muted">/yr</span>
+                            <span className="text-xs font-normal text-muted">
+                              /{lang === "hi" ? "वर्ष" : "yr"}
+                            </span>
                           </div>
                           <span
                             className={`mt-1 inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
@@ -1477,14 +1947,14 @@ export default function RecommendPage() {
                               : "border-hairline bg-canvas text-muted hover:text-ink"
                           }`}
                         >
-                          {inShortlist ? "✓ In Comparison PDF" : "+ Add to 3-Page PDF"}
+                          {inShortlist ? t.compare.inPdf : t.compare.addToPdf}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleConfirmPlan(item.plan_id)}
                           className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-canvas transition hover:opacity-90"
                         >
-                          Confirm &amp; Get 3-Page PDF + Safe Link
+                          {t.compare.confirmCta}
                           <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       </div>
@@ -1493,7 +1963,9 @@ export default function RecommendPage() {
                 })}
                 {filteredRecommendations.length === 0 && (
                   <div className="p-8 text-center text-sm text-muted">
-                    No plans matched your current left-rail filters. Relax a filter to view all 10+ options.
+                    {lang === "hi"
+                      ? "वर्तमान फ़िल्टर से कोई प्लान मेल नहीं खाया। सभी विकल्प देखने के लिए फ़िल्टर हटाएं।"
+                      : "No plans matched your current left-rail filters. Clear a filter to view all matched options."}
                   </div>
                 )}
               </div>

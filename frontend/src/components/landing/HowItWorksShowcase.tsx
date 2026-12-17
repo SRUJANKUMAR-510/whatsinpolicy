@@ -1,42 +1,54 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ShieldCheck, FileSearch, BarChart3, Scale, CheckCircle2, Lock } from "lucide-react";
+import { ShieldCheck, FileSearch, BarChart3, Scale, CheckCircle2, Lock, Info } from "lucide-react";
 import { useAppShell } from "@/components/shell/AppContext";
 
 const STEPS = [
   {
     id: 0,
-    eyebrow: "STEP 01 · ZERO-PII LOCAL SHIELD",
-    title: "Your personal details never leave your browser.",
-    desc: "Before any policy PDF or underwriting profile is analyzed, Name, PAN, Aadhaar, Mobile, and Policy Number are scrubbed inside local browser RAM.",
+    eyebrow: "STEP 01 · PRIVATE BROWSER SHIELD",
+    eyebrowHi: "कदम 01 · ब्राउज़र में गोपनीयता सुरक्षा",
+    title: "Your personal details never leave your device.",
+    titleHi: "आपकी निजी जानकारी कभी आपके डिवाइस से बाहर नहीं जाती।",
+    desc: "Before your policy PDF or requirements are checked, Name, PAN, Aadhaar, Mobile, Email, and Policy Number are masked automatically inside your browser.",
+    descHi: "पॉलिसी जांच से पहले आपका नाम, पैन, आधार, मोबाइल, ईमेल और पॉलिसी नंबर आपके ब्राउज़र में ही स्वतः छिपा दिए जाते हैं।",
     icon: ShieldCheck,
   },
   {
     id: 1,
-    eyebrow: "STEP 02 · CYCLIC POLICY X-RAY",
-    title: "Scans every clause with verbatim page citations.",
-    desc: "Our 8-node reflective LangGraph catches 1% room-rent caps, proportionate surgery cuts, mandatory co-pays, and monsoon hydrostatic exclusions—zero hallucination.",
+    eyebrow: "STEP 02 · CLAUSE-BY-CLAUSE POLICY CHECK",
+    eyebrowHi: "कदम 02 · हर शर्त की गहरी जांच",
+    title: "Exposes hidden caps with clear wording highlights.",
+    titleHi: "छिपी शर्तों और कटौतियों को स्पष्ट शब्दों में दिखाता है।",
+    desc: "Spots 1% room-rent caps, proportionate hospital bill deductions, mandatory co-pays, and monsoon engine-lock exclusions—so nothing surprises you at claim time.",
+    descHi: "1% रूम-रेंट सीमा, आनुपातिक अस्पताल कटौती, अनिवार्य को-पे और मानसून इंजन-लॉक जैसी शर्तों को क्लेम से पहले ही पकड़ता है।",
     icon: FileSearch,
   },
   {
     id: 2,
     eyebrow: "STEP 03 · INDIAN INSURER TRACK RECORD",
-    title: "Count CSR vs Amount CSR—exposed side by side.",
-    desc: "Don't trust headline claim percentages. Inspect Amount Settlement Ratio, Complaints per 10,000 claims, Solvency, and 3-year YoY trends across 10+ insurers.",
+    eyebrowHi: "कदम 03 · भारतीय बीमा कंपनी का असली रिकॉर्ड",
+    title: "Claims settled by count vs. rupees actually paid.",
+    titleHi: "सिर्फ़ संख्या नहीं—असली रुपये का भुगतान रिकॉर्ड देखें।",
+    desc: "Look past headline marketing percentages. Inspect Amount Paid Ratio, Complaints per 10,000 claims, Solvency, and 3-year IRDAI trends side by side.",
+    descHi: "विज्ञापन के बड़े नंबरों से आगे देखें। अमाउंट सेटलमेंट रेशियो, प्रति 10,000 क्लेम शिकायत दर, सॉल्वेंसी और 3 साल का IRDAI रुझान साथ देखें।",
     icon: BarChart3,
   },
   {
     id: 3,
-    eyebrow: "STEP 04 · DISPUTE THINKING GRAPH",
-    title: "Win rightful claims without years in civil court.",
-    desc: "Traverse our Indian Insurance Knowledge Graph to audit proofs, match Supreme Court rulings, and trigger the free binding Ombudsman route (up to ₹50L).",
+    eyebrow: "STEP 04 · CLAIM DISPUTE & OMBUDSMAN PATH",
+    eyebrowHi: "कदम 04 · क्लेम विवाद व लोकपाल समाधान",
+    title: "Resolve rightful claims without years in court.",
+    titleHi: "बिना सालों अदालत के चक्कर लगाए सही क्लेम पाएं।",
+    desc: "Check your supporting proofs, cite matching Supreme Court rulings, and follow India's free statutory path: GRO → Bima Bharosa → Binding Ombudsman up to ₹50L.",
+    descHi: "अपने दस्तावेज़ जांचें, सुप्रीम कोर्ट के फैसलों का हवाला दें, और मुफ़्त कानूनी रास्ता अपनाएं: GRO → बीमा भरोसा → ₹50 लाख तक बाध्यकारी लोकपाल।",
     icon: Scale,
   },
 ];
 
 export function HowItWorksShowcase() {
-  const { seniorMode } = useAppShell();
+  const { seniorMode, lang, t } = useAppShell();
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -47,17 +59,19 @@ export function HowItWorksShowcase() {
     return () => clearInterval(timer);
   }, [seniorMode]);
 
+  const currentStep = STEPS[active];
+
   return (
     <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="editorial-eyebrow">How WhatsInPolicy Works</span>
+          <span className="editorial-eyebrow">{t.landing.howEyebrow}</span>
           <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
-            Four calm steps from fine-print anxiety to verified clarity.
+            {t.landing.howHeading}
           </h2>
         </div>
-        <span className="rounded-full border border-hairline bg-surface px-3 py-1 font-mono text-[11px] text-muted">
-          0 Login · 0 Phone OTP · 0 Insurer Commission
+        <span className="rounded-full border border-hairline bg-surface px-3.5 py-1.5 font-mono text-xs text-muted">
+          {t.landing.howBadge}
         </span>
       </div>
 
@@ -70,6 +84,7 @@ export function HowItWorksShowcase() {
             return (
               <button
                 key={step.id}
+                type="button"
                 onClick={() => setActive(step.id)}
                 className={`editorial-row flex w-full items-start gap-3.5 px-5 py-4 text-left ${
                   isActive ? "bg-surface" : ""
@@ -85,15 +100,19 @@ export function HowItWorksShowcase() {
                   <Icon className="h-4 w-4" />
                 </span>
                 <div className="min-w-0">
-                  <div className="editorial-eyebrow">{step.eyebrow}</div>
+                  <div className="editorial-eyebrow">
+                    {lang === "hi" ? step.eyebrowHi : step.eyebrow}
+                  </div>
                   <div
                     className={`mt-0.5 text-sm font-semibold transition ${
                       isActive ? "text-sage" : "text-ink"
                     }`}
                   >
-                    {step.title}
+                    {lang === "hi" ? step.titleHi : step.title}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-muted">{step.desc}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
+                    {lang === "hi" ? step.descHi : step.desc}
+                  </p>
                 </div>
               </button>
             );
@@ -103,32 +122,47 @@ export function HowItWorksShowcase() {
         {/* Right Interactive Stationery Visual Preview */}
         <div className="paper-grain bento-card relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[22px] bg-surface p-6 lg:col-span-7">
           <div className="flex items-center justify-between border-b border-hairline pb-3">
-            <span className="editorial-eyebrow">{STEPS[active].eyebrow}</span>
+            <span className="editorial-eyebrow">
+              {lang === "hi" ? currentStep.eyebrowHi : currentStep.eyebrow}
+            </span>
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-sage">
-              <Lock className="h-3 w-3" /> Local Privacy Verified
+              <Lock className="h-3 w-3" />{" "}
+              {lang === "hi" ? "स्थानीय गोपनीयता सत्यापित" : "Local Privacy Verified"}
             </span>
           </div>
 
           <div key={active} className="wf-fade my-auto py-5">
             {active === 0 && (
               <div className="space-y-3 rounded-2xl border border-hairline bg-elevated p-5 shadow-specular">
-                <div className="editorial-eyebrow">Browser RAM Redaction Pass</div>
+                <div className="editorial-eyebrow">
+                  {lang === "hi" ? "ब्राउज़र में निजी विवरण सुरक्षा जांच" : "On-Device Personal-ID Masking"}
+                </div>
                 <div className="space-y-2 font-mono text-xs">
-                  <div className="flex items-center justify-between rounded-xl border border-hairline bg-canvas px-3.5 py-2.5">
-                    <span className="text-muted">Policyholder Phone / Email / PAN</span>
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-canvas px-3.5 py-2.5">
+                    <span className="text-muted">
+                      {lang === "hi" ? "फ़ोन नंबर / ईमेल / पैन" : "Phone Number / Email / PAN"}
+                    </span>
                     <span className="inline-flex items-center gap-1.5 font-semibold text-verdict-green">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> [REDACTED_LOCALLY]
+                      <CheckCircle2 className="h-3.5 w-3.5" />{" "}
+                      {lang === "hi" ? "ब्राउज़र में छिपाया गया" : "MASKED LOCALLY"}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-hairline bg-canvas px-3.5 py-2.5">
-                    <span className="text-muted">Policy Schedule Number &amp; Aadhaar</span>
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-canvas px-3.5 py-2.5">
+                    <span className="text-muted">
+                      {lang === "hi" ? "पॉलिसी नंबर व आधार संख्या" : "Policy Schedule Number & Aadhaar"}
+                    </span>
                     <span className="inline-flex items-center gap-1.5 font-semibold text-verdict-green">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> [STRIPPED_IN_RAM]
+                      <CheckCircle2 className="h-3.5 w-3.5" />{" "}
+                      {lang === "hi" ? "डिवाइस पर सुरक्षित" : "REMOVED ON DEVICE"}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-hairline bg-canvas px-3.5 py-2.5">
-                    <span className="text-muted">Medical Clauses &amp; Exclusions Only</span>
-                    <span className="font-semibold text-sage">READY FOR AUDIT</span>
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-canvas px-3.5 py-2.5">
+                    <span className="text-muted">
+                      {lang === "hi" ? "केवल पॉलिसी की शर्तें व सीमाएँ" : "Policy Clauses & Exclusions Only"}
+                    </span>
+                    <span className="font-semibold text-sage">
+                      {lang === "hi" ? "जांच के लिए तैयार" : "READY TO CHECK"}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -137,16 +171,20 @@ export function HowItWorksShowcase() {
             {active === 1 && (
               <div className="relative overflow-hidden rounded-2xl border border-hairline bg-elevated p-5">
                 <div className="mark-scan-line pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-sage/15 via-sage/5 to-transparent" />
-                <div className="editorial-eyebrow">Clause Scanner · Page 14 of Policy Wording</div>
+                <div className="editorial-eyebrow">
+                  {lang === "hi" ? "पॉलिसी शर्त स्कैनर · उदाहरण पृष्ठ 14" : "Clause Scanner · Sample Policy Wording"}
+                </div>
                 <p className="mt-2 font-serif text-lg text-ink">
-                  &ldquo;Room rent restricted to 1% of Sum Insured per day; proportionate deductions apply to associate medical charges.&rdquo;
+                  {lang === "hi"
+                    ? "“रूम रेंट सम इंश्योर्ड के 1% प्रतिदिन तक सीमित है; अधिक किराए वाले कमरे पर संबंधित मेडिकल खर्चों में आनुपातिक कटौती लागू होगी।”"
+                    : "“Room rent restricted to 1% of Sum Insured per day; proportionate deductions apply to associate medical charges.”"}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <span className="rounded-full border border-verdict-red/30 bg-verdict-red/10 px-3 py-1 font-mono text-[11px] font-semibold text-verdict-red">
-                    RED TRAP · PROPORTIONATE CUT
+                    {lang === "hi" ? "बड़ा जोखिम · आनुपातिक बिल कटौती" : "MAJOR TRAP · PROPORTIONATE BILL CUT"}
                   </span>
                   <span className="rounded-full border border-hairline bg-surface px-3 py-1 font-mono text-[11px] text-muted">
-                    VERBATIM CITATION VERIFIED 100%
+                    {lang === "hi" ? "सीधी शर्त उद्धृत" : "EXACT CLAUSE HIGHLIGHTED"}
                   </span>
                 </div>
               </div>
@@ -154,11 +192,27 @@ export function HowItWorksShowcase() {
 
             {active === 2 && (
               <div className="space-y-4 rounded-2xl border border-hairline bg-elevated p-5">
-                <div className="editorial-eyebrow">IRDAI NL-37 Count CSR vs Amount Settlement Ratio</div>
+                <div className="editorial-eyebrow">
+                  {lang === "hi"
+                    ? "IRDAI NL-37 काउंट CSR बनाम अमाउंट सेटलमेंट"
+                    : "IRDAI NL-37 Count CSR vs. Amount Paid Ratio"}
+                </div>
                 {[
-                  { label: "Claims Settled (by Count)", pct: 97.4, color: "bg-sage" },
-                  { label: "Rupees Actually Paid (Amount CSR)", pct: 86.2, color: "bg-copper" },
-                  { label: "30-Day Fast Turnaround Rate", pct: 94.8, color: "bg-verdict-green" },
+                  {
+                    label: lang === "hi" ? "निपटाए गए क्लेम (संख्या के अनुसार)" : "Claims Settled (by Count)",
+                    pct: 97.4,
+                    color: "bg-sage",
+                  },
+                  {
+                    label: lang === "hi" ? "वास्तव में चुकाई गई राशि (Amount CSR)" : "Rupees Actually Paid (Amount CSR)",
+                    pct: 86.2,
+                    color: "bg-copper",
+                  },
+                  {
+                    label: lang === "hi" ? "30 दिन के भीतर तेज़ निपटान" : "30-Day Fast Turnaround Rate",
+                    pct: 94.8,
+                    color: "bg-verdict-green",
+                  },
                 ].map((bar) => (
                   <div key={bar.label} className="space-y-1.5">
                     <div className="flex justify-between text-xs">
@@ -180,14 +234,16 @@ export function HowItWorksShowcase() {
 
             {active === 3 && (
               <div className="space-y-3 rounded-2xl border border-hairline bg-elevated p-5">
-                <div className="editorial-eyebrow">GraphRAG Reasoning · Zero-Court Resolution</div>
+                <div className="editorial-eyebrow">
+                  {lang === "hi" ? "मुफ़्त और तेज़ क्लेम समाधान मार्ग" : "Fastest Free Statutory Resolution Path"}
+                </div>
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
                   <span className="rounded-lg border border-hairline bg-surface px-2.5 py-1 text-ink">
-                    Denial Pattern
+                    {lang === "hi" ? "अस्वीकृति कारण" : "Denial Reason"}
                   </span>
                   <span className="text-subtle">→</span>
                   <span className="rounded-lg border border-sage/30 bg-sage/10 px-2.5 py-1 text-sage">
-                    IRDAI 60m Moratorium
+                    {lang === "hi" ? "IRDAI 60-माह सुरक्षा" : "IRDAI 60m Moratorium"}
                   </span>
                   <span className="text-subtle">→</span>
                   <span className="rounded-lg border border-copper/40 bg-copper/10 px-2.5 py-1 text-copper">
@@ -195,18 +251,24 @@ export function HowItWorksShowcase() {
                   </span>
                 </div>
                 <p className="text-xs leading-relaxed text-muted">
-                  Escalate free via Tier 1 GRO (14d) → Bima Bharosa (30d) → Binding Ombudsman up to ₹50L (₹5,000/day insurer delay penalty) instead of multi-year civil courts.
+                  {lang === "hi"
+                    ? "सालों दीवानी अदालत में उलझने के बजाय मुफ़्त रास्ता अपनाएं: स्तर 1 GRO (14 दिन) → बीमा भरोसा (30 दिन) → ₹50 लाख तक बाध्यकारी बीमा लोकपाल।"
+                    : "Escalate free via Tier 1 GRO (14 days) → Bima Bharosa (30 days) → Binding Insurance Ombudsman up to ₹50L (₹5,000/day insurer delay penalty) instead of multi-year court battles."}
                 </p>
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-between border-t border-hairline pt-3 text-xs text-muted">
-            <span>Illustrative product workflow · Zero synthetic user profiles stored</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3 text-xs text-muted">
+            <span className="inline-flex items-center gap-1.5">
+              <Info className="h-3.5 w-3.5 shrink-0 text-sage" />
+              {t.landing.howDisclaimer}
+            </span>
             <div className="flex gap-1.5">
               {STEPS.map((s) => (
                 <button
                   key={s.id}
+                  type="button"
                   onClick={() => setActive(s.id)}
                   aria-label={`Step ${s.id + 1}`}
                   className={`h-1.5 rounded-full transition-all ${

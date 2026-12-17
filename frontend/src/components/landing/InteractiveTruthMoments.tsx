@@ -248,7 +248,7 @@ export function InteractiveTruthMoments() {
 
           <div className="mt-5 flex items-center justify-between pt-2">
             <span className="text-xs text-muted">
-              Zero LLM guesswork — exact IRDAI billing formula.
+              Exact IRDAI billing formula — no guesswork.
             </span>
             <Link
               href="/tools/simulators"
