@@ -548,7 +548,7 @@ export default function SimulatorsPage() {
                 </label>
                 <select
                   value={mScenario}
-                  onChange={(e) => setMScenario(e.target.value as any)}
+                  onChange={(e) => setMScenario(e.target.value as "accident" | "flood")}
                   className="field-input"
                 >
                   <option value="accident">
@@ -813,7 +813,7 @@ export default function SimulatorsPage() {
                 </label>
                 <select
                   value={gZone}
-                  onChange={(e) => setGZone(e.target.value as any)}
+                  onChange={(e) => setGZone(e.target.value as "zone_1" | "zone_2" | "zone_3")}
                   className="field-input"
                 >
                   <option value="zone_1">Zone 1 — Delhi NCR / Mumbai / Gujarat (Target ₹25L)</option>

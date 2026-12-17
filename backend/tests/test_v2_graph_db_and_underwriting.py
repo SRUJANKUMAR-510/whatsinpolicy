@@ -13,10 +13,10 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from app.analytics.telemetry import PrivacyFirstTelemetryStore
-from app.db.local_store import WhatsInPolicyDatabase
-from app.engines.policy_recommender import recommend_policies
-from app.integrations.lakehouse_repo import LakehouseRepository
+from app.analytics.telemetry import PrivacyFirstTelemetryStore  # noqa: E402
+from app.db.local_store import WhatsInPolicyDatabase  # noqa: E402
+from app.engines.policy_recommender import recommend_policies  # noqa: E402
+from app.integrations.lakehouse_repo import LakehouseRepository  # noqa: E402
 
 
 class TestV2DatabaseKnowledgeGraphAndUnderwriting(unittest.TestCase):

@@ -7,12 +7,15 @@ on:
       - "frontend/src/**"
       - "frontend/public/**"
       - "frontend/package.json"
+      - "frontend/.eslintrc.json"
+      - ".github/workflows/ci-frontend.yml"
   pull_request:
     branches: [main]
     paths:
       - "frontend/src/**"
       - "frontend/public/**"
       - "frontend/package.json"
+      - "frontend/.eslintrc.json"
 
 jobs:
   typecheck-and-build:

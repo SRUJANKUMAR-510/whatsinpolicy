@@ -100,7 +100,7 @@ def build_final_decision_dossier(
         },
         "safe_official_redirect": official_handoff,
         "decision_sheet_pdf_3page": {
-            "brand_header": "WhatsInPolicy (whatsinpolicy.in) — Personal Decision & Analytics Sheet",
+            "brand_header": "WhatsInPolicy — Personal Decision & Analytics Sheet",
             "page_1_confirmed_choice_and_alternatives": {
                 "confirmed_plan_id": plan["plan_id"],
                 "confirmed_plan_name": plan["plan_name"],

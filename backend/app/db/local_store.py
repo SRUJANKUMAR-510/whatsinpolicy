@@ -18,7 +18,7 @@ import math
 import re
 import sqlite3
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -176,7 +176,7 @@ class WhatsInPolicyDatabase:
         schemes: list[dict[str, Any]],
     ) -> dict[str, int]:
         """Idempotently upsert verified public reference catalogs into SQLite + FTS5 + Vector tables."""
-        now_iso = datetime.now(timezone.utc).isoformat()
+        now_iso = datetime.now(UTC).isoformat()
         with self._lock:
             cur = self._conn.cursor()
 
@@ -464,7 +464,7 @@ class WhatsInPolicyDatabase:
         safe_alias = scrub_indian_pii(display_alias).redacted_text[:40]
         safe_title = scrub_indian_pii(title).redacted_text[:120]
         safe_desc = scrub_indian_pii(description).redacted_text[:1000]
-        now_iso = datetime.now(timezone.utc).isoformat()
+        now_iso = datetime.now(UTC).isoformat()
         with self._lock:
             cur = self._conn.execute(
                 """
