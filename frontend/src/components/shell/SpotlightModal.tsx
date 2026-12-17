@@ -18,73 +18,116 @@ import { useAppShell } from "./AppContext";
 import { BUNDLED_DATA } from "@/lib/api";
 
 export function SpotlightModal() {
-  const { spotlightOpen, setSpotlightOpen, infoModal, setInfoModal } = useAppShell();
+  const { spotlightOpen, setSpotlightOpen, infoModal, setInfoModal, lang } = useAppShell();
   const [query, setQuery] = useState("");
   const router = useRouter();
 
   const items = useMemo(() => {
     const base = [
       {
-        type: "Tool",
-        title: "Compare & Buy — 10+ Ranked Plans by IRDAI Underwriting",
-        sub: "Health, Term Life, Motor & EV, Travel, Home (BGR) & Jewellery",
+        type: lang === "hi" ? "टूल" : "Tool",
+        title:
+          lang === "hi"
+            ? "तुलना करें और चुनें — IRDAI ज़रूरतों व बजट के अनुसार प्लान"
+            : "Compare & Buy — Ranked Plans by Indian Underwriting & Budget",
+        sub:
+          lang === "hi"
+            ? "हेल्थ, टर्म लाइफ, मोटर व ईवी, ट्रैवल, होम (BGR) और ज्वेलरी"
+            : "Health, Term Life, Motor & EV, Travel, Home (BGR) & Jewellery",
         href: "/tools/recommend?category=health",
         icon: ShieldCheck,
       },
       {
-        type: "Tool",
-        title: "Existing / Office Policy X-Ray Auditor",
-        sub: "Local browser PII redaction + Cyclic Reflective Clause Trap Audit",
+        type: lang === "hi" ? "टूल" : "Tool",
+        title:
+          lang === "hi"
+            ? "मौजूदा और ऑफ़िस पॉलिसी एक्स-रे"
+            : "Existing & Office Policy X-Ray Auditor",
+        sub:
+          lang === "hi"
+            ? "ब्राउज़र में निजी जानकारी सुरक्षा + छिपी शर्तों की पूरी जांच"
+            : "Local browser personal-ID masking + clause trap audit",
         href: "/tools/xray",
         icon: FileSearch,
       },
       {
-        type: "Tool",
-        title: "Deterministic ₹ Claim & Endowment Exit Simulators",
-        sub: "Room-Rent Proportionate Cut, Flood Lock, Endowment IRR, Corporate GHI",
+        type: lang === "hi" ? "टूल" : "Tool",
+        title:
+          lang === "hi"
+            ? "₹ क्लेम, टर्म कवर व LIC एग्ज़िट सिम्युलेटर"
+            : "₹ Claim, Cover & Endowment Exit Simulators",
+        sub:
+          lang === "hi"
+            ? "रूम-रेंट कटौती, फ्लड लॉक, एंडोमेंट IRR, ऑफ़िस GHI, टर्म HLV व होम BGR"
+            : "Room-Rent Cut, Flood Lock, Endowment IRR, Corporate GHI, Term HLV & Home BGR",
         href: "/tools/simulators",
         icon: Calculator,
       },
       {
-        type: "Tool",
-        title: "Indian Insurers' Track Record & Side-by-Side Analytics",
-        sub: "Count CSR vs Amount CSR, Denials, Complaints/10k, Solvency & Plans",
+        type: lang === "hi" ? "टूल" : "Tool",
+        title:
+          lang === "hi"
+            ? "भारतीय बीमा कंपनियों का ट्रैक रिकॉर्ड"
+            : "Indian Insurers' Track Record & Side-by-Side Analytics",
+        sub:
+          lang === "hi"
+            ? "काउंट बनाम अमाउंट CSR, अस्वीकृति, शिकायतें, सॉल्वेंसी व प्लान"
+            : "Count CSR vs Amount Paid, Complaints/10k, Solvency & Plans",
         href: "/tools/insurers",
         icon: Building2,
       },
       {
-        type: "Tool",
-        title: "Supreme Court Rulings, Public Schemes & Dispute Thinking Engine",
-        sub: "Search SC/HC/NCDRC rulings, Central/State/LIC/India Post schemes & GraphRAG",
+        type: lang === "hi" ? "टूल" : "Tool",
+        title:
+          lang === "hi"
+            ? "केंद्र, राज्य, LIC, भारतीय डाक व PPP योजनाएँ"
+            : "Central, State, LIC, India Post & PPP Public Schemes",
+        sub:
+          lang === "hi"
+            ? "केंद्र सरकार, 14+ राज्य, LIC, डाक जीवन बीमा (PLI/RPLI) व PPP योजनाएँ"
+            : "Central Govt, State Govt, LIC Public, India Post (PLI/RPLI) & PPP Schemes",
+        href: "/tools/schemes",
+        icon: Landmark,
+      },
+      {
+        type: lang === "hi" ? "टूल" : "Tool",
+        title:
+          lang === "hi"
+            ? "कोर्ट फैसले, विवाद विश्लेषक व शिकायत ड्राफ़्टर"
+            : "Court Rulings, Claim Dispute Analyzer & IRDAI Playbooks",
+        sub:
+          lang === "hi"
+            ? "सुप्रीम कोर्ट व हाई कोर्ट के फैसले, क्लेम जांच, 3-स्तरीय नोटिस और IRDAI नियम"
+            : "Supreme Court / HC / NCDRC rulings, dispute case analyzer & 3-tier notices",
         href: "/tools/legal",
         icon: Scale,
       },
       ...BUNDLED_DATA.insurers.map((i) => ({
-        type: "Insurer",
+        type: lang === "hi" ? "कंपनी" : "Insurer",
         title: i.display_name,
-        sub: `Count CSR ${i.metrics.claim_settlement_ratio_count_pct}% · Amount CSR ${i.metrics.amount_settlement_ratio_pct}% · Solvency ${i.metrics.solvency_ratio}x`,
+        sub: `Count CSR ${i.metrics.claim_settlement_ratio_count_pct}% · Amount Paid ${i.metrics.amount_settlement_ratio_pct}% · Solvency ${i.metrics.solvency_ratio}x`,
         href: `/tools/insurers?focus=${i.insurer_id}`,
         icon: Building2,
       })),
       ...BUNDLED_DATA.plans.map((p) => ({
-        type: "Plan",
+        type: lang === "hi" ? "प्लान" : "Plan",
         title: p.plan_name,
         sub: `${p.category.toUpperCase()} · UIN ${p.uin}`,
         href: `/tools/recommend?category=${p.category}`,
         icon: ShieldCheck,
       })),
       ...BUNDLED_DATA.rulings.map((r) => ({
-        type: "Ruling",
+        type: lang === "hi" ? "फैसला" : "Ruling",
         title: `${r.case_name} (${r.year})`,
         sub: r.holding_plain_english.slice(0, 110) + "...",
         href: `/tools/legal?tab=rulings`,
         icon: Scale,
       })),
       ...BUNDLED_DATA.govtSchemes.map((s) => ({
-        type: "Scheme",
+        type: lang === "hi" ? "योजना" : "Scheme",
         title: s.name,
         sub: `${(s as { state_name?: string }).state_name || "All India"} · ${s.eligibility.slice(0, 95)}`,
-        href: `/tools/legal?tab=govt`,
+        href: `/tools/schemes`,
         icon: Landmark,
       })),
     ];
@@ -99,7 +142,7 @@ export function SpotlightModal() {
           x.type.toLowerCase().includes(q)
       )
       .slice(0, 14);
-  }, [query]);
+  }, [query, lang]);
 
   const navigate = (href: string) => {
     setSpotlightOpen(false);
@@ -128,15 +171,20 @@ export function SpotlightModal() {
               className="editorial-feed w-full max-w-2xl"
             >
               <div className="flex items-center gap-3 border-b border-hairline bg-surface/60 px-5 py-4">
-                <Search className="h-4 w-4 text-sage" />
+                <Search className="h-4 w-4 shrink-0 text-sage" />
                 <input
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search plans, Indian insurers, Supreme Court rulings, Karnataka/Central/LIC/Post schemes..."
+                  placeholder={
+                    lang === "hi"
+                      ? "प्लान, भारतीय बीमा कंपनियाँ, सुप्रीम कोर्ट फैसले, राज्य/LIC/डाक/PPP योजनाएँ खोजें..."
+                      : "Search plans, Indian insurers, Supreme Court rulings, Central/State/LIC/Post/PPP schemes..."
+                  }
                   className="w-full bg-transparent text-sm text-ink placeholder:text-subtle focus:outline-none"
                 />
                 <button
+                  type="button"
                   onClick={() => setSpotlightOpen(false)}
                   className="rounded-lg border border-hairline bg-elevated px-2 py-1 font-mono text-[10px] text-muted hover:text-ink"
                 >
@@ -149,6 +197,7 @@ export function SpotlightModal() {
                   return (
                     <button
                       key={`${item.title}-${idx}`}
+                      type="button"
                       onClick={() => navigate(item.href)}
                       className="editorial-row flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left"
                     >
@@ -174,7 +223,9 @@ export function SpotlightModal() {
                 })}
                 {items.length === 0 && (
                   <div className="px-6 py-10 text-center text-sm text-muted">
-                    No matching insurers, plans, rulings, or schemes for &ldquo;{query}&rdquo;.
+                    {lang === "hi"
+                      ? `"${query}" के लिए कोई कंपनी, प्लान, फैसला या योजना नहीं मिली।`
+                      : `No matching insurers, plans, rulings, or schemes for "${query}".`}
                   </div>
                 )}
               </div>
@@ -202,14 +253,21 @@ export function SpotlightModal() {
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <span className="editorial-eyebrow">100% Commission-Free Pledge</span>
+                  <span className="editorial-eyebrow">
+                    {lang === "hi" ? "100% कमीशन-मुक्त संकल्प" : "100% Commission-Free Pledge"}
+                  </span>
                   <h3 className="mt-1 font-serif text-2xl font-medium text-ink">
                     {infoModal === "donate"
-                      ? "Keep WhatsInPolicy Independent"
+                      ? lang === "hi"
+                        ? "WhatsInPolicy को स्वतंत्र रखें"
+                        : "Keep WhatsInPolicy Independent"
+                      : lang === "hi"
+                      ? "गैर-बीमा स्लॉट स्पॉन्सर करें"
                       : "Sponsor a Non-Insurer Slot"}
                   </h3>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setInfoModal(null)}
                   className="rounded-full p-1.5 text-muted hover:bg-hoverwash hover:text-ink"
                 >
@@ -218,15 +276,20 @@ export function SpotlightModal() {
               </div>
               <p className="mt-3 text-sm leading-relaxed text-muted">
                 {infoModal === "donate"
-                  ? "WhatsInPolicy accepts ₹0 from insurance companies, brokers, or lead aggregators. Voluntary community support helps keep servers, IRDAI data updates, and Supreme Court ruling indexing free for every Indian family."
+                  ? lang === "hi"
+                    ? "WhatsInPolicy किसी भी बीमा कंपनी, ब्रोकर या लीड एग्रीगेटर से ₹0 लेता है। समुदाय का स्वैच्छिक सहयोग IRDAI डेटा अपडेट और कोर्ट फैसलों की सूची को हर भारतीय परिवार के लिए मुफ़्त बनाए रखता है।"
+                    : "WhatsInPolicy accepts ₹0 from insurance companies, brokers, or lead aggregators. Voluntary community support helps keep servers, IRDAI data updates, and Supreme Court ruling indexing free for every Indian family."
+                  : lang === "hi"
+                  ? "पूर्ण निष्पक्षता के लिए बीमा कंपनियों और ब्रोकरों को स्पॉन्सरशिप की अनुमति नहीं है। केवल गैर-बीमा प्राइवेसी या डेवलपर टूल ही बिना ट्रैकिंग वाले स्पॉन्सर बैज के लिए आवेदन कर सकते हैं।"
                   : "To preserve total neutrality, insurance companies and brokers are strictly prohibited from sponsoring slots. Only non-insurance privacy/developer tools may request a static, zero-tracking sponsorship badge."}
               </p>
               <div className="mt-5 flex justify-end">
                 <button
+                  type="button"
                   onClick={() => setInfoModal(null)}
                   className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-canvas"
                 >
-                  Close
+                  {lang === "hi" ? "बंद करें" : "Close"}
                 </button>
               </div>
             </motion.div>

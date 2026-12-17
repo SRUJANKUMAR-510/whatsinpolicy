@@ -9,11 +9,11 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://whatsinpolicy.in";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "WhatsInPolicy.in — India's Zero-Login, 0-Spam Insurance Truth Engine",
-    template: "%s | WhatsInPolicy.in",
+    default: "WhatsInPolicy — India's Zero-Login, 0-Spam Insurance Truth Engine",
+    template: "%s | WhatsInPolicy",
   },
   description:
-    "No login, no phone number, zero insurer commissions, and 0 spam calls guaranteed. Compare 10+ IRDAI insurers by real underwriting needs, scan existing policies locally in your browser, and check 20+ Supreme Court rulings & 30+ public schemes.",
+    "No login, no phone number, zero insurer commissions, and 0 spam calls guaranteed. Compare IRDAI-licensed insurers by real underwriting needs, scan existing policies locally in your browser, and check Supreme Court rulings & Central, State, LIC, India Post & PPP schemes.",
   keywords: [
     "Indian insurance comparison without phone number",
     "IRDAI claim settlement ratio amount vs count",
@@ -27,16 +27,16 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     url: SITE_URL,
-    siteName: "WhatsInPolicy.in",
-    title: "WhatsInPolicy.in — Read Every Indian Insurance Policy Without the Fine-Print Trap",
+    siteName: "WhatsInPolicy",
+    title: "WhatsInPolicy — Read Every Indian Insurance Policy Without the Fine-Print Trap",
     description:
       "No Login · No Phone Number · Zero Insurer Commission · 0 Spam Calls & Emails Guaranteed.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "WhatsInPolicy.in — India's Zero-Login Insurance Truth Engine",
+    title: "WhatsInPolicy — India's Zero-Login Insurance Truth Engine",
     description:
-      "Compare 10+ IRDAI insurers, scan existing policies locally, and back disputes with Supreme Court precedents—0 spam calls guaranteed.",
+      "Compare IRDAI insurers, scan existing policies locally, explore Central/State/LIC/Post/PPP schemes, and back disputes with Supreme Court precedents—0 spam calls guaranteed.",
   },
   manifest: "/manifest.json",
   icons: { icon: "/icon.svg" },

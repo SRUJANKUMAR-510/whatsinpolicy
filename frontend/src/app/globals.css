@@ -3,8 +3,10 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   WhatsInPolicy v3 — Editorial Paper Daylight (Default) + Warm Obsidian Dark
-   - Upgraded +1–2px fluid responsive typography scale across all viewports
+   WhatsInPolicy v4 — Editorial Paper Daylight (Default) + Warm Obsidian Dark
+   - Upgraded fluid typography scale (+1–2px more readable on all viewports)
+   - Layered form primitives so icon-padded search inputs NEVER overlap
+   - Clean numeric inputs without native browser up/down spinner arrows
    - Radial light-beam theme transition expanding outward from theme button
    - Blinking security-first lock emblem & uniform form alignment primitives
    ========================================================================== */
@@ -63,9 +65,9 @@
   color-scheme: dark;
 }
 
-/* Fluid +1–2px Typography Scale (Perfect Readability on Phones, Tablets, Laptops & Ultrawides) */
+/* Fluid Comfortable Typography Scale (Auto-Fits Phones, Tablets, Laptops & Wide Monitors) */
 html {
-  font-size: 16px;
+  font-size: 16.5px;
   scroll-behavior: smooth;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -74,19 +76,32 @@ html {
 
 @media (min-width: 640px) {
   html {
-    font-size: 17px;
+    font-size: 17.5px;
   }
 }
 
-@media (min-width: 1536px) {
+@media (min-width: 1280px) {
   html {
-    font-size: 17.5px;
+    font-size: 18px;
   }
 }
 
 /* Senior / Calm Accessibility Mode (Ages 60+) */
 [data-senior="true"] {
-  font-size: 19px !important;
+  font-size: 20px !important;
+}
+
+/* Remove native browser up/down arrows on number boxes so users type cleanly */
+@layer base {
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
 }
 
 body {
@@ -162,12 +177,12 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Editorial Eyebrow Label (Slightly larger + crisp contrast for v3) */
+/* Editorial Eyebrow Label (Crisp, readable contrast) */
 .editorial-eyebrow {
   font-family: var(--font-mono, "Geist Mono", "JetBrains Mono", ui-monospace, monospace);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: rgb(var(--text-muted));
 }
@@ -328,34 +343,40 @@ body {
   animation: wip-scan-sweep 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-/* Pixel-Consistent Inputs & Selects Across All Devices */
-.field-input {
-  width: 100%;
-  min-height: 2.75rem;
-  border-radius: 0.75rem;
-  border: 1px solid var(--border-hairline);
-  background: rgb(var(--bg-canvas));
-  padding: 0.6rem 0.85rem;
-  font-size: 0.92rem;
-  line-height: 1.4;
-  color: rgb(var(--text-primary));
-  outline: none;
-  transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+/* Pixel-Consistent Inputs & Selects inside @layer components so Tailwind utilities (e.g. pl-11) NEVER get overridden */
+@layer components {
+  .field-input {
+    width: 100%;
+    min-height: 2.85rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border-hairline);
+    background: rgb(var(--bg-canvas));
+    padding: 0.62rem 0.9rem;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: rgb(var(--text-primary));
+    outline: none;
+    transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-textarea.field-input {
-  min-height: 5.5rem;
-  resize: vertical;
-}
+  .search-input {
+    padding-left: 2.75rem !important;
+  }
 
-.field-input::placeholder {
-  color: rgb(var(--text-muted) / 0.85);
-}
+  textarea.field-input {
+    min-height: 5.75rem;
+    resize: vertical;
+  }
 
-.field-input:focus {
-  border-color: rgb(var(--accent-sage));
-  box-shadow: 0 0 0 3px rgb(var(--accent-sage) / 0.15);
+  .field-input::placeholder {
+    color: rgb(var(--text-muted) / 0.85);
+  }
+
+  .field-input:focus {
+    border-color: rgb(var(--accent-sage));
+    box-shadow: 0 0 0 3px rgb(var(--accent-sage) / 0.15);
+  }
 }
 
 /* Pause decorative loops in Senior/Calm Mode or prefers-reduced-motion */

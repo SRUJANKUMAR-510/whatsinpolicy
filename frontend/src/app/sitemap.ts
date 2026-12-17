@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/tools/xray",
     "/tools/simulators",
     "/tools/insurers",
+    "/tools/schemes",
     "/tools/legal",
   ];
   return routes.map((route) => ({
