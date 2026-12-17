@@ -329,8 +329,9 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
       {tab === "rulings" && (
         <div className="space-y-5">
           <div className="bento-card space-y-4 rounded-[20px] bg-surface p-5">
-            <div className="grid gap-3 md:grid-cols-12">
-              <div className="relative md:col-span-6">
+            {/* Row 1: Full-width clean search box + dedicated 2-col filter row so selects never clip */}
+            <div className="space-y-3">
+              <div className="relative">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sage" />
                 <input
                   type="text"
@@ -352,7 +353,7 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                 )}
               </div>
 
-              <div className="md:col-span-3">
+              <div className="grid gap-3 sm:grid-cols-2">
                 <select
                   value={rulingCourt}
                   onChange={(e) => setRulingCourt(e.target.value)}
@@ -369,9 +370,7 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                     {lang === "hi" ? "IRDAI / बीमा लोकपाल" : "IRDAI / Ombudsman"}
                   </option>
                 </select>
-              </div>
 
-              <div className="md:col-span-3">
                 <select
                   value={rulingCat}
                   onChange={(e) => setRulingCat(e.target.value)}

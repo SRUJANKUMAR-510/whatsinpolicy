@@ -68,7 +68,9 @@ export function InsurerSideSheet({
                 </p>
               </div>
               <button
+                type="button"
                 onClick={onClose}
+                aria-label="Close"
                 className="rounded-full border border-hairline bg-surface p-2 text-muted hover:text-ink"
               >
                 <X className="h-4 w-4" />

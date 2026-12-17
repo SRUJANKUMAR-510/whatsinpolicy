@@ -67,14 +67,14 @@ export function FloatingGlassNav() {
     <header className="sticky top-0 z-40 px-2.5 pb-1.5 pt-2.5 sm:px-5">
       <div className="apple-glass mx-auto flex max-w-[1440px] items-center justify-between gap-2 rounded-full border border-hairline px-3 py-2 shadow-pill sm:px-4">
         {/* Brand + Desktop Links */}
-        <div className="flex min-w-0 items-center gap-2.5 xl:gap-4">
+        <div className="flex min-w-0 items-center gap-2 2xl:gap-4">
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
             className="flex shrink-0 items-center transition hover:opacity-90"
             aria-label="WhatsInPolicy Home"
           >
-            <WhatsInPolicyLogo size={34} showWordmark />
+            <WhatsInPolicyLogo size={32} showWordmark />
           </Link>
 
           <nav className="hidden items-center gap-0.5 xl:flex">
@@ -84,7 +84,7 @@ export function FloatingGlassNav() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium transition duration-150 ease-editorial ${
+                  className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-medium transition duration-150 ease-editorial 2xl:px-3 2xl:text-[13px] ${
                     active
                       ? "bg-ink text-canvas"
                       : "text-muted hover:bg-hoverwash hover:text-ink"
@@ -145,12 +145,12 @@ export function FloatingGlassNav() {
             {airGappedMode ? (
               <>
                 <Lock className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline">{t.nav.localMode}</span>
+                <span className="hidden 2xl:inline">{t.nav.localMode}</span>
               </>
             ) : (
               <>
                 <Wifi className="h-3.5 w-3.5 text-verdict-green" />
-                <span className="hidden lg:inline">{t.nav.liveMode}</span>
+                <span className="hidden 2xl:inline">{t.nav.liveMode}</span>
               </>
             )}
           </button>

@@ -171,8 +171,8 @@ export default function PublicSchemesPage() {
 
       {/* Search & State Filter Bar (Clean Icon Alignment — No Overlap) */}
       <div className="bento-card rounded-[20px] bg-surface p-5 space-y-4">
-        <div className="grid gap-3 md:grid-cols-12">
-          <div className="relative md:col-span-8">
+        <div className="grid items-center gap-3 lg:grid-cols-12">
+          <div className="relative lg:col-span-7">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sage" />
             <input
               type="text"
@@ -194,7 +194,7 @@ export default function PublicSchemesPage() {
             )}
           </div>
 
-          <div className="md:col-span-4">
+          <div className="lg:col-span-5">
             <select
               value={stateCode}
               onChange={(e) => handleSelectState(e.target.value)}
