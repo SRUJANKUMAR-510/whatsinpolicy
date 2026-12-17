@@ -38,6 +38,7 @@ export default function PolicyXRayPage() {
   const [auditing, setAuditing] = useState(false);
   const [audit, setAudit] = useState<any>(null);
   const [uploadStatus, setUploadStatus] = useState<string>("");
+  const [pdfSaved, setPdfSaved] = useState(false);
 
   const localRedaction = useMemo(() => scrubIndianPIILocally(rawText), [rawText]);
 
@@ -308,11 +309,19 @@ export default function PolicyXRayPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => exportAuditTruthSheetPDF(audit)}
+                  onClick={() => {
+                    exportAuditTruthSheetPDF(audit);
+                    setPdfSaved(true);
+                    window.setTimeout(() => setPdfSaved(false), 3000);
+                  }}
                   className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-canvas"
                 >
                   <FileDown className="h-3.5 w-3.5 text-copper" />
-                  {t.xray.downloadPdf}
+                  {pdfSaved
+                    ? lang === "hi"
+                      ? "PDF डाउनलोड हो गई!"
+                      : "Report PDF Downloaded!"
+                    : t.xray.downloadPdf}
                 </button>
               </div>
             </div>

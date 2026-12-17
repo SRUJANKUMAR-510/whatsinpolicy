@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { MotionConfig } from "motion/react";
 import { getDict, type Lang, type UIStrings } from "@/lib/i18n";
 
@@ -16,6 +17,8 @@ interface ThemeOrigin {
   clientY: number;
 }
 
+export type InfoModalKind = "sponsor" | "donate" | "install" | null;
+
 interface AppContextValue {
   theme: "light" | "dark";
   toggleTheme: (origin?: ThemeOrigin) => void;
@@ -29,8 +32,8 @@ interface AppContextValue {
   toggleAirGappedMode: () => void;
   spotlightOpen: boolean;
   setSpotlightOpen: (open: boolean) => void;
-  infoModal: "sponsor" | "donate" | null;
-  setInfoModal: (m: "sponsor" | "donate" | null) => void;
+  infoModal: InfoModalKind;
+  setInfoModal: (m: InfoModalKind) => void;
   sessionHistory: EphemeralHistoryItem[];
   pushHistory: (label: string, href: string) => void;
   wipeSession: () => void;
@@ -41,13 +44,16 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function AppProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+
   // Editorial Paper Daylight default with radial light-beam Warm Obsidian Dark toggle
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [lang, setLang] = useState<Lang>("en");
   const [seniorMode, setSeniorMode] = useState(false);
   const [airGappedMode, setAirGappedMode] = useState(false);
   const [spotlightOpen, setSpotlightOpen] = useState(false);
-  const [infoModal, setInfoModal] = useState<"sponsor" | "donate" | null>(null);
+  const [infoModal, setInfoModal] = useState<InfoModalKind>(null);
   const [sessionHistory, setSessionHistory] = useState<EphemeralHistoryItem[]>([]);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [beamSweep, setBeamSweep] = useState<{
@@ -69,27 +75,82 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.setAttribute("data-senior", seniorMode ? "true" : "false");
   }, [seniorMode]);
 
+  // Global Trackpad / Mouse Wheel Guard: NEVER increment/decrement <input type="number"> on scroll
+  useEffect(() => {
+    const onWheel = () => {
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLInputElement &&
+        active.type === "number"
+      ) {
+        active.blur();
+      }
+    };
+    window.addEventListener("wheel", onWheel, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener("wheel", onWheel, { capture: true });
+    };
+  }, []);
+
+  // Global Keyboard Shortcuts: Ctrl/Cmd+K Spotlight + Smart ESC Dismiss & Back Navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setSpotlightOpen((prev) => !prev);
-      } else if (e.key === "Escape") {
-        setSpotlightOpen(false);
-        setInfoModal(null);
+        return;
+      }
+
+      if (e.key === "Escape") {
+        // Respect drawers/modals that already handled Escape in capture phase
+        if (e.defaultPrevented) return;
+
+        if (spotlightOpen) {
+          e.preventDefault();
+          setSpotlightOpen(false);
+          return;
+        }
+        if (infoModal) {
+          e.preventDefault();
+          setInfoModal(null);
+          return;
+        }
+
+        // If user is typing inside an input/textarea/select, blur it first
+        const active = document.activeElement;
+        if (
+          active instanceof HTMLInputElement ||
+          active instanceof HTMLTextAreaElement ||
+          active instanceof HTMLSelectElement
+        ) {
+          active.blur();
+          return;
+        }
+
+        // On any tool page with no modal open, ESC navigates cleanly back (or Home)
+        if (pathname && pathname !== "/") {
+          e.preventDefault();
+          if (typeof window !== "undefined" && window.history.length > 1) {
+            router.back();
+          } else {
+            router.push("/");
+          }
+        }
       }
     };
+
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e);
     };
+
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
     };
-  }, []);
+  }, [spotlightOpen, infoModal, pathname, router]);
 
   /**
    * Radial Light-Beam Theme Transition:
@@ -118,7 +179,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.style.setProperty("--theme-y", `${y}px`);
     document.documentElement.style.setProperty("--theme-r", `${Math.ceil(maxRadius)}px`);
 
-    // Subtle expanding light-beam halo accent
     setBeamSweep({ x, y, toTheme: nextTheme, key: Date.now() });
     window.setTimeout(() => setBeamSweep(null), 650);
 
@@ -156,9 +216,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       await deferredPrompt.userChoice;
       setDeferredPrompt(null);
     } else {
-      alert(
-        "Install WhatsInPolicy as an App:\n\n• Desktop Chrome/Edge: Click the Install icon on the right side of your address bar.\n• Mobile Safari/Chrome: Tap Share / Menu → 'Add to Home Screen'."
-      );
+      setInfoModal("install");
     }
   };
 

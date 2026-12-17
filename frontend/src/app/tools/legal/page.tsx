@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Scale,
@@ -16,7 +15,6 @@ import {
   AlertTriangle,
   RotateCcw,
   Info,
-  Landmark,
   X,
 } from "lucide-react";
 import { useAppShell } from "@/components/shell/AppContext";
@@ -293,22 +291,13 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
 
   return (
     <div className="space-y-6 pb-20">
-      {/* Clean Header — Zero Tech Jargon */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
-        <div>
-          <span className="editorial-eyebrow text-sage">{t.legal.eyebrow}</span>
-          <h1 className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
-            {t.legal.title}
-          </h1>
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">{t.legal.sub}</p>
-        </div>
-        <Link
-          href="/tools/schemes"
-          className="inline-flex items-center gap-2 rounded-full border border-hairline bg-elevated px-4 py-2 text-xs font-semibold text-sage shadow-specular transition hover:border-sage/50"
-        >
-          <Landmark className="h-3.5 w-3.5" />
-          {t.nav.publicSchemes} →
-        </Link>
+      {/* Clean Single-Focus Header (Public Schemes is already in top nav & sidebar) */}
+      <div className="border-b border-hairline pb-5">
+        <span className="editorial-eyebrow text-sage">{t.legal.eyebrow}</span>
+        <h1 className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
+          {t.legal.title}
+        </h1>
+        <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted">{t.legal.sub}</p>
       </div>
 
       {/* Navigation Tabs */}
@@ -400,44 +389,21 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
               </div>
             </div>
 
-            {/* Hottest Landmark Toggle (ON by default) + Popular Searches */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Row 2: Hottest Landmark Rulings Toggle (Clean active/inactive state — no ON/OFF badge inside) */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
               <button
                 type="button"
                 onClick={() => setHotOnly((v) => !v)}
                 aria-pressed={hotOnly}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
                   hotOnly
                     ? "border-copper bg-copper/15 text-copper shadow-specular"
                     : "border-hairline bg-elevated text-muted hover:border-sage/40 hover:text-ink"
                 }`}
               >
                 <Flame className="h-3.5 w-3.5" />
-                {t.legal.hottestBtn}
-                <span className="ml-0.5 font-mono text-[10px]">
-                  {hotOnly ? (lang === "hi" ? "चालू" : "ON") : lang === "hi" ? "बंद" : "OFF"}
-                </span>
+                <span>{t.legal.hottestBtn}</span>
               </button>
-
-              <span className="editorial-eyebrow ml-1">{t.legal.popularSearches}</span>
-              {HOT_RULING_CHIPS.map((chip) => {
-                const chipActive =
-                  normalizeSearchText(rulingQuery) === normalizeSearchText(chip.query);
-                return (
-                  <button
-                    key={chip.query}
-                    type="button"
-                    onClick={() => setRulingQuery(chipActive ? "" : chip.query)}
-                    className={`rounded-full border px-2.5 py-1 text-xs transition ${
-                      chipActive
-                        ? "border-sage bg-sage/15 font-semibold text-sage"
-                        : "border-hairline bg-elevated text-muted hover:border-sage/50 hover:text-sage"
-                    }`}
-                  >
-                    {lang === "hi" ? chip.labelHi : chip.label}
-                  </button>
-                );
-              })}
 
               {(rulingQuery || rulingCourt !== "all" || rulingCat !== "all" || !hotOnly) && (
                 <button
@@ -448,16 +414,39 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                     setRulingCat("all");
                     setHotOnly(true);
                   }}
-                  className="ml-auto text-xs font-semibold text-verdict-red hover:underline"
+                  className="text-xs font-semibold text-verdict-red hover:underline"
                 >
                   {lang === "hi" ? "फ़िल्टर रीसेट करें" : "Reset Filters"}
                 </button>
               )}
             </div>
+
+            {/* Row 3: Popular Searches on its own clean dedicated line */}
+            <div className="flex flex-wrap items-center gap-2 border-t border-hairline pt-3.5">
+              <span className="editorial-eyebrow mr-1 shrink-0">{t.legal.popularSearches}</span>
+              {HOT_RULING_CHIPS.map((chip) => {
+                const chipActive =
+                  normalizeSearchText(rulingQuery) === normalizeSearchText(chip.query);
+                return (
+                  <button
+                    key={chip.query}
+                    type="button"
+                    onClick={() => setRulingQuery(chipActive ? "" : chip.query)}
+                    className={`rounded-full border px-3 py-1.5 text-xs leading-none transition ${
+                      chipActive
+                        ? "border-sage bg-sage/15 font-semibold text-sage"
+                        : "border-hairline bg-elevated text-muted hover:border-sage/50 hover:text-sage"
+                    }`}
+                  >
+                    {lang === "hi" ? chip.labelHi : chip.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Clean Results Summary (No hardcoded "20" and NO internal "Search Engine: ..." text!) */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-xs text-muted">
+          {/* Clean Results Summary */}
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1.5 font-mono text-xs text-muted">
             <span>
               <strong className="text-ink">{filteredRulings.length}</strong> {t.legal.showingRulings}
               {hotOnly

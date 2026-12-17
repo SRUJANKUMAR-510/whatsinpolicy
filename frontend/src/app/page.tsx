@@ -196,7 +196,7 @@ const FAQS = [
   {
     q: "Does my policy PDF stay safe under India's DPDP Act?",
     qHi: "क्या मेरी पॉलिसी PDF भारत के DPDP कानून के तहत सुरक्षित है?",
-    a: "Yes. Personal identifiers (Name, Aadhaar, PAN, Mobile, Email, Policy Number, and Vehicle Number) are masked locally inside your browser before anything is processed. You can also turn on '0-Byte Local' mode in the top bar so zero bytes leave your computer, and every 2-Page or 3-Page PDF report is generated directly in your browser.",
+    a: "Yes. Personal identifiers (Name, Aadhaar, PAN, Mobile, Email, Policy Number, and Vehicle Number) are masked locally inside your browser before anything is processed. You can also turn on '0-Byte Local' mode in the top bar so zero bytes leave your computer, and every Decision PDF or Policy Report PDF is generated directly in your browser.",
     aHi: "हाँ। आपका नाम, आधार, पैन, मोबाइल, ईमेल, पॉलिसी नंबर और वाहन नंबर आपके ब्राउज़र में ही स्वतः छिपा दिए जाते हैं। आप ऊपर दिए '0-बाइट लोकल' मोड को चालू कर सकते हैं जिससे एक भी बाइट आपके डिवाइस से बाहर नहीं जाता।",
   },
   {

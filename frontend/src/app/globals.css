@@ -364,6 +364,11 @@ body {
     padding-left: 2.75rem !important;
   }
 
+  select.field-input {
+    padding-right: 2.25rem;
+    cursor: pointer;
+  }
+
   textarea.field-input {
     min-height: 5.75rem;
     resize: vertical;

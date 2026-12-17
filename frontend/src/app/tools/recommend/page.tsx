@@ -1820,7 +1820,7 @@ export default function RecommendPage() {
                 </div>
                 {shortlist.length > 0 && (
                   <span className="rounded-full border border-sage/35 bg-sage/10 px-3 py-1 font-mono text-[11px] font-semibold text-sage">
-                    {shortlist.length}/3 {lang === "hi" ? "3-पेज PDF में जुड़े" : "added to 3-Page Comparison PDF"}
+                    {shortlist.length}/3 {lang === "hi" ? "Decision PDF में जुड़े" : "added to Decision PDF"}
                   </span>
                 )}
               </div>

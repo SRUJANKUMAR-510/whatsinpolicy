@@ -506,7 +506,7 @@ export async function auditPolicyTextAPI(
               : "Clean Clause Structure — Safe to Hold & Renew",
           next_steps: [
             "For Health policies, apply for IRDAI Portability 45–60 days before renewal so 36m PED & 60m Moratorium credits transfer intact.",
-            "Download your 2-Page Local Truth Sheet PDF below for your family records.",
+            "Download your Policy Report PDF below for your family records.",
           ],
         },
         proposal_obligations: [

@@ -254,10 +254,20 @@ export function SpotlightModal() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <span className="editorial-eyebrow">
-                    {lang === "hi" ? "100% कमीशन-मुक्त संकल्प" : "100% Commission-Free Pledge"}
+                    {infoModal === "install"
+                      ? lang === "hi"
+                        ? "ऐप इंस्टॉल गाइड"
+                        : "Install as an App"
+                      : lang === "hi"
+                      ? "100% कमीशन-मुक्त संकल्प"
+                      : "100% Commission-Free Pledge"}
                   </span>
                   <h3 className="mt-1 font-serif text-2xl font-medium text-ink">
-                    {infoModal === "donate"
+                    {infoModal === "install"
+                      ? lang === "hi"
+                        ? "WhatsInPolicy ऐप इंस्टॉल करें"
+                        : "Add WhatsInPolicy to Your Device"
+                      : infoModal === "donate"
                       ? lang === "hi"
                         ? "WhatsInPolicy को स्वतंत्र रखें"
                         : "Keep WhatsInPolicy Independent"
@@ -275,7 +285,11 @@ export function SpotlightModal() {
                 </button>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                {infoModal === "donate"
+                {infoModal === "install"
+                  ? lang === "hi"
+                    ? "डेस्कटॉप Chrome/Edge पर एड्रेस बार के दाईं ओर स्थित Install आइकन पर क्लिक करें। मोबाइल (Android Chrome या iPhone Safari) पर Share / Menu → 'Add to Home Screen' चुनें—कोई ऐप स्टोर या लॉगिन ज़रूरी नहीं।"
+                    : "On Desktop Chrome/Edge, click the Install icon on the right side of the address bar. On Mobile (Android Chrome or iPhone Safari), tap Share / Menu → 'Add to Home Screen' for instant one-tap access."
+                  : infoModal === "donate"
                   ? lang === "hi"
                     ? "WhatsInPolicy किसी भी बीमा कंपनी, ब्रोकर या लीड एग्रीगेटर से ₹0 लेता है। समुदाय का स्वैच्छिक सहयोग IRDAI डेटा अपडेट और कोर्ट फैसलों की सूची को हर भारतीय परिवार के लिए मुफ़्त बनाए रखता है।"
                     : "WhatsInPolicy accepts ₹0 from insurance companies, brokers, or lead aggregators. Voluntary community support helps keep servers, IRDAI data updates, and Supreme Court ruling indexing free for every Indian family."

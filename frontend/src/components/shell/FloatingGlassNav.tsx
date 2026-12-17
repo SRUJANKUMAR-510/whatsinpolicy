@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -12,7 +12,7 @@ import {
   Menu,
   X,
   Languages,
-  Accessibility,
+  Glasses,
 } from "lucide-react";
 import { useAppShell } from "./AppContext";
 import { WhatsInPolicyLogo } from "./WhatsInPolicyLogo";
@@ -20,6 +20,19 @@ import { WhatsInPolicyLogo } from "./WhatsInPolicyLogo";
 export function FloatingGlassNav() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Close mobile drawer on ESC before global navigation runs
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => window.removeEventListener("keydown", onKey, { capture: true });
+  }, [mobileOpen]);
   const {
     theme,
     toggleTheme,
@@ -142,7 +155,7 @@ export function FloatingGlassNav() {
             )}
           </button>
 
-          {/* Accessibility Icon Button (replaces Aa text) */}
+          {/* Easy-Read / Senior-Friendly Mode Button (Reading Glasses Icon) */}
           <button
             type="button"
             onClick={toggleSeniorMode}
@@ -155,7 +168,7 @@ export function FloatingGlassNav() {
             aria-label={t.nav.accessibilityTitle}
             aria-pressed={seniorMode}
           >
-            <Accessibility className="h-4 w-4" />
+            <Glasses className="h-4 w-4" />
           </button>
 
           {/* Radial Light-Beam Theme Button */}
@@ -238,8 +251,8 @@ export function FloatingGlassNav() {
                   : "border-hairline bg-elevated text-ink"
               }`}
             >
-              <Accessibility className="h-3.5 w-3.5" />
-              {lang === "hi" ? "सुगम बड़ा दृश्य मोड" : "Senior / Calm Mode"}
+              <Glasses className="h-3.5 w-3.5" />
+              {lang === "hi" ? "बड़ा व शांत दृश्य मोड" : "Easy Read Mode"}
             </button>
           </div>
         </div>

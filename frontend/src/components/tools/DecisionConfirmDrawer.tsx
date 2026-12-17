@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   X,
@@ -9,8 +9,10 @@ import {
   ShieldCheck,
   CheckCircle2,
   Lock,
+  Check,
 } from "lucide-react";
 import { exportDecisionDossierPDF } from "@/lib/pdfExporter";
+import { useAppShell } from "@/components/shell/AppContext";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function DecisionConfirmDrawer({
@@ -20,10 +22,32 @@ export function DecisionConfirmDrawer({
   dossier: any | null;
   onClose: () => void;
 }) {
+  const { lang } = useAppShell();
+  const [downloaded, setDownloaded] = useState(false);
+
+  // Close drawer cleanly on ESC before global navigation runs
+  useEffect(() => {
+    if (!dossier) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => window.removeEventListener("keydown", onKey, { capture: true });
+  }, [dossier, onClose]);
+
   const sheet = dossier?.decision_sheet_pdf_3page;
   const p1 = sheet?.page_1_confirmed_choice_and_alternatives;
   const p3 = sheet?.page_3_safe_execution_checklist;
   const redirect = dossier?.safe_official_redirect;
+
+  const handleDownloadPdf = () => {
+    exportDecisionDossierPDF(dossier);
+    setDownloaded(true);
+    window.setTimeout(() => setDownloaded(false), 3000);
+  };
 
   return (
     <AnimatePresence>
@@ -47,17 +71,22 @@ export function DecisionConfirmDrawer({
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-verdict-green/15 px-3 py-1 text-[11px] font-bold text-verdict-green">
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  Plan Confirmed · Safe Zero-Data Handoff Ready
+                  {lang === "hi"
+                    ? "प्लान चुना गया · सुरक्षित आधिकारिक लिंक तैयार"
+                    : "Plan Confirmed · Safe Zero-Data Handoff Ready"}
                 </span>
-                <h3 className="mt-2 text-xl font-bold tracking-tight text-ink">
+                <h3 className="mt-2 font-serif text-2xl font-medium tracking-tight text-ink">
                   {p1?.confirmed_plan_name}
                 </h3>
                 <p className="font-mono text-xs text-subtle">
-                  UIN: {p1?.uin} · Verified Domain: {redirect?.verified_domain}
+                  UIN: {p1?.uin} · {lang === "hi" ? "आधिकारिक डोमेन:" : "Verified Domain:"}{" "}
+                  {redirect?.verified_domain}
                 </p>
               </div>
               <button
+                type="button"
                 onClick={onClose}
+                aria-label="Close"
                 className="rounded-full border border-hairline p-1.5 text-muted hover:text-ink"
               >
                 <X className="h-4 w-4" />
@@ -67,7 +96,9 @@ export function DecisionConfirmDrawer({
             {/* Step 1: Checkout Riders Checklist */}
             <div className="mt-4 rounded-2xl border border-hairline bg-canvas p-4">
               <div className="text-xs font-bold uppercase tracking-wider text-copper">
-                Verify These Exact Items on the Insurer&apos;s Official Form
+                {lang === "hi"
+                  ? "कंपनी के आधिकारिक फ़ॉर्म पर इन शर्तों की पुष्टि अवश्य करें"
+                  : "Verify These Exact Items on the Insurer's Official Form"}
               </div>
               <ul className="mt-2.5 space-y-2 text-xs text-ink">
                 {(p3?.riders_to_verify_at_checkout || []).map((item: string) => (
@@ -83,19 +114,34 @@ export function DecisionConfirmDrawer({
             <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-verdict-green/30 bg-verdict-green/10 p-3.5 text-xs text-ink">
               <Lock className="mt-0.5 h-4 w-4 shrink-0 text-verdict-green" />
               <div>
-                <strong>0 Bytes Transferred · Zero Commission · Zero Referrer:</strong>{" "}
+                <strong>
+                  {lang === "hi"
+                    ? "0 बाइट डेटा साझा · शून्य कमीशन · 0 स्पैम कॉल:"
+                    : "0 Bytes Transferred · Zero Commission · Zero Referrer:"}
+                </strong>{" "}
                 <span className="text-muted">{redirect?.anti_scam_note}</span>
               </div>
             </div>
 
-            {/* Two Clear Deliberate Actions: 1. Download Local PDF -> 2. Open Official Site */}
+            {/* Two Clear Deliberate Actions: 1. Direct Download Decision PDF -> 2. Open Official Site */}
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <button
-                onClick={() => exportDecisionDossierPDF(dossier)}
+                type="button"
+                onClick={handleDownloadPdf}
                 className="inline-flex items-center justify-center gap-2 rounded-2xl border border-copper/50 bg-copper/15 px-4 py-3.5 text-sm font-bold text-ink transition hover:bg-copper/25"
               >
-                <FileDown className="h-4 w-4 text-copper" />
-                1. Download 3-Page Decision PDF
+                {downloaded ? (
+                  <Check className="h-4 w-4 text-verdict-green" />
+                ) : (
+                  <FileDown className="h-4 w-4 text-copper" />
+                )}
+                {downloaded
+                  ? lang === "hi"
+                    ? "Decision PDF डाउनलोड हो गई!"
+                    : "Decision PDF Downloaded!"
+                  : lang === "hi"
+                  ? "1. Decision PDF डाउनलोड करें"
+                  : "1. Download Decision PDF"}
               </button>
 
               <a
@@ -103,9 +149,13 @@ export function DecisionConfirmDrawer({
                 target="_blank"
                 rel="noopener noreferrer nofollow"
                 referrerPolicy="no-referrer"
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-3.5 text-sm font-bold text-white transition hover:opacity-90"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-ink px-4 py-3.5 text-sm font-bold text-canvas transition hover:opacity-90"
               >
-                <span>2. Open {redirect?.verified_domain}</span>
+                <span>
+                  {lang === "hi"
+                    ? `2. ${redirect?.verified_domain} खोलें`
+                    : `2. Open ${redirect?.verified_domain}`}
+                </span>
                 <ExternalLink className="h-4 w-4" />
               </a>
             </div>

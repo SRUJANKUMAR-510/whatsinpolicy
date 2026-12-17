@@ -1,218 +1,287 @@
 /**
- * Shield 2: 100% Browser-Generated Print/PDF Truth & Decision Sheet Exporter.
+ * 100% Client-Side, Zero-Popup Binary PDF Generator (powered by jsPDF).
  *
- * Compiles crisp editorial A4 sheets completely inside the user's browser
- * (zero server round-trip, zero external font/CDN calls, zero watermarks).
+ * Works universally on Desktop (Chrome, Edge, Safari, Firefox), Android Chrome,
+ * and iOS Safari with ZERO popups, ZERO server round-trips, and ZERO external fonts.
  */
 
-import { formatINR } from "./localPrivacy";
+import { jsPDF } from "jspdf";
 
-function openCleanPrintWindow(title: string, bodyHtml: string): void {
-  const win = window.open("", "_blank", "noopener,noreferrer,width=920,height=980");
-  if (!win) {
-    alert("Allow pop-ups briefly so your browser can generate your local PDF sheet.");
-    return;
+const PAGE_W = 210; // A4 width (mm)
+const PAGE_H = 297; // A4 height (mm)
+const MARGIN = 15;
+const CONTENT_W = PAGE_W - MARGIN * 2;
+
+function sanitizePdfText(value: unknown): string {
+  return String(value ?? "")
+    .replace(/₹/g, "Rs. ")
+    .replace(/[—–]/g, "-")
+    .replace(/[“”]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .replace(/·/g, " | ")
+    .replace(/→/g, "->")
+    .replace(/≥/g, ">=")
+    .replace(/≤/g, "<=")
+    .replace(/✓/g, "[OK]")
+    .replace(/[^\x20-\x7E\n]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function formatPdfINR(amount: number | undefined | null): string {
+  if (!amount || !Number.isFinite(Number(amount))) return "Flexible";
+  return `Rs. ${Math.round(Number(amount)).toLocaleString("en-IN")}`;
+}
+
+class EditorialPdfBuilder {
+  doc: jsPDF;
+  y: number;
+
+  constructor() {
+    this.doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    this.y = MARGIN;
   }
 
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <title>${title}</title>
-  <style>
-    @page { size: A4; margin: 14mm; }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; color: #111318; background: #ffffff; font-size: 11.5pt; line-height: 1.48; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #111318; padding-bottom: 10px; margin-bottom: 16px; }
-    .brand { font-size: 16pt; font-weight: 800; letter-spacing: -0.03em; }
-    .stamp { font-size: 8.5pt; background: #f1f5f9; padding: 5px 9px; border-radius: 6px; font-weight: 600; color: #334155; }
-    h2 { font-size: 13pt; margin: 16px 0 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-    .card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #fafafa; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 8.5pt; font-weight: 700; text-transform: uppercase; }
-    .green { background: #dcfce7; color: #166534; }
-    .amber { background: #fef3c7; color: #92400e; }
-    .red { background: #fee2e2; color: #991b1b; }
-    table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 9.5pt; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; font-variant-numeric: tabular-nums; }
-    th { background: #f1f5f9; font-weight: 700; }
-    ul { margin: 6px 0; padding-left: 18px; }
-    li { margin-bottom: 4px; font-size: 10pt; }
-    .page-break { page-break-before: always; padding-top: 8px; }
-    .footer { margin-top: 20px; font-size: 8.5pt; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 8px; }
-  </style>
-</head>
-<body>
-  ${bodyHtml}
-  <script>
-    window.onload = function () { setTimeout(function () { window.print(); }, 250); };
-  </script>
-</body>
-</html>`;
+  ensureSpace(neededMm: number): void {
+    if (this.y + neededMm > PAGE_H - 18) {
+      this.doc.addPage();
+      this.y = MARGIN;
+    }
+  }
 
-  win.document.open();
-  win.document.write(html);
-  win.document.close();
+  addHeader(title: string, subtitle: string, badge: string): void {
+    this.doc.setFillColor(246, 245, 240);
+    this.doc.roundedRect(MARGIN, this.y, CONTENT_W, 24, 3, 3, "F");
+    this.doc.setDrawColor(47, 92, 66);
+    this.doc.setLineWidth(0.5);
+    this.doc.line(MARGIN, this.y + 24, MARGIN + CONTENT_W, this.y + 24);
+
+    this.doc.setFont("helvetica", "bold");
+    this.doc.setFontSize(14);
+    this.doc.setTextColor(38, 37, 31);
+    this.doc.text(sanitizePdfText(title), MARGIN + 4, this.y + 9);
+
+    this.doc.setFont("helvetica", "normal");
+    this.doc.setFontSize(8.5);
+    this.doc.setTextColor(82, 78, 70);
+    this.doc.text(sanitizePdfText(subtitle), MARGIN + 4, this.y + 15.5);
+
+    this.doc.setFont("helvetica", "bold");
+    this.doc.setFontSize(8.5);
+    this.doc.setTextColor(47, 92, 66);
+    this.doc.text(sanitizePdfText(badge), MARGIN + 4, this.y + 21);
+
+    this.y += 30;
+  }
+
+  addSectionHeading(heading: string): void {
+    this.ensureSpace(12);
+    this.doc.setFont("helvetica", "bold");
+    this.doc.setFontSize(11);
+    this.doc.setTextColor(47, 92, 66);
+    this.doc.text(sanitizePdfText(heading), MARGIN, this.y);
+    this.doc.setDrawColor(215, 212, 204);
+    this.doc.setLineWidth(0.25);
+    this.doc.line(MARGIN, this.y + 2, MARGIN + CONTENT_W, this.y + 2);
+    this.y += 7;
+  }
+
+  addKeyValue(label: string, value: string): void {
+    const cleanVal = sanitizePdfText(value);
+    const lines = this.doc.splitTextToSize(`${sanitizePdfText(label)}: ${cleanVal}`, CONTENT_W);
+    this.ensureSpace(lines.length * 4.8 + 2);
+    this.doc.setFont("helvetica", "normal");
+    this.doc.setFontSize(9.5);
+    this.doc.setTextColor(38, 37, 31);
+    this.doc.text(lines, MARGIN, this.y);
+    this.y += lines.length * 4.8 + 1.5;
+  }
+
+  addBullets(items: string[], emptyFallback = "None recorded."): void {
+    const list = items.length > 0 ? items : [emptyFallback];
+    this.doc.setFont("helvetica", "normal");
+    this.doc.setFontSize(9.2);
+    this.doc.setTextColor(52, 49, 44);
+    for (const raw of list) {
+      const wrapped = this.doc.splitTextToSize(`- ${sanitizePdfText(raw)}`, CONTENT_W - 4);
+      this.ensureSpace(wrapped.length * 4.5 + 1.5);
+      this.doc.text(wrapped, MARGIN + 2, this.y);
+      this.y += wrapped.length * 4.5 + 1.5;
+    }
+    this.y += 2;
+  }
+
+  addFooter(disclaimer: string): void {
+    const pageCount = this.doc.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      this.doc.setPage(i);
+      this.doc.setDrawColor(220, 218, 212);
+      this.doc.setLineWidth(0.2);
+      this.doc.line(MARGIN, PAGE_H - 14, MARGIN + CONTENT_W, PAGE_H - 14);
+      this.doc.setFont("helvetica", "normal");
+      this.doc.setFontSize(7.5);
+      this.doc.setTextColor(112, 107, 98);
+      this.doc.text(sanitizePdfText(disclaimer), MARGIN, PAGE_H - 9);
+      this.doc.text(`Page ${i} of ${pageCount}`, MARGIN + CONTENT_W - 18, PAGE_H - 9);
+    }
+  }
+
+  save(filename: string): void {
+    const safeName = filename.replace(/[^a-zA-Z0-9_-]+/g, "_") + ".pdf";
+    this.doc.save(safeName);
+  }
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function exportDecisionDossierPDF(dossier: any): void {
-  const sheet = dossier.decision_sheet_pdf_3page;
-  const p1 = sheet.page_1_confirmed_choice_and_alternatives;
-  const p2 = sheet.page_2_insurer_analytics_and_legal_brief;
-  const p3 = sheet.page_3_safe_execution_checklist;
+  const sheet = dossier?.decision_sheet_pdf_3page || {};
+  const p1 = sheet.page_1_confirmed_choice_and_alternatives || {};
+  const p2 = sheet.page_2_insurer_analytics_and_legal_brief || {};
+  const p3 = sheet.page_3_safe_execution_checklist || {};
   const ins = p2.insurer_analytics || {};
   const m = ins.current_metrics_fy24_25 || {};
 
-  const altRows = (p1.compared_alternatives || [])
-    .map(
-      (a: any) => `<tr>
-        <td><strong>${a.plan_name}</strong><br/><small>${a.insurer_name}</small></td>
-        <td>${a.uin}</td>
-        <td>${a.amount_settlement_ratio_pct ?? "—"}%</td>
-        <td>${a.complaints_per_10k_claims ?? "—"}</td>
-      </tr>`
-    )
-    .join("");
+  const pdf = new EditorialPdfBuilder();
 
-  const rulingsHtml = (p2.relevant_supreme_court_rulings || [])
-    .map(
-      (r: any) =>
-        `<li><strong>${r.case_name} (${r.year}):</strong> ${r.holding_plain_english}</li>`
-    )
-    .join("");
+  pdf.addHeader(
+    "WhatsInPolicy - Decision PDF Report",
+    "Generated 100% locally in your browser | No Login | Zero Insurer Commission",
+    `UIN: ${p1.uin || "Public CIS"} | Verified: ${p1.cis_verified_date || "Latest Public Filing"}`
+  );
 
-  const html = `
-    <div class="header">
-      <div>
-        <div class="brand">WhatsInPolicy.in — Final Decision & Analytics Dossier</div>
-        <div style="font-size:9.5pt;color:#475569;">100% Browser-Generated · Zero Login · Zero Insurer Commission</div>
-      </div>
-      <div class="stamp">UIN: ${p1.uin} · CIS Verified ${p1.cis_verified_date}</div>
-    </div>
+  pdf.addSectionHeading("1. Confirmed Plan Selection");
+  if (p1.anonymous_goal_summary) {
+    pdf.addKeyValue("Prepared For", p1.anonymous_goal_summary);
+  }
+  pdf.addKeyValue("Selected Plan", p1.confirmed_plan_name || "Selected Insurance Plan");
+  pdf.addKeyValue("Insurer", ins.display_name || p1.insurer_name || "IRDAI-Licensed Insurer");
+  pdf.addKeyValue("Category", String(p1.category || "Insurance").toUpperCase());
+  pdf.addKeyValue("Target Annual Budget", formatPdfINR(p1.target_budget_inr));
+  if (p1.cis_clause_ref) {
+    pdf.addKeyValue("CIS Reference", p1.cis_clause_ref);
+  }
 
-    <div class="card">
-      <span class="badge green">Confirmed Selection</span>
-      <h2 style="border:none;margin:6px 0 4px;">${p1.confirmed_plan_name}</h2>
-      <div><strong>Category:</strong> ${String(p1.category).toUpperCase()} &nbsp;|&nbsp; <strong>Target Budget:</strong> ${p1.target_budget_inr ? formatINR(p1.target_budget_inr) + "/yr" : "Flexible"}</div>
-      <div style="font-size:9.5pt;color:#475569;margin-top:4px;"><strong>CIS Reference:</strong> ${p1.cis_clause_ref}</div>
-    </div>
+  pdf.addSectionHeading("2. Verified Clause Pros");
+  pdf.addBullets(p1.key_pros || []);
 
-    <div class="grid" style="margin-top:12px;">
-      <div class="card">
-        <strong>Verified Clause Pros</strong>
-        <ul>${(p1.key_pros || []).map((x: string) => `<li>${x}</li>`).join("")}</ul>
-      </div>
-      <div class="card">
-        <strong>Fine-Print Watchouts</strong>
-        <ul>${(p1.key_watchouts || []).map((x: string) => `<li>${x}</li>`).join("")}</ul>
-      </div>
-    </div>
+  pdf.addSectionHeading("3. Fine-Print Watchouts");
+  pdf.addBullets(p1.key_watchouts || []);
 
-    <h2>Runner-Up Alternatives Compared</h2>
-    <table>
-      <thead><tr><th>Plan & Insurer</th><th>UIN</th><th>Amount CSR %</th><th>Complaints / 10k</th></tr></thead>
-      <tbody>${altRows || "<tr><td colspan='4'>Single-plan direct confirmation</td></tr>"}</tbody>
-    </table>
+  const alts: any[] = p1.compared_alternatives || [];
+  if (alts.length > 0) {
+    pdf.addSectionHeading("4. Runner-Up Alternatives Compared");
+    pdf.addBullets(
+      alts.map(
+        (a) =>
+          `${a.plan_name} (${a.insurer_name}) | UIN: ${a.uin} | Amount Paid: ${
+            a.amount_settlement_ratio_pct ?? "-"
+          }% | Complaints/10k: ${a.complaints_per_10k_claims ?? "-"}`
+      )
+    );
+  }
 
-    <div class="page-break">
-      <h2>Page 2 — Insurer IRDAI Track Record & Supreme Court Precedents</h2>
-      <table>
-        <thead><tr><th>Count CSR %</th><th>Amount Settlement %</th><th>Denial Rate %</th><th>Complaints / 10k</th><th>Solvency Ratio</th><th>&lt;30d Speed %</th></tr></thead>
-        <tbody>
-          <tr>
-            <td>${m.claim_settlement_ratio_count_pct ?? "—"}%</td>
-            <td><strong>${m.amount_settlement_ratio_pct ?? "—"}%</strong></td>
-            <td>${m.repudiation_denial_rate_pct ?? "—"}%</td>
-            <td>${m.complaints_per_10k_claims ?? "—"}</td>
-            <td>${m.solvency_ratio ?? "—"}x (Min 1.50x)</td>
-            <td>${m.settlement_within_30d_pct ?? "—"}%</td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="card">
-        <strong>Top Historical Denial Triggers at ${ins.display_name || "Insurer"}:</strong>
-        <ul>${(ins.top_denial_reasons || []).map((x: string) => `<li>${x}</li>`).join("")}</ul>
-      </div>
-      <h2>Applicable Supreme Court of India Rulings</h2>
-      <ul>${rulingsHtml}</ul>
+  pdf.addSectionHeading("5. Insurer IRDAI Track Record (Public Disclosures NL-37 & L-39)");
+  pdf.addBullets([
+    `Claims Settled (Count CSR): ${m.claim_settlement_ratio_count_pct ?? "-"}%`,
+    `Amount Paid Ratio (Amount CSR): ${m.amount_settlement_ratio_pct ?? "-"}%`,
+    `Denial / Repudiation Rate: ${m.repudiation_denial_rate_pct ?? "-"}%`,
+    `Complaints per 10,000 Claims: ${m.complaints_per_10k_claims ?? "-"}`,
+    `Solvency Ratio: ${m.solvency_ratio ?? "-"}x (IRDAI Minimum: 1.50x)`,
+    `30-Day Settlement Speed: ${m.settlement_within_30d_pct ?? "-"}%`,
+  ]);
 
-      <h2>Page 3 — Safe Official Checkout & Proposal Guardrails</h2>
-      <div class="card">
-        <div><strong>Verified Official Insurer URL (Zero Data Sent):</strong> ${p3.verified_official_url}</div>
-        <strong style="display:block;margin-top:8px;">Exact Riders / Clauses to Verify Before Paying:</strong>
-        <ul>${(p3.riders_to_verify_at_checkout || []).map((x: string) => `<li>${x}</li>`).join("")}</ul>
-        <strong style="display:block;margin-top:8px;">Proposal Legal Guardrails:</strong>
-        <ul>${(p3.proposal_disclosure_guardrails || []).map((x: string) => `<li>${x}</li>`).join("")}</ul>
-      </div>
-      <div class="footer">
-        Educational analysis compiled locally by WhatsInPolicy.in from public CIS & IRDAI disclosures. Not an IRDAI solicitation or binding insurer quote.
-      </div>
-    </div>
-  `;
+  if ((ins.top_denial_reasons || []).length > 0) {
+    pdf.addSectionHeading("6. Common Historical Denial Triggers to Watch");
+    pdf.addBullets(ins.top_denial_reasons || []);
+  }
 
-  openCleanPrintWindow(`WhatsInPolicy_${p1.confirmed_plan_id}`, html);
+  const rulings: any[] = p2.relevant_supreme_court_rulings || [];
+  if (rulings.length > 0) {
+    pdf.addSectionHeading("7. Applicable Supreme Court & Consumer Precedents");
+    pdf.addBullets(
+      rulings.map((r) => `${r.case_name} (${r.year}): ${r.holding_plain_english}`)
+    );
+  }
+
+  pdf.addSectionHeading("8. Safe Official Checkout & Proposal Checklist");
+  pdf.addKeyValue(
+    "Verified Official Insurer Website (0 Bytes Sent)",
+    p3.verified_official_url || dossier?.safe_official_redirect?.official_url || ""
+  );
+  pdf.addBullets(p3.riders_to_verify_at_checkout || [], "Confirm exact coverage & riders in CIS.");
+  pdf.addBullets(p3.proposal_disclosure_guardrails || []);
+
+  pdf.addFooter(
+    "WhatsInPolicy | Educational consumer analysis from public CIS & IRDAI filings. Always verify final wording before purchase."
+  );
+
+  pdf.save(`WhatsInPolicy_Decision_${p1.confirmed_plan_id || "Report"}`);
 }
 
 export function exportAuditTruthSheetPDF(audit: any): void {
-  const spec = audit.policy_spec || {};
-  const light = String(audit.overall_traffic_light || "amber").toLowerCase();
-  const verdict = audit.hold_or_exit || {};
-  const cites = (audit.truth_sheet_pdf_payload?.page_2_evidence_and_actions?.verbatim_citations || [])
-    .map(
-      (c: any) => `<tr>
-        <td>Page ${c.page}</td>
-        <td>${c.section}</td>
-        <td>"${c.quote}"</td>
-        <td>${c.verified ? "Verified ✓" : "Check CIS"}</td>
-      </tr>`
-    )
-    .join("");
+  const spec = audit?.policy_spec || {};
+  const verdict = audit?.hold_or_exit || {};
+  const cites: any[] =
+    audit?.truth_sheet_pdf_payload?.page_2_evidence_and_actions?.verbatim_citations || [];
 
-  const html = `
-    <div class="header">
-      <div>
-        <div class="brand">WhatsInPolicy.in — 2-Page Policy X-Ray Truth Sheet</div>
-        <div style="font-size:9.5pt;color:#475569;">Redacted Locally (${audit.redaction_summary?.total_redactions ?? 0} PII items stripped) · Zero Server Storage</div>
-      </div>
-      <div class="stamp">Transparency Score: ${audit.transparency_score}/100</div>
-    </div>
+  const pdf = new EditorialPdfBuilder();
 
-    <div class="card">
-      <span class="badge ${light}">${verdict.action || light.toUpperCase()}</span>
-      <h2 style="border:none;margin:6px 0 4px;">${spec.plan_name || "Audited Policy"} — ${spec.insurer_name || ""}</h2>
-      <p style="margin:4px 0;"><strong>Verdict:</strong> ${verdict.headline || ""}</p>
-      ${audit.price_benchmark?.summary ? `<p style="margin:4px 0;font-size:10pt;"><strong>Market Cost Benchmark:</strong> ${audit.price_benchmark.summary}</p>` : ""}
-    </div>
+  pdf.addHeader(
+    "WhatsInPolicy - Policy X-Ray Report",
+    `Personal Details Masked Locally (${audit?.redaction_summary?.total_redactions ?? 0} items stripped) | Zero Server Storage`,
+    `Transparency Score: ${audit?.transparency_score ?? "-"}/100 | Verdict: ${String(
+      audit?.overall_traffic_light || "amber"
+    ).toUpperCase()}`
+  );
 
-    <div class="grid" style="margin-top:12px;">
-      <div class="card">
-        <strong>Green Strengths (${(audit.pros || []).length})</strong>
-        <ul>${(audit.pros || []).map((f: any) => `<li><strong>${f.title}:</strong> ${f.plain_english_explanation}</li>`).join("") || "<li>None flagged</li>"}</ul>
-      </div>
-      <div class="card">
-        <strong>Red Hidden Traps & Watchouts (${(audit.red_traps || []).length + (audit.watchouts || []).length})</strong>
-        <ul>${[...(audit.red_traps || []), ...(audit.watchouts || [])].map((f: any) => `<li><strong>[${f.severity.toUpperCase()}] ${f.title}:</strong> ${f.financial_impact_hint}</li>`).join("") || "<li>Zero red traps detected</li>"}</ul>
-      </div>
-    </div>
+  pdf.addSectionHeading("1. Policy Summary & Action Verdict");
+  pdf.addKeyValue("Policy / Plan", spec.plan_name || "Scanned Policy Document");
+  pdf.addKeyValue("Insurer", spec.insurer_name || "Identified from Document");
+  pdf.addKeyValue("Category", String(spec.category || "Insurance").toUpperCase());
+  pdf.addKeyValue("Recommended Action", verdict.headline || verdict.action || "Review Clauses");
+  if (audit?.price_benchmark?.summary) {
+    pdf.addKeyValue("Market Cost Benchmark", audit.price_benchmark.summary);
+  }
 
-    <div class="page-break">
-      <h2>Page 2 — Verbatim Clause Citations & Statutory Action Plan</h2>
-      <table>
-        <thead><tr><th>Page</th><th>Section</th><th>Verbatim Source Excerpt</th><th>Guardrail</th></tr></thead>
-        <tbody>${cites}</tbody>
-      </table>
-      <div class="card">
-        <strong>Recommended Next Steps:</strong>
-        <ul>${(verdict.next_steps || []).map((s: string) => `<li>${s}</li>`).join("")}</ul>
-        <strong>Your Proposal & Claim Obligations:</strong>
-        <ul>${(audit.proposal_obligations || []).map((s: string) => `<li>${s}</li>`).join("")}</ul>
-      </div>
-      <div class="footer">
-        Generated 100% locally inside your browser on WhatsInPolicy.in. Educational clause & arithmetic analysis only.
-      </div>
-    </div>
-  `;
+  pdf.addSectionHeading(`2. Major Hidden Traps Found (${(audit?.red_traps || []).length})`);
+  pdf.addBullets(
+    (audit?.red_traps || []).map(
+      (f: any) =>
+        `${f.title}: ${f.plain_english_explanation}${
+          f.financial_impact_hint ? ` (${f.financial_impact_hint})` : ""
+        }`
+    ),
+    "No severe red-flag traps detected in supplied wording."
+  );
 
-  openCleanPrintWindow("WhatsInPolicy_Truth_Sheet", html);
+  pdf.addSectionHeading(`3. Important Watchouts (${(audit?.watchouts || []).length})`);
+  pdf.addBullets(
+    (audit?.watchouts || []).map((f: any) => `${f.title}: ${f.plain_english_explanation}`),
+    "No secondary watchouts flagged."
+  );
+
+  pdf.addSectionHeading(`4. Policyholder Strengths (${(audit?.pros || []).length})`);
+  pdf.addBullets(
+    (audit?.pros || []).map((f: any) => `${f.title}: ${f.plain_english_explanation}`),
+    "Include full policy schedule clauses to extract positive protections."
+  );
+
+  if (cites.length > 0) {
+    pdf.addSectionHeading("5. Highlighted Policy Excerpts");
+    pdf.addBullets(
+      cites.map(
+        (c) => `Page ${c.page} (${c.section}): "${c.quote}" [${c.verified ? "Verified" : "Check CIS"}]`
+      )
+    );
+  }
+
+  pdf.addSectionHeading("6. Recommended Next Steps & Disclosure Guardrails");
+  pdf.addBullets(verdict.next_steps || []);
+  pdf.addBullets(audit?.proposal_obligations || []);
+
+  pdf.addFooter(
+    "WhatsInPolicy | Generated 100% locally inside your browser. Educational policy review only."
+  );
+
+  pdf.save("WhatsInPolicy_Policy_Report");
 }

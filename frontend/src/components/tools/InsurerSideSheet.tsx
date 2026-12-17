@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   X,
@@ -19,6 +19,19 @@ export function InsurerSideSheet({
   insurer: any | null;
   onClose: () => void;
 }) {
+  // Close side sheet cleanly on ESC before global navigation runs
+  useEffect(() => {
+    if (!insurer) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => window.removeEventListener("keydown", onKey, { capture: true });
+  }, [insurer, onClose]);
+
   return (
     <AnimatePresence>
       {insurer && (
