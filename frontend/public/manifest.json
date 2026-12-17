@@ -1,11 +1,11 @@
 {
-  "name": "WhatsInPolicy — India's Insurance Truth Engine",
+  "name": "WhatsInPolicy — India's Zero-Login Insurance Truth Engine",
   "short_name": "WhatsInPolicy",
-  "description": "Zero-Login, Browser-Redacted Policy X-Ray, 10+ Insurer Recommender & IRDAI Analytics.",
+  "description": "No login, no phone number, 0 spam calls. Compare IRDAI-licensed insurers, scan existing policies locally, explore Central/State/LIC/Post/PPP schemes & Supreme Court rulings.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#09090B",
-  "theme_color": "#09090B",
+  "background_color": "#FAF9F6",
+  "theme_color": "#2F5C42",
   "icons": [
     {
       "src": "/icon.svg",

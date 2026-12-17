@@ -160,7 +160,7 @@ export function SpotlightModal() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
             onClick={() => setSpotlightOpen(false)}
-            className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-20 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-3 pt-6 backdrop-blur-sm sm:px-4 sm:pt-20"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.97, y: -10 }}

@@ -65,7 +65,7 @@ export function DecisionConfirmDrawer({
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 360, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="bento-card max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-6"
+            className="bento-card safe-bottom max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-3xl p-5 sm:p-6"
           >
             <div className="flex items-start justify-between gap-4 border-b border-hairline pb-4">
               <div>

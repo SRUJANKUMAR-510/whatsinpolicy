@@ -50,7 +50,7 @@ export function UtilitySidebarShell({ children }: { children: React.ReactNode })
   ];
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-4.5rem)] w-full max-w-[1440px]">
+    <div className="mx-auto flex min-h-[calc(100dvh-4.5rem)] w-full max-w-[1440px]">
       {/* Desktop Collapsible Editorial Left Rail */}
       <aside
         className={`hidden shrink-0 flex-col justify-between border-r border-hairline bg-surface/75 transition-all duration-200 md:flex ${
@@ -196,7 +196,7 @@ export function UtilitySidebarShell({ children }: { children: React.ReactNode })
       {/* Main Tool Canvas (Full Responsive Mobile + Tablet + Desktop) */}
       <main className="min-w-0 flex-1 px-3.5 py-5 sm:px-6 lg:px-8">
         {/* Compact Horizontal Quick-Nav Strip on Mobile (< md) */}
-        <div className="mb-4 flex gap-2 overflow-x-auto pb-1.5 md:hidden">
+        <div className="no-scrollbar mb-4 flex gap-2 overflow-x-auto pb-1.5 md:hidden">
           <Link
             href="/tools/recommend?category=health"
             className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${

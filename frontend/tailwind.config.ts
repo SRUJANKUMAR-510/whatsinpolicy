@@ -38,14 +38,14 @@ const config: Config = {
       },
       fontFamily: {
         serif: [
+          "var(--font-serif)",
           '"EB Garamond"',
           '"Iowan Old Style"',
-          '"Palatino Linotype"',
-          '"Book Antiqua"',
           "Georgia",
           "serif",
         ],
         sans: [
+          "var(--font-sans)",
           '"DM Sans"',
           "-apple-system",
           "BlinkMacSystemFont",
@@ -56,9 +56,8 @@ const config: Config = {
           "sans-serif",
         ],
         mono: [
-          '"Geist Mono"',
+          "var(--font-mono)",
           '"JetBrains Mono"',
-          '"Cascadia Mono"',
           "ui-monospace",
           "SFMono-Regular",
           "Menlo",

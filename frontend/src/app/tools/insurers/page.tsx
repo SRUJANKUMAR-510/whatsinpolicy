@@ -238,10 +238,10 @@ export default function InsurersPage() {
           return (
             <div
               key={ins.insurer_id}
-              className="editorial-row group flex flex-wrap items-center justify-between gap-4 px-5 py-4"
+              className="editorial-row group flex flex-col gap-3.5 px-5 py-4 xl:flex-row xl:items-center xl:justify-between"
             >
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                   <Building2 className="h-4 w-4 shrink-0 text-sage" />
                   <button
                     type="button"

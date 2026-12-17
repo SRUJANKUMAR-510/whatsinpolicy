@@ -158,12 +158,13 @@ export default function RecommendPage() {
   const [sideInsurer, setSideInsurer] = useState<any>(null);
   const [confirmDossier, setConfirmDossier] = useState<any>(null);
 
-  // Feed refinements
+  // Feed refinements + mobile collapsible filter drawer toggle
   const [feedSearch, setFeedSearch] = useState("");
   const [onlyWithinBudget, setOnlyWithinBudget] = useState(false);
   const [onlyHighAsr, setOnlyHighAsr] = useState(false);
   const [onlyLowComplaints, setOnlyLowComplaints] = useState(false);
   const [sortBy, setSortBy] = useState<"match" | "lowest_premium" | "highest_asr">("match");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
     const qCat = searchParams?.get("category");
@@ -1727,9 +1728,33 @@ export default function RecommendPage() {
 
           {/* Split Layout */}
           <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-            {/* Sticky Left Filter Rail */}
-            <aside className="space-y-5 lg:sticky lg:top-20 lg:self-start">
-              <div className="space-y-4 rounded-[18px] border border-hairline bg-surface p-4">
+            {/* Sticky Left Filter Rail (Collapsible on Mobile < lg so #1 Plan shows immediately!) */}
+            <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen((v) => !v)}
+                className="flex w-full items-center justify-between rounded-2xl border border-hairline bg-surface px-4 py-3 text-xs font-semibold text-ink lg:hidden"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <SlidersHorizontal className="h-4 w-4 text-sage" />
+                  {t.compare.refineTitle}
+                </span>
+                <span className="font-mono text-[11px] text-sage">
+                  {mobileFiltersOpen
+                    ? lang === "hi"
+                      ? "छिपाएं ▲"
+                      : "Hide ▲"
+                    : lang === "hi"
+                    ? "खोलें ▼"
+                    : "Filter / Sort ▼"}
+                </span>
+              </button>
+
+              <div
+                className={`${
+                  mobileFiltersOpen ? "block" : "hidden"
+                } space-y-4 rounded-[18px] border border-hairline bg-surface p-4 lg:block`}
+              >
                 <div className="editorial-eyebrow">{t.compare.refineTitle}</div>
 
                 <div className="form-field">
