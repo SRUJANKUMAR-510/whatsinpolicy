@@ -371,8 +371,11 @@ class WhatsInPolicyDatabase:
                 cos = cosine_similarity(q_vec, vec)
                 fts_r = fts_ranks.get(row["ruling_id"])
                 rrf = (1.0 / (40 + fts_r)) if fts_r else 0.0
-                score = cos * 0.65 + rrf * 12.0 + (0.04 if row["is_hot"] else 0.0)
-                if fts_r is None and cos < 0.08:
+                q_low = query.strip().lower()
+                raw_blob = f"{payload.get('case_name', '')} {payload.get('court', '')} {payload.get('holding_plain_english', '')} {payload.get('how_to_use_in_dispute', '')} {' '.join(payload.get('topic_tags', []))}".lower()
+                sub_hit = q_low in raw_blob
+                score = cos * 0.65 + rrf * 12.0 + (0.35 if sub_hit else 0.0) + (0.04 if row["is_hot"] else 0.0)
+                if fts_r is None and not sub_hit and cos < 0.14:
                     continue
                 payload["relevance_score"] = round(min(1.0, score), 3)
                 candidates.append((score, payload))
@@ -432,8 +435,11 @@ class WhatsInPolicyDatabase:
                 cos = cosine_similarity(q_vec, vec)
                 fts_r = fts_ranks.get(row["scheme_id"])
                 rrf = (1.0 / (40 + fts_r)) if fts_r else 0.0
-                score = cos * 0.65 + rrf * 12.0
-                if fts_r is None and cos < 0.08:
+                q_low = query.strip().lower()
+                raw_blob = f"{payload.get('name', '')} {payload.get('state_name', '')} {payload.get('eligibility', '')} {' '.join(payload.get('what_is_covered', []))} {payload.get('smart_pairing_advice', '')}".lower()
+                sub_hit = q_low in raw_blob
+                score = cos * 0.65 + rrf * 12.0 + (0.35 if sub_hit else 0.0)
+                if fts_r is None and not sub_hit and cos < 0.14:
                     continue
                 payload["relevance_score"] = round(min(1.0, score), 3)
                 candidates.append((score, payload))

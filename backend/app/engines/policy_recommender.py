@@ -22,14 +22,17 @@ def _estimate_health_premium(
     family_size: int,
     covers_seniors_60plus: bool,
     city_tier: str,
-    target_si_lakhs: int,
+    target_si_lakhs: float,
     pre_existing_conditions: list[str],
     occupation_risk: str = "desk_salaried",
     recent_surgeries_2yrs: bool = False,
+    has_implants_or_stents: bool = False,
     is_smoker_or_tobacco: bool = False,
+    alcohol_use: str = "none",
+    bmi_category: str = "normal",
     wants_opd_cover: bool = False,
     wants_maternity_cover: bool = False,
-    existing_cover_lakhs: int = 0,
+    existing_cover_lakhs: float = 0.0,
 ) -> tuple[int, int]:
     """Deterministic indicative annual premium range (low, high) in INR."""
     base = float(plan.get("indicative_annual_premium_10l_age30_metro", 12500))
@@ -51,10 +54,18 @@ def _estimate_health_premium(
     if covers_seniors_60plus and age < 60:
         family_mult += 1.25
 
-    si_ratio = max(5, target_si_lakhs) / 10.0
+    si_ratio = max(1.0, float(target_si_lakhs)) / 10.0
     si_mult = si_ratio**0.55
 
-    tier_mult = {"metro": 1.0, "tier1": 0.90, "tier2": 0.82}.get(city_tier, 1.0)
+    # Accurate IRDAI Indian Health Insurance Zones (Zone 1/2/3 + backwards-compatible aliases)
+    tier_mult = {
+        "zone_1": 1.08,   # Delhi NCR, Mumbai MMR, Gujarat Metros
+        "zone_2": 0.98,   # Bengaluru, Hyderabad, Chennai, Pune, Kolkata
+        "zone_3": 0.84,   # Rest of India (Tier-2 / Tier-3)
+        "metro": 1.0,
+        "tier1": 0.90,
+        "tier2": 0.82,
+    }.get(city_tier, 1.0)
     occ_mult = {
         "desk_salaried": 1.0,
         "self_employed": 1.02,
@@ -66,8 +77,18 @@ def _estimate_health_premium(
     ped_mult = 1.0 + min(0.32, len(active_peds) * 0.08)
     if recent_surgeries_2yrs:
         ped_mult += 0.10
+    if has_implants_or_stents:
+        ped_mult += 0.14
     if is_smoker_or_tobacco:
         ped_mult += 0.12
+    if alcohol_use == "regular":
+        ped_mult += 0.10
+    elif alcohol_use == "occasional":
+        ped_mult += 0.03
+    if bmi_category == "obese":
+        ped_mult += 0.12
+    elif bmi_category == "overweight":
+        ped_mult += 0.04
 
     rider_mult = 1.0
     if wants_opd_cover:
@@ -75,14 +96,13 @@ def _estimate_health_premium(
     if wants_maternity_cover:
         rider_mult += 0.16
 
-    # If user already has >=5L base cover & seeks high SI, deductible-style top-up savings are noted separately
     est = base * age_mult * family_mult * si_mult * tier_mult * occ_mult * ped_mult * rider_mult
-    if existing_cover_lakhs >= 10 and target_si_lakhs >= 20:
-        est *= 0.88  # deductible-assisted blended option estimate
+    if existing_cover_lakhs >= 10.0 and target_si_lakhs >= 20.0:
+        est *= 0.88
 
     low = int(round((est * 0.92) / 100.0) * 100)
     high = int(round((est * 1.12) / 100.0) * 100)
-    return max(4000, low), max(5000, high)
+    return max(2500, low), max(3500, high)
 
 
 def _estimate_motor_premium(
@@ -274,9 +294,9 @@ def recommend_policies(
     category = payload["category"]
     top_n = int(payload.get("top_n", 10))
 
-    # Support both legacy single `annual_budget_inr` and C3 `budget_min_inr`..`budget_max_inr`
-    budget_max = int(payload.get("budget_max_inr") or payload.get("annual_budget_inr", 20000))
-    budget_min = int(payload.get("budget_min_inr") or max(300, int(budget_max * 0.45)))
+    # Support any positive Min-Max budget range (zero artificial floor/ceiling traps)
+    budget_max = float(payload.get("budget_max_inr") or payload.get("annual_budget_inr", 20000))
+    budget_min = float(payload.get("budget_min_inr") or max(1.0, budget_max * 0.45))
     if budget_min > budget_max:
         budget_min, budget_max = budget_max, budget_min
 
@@ -289,28 +309,40 @@ def recommend_policies(
     underwriting_flags: list[str] = []
 
     if category == "health":
-        existing_corp = int(payload.get("existing_corporate_cover_lakhs", 0))
-        existing_ind = int(payload.get("existing_individual_cover_lakhs", 0))
+        existing_corp = float(payload.get("existing_corporate_cover_lakhs", 0.0))
+        existing_ind = float(payload.get("existing_individual_cover_lakhs", 0.0))
         if payload.get("covers_seniors_60plus") and payload.get("age", 30) < 55:
             actuarial_guidance.append(
                 "Separate Senior Policy Tip: Keep 60+ parents on a separate policy rather than your young family floater — floater premiums price on the oldest member."
             )
         if existing_corp > 0 or existing_ind > 0:
-            total_existing = existing_corp + existing_ind
+            total_existing = round(existing_corp + existing_ind, 2)
             actuarial_guidance.append(
-                f"Top-Up Architecture: Since you already hold ₹{total_existing}L existing cover, consider pairing with an aggregate-deductible Personal Super Top-Up (₹{min(10, total_existing)}L deductible) or an independent no-cap Base plan."
+                f"Top-Up Architecture: Since you already hold ₹{total_existing:g}L existing cover, consider pairing with an aggregate-deductible Personal Super Top-Up (₹{min(10, total_existing):g}L deductible) or an independent no-cap Base plan."
             )
         if payload.get("recent_surgeries_2yrs"):
             underwriting_flags.append(
-                "Recent Surgery Underwriting Note: Declare exact discharge summary & histopathology reports upfront; insurers may apply a 24–36 month specific waiting period or loading."
+                "Recent Surgery Disclosure: Declare exact discharge summary & histopathology reports upfront; insurers may apply a 24–36 month specific waiting period or medical loading."
+            )
+        if payload.get("has_implants_or_stents"):
+            underwriting_flags.append(
+                "Medical Implants / Stents / Prosthetics Disclosure: Any metallic plates, cardiac stents, pacemakers, artificial valves, or orthopaedic implants MUST be disclosed on the proposal form with operative notes — non-disclosure voids claims under Rekhaben Rathod (SC 2019)."
+            )
+        if payload.get("alcohol_use") == "regular":
+            underwriting_flags.append(
+                "Alcohol Consumption Disclosure: Regular alcohol use triggers liver/cardiac medical underwriting and 10%–25% premium loading; truthful declaration prevents claim repudiation."
+            )
+        if payload.get("bmi_category") == "obese":
+            underwriting_flags.append(
+                "BMI Underwriting Note: High BMI (≥ 30) often requires pre-policy medical checkups (HbA1c, lipid profile, ECG) and modest underwriting loading."
             )
         if payload.get("wants_opd_cover"):
             actuarial_guidance.append(
                 "OPD Reality Check: Standalone OPD riders raise annual premiums by 12%–20% and often cap per-visit claims. Verify if cashless pharmacy/diagnostics match your actual annual spend."
             )
-        if payload.get("city_tier") == "metro" and payload.get("target_sum_insured_lakhs", 10) < 10:
+        if payload.get("city_tier") in ("zone_1", "zone_2", "metro") and float(payload.get("target_sum_insured_lakhs", 10)) < 10:
             actuarial_guidance.append(
-                "Metro Medical Inflation Alert: Target at least ₹10L–₹15L cover in Tier-1 metros where a single ICU/surgery bill often exceeds ₹7L–₹12L."
+                "Zone 1 / Zone 2 Metro Hospital Inflation Alert: Target at least ₹10L–₹15L cover in metros where a single ICU/surgery bill often exceeds ₹7L–₹12L."
             )
     elif category == "term_life":
         existing_life = int(payload.get("existing_life_cover_inr", 0))
@@ -382,16 +414,19 @@ def recommend_policies(
                 age=int(payload.get("age", 30)),
                 family_size=int(payload.get("family_size", 1)),
                 covers_seniors_60plus=bool(payload.get("covers_seniors_60plus", False)),
-                city_tier=str(payload.get("city_tier", "metro")),
-                target_si_lakhs=int(payload.get("target_sum_insured_lakhs", 10)),
+                city_tier=str(payload.get("city_tier", "zone_1")),
+                target_si_lakhs=float(payload.get("target_sum_insured_lakhs", 10.0)),
                 pre_existing_conditions=list(payload.get("pre_existing_conditions", ["none"])),
                 occupation_risk=str(payload.get("occupation_risk", "desk_salaried")),
                 recent_surgeries_2yrs=bool(payload.get("recent_surgeries_2yrs", False)),
+                has_implants_or_stents=bool(payload.get("has_implants_or_stents", False)),
                 is_smoker_or_tobacco=bool(payload.get("is_smoker_or_tobacco", False)),
+                alcohol_use=str(payload.get("alcohol_use", "none")),
+                bmi_category=str(payload.get("bmi_category", "normal")),
                 wants_opd_cover=bool(payload.get("wants_opd_cover", False)),
                 wants_maternity_cover=bool(payload.get("wants_maternity_cover", False)),
-                existing_cover_lakhs=int(payload.get("existing_corporate_cover_lakhs", 0))
-                + int(payload.get("existing_individual_cover_lakhs", 0)),
+                existing_cover_lakhs=float(payload.get("existing_corporate_cover_lakhs", 0.0))
+                + float(payload.get("existing_individual_cover_lakhs", 0.0)),
             )
             if plan.get("room_rent_limit") == "no_limit":
                 clause_score += 12
@@ -444,13 +479,13 @@ def recommend_policies(
             if plan.get("consumables_covered"):
                 clause_score += 4
         elif category == "term_life":
-            existing_life = int(payload.get("existing_life_cover_inr", 0))
+            existing_life = float(payload.get("existing_life_cover_inr", 0))
             recommended_crores = round(
                 max(
-                    0.5,
+                    0.25,
                     (
-                        int(payload.get("annual_income_inr", 1200000)) * 12
-                        + int(payload.get("existing_loans_inr", 0))
+                        float(payload.get("annual_income_inr", 1200000)) * 12
+                        + float(payload.get("existing_loans_inr", 0))
                         - existing_life
                     )
                     / 10000000.0,
@@ -464,7 +499,9 @@ def recommend_policies(
                 gender=str(payload.get("gender", "male")),
                 cover_crores=cover_crores,
                 is_smoker=bool(payload.get("is_smoker", False)),
-                has_health_history=bool(payload.get("has_health_history", False)),
+                has_health_history=bool(payload.get("has_health_history", False))
+                or bool(payload.get("has_implants_or_stents", False))
+                or str(payload.get("alcohol_use", "none")) == "regular",
                 cover_till_age=int(payload.get("cover_till_age", 65)),
                 wants_ci_rider=bool(payload.get("wants_ci_rider", False)),
                 wants_adb_rider=bool(payload.get("wants_adb_rider", False)),

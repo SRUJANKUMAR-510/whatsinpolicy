@@ -102,12 +102,12 @@ def run_data_quality_pipeline(data_dir: Path = DATA_DIR) -> dict[str, Any]:
         f"{len(rulings)} verified rulings indexed; incomplete={len(empty_rulings)}.",
     )
 
-    # 4. Central / State / LIC / India Post Schemes Coverage Expectations
+    # 4. Central / State / LIC / India Post / PPP Schemes Coverage Expectations
     groups = {s.get("scheme_group") for s in schemes}
-    required_groups = {"central_govt", "state_govt", "lic_public", "india_post"}
+    required_groups = {"central_govt", "state_govt", "lic_public", "india_post", "ppp_scheme"}
     check(
-        "expect_all_4_public_scheme_pillars_present",
-        required_groups.issubset(groups) and len(schemes) >= 25,
+        "expect_all_5_public_scheme_pillars_present",
+        required_groups.issubset(groups) and len(schemes) >= 30,
         f"{len(schemes)} schemes indexed across groups: {sorted(g for g in groups if g)}",
     )
 

@@ -645,6 +645,93 @@
         "Non-medical cover ceiling applies above ₹5L/age 35 — check local Head Post Office rules"
       ],
       "smart_pairing_advice": "India's safest, highest-bonus public life cover for rural families — pair with PMJJBY (₹436/yr) and PMSBY (₹20/yr)."
+    },
+    {
+      "scheme_id": "ppp_bima_vistaar_trinity",
+      "name": "IRDAI Bima Vistaar & State Lead-Insurer PPP (Bima Trinity)",
+      "scheme_group": "ppp_scheme",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Public-Private Partnership)",
+      "category": "ppp_combo",
+      "cover_amount_inr": 200000,
+      "annual_premium_inr": 1500,
+      "official_portal": "https://irdai.gov.in",
+      "eligibility": "Designed for universal Indian household inclusion via IRDAI's State Lead-Insurer PPP model and Bima Vahak women field network.",
+      "what_is_covered": [
+        "Bundled affordable all-in-one protection: Life cover + Personal Accident + Hospitalization cash benefit + Home/Property cover",
+        "Delivered jointly by IRDAI-assigned public & private lead insurers across every Indian state & UT",
+        "Simplified parametric/fixed payout structure designed for rapid settlement without heavy paperwork"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Fixed entry-level cover amounts are meant as a basic household floor, not a substitute for ₹10L+ metro medical insurance",
+        "Rollout timelines and exact state lead-insurer portals vary by state"
+      ],
+      "smart_pairing_advice": "Strong affordable starter bundle for uninsured rural/semi-urban families; metro families still need dedicated health & pure term cover."
+    },
+    {
+      "scheme_id": "ppp_pmjay_hybrid_hospital_network",
+      "name": "PM-JAY Hybrid Insurer + Private Hospital Empanelment PPP",
+      "scheme_group": "ppp_scheme",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Public-Private Partnership)",
+      "category": "ppp_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://hospitals.pmjay.gov.in",
+      "eligibility": "All PM-JAY & Ayushman Vaya Vandana (70+) cardholders seeking cashless treatment at 13,000+ empanelled private hospitals across India.",
+      "what_is_covered": [
+        "Public government funding paired with private specialty hospitals and IRDAI-licensed insurers/TPAs for cashless claims",
+        "Covers cardiac stents, dialysis, oncology, orthopaedics, and trauma surgery at pre-negotiated national package rates",
+        "Inter-state portability lets eligible patients get treated in empanelled private hospitals outside their home state"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Always verify active empanelment status on hospitals.pmjay.gov.in before admission—private hospitals occasionally opt out",
+        "Does not pay for luxury private rooms or non-empanelled implants beyond fixed national package caps"
+      ],
+      "smart_pairing_advice": "Check empanelled private hospitals in your district in advance via the official NHA Hospital Locator portal."
+    },
+    {
+      "scheme_id": "ppp_pmjdy_rupay_accident",
+      "name": "PM Jan-Dhan Yojana (PMJDY) — RuPay Accidental Insurance PPP",
+      "scheme_group": "ppp_scheme",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Public-Private Partnership)",
+      "category": "ppp_accident",
+      "cover_amount_inr": 200000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://pmjdy.gov.in",
+      "eligibility": "All active Pradhan Mantri Jan-Dhan Yojana account holders with a RuPay Debit Card used for at least 1 financial/non-financial transaction in the past 90 days.",
+      "what_is_covered": [
+        "₹2,00,000 free accidental death and permanent total disability cover underwritten via NPCI & public/private general insurers",
+        "Zero annual premium deducted from the account holder"
+      ],
+      "critical_gaps_and_watchouts": [
+        "CRITICAL TRAP: Card MUST have at least 1 transaction within 90 days prior to the accident or the claim is rejected",
+        "Covers accidental death/disability ONLY — zero natural illness coverage"
+      ],
+      "smart_pairing_advice": "Swipe or check balance with your PMJDY RuPay card once every 60 days so the free ₹2L cover stays active, and add ₹20/yr PMSBY on top."
+    },
+    {
+      "scheme_id": "ppp_crop_weather_insurer_pool",
+      "name": "Restructured Weather Based Crop Insurance (RWBCIS) & PMFBY Insurer PPP",
+      "scheme_group": "ppp_scheme",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Public-Private Partnership)",
+      "category": "ppp_asset",
+      "cover_amount_inr": 0,
+      "cover_note": "Full notified crop sum insured (Central + State govt subsidize 85%–95% of actuarial premium)",
+      "annual_premium_inr": 0,
+      "official_portal": "https://pmfby.gov.in",
+      "eligibility": "Farmers cultivating notified crops across states where AIC of India & empanelled private general insurers underwrite weather/yield risk.",
+      "what_is_covered": [
+        "Automatic weather-index payouts triggered by deficit rainfall, excess rain, unseasonal hail, heatwave, or humidity",
+        "Jointly funded by Central + State Govts with competitive private & PSU insurer participation"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Strict seasonal cutoff dates (July 31 Kharif / Dec 31 Rabi) — late enrollment is not accepted",
+        "Payouts depend on automated weather station data near the notified block"
+      ],
+      "smart_pairing_advice": "Verify your land survey number and Aadhaar seeding on pmfby.gov.in before the seasonal cutoff date."
     }
   ]
 }

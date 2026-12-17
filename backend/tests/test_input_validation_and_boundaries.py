@@ -62,36 +62,53 @@ class TestAllInputFieldValidations(unittest.TestCase):
         ok = self.s.HealthNeedsRequest(
             age=18,
             family_size=1,
-            target_sum_insured_lakhs=5,
-            annual_budget_inr=5000,
-            budget_min_inr=3000,
-            budget_max_inr=12000,
+            city_tier="zone_1",
+            target_sum_insured_lakhs=7.5,
+            existing_corporate_cover_lakhs=3.5,
+            existing_individual_cover_lakhs=5.5,
+            annual_budget_inr=500,
+            budget_min_inr=250,
+            budget_max_inr=2000000,
             pre_existing_conditions=["diabetes", "hypertension"],
             recent_surgeries_2yrs=True,
+            has_implants_or_stents=True,
+            alcohol_use="occasional",
+            bmi_category="overweight",
             wants_opd_cover=True,
+            top_n=20,
         )
         self.assertEqual(ok.age, 18)
+        self.assertEqual(ok.target_sum_insured_lakhs, 7.5)
+        self.assertTrue(ok.has_implants_or_stents)
+        self.assertEqual(ok.alcohol_use, "occasional")
 
-        # Invalid boundaries
+        # Invalid boundaries (<= 0 budgets, negatives, invalid zones/lifestyle)
         for bad in [
             {"age": 12},
             {"age": 95},
             {"age": 30, "family_size": 0},
             {"age": 30, "family_size": 12},
-            {"age": 30, "target_sum_insured_lakhs": 2},
-            {"age": 30, "annual_budget_inr": 500},
-            {"age": 30, "city_tier": "invalid_city"},
+            {"age": 30, "target_sum_insured_lakhs": 0},
+            {"age": 30, "target_sum_insured_lakhs": -5},
+            {"age": 30, "existing_corporate_cover_lakhs": -2},
+            {"age": 30, "annual_budget_inr": 0},
+            {"age": 30, "annual_budget_inr": -1000},
+            {"age": 30, "city_tier": "invalid_zone"},
+            {"age": 30, "alcohol_use": "invalid_level"},
+            {"age": 30, "bmi_category": "invalid_bmi"},
         ]:
             with self.assertRaises(self.ValidationError):
                 self.s.HealthNeedsRequest(**bad)
 
     def test_term_motor_travel_home_jewellery_boundaries(self) -> None:
-        # Term Life
+        # Term Life (positive > 0 income & budget)
         self.assertEqual(self.s.TermLifeNeedsRequest(age=32, annual_income_inr=1200000).age, 32)
         with self.assertRaises(self.ValidationError):
             self.s.TermLifeNeedsRequest(age=70)
         with self.assertRaises(self.ValidationError):
-            self.s.TermLifeNeedsRequest(age=30, annual_income_inr=50000)
+            self.s.TermLifeNeedsRequest(age=30, annual_income_inr=0)
+        with self.assertRaises(self.ValidationError):
+            self.s.TermLifeNeedsRequest(age=30, annual_budget_inr=-500)
 
         # Motor & EV
         self.assertEqual(
@@ -99,7 +116,7 @@ class TestAllInputFieldValidations(unittest.TestCase):
             50,
         )
         with self.assertRaises(self.ValidationError):
-            self.s.MotorNeedsRequest(idv_inr=10000)
+            self.s.MotorNeedsRequest(idv_inr=0)
         with self.assertRaises(self.ValidationError):
             self.s.MotorNeedsRequest(ncb_pct=75)
 
@@ -118,7 +135,7 @@ class TestAllInputFieldValidations(unittest.TestCase):
         # Jewellery
         self.assertEqual(self.s.JewelleryNeedsRequest(jewellery_value_inr=500000).jewellery_value_inr, 500000)
         with self.assertRaises(self.ValidationError):
-            self.s.JewelleryNeedsRequest(jewellery_value_inr=10000)
+            self.s.JewelleryNeedsRequest(jewellery_value_inr=0)
 
     def test_xray_simulators_dispute_reviews_and_suggestions_boundaries(self) -> None:
         # Policy X-Ray min 40 chars

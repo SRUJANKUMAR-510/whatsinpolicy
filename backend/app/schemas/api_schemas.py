@@ -26,92 +26,97 @@ class HealthNeedsRequest(ZeroPIIModel):
     covers_seniors_60plus: bool = Field(
         False, description="Whether any covered member is aged 60+"
     )
-    city_tier: Literal["metro", "tier1", "tier2"] = "metro"
+    city_tier: Literal["zone_1", "zone_2", "zone_3", "metro", "tier1", "tier2"] = "zone_1"
     occupation_risk: Literal["desk_salaried", "self_employed", "field_travel", "hazardous_industrial"] = "desk_salaried"
-    target_sum_insured_lakhs: int = Field(10, ge=5, le=100)
-    annual_budget_inr: int = Field(18000, ge=3000, le=500000)
-    budget_min_inr: int | None = Field(None, ge=2000, le=500000)
-    budget_max_inr: int | None = Field(None, ge=3000, le=500000)
+    target_sum_insured_lakhs: float = Field(10.0, gt=0, le=500.0)
+    annual_budget_inr: float = Field(18000.0, gt=0, le=100000000.0)
+    budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
+    budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
     pre_existing_conditions: list[
         Literal["none", "diabetes", "hypertension", "thyroid", "asthma", "cardiac", "other"]
     ] = Field(default_factory=lambda: ["none"])
     recent_surgeries_2yrs: bool = False
+    has_implants_or_stents: bool = False
     is_smoker_or_tobacco: bool = False
+    alcohol_use: Literal["none", "occasional", "regular"] = "none"
+    bmi_category: Literal["underweight", "normal", "overweight", "obese"] = "normal"
     room_preference: Literal["single_private", "any_room", "shared"] = "single_private"
     wants_consumables_cover: bool = True
     wants_opd_cover: bool = False
     wants_maternity_cover: bool = False
     wants_zero_copay: bool = True
-    existing_corporate_cover_lakhs: int = Field(0, ge=0, le=50)
-    existing_individual_cover_lakhs: int = Field(0, ge=0, le=100)
-    top_n: int = Field(10, ge=1, le=14, description="Number of diverse insurers to rank")
+    existing_corporate_cover_lakhs: float = Field(0.0, ge=0.0, le=500.0)
+    existing_individual_cover_lakhs: float = Field(0.0, ge=0.0, le=500.0)
+    top_n: int = Field(10, ge=1, le=20, description="Number of distinct insurers to rank")
 
 
 class MotorNeedsRequest(ZeroPIIModel):
     category: Literal["motor"] = "motor"
     vehicle_type: Literal["car", "two_wheeler", "ev"] = "car"
     fuel_type: Literal["petrol", "diesel", "cng", "ev"] = "petrol"
-    vehicle_age_years: float = Field(2.0, ge=0.0, le=20.0)
-    idv_inr: int = Field(700000, ge=25000, le=15000000)
-    city_tier: Literal["metro", "tier1", "tier2"] = "metro"
+    vehicle_age_years: float = Field(2.0, ge=0.0, le=25.0)
+    idv_inr: float = Field(700000.0, gt=0, le=50000000.0)
+    city_tier: Literal["zone_1", "zone_2", "zone_3", "metro", "tier1", "tier2"] = "metro"
     rto_zone: Literal["zone_a_metro", "zone_b_rest"] = "zone_a_metro"
     policy_cover_type: Literal["comprehensive", "own_damage_only", "third_party_only"] = "comprehensive"
     flood_prone_city: bool = True
     ncb_pct: int = Field(20, ge=0, le=50)
     claim_made_last_year: bool = False
-    annual_budget_inr: int = Field(22000, ge=1000, le=300000)
-    budget_min_inr: int | None = Field(None, ge=800, le=300000)
-    budget_max_inr: int | None = Field(None, ge=1000, le=300000)
+    annual_budget_inr: float = Field(22000.0, gt=0, le=100000000.0)
+    budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
+    budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
     wants_zero_dep: bool = True
     wants_engine_protect: bool = True
     wants_ev_battery_protect: bool = False
     wants_rti: bool = False
     wants_rsa: bool = False
     wants_consumables: bool = True
-    top_n: int = Field(10, ge=1, le=12)
+    top_n: int = Field(10, ge=1, le=20)
 
 
 class TermLifeNeedsRequest(ZeroPIIModel):
     category: Literal["term_life"] = "term_life"
     age: int = Field(30, ge=18, le=65)
     gender: Literal["male", "female", "other"] = "male"
-    annual_income_inr: int = Field(1200000, ge=200000, le=100000000)
+    annual_income_inr: float = Field(1200000.0, gt=0, le=500000000.0)
     occupation_class: Literal["salaried", "self_employed", "professional", "homemaker_or_other"] = "salaried"
     education_level: Literal["graduate_plus", "diploma_12th", "other"] = "graduate_plus"
-    dependents_count: int = Field(2, ge=0, le=10)
-    existing_loans_inr: int = Field(0, ge=0, le=200000000)
-    existing_life_cover_inr: int = Field(0, ge=0, le=200000000)
+    dependents_count: int = Field(2, ge=0, le=15)
+    existing_loans_inr: float = Field(0.0, ge=0.0, le=500000000.0)
+    existing_life_cover_inr: float = Field(0.0, ge=0.0, le=500000000.0)
     is_smoker: bool = False
+    alcohol_use: Literal["none", "occasional", "regular"] = "none"
     has_health_history: bool = False
-    cover_till_age: int = Field(65, ge=45, le=85)
+    has_implants_or_stents: bool = False
+    cover_till_age: int = Field(65, ge=25, le=85)
     payout_mode: Literal["lump_sum", "monthly_income", "combo"] = "lump_sum"
     wants_ci_rider: bool = False
     wants_adb_rider: bool = False
     wants_waiver_of_premium: bool = False
     target_cover_crores: float | None = Field(
-        None, ge=0.25, le=25.0, description="Optional override; computed deterministically if omitted"
+        None, gt=0, le=50.0, description="Optional override; computed deterministically if omitted"
     )
-    annual_budget_inr: int = Field(18000, ge=3000, le=500000)
-    budget_min_inr: int | None = Field(None, ge=2000, le=500000)
-    budget_max_inr: int | None = Field(None, ge=3000, le=500000)
-    top_n: int = Field(10, ge=1, le=12)
+    annual_budget_inr: float = Field(18000.0, gt=0, le=100000000.0)
+    budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
+    budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
+    top_n: int = Field(10, ge=1, le=20)
 
 
 class HomeNeedsRequest(ZeroPIIModel):
     category: Literal["home"] = "home"
     ownership: Literal["owner", "renter"] = "owner"
     property_type: Literal["apartment", "independent_house", "villa"] = "apartment"
-    carpet_area_sqft: int = Field(1200, ge=200, le=25000)
-    rebuild_value_inr: int = Field(5000000, ge=500000, le=200000000)
-    contents_value_inr: int = Field(1000000, ge=100000, le=50000000)
+    carpet_area_sqft: float = Field(1200.0, gt=0, le=100000.0)
+    rebuild_value_inr: float = Field(5000000.0, gt=0, le=500000000.0)
+    contents_value_inr: float = Field(1000000.0, ge=0, le=100000000.0)
     tenure_years: int = Field(1, ge=1, le=10)
     flood_or_quake_zone: bool = True
     wants_burglary_cover: bool = True
     wants_alternate_accommodation: bool = False
-    annual_budget_inr: int = Field(6000, ge=500, le=100000)
-    budget_min_inr: int | None = Field(None, ge=400, le=100000)
-    budget_max_inr: int | None = Field(None, ge=500, le=100000)
-    top_n: int = Field(10, ge=1, le=12)
+    annual_budget_inr: float = Field(6000.0, gt=0, le=100000000.0)
+    budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
+    budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
+    top_n: int = Field(10, ge=1, le=20)
 
 
 class TravelNeedsRequest(ZeroPIIModel):
@@ -122,20 +127,20 @@ class TravelNeedsRequest(ZeroPIIModel):
     trip_type: Literal["single_leisure", "business_multi_trip", "student_abroad"] = "single_leisure"
     trip_days: int = Field(10, ge=1, le=365)
     traveller_age: int = Field(30, ge=1, le=85)
-    travellers_count: int = Field(1, ge=1, le=10)
+    travellers_count: int = Field(1, ge=1, le=15)
     wants_ped_cover: bool = False
     wants_adventure_sports: bool = False
     wants_flight_delay_cover: bool = True
     wants_gadget_baggage_cover: bool = False
-    annual_budget_inr: int = Field(3500, ge=300, le=100000)
-    budget_min_inr: int | None = Field(None, ge=250, le=100000)
-    budget_max_inr: int | None = Field(None, ge=300, le=100000)
-    top_n: int = Field(10, ge=1, le=12)
+    annual_budget_inr: float = Field(3500.0, gt=0, le=100000000.0)
+    budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
+    budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
+    top_n: int = Field(10, ge=1, le=20)
 
 
 class JewelleryNeedsRequest(ZeroPIIModel):
     category: Literal["jewellery"] = "jewellery"
-    jewellery_value_inr: int = Field(500000, ge=50000, le=50000000)
+    jewellery_value_inr: float = Field(500000.0, gt=0, le=500000000.0)
     asset_types: list[Literal["gold", "diamond", "luxury_watches", "silver_art"]] = Field(
         default_factory=lambda: ["gold"]
     )
@@ -143,17 +148,17 @@ class JewelleryNeedsRequest(ZeroPIIModel):
     has_valuation_certificate: bool = False
     worn_outside_home: bool = True
     international_travel_needed: bool = False
-    annual_budget_inr: int = Field(7000, ge=500, le=500000)
-    budget_min_inr: int | None = Field(None, ge=400, le=500000)
-    budget_max_inr: int | None = Field(None, ge=500, le=500000)
-    top_n: int = Field(10, ge=1, le=12)
+    annual_budget_inr: float = Field(7000.0, gt=0, le=100000000.0)
+    budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
+    budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
+    top_n: int = Field(10, ge=1, le=20)
 
 
 class DecisionConfirmRequest(ZeroPIIModel):
     confirmed_plan_id: str = Field(..., min_length=3, max_length=80)
     compared_plan_ids: list[str] = Field(default_factory=list, max_length=5)
     anonymous_goal_summary: str | None = Field(None, max_length=240)
-    estimated_budget_inr: int | None = Field(None, ge=300, le=1000000)
+    estimated_budget_inr: float | None = Field(None, gt=0, le=100000000.0)
 
 
 class CommunityReviewRequest(ZeroPIIModel):
