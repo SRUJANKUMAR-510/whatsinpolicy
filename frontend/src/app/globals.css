@@ -67,7 +67,7 @@
 
 /* Fluid Comfortable Typography Scale (Auto-Fits Phones, Tablets, Laptops & Wide Monitors) */
 html {
-  font-size: 16px;
+  font-size: 16.5px;
   scroll-behavior: smooth;
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
@@ -77,19 +77,19 @@ html {
 
 @media (min-width: 640px) {
   html {
-    font-size: 17px;
+    font-size: 17.5px;
   }
 }
 
 @media (min-width: 1280px) {
   html {
-    font-size: 17.5px;
+    font-size: 18px;
   }
 }
 
 /* Easy-Read / Senior Accessibility Mode */
 [data-senior="true"] {
-  font-size: 20px !important;
+  font-size: 20.5px !important;
 }
 
 /* Cross-device touch ergonomics & clean number inputs without browser spinner arrows */
@@ -118,7 +118,14 @@ body {
   background-color: rgb(var(--bg-canvas));
   color: rgb(var(--text-primary));
   overflow-x: clip;
-  font-feature-settings: "kern" 1, "liga" 1;
+  line-height: 1.6;
+  font-feature-settings: "kern" 1, "liga" 1, "cv02" 1;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
 }
 
 /* ==========================================================================
@@ -187,12 +194,12 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Editorial Eyebrow Label (Crisp, readable contrast) */
+/* Editorial Eyebrow Label (Crisp, readable contrast & comfortable size) */
 .editorial-eyebrow {
-  font-family: var(--font-mono, "Geist Mono", "JetBrains Mono", ui-monospace, monospace);
-  font-size: 11.5px;
+  font-family: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: rgb(var(--text-muted));
 }

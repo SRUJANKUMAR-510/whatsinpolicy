@@ -39,20 +39,17 @@ const config: Config = {
       fontFamily: {
         serif: [
           "var(--font-serif)",
-          '"EB Garamond"',
-          '"Iowan Old Style"',
+          '"Newsreader"',
           "Georgia",
           "serif",
         ],
         sans: [
           "var(--font-sans)",
-          '"DM Sans"',
+          '"Plus Jakarta Sans"',
           "-apple-system",
           "BlinkMacSystemFont",
           '"Segoe UI"',
           "Roboto",
-          "Helvetica",
-          "Arial",
           "sans-serif",
         ],
         mono: [
