@@ -1,63 +1,165 @@
 # WhatsInPolicy
 
-**India's Zero-Login, Spam-Free Insurance Truth Engine & Consumer Co-Pilot.**
+**India's Zero-Login, 0-Spam Insurance Truth Engine & Consumer Co-Pilot.**
 
-> **0 Login · 0 Phone Number · Browser-Redacted Privacy · 0 Spam Calls · Pure Deterministic Math**
+[![Live App](https://img.shields.io/badge/Live%20App-whatsinpolicy.vercel.app-2F5C42?style=flat-square)](https://whatsinpolicy.vercel.app)
+[![Full-Stack CI](https://github.com/SRUJANKUMAR-510/whatsinpolicy/actions/workflows/ci.yml/badge.svg)](https://github.com/SRUJANKUMAR-510/whatsinpolicy/actions/workflows/ci.yml)
+[![Frontend CI](https://github.com/SRUJANKUMAR-510/whatsinpolicy/actions/workflows/ci-frontend.yml/badge.svg)](https://github.com/SRUJANKUMAR-510/whatsinpolicy/actions/workflows/ci-frontend.yml)
+[![Backend CI](https://github.com/SRUJANKUMAR-510/whatsinpolicy/actions/workflows/ci-backend.yml/badge.svg)](https://github.com/SRUJANKUMAR-510/whatsinpolicy/actions/workflows/ci-backend.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-B87B24?style=flat-square)](LICENSE)
 
-`WhatsInPolicy` (`whatsinpolicy.com` / `whatsinpolicy.vercel.app`) is an open, privacy-first Progressive Web App (PWA) designed for Indian consumers aged **15 to 60+** across **Living** (Health, Term Life, Endowment/ULIP, Personal Accident, Travel), **Non-Living** (Car, Two-Wheeler, EV, Home/Renters, Gadgets), and **Commercial** insurance.
+> **No Login · No Phone Number · Zero Insurer Commission · 0 Spam Calls & 0 Spam Emails Guaranteed**
 
-Unlike lead-generation aggregators that harvest phone numbers for telemarketing spam—or dense 60-page policy wordings buried in tiny footnotes—`WhatsInPolicy` acts strictly as an **independent, zero-commission consumer truth layer**: before you buy, while you hold a policy, and when you need to claim or fight an unfair rejection.
-
----
-
-## Three Core Walkthrough Journeys
-
-1. **Find Best Policy by Needs & Budget**
-   - Answer 5–7 anonymous questions (age bracket, family/asset profile, existing employer cover, budget) with **zero contact details**.
-   - Ranks real Indian policies using official public **Customer Information Sheets (CIS)**, public indicative premium bands, and official **IRDAI NL-37** insurer track records (Claim Settlement Ratio, Amount Settlement Ratio, Complaints per 10,000 claims) — with **zero affiliate links or sales commissions**.
-   - Includes a dedicated **Corporate / Employer Group Health (GHI) Gap Calculator** advising whether to pair office cover with a deductible-matched Super Top-Up or standalone Base Policy.
-
-2. **Check Existing / Office Policy Pros & Cons ("Every-Character" X-Ray)**
-   - Drop any digital Policy Wording, CIS PDF, HR benefit booklet, or scanned vintage LIC/PSU bond.
-   - **Dual-Shield Browser Privacy:** `pdf.js` + a client-side Indian PII scrubber masks Names, Phone Numbers, Emails, Aadhaar, PAN, Policy Numbers, and Vehicle Numbers **inside your browser** (with a live *"Inspect Masked Text"* drawer) before anonymized clause text is analyzed. Zero user documents are stored in any database.
-   - Outputs a **Traffic-Light Audit** (Green Pros, Amber Conditions, Red Hidden Traps), **Exact Rupee Claim Simulation** (room-rent proportionate cuts, co-pay, consumables, motor depreciation), and **"Am I Losing Money?" Exit Math** (Endowment/ULIP real IRR, 30-day Free-Look refund, Year-1+ Special Surrender Value vs. Reduced Paid-Up).
-
-3. **Claim & Rejection Rescue (3-Tier Escalation Co-Pilot)**
-   - Plain-language Cashless & Reimbursement execution checklists backed by **IRDAI 2024 Master Circular SLAs** (1-hour cashless decision, 3-hour discharge clearance, 14-day grievance resolution).
-   - Generates clause-cited legal drafts across **Tier 1 (Insurer GRO)** → **Tier 2 (IRDAI Bima Bharosa `155255`)** → **Tier 3 (Insurance Ombudsman / Bima Lokpal, binding awards up to ₹50 lakh)**.
-
-### Shareable 2-Page "WhatsInPolicy Truth Sheet" PDF
-Every audit or market recommendation can be exported **100% inside the browser** as a crisp, print- and WhatsApp-ready **2-Page Truth Sheet PDF** (Page 1: Score, Pros/Cons, Exact ₹ Claim Math & Budget Match; Page 2: Verbatim Page/Clause Citations & Action Checklist).
+**WhatsInPolicy** ([https://whatsinpolicy.vercel.app](https://whatsinpolicy.vercel.app)) is a free, privacy-first web app and installable PWA built for Indian policyholders and families. Unlike lead-generation aggregators that lock comparisons behind phone OTP walls and sell your contact details to call centers, **WhatsInPolicy** never asks for your phone number, email, or login—and accepts **₹0 commission** from any insurance company or broker.
 
 ---
 
-## System Architecture Snapshot
+## Live Production Deployment
+
+| Service | Platform & Region | Live Endpoint |
+|---|---|---|
+| **Web App (PWA)** | Vercel Global Edge | [https://whatsinpolicy.vercel.app](https://whatsinpolicy.vercel.app) |
+| **API & Knowledge Engine** | Render Docker (Singapore) | [https://whatsinpolicy-api.onrender.com/docs](https://whatsinpolicy-api.onrender.com/docs) |
+| **Cloud Database** | Supabase PostgreSQL + `pgvector` (Mumbai `ap-south-1`) | Live community reviews, feature requests & IRDAI catalogs |
+
+---
+
+## What You Can Do on WhatsInPolicy (6 Core Workspaces)
+
+### 1. Compare & Buy (`/tools/recommend`)
+- **6 Indian Insurance Categories:** Health & Medical, Life & Pure Term, Motor & EV, Travel, Home (*Bharat Griha Raksha*), and Jewellery & Valuables.
+- **Authentic Indian IRDAI Underwriting Intake:**
+  - Real **IRDAI Health Pricing Zones** (Zone 1: Delhi NCR / Mumbai MMR / Gujarat Metros · Zone 2: Bengaluru / Hyderabad / Chennai / Pune / Kolkata · Zone 3: Rest of India).
+  - Supports **decimal Lakhs** (`7.5`, `3.5`, etc.) for target cover, office GHI, and personal cover, plus **Alcohol Use**, **BMI Category**, and **Medical Implants / Stents / Plates / Prosthetics** disclosures.
+  - **Unrestricted positive budget range** (`> ₹0`) and user-selectable result count (`Top 5`, `Top 10`, or `All Available`).
+- **Deliberate Safe Confirmation Gate:** Download a crisp, zero-popup **Decision PDF** directly in your browser and open the verified bare official insurer website (`Referrer-Policy: no-referrer`, 0 bytes of your data sent).
+
+### 2. Existing & Office Policy X-Ray (`/tools/xray`)
+- Upload any Health, Motor, LIC/Endowment, or Corporate Group Health (GHI) PDF/TXT—or paste your Customer Information Sheet (CIS).
+- **On-Device Browser Privacy Shield:** Automatically masks **Name, Aadhaar, PAN, Mobile, Email, Policy Number, and Vehicle Number** inside your browser RAM with a live *Before/After Masking Preview* before scanning.
+- Exposes hidden 1% room-rent caps, proportionate surgery deductions, mandatory co-pays, monsoon hydrostatic exclusions, and low-IRR endowment traps—complete with Hold / Port / Exit guidance and a downloadable **Policy Report PDF**.
+
+### 3. Six Interactive ₹ Simulators (`/tools/simulators`)
+1. **Health Room-Rent Cut** — Calculates exact proportionate surgeon/OT deductions, consumables, and co-pay out-of-pocket costs.
+2. **Motor & Flood Lock** — Models IMT part depreciation slabs, Zero-Dep savings, and monsoon hydrostatic engine-lock rejection traps.
+3. **LIC / Endowment IRR Exit** — Computes true annual return (XIRR), 30-day Free-Look refund eligibility, and IRDAI Year-1+ Special Surrender Value vs. Pure Term + Index Fund.
+4. **Office GHI Gap** — Designs the right Personal Base + aggregate-deductible Super Top-Up around your employer health cover.
+5. **Ideal Term Cover (HLV)** — Calculates recommended additional pure term cover using age-adjusted income multiplier + loans − existing cover & liquid savings.
+6. **Home Rebuilding (BGR)** — Compares IRDAI *Bharat Griha Raksha*'s mandatory Waiver of Under-Insurance against legacy fire-policy average-clause deductions.
+
+### 4. Indian Insurers Track Record (`/tools/insurers`)
+- Benchmarks **26+ IRDAI-licensed General, Standalone Health, and Life insurers** from public **IRDAI Annual Reports (NL-37 & L-39)**.
+- Look past headline Count CSR: inspect **Amount Paid Ratio**, **Denial/Repudiation Rate**, **Complaints per 10,000 Claims**, **Solvency Ratio**, and **3-year trends**, and compare up to 3 insurers side by side.
+
+### 5. Public & Govt Insurance Schemes (`/tools/schemes`)
+- Dedicated searchable directory of **34+ verified schemes** across **5 pillars**:
+  1. **Central Government Schemes** *(default view — PM-JAY + 70+ Senior Cover, PMSBY, PMJJBY, PMFBY, ESIC, CGHS, ECHS, APY)*
+  2. **State Government Schemes** *(14+ Indian states — Karnataka AB-ArK, Tamil Nadu CMCHIS, Maharashtra MJPJAY, Kerala KASP, Rajasthan MAA, Gujarat PMJAY-MA, West Bengal Swasthya Sathi, and more)*
+  3. **LIC Public & Social-Security Schemes**
+  4. **India Post Insurance (PLI & RPLI)**
+  5. **Public-Private Partnerships (PPP)** *(Bima Vistaar / Bima Trinity, PM-JAY Hybrid Empanelment, PMJDY, RWBCIS)*
+- Includes honest coverage gaps, smart pairing advice, and direct official government portal links.
+
+### 6. Court Rulings, Claim Dispute Analyzer & IRDAI Playbooks (`/tools/legal`)
+- **20+ Landmark Rulings:** Search Supreme Court, High Court, NCDRC, and Ombudsman precedents with **Hottest Landmark Rulings** active by default and one-click Popular Search chips.
+- **Claim Dispute Analyzer:** Brief your claim rejection and available proofs to check case strength, insurer historical denial patterns, and India's fastest free resolution path (**GRO 14d → IRDAI Bima Bharosa 30d → Free Binding Ombudsman up to ₹50L**).
+- **3-Tier Dispute Drafter:** Generates copy-ready, clause-cited escalation notices (including IRDAI's 3-hour cashless discharge penalty rule).
+- **IRDAI Market Pulse & Process Playbooks:** Plain-English regulatory updates and step-by-step checklists for health portability, cashless discharge delays, motor NCB transfers, and Ombudsman filing.
+
+---
+
+## Accessibility, Language & Cross-Device Experience
+
+- **100% Bilingual (`English ↔ हिंदी`):** Complete translation across every page, tab, form, disclaimer, FAQ, and modal.
+- **Easy-Read Mode (Reading Glasses Icon):** Enlarges typography and pauses decorative motion for comfortable reading across all ages.
+- **Editorial Paper Daylight & Warm Obsidian Dark Themes:** Smooth radial light-beam theme transition with crisp serif/sans/monospace editorial typography.
+- **Universal Zero-Popup PDF Downloads:** Powered by `jsPDF`—works reliably on iOS Safari, Android Chrome, Windows, and macOS with zero pop-up blockers.
+- **Responsive Across All Screens & Browsers:** iOS auto-zoom prevention (`16px` mobile inputs), safe-area drawer insets, collapsible mobile filters, `Ctrl+K` Spotlight search, `ESC` modal dismissal/back navigation, and trackpad scroll protection on numeric inputs.
+- **0-Byte Local Offline Mode:** Toggle **0-Byte Local** in the header to run all core calculators, catalogs, and policy checks strictly inside your browser with zero network calls.
+
+---
+
+## System Architecture
 
 ```mermaid
 flowchart LR
-    U["Anonymous User (Mobile/Desktop PWA)"] --> B["Browser Privacy Shield (Local PDF.js + Indian PII Redactor + Local 2-Page PDF Exporter)"]
-    B -->|Anonymized Clauses / Needs Only| API["FastAPI + LangGraph Orchestrator"]
-    API --> EXT["Docling + Gemini Multimodal -> Strict Pydantic PolicySpec"]
-    EXT --> DET["Pure Python Deterministic Math Engine (Zero LLM Arithmetic)"]
-    API --> DB["Supabase (Postgres + pgvector + Public CIS & IRDAI NL-37 JSONB) + Upstash Redis"]
-    DET --> GUARD["Citation Guardrail (Requires Verbatim Quote + Page #)"]
-    DB --> GUARD
-    GUARD --> B
+    U["User Browser / Installable PWA (iOS, Android, Desktop)"] --> P["Browser Privacy Shield (Local Indian PII Masking + Zero-Popup jsPDF Exporter)"]
+    P -->|Anonymized Clauses / Needs Only| API["FastAPI Backend (Render Docker · Python 3.12)"]
+    API --> ENG["Deterministic IRDAI Math & Underwriting Engines"]
+    API --> AG["Policy Audit & Dispute Analyzer (Cyclic LangGraph + NetworkX Ontology GraphRAG)"]
+    API --> DB["Supabase PostgreSQL + pgvector (Mumbai) / Local SQLite WAL + FTS5"]
+    ENG --> P
+    AG --> P
+    DB --> P
 ```
 
 ---
 
-## Production Tech Stack
+## Tech Stack
 
-| Layer | Stack | Engineering Purpose |
-|---|---|---|
-| **Frontend & Privacy** | Next.js (App Router, TypeScript), Tailwind CSS, `pdf.js`, Client PDF Generator | Mobile-first installable PWA (`375px`+), tactile human-crafted editorial UI, local PII redaction & 2-page PDF export |
-| **Backend & Agents** | Python 3.11+, FastAPI, LangGraph, Pydantic v2 | Stateless APIs, multi-agent routing, strict schema enforcement |
-| **OCR & Table Parsing** | Docling + Gemini Vision API | Multi-column exclusion table extraction & tiny-font scanned policy bond OCR |
-| **Deterministic Math** | Pure Python (`engines/`) | Zero-hallucination arithmetic for proportionate deductions, co-pay, depreciation, IRR & surrender values |
-| **Data & Hybrid RAG** | Supabase (`PostgreSQL` + `pgvector` + `JSONB`) + Upstash Redis | BM25 + vector hybrid clause search, public CIS & IRDAI NL-37 metrics store, policy-hash caching |
-| **Observability & CI** | Langfuse, RAGAS, `pytest`, `ruff`, GitHub Actions | Token/latency tracing & automated faithfulness/citation regression checks |
-| **Cloud Hosting** | Vercel (Frontend) + Google Cloud Run Docker (Backend) | Scale-to-zero deployment |
+| Layer | Technologies |
+|---|---|
+| **Frontend & PWA** | Next.js 15.5 (App Router), React 19, TypeScript, Tailwind CSS, Motion, Lucide Icons, `jsPDF`, self-hosted `next/font` |
+| **Backend & Agents** | Python 3.12, FastAPI, Pydantic v2 (`extra="forbid"` Zero-PII contracts), NetworkX Knowledge Graph, LangGraph, MCP Server |
+| **Database & Search** | Supabase PostgreSQL + `pgvector` (Production), SQLite WAL + FTS5 + Hybrid Vector Search (Local Zero-Install Mode) |
+| **Data Engineering & QA** | Polars / Columnar Medallion Quality Pipeline, Airflow DAG, MLflow Golden Agent Evaluation Suite, Pytest, Ruff, ESLint, GitHub Actions |
+| **Hosting & SEO** | Vercel (Frontend + Dynamic OG Image + JSON-LD + `sitemap.xml`), Render (Docker API), Supabase (Mumbai) |
+
+---
+
+## Local Development Quickstart
+
+### Prerequisites
+- **Python 3.11+** (3.12 recommended)
+- **Node.js 20+** (22 LTS recommended)
+
+### 1. Clone & Start the Backend API (Port `8000`)
+
+**Windows PowerShell:**
+```powershell
+git clone https://github.com/SRUJANKUMAR-510/whatsinpolicy.git
+cd whatsinpolicy
+python -m venv backend\.venv
+backend\.venv\Scripts\pip.exe install -r backend\requirements.txt
+Set-Location backend
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+```
+
+**macOS / Linux:**
+```bash
+git clone https://github.com/SRUJANKUMAR-510/whatsinpolicy.git
+cd whatsinpolicy
+python3 -m venv backend/.venv
+backend/.venv/bin/pip install -r backend/requirements.txt
+cd backend && ./.venv/bin/uvicorn app.main:app --reload --port 8000
+```
+
+### 2. Start the Frontend Web App (Port `3000`)
+
+In a second terminal:
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser. *(Optional: copy `frontend/.env.example` to `frontend/.env.local` to customize `NEXT_PUBLIC_API_URL`.)*
+
+---
+
+## Running Automated Tests & Quality Gates
+
+```bash
+# 1. Bronze -> Silver -> Gold Data Quality Gate (6 assertions)
+python pipelines/data_engineering/polars_quality_pipeline.py
+
+# 2. Backend Linter, Full Unit/API/Zero-PII Suite (34 tests) & Golden Agent Eval (5 cases)
+cd backend && ruff check app tests && pytest -v
+python databricks/evals/mlflow_agent_eval.py
+
+# 3. Frontend Validators, Local PII Scrubber, 9-Section EN/HI Parity, Typecheck, Lint & Build
+cd frontend && npm test && npx tsc --noEmit && npm run lint && npm run build
+```
 
 ---
 
@@ -65,19 +167,25 @@ flowchart LR
 
 ```text
 whatsinpolicy/
-├── .github/workflows/          # Automated CI pipelines (backend pytest/ruff + frontend tsc/eslint/build)
-├── docs/
-│   ├── PROJECT_SPEC.md         # Master product scope, regulatory boundaries & category roadmap
-│   ├── ARCHITECTURE.md         # Privacy boundary, two-layer AI/Python split, schemas & RAG design
-│   ├── WALKTHROUGH_UX.md       # End-to-end UX flows, 2-page PDF Truth Sheet & anti-AI-slop design rules
-│   └── ADRs/                   # Architecture Decision Records
+├── .github/workflows/          # Full-Stack CI, Frontend CI & Backend/AI Quality Gate CI
+├── backend/
+│   ├── app/                    # FastAPI routes, Pydantic Zero-PII schemas, math engines, GraphRAG & DB stores
+│   ├── db/                     # Supabase PostgreSQL + pgvector schema (`schema_supabase.sql`)
+│   ├── mcp_server/             # WhatsInPolicy Model Context Protocol (MCP) JSON-RPC server
+│   └── tests/                  # 34 automated unit, boundary, Zero-PII & HTTP contract tests
 ├── data/
-│   ├── policies/               # Public Indian CIS & Policy Wordings (zero user PII)
-│   ├── irdai_metrics/          # Official IRDAI NL-37 CSR, Amount Settlement, ICR & Complaint datasets
-│   └── eval_cases/             # Golden suite of real-world Indian claim & fine-print test cases
-├── backend/                    # Python FastAPI + LangGraph + Deterministic Engines
-├── frontend/                   # Next.js TypeScript PWA + Local PII Scrubber + Truth Sheet PDF Builder
-├── .env.example                # Safe environment variable template
+│   ├── irdai_metrics/          # Public IRDAI NL-37/L-39 insurer metrics, 20+ rulings, 34+ schemes, pulse & playbooks
+│   └── policies/               # 64+ public Indian Customer Information Sheet (CIS) plans
+├── databricks/                 # Lakehouse pipelines & MLflow Golden Indian Insurance Agent Eval suite
+├── pipelines/                  # Polars data quality pipeline & Apache Airflow Medallion DAG
+├── frontend/
+│   ├── public/                 # Brand crest `icon.svg`, PWA `manifest.json`, `robots.txt`
+│   ├── src/app/                # Landing, OpenGraph image, Sitemap & all 6 tool workspaces
+│   ├── src/components/         # Glass navbar, sidebar, spotlight search, logo crest & drawers
+│   ├── src/lib/                # Bilingual EN/HI i18n, local PII scrubber, zero-popup jsPDF exporter & validators
+│   └── tests/                  # Automated frontend validator, PII & EN/HI key-parity unit tests
+├── docs/                       # Product spec, architecture, data intake spec & cloud deployment guide
+├── render.yaml                 # Render Docker API deployment blueprint
 └── README.md
 ```
 
@@ -85,14 +193,20 @@ whatsinpolicy/
 
 ## Documentation Index
 
-- **[Master Product Specification](docs/PROJECT_SPEC.md)** — Market thesis, Indian regulatory compliance, historical context, 3 hero journeys, and phased rollout.
-- **[System Architecture](docs/ARCHITECTURE.md)** — Data flow, client-side PII redaction, Pydantic `BasePolicySpec` + Category Plugins, and deterministic math engines.
-- **[User Walkthrough & Human-Crafted Design System](docs/WALKTHROUGH_UX.md)** — Screen-by-screen flow, 2-page Truth Sheet PDF layout, accessibility (ages 15–60+), and editorial UI standards.
-- **[ADR-001: Dual-Shield Privacy & Client-Side PDF](docs/ADRs/001-dual-shield-privacy-and-local-pdf.md)**
-- **[ADR-002: Deterministic Math & IRDAI Regulatory Safe Harbor](docs/ADRs/002-deterministic-math-and-irdai-safe-harbor.md)**
+- **[Data Intake & Anti-Hallucination Specification](docs/DATA_INTAKE_AND_ANTI_HALLUCINATION_SPEC.md)**
+- **[Cloud Deployment Guide (Supabase + Render + Vercel)](docs/CLOUD_DEPLOYMENT_GUIDE.md)**
+- **[Master Product Specification](docs/PROJECT_SPEC.md)**
+- **[System Architecture](docs/ARCHITECTURE.md)**
+- **[UX & Design Walkthrough](docs/WALKTHROUGH_UX.md)**
+
+---
+
+## Contributing
+
+Contributions that improve Indian insurance transparency—such as updated public IRDAI annual metrics, newly verified State/Central/PPP schemes, landmark consumer rulings, or regional language translations—are welcome. Please ensure all automated tests (`pytest`, `ruff`, `npm test`, `npm run lint`, `npm run build`) pass and never include any real personal data in test fixtures.
 
 ---
 
 ## Regulatory Disclaimer
 
-`WhatsInPolicy` is an independent, educational policy-clause analysis and mathematical simulation tool. It is **not** an IRDAI-licensed insurance broker, corporate agent, web aggregator, or legal advisor. It does not solicit insurance sales, generate binding insurer quotes, or accept referral commissions.
+**WhatsInPolicy** is an independent, educational consumer software utility for Indian insurance transparency. It is **not** an IRDAI-licensed insurance broker, corporate agent, web aggregator, or legal firm. Indicative premiums and simulator outputs are educational illustrations built from public Customer Information Sheets (CIS) and IRDAI disclosures—not binding insurer quotes or formal legal representation. Always review your insurer's official signed Policy Wording and CIS before purchasing or modifying any policy.
