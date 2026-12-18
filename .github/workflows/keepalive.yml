@@ -2,10 +2,11 @@ name: Cloud Keep-Alive (Render Warm + Supabase Anti-Pause)
 
 on:
   schedule:
-    # Runs every 14 minutes during Indian active hours (07:30 AM - 11:30 PM IST = 02:00 - 17:59 UTC).
-    # Keeps Render API warm during peak daytime (~496 hrs/mo, well under 750 free hrs/mo)
-    # and ensures Supabase Mumbai free tier records daily DB activity so it NEVER auto-pauses.
-    - cron: "*/14 2-17 * * *"
+    # Runs every 14 minutes 24/7 (31 days = 744 hrs/mo < Render's 750 free hrs/mo;
+    # public repos have unlimited free GitHub Actions minutes).
+    # Keeps Render API warm around the clock and ensures Supabase Mumbai free tier
+    # records regular DB activity so it NEVER auto-pauses.
+    - cron: "*/14 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -31,10 +32,12 @@ jobs:
           code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 60 --retry 2 --retry-delay 8 --retry-all-errors "https://whatsinpolicy-api.onrender.com/api/v1/stats/public" || echo "000")
           echo "Render + Supabase /api/v1/stats/public HTTP status: $code"
 
-      - name: Verify Vercel Frontend Availability
+      - name: Verify Frontend Availability (Vercel / Custom Domain)
+        env:
+          FRONTEND_URL: ${{ vars.SITE_URL || 'https://whatsinpolicy.vercel.app' }}
         run: |
-          code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 --retry 2 --retry-delay 5 "https://whatsinpolicy.vercel.app/" || echo "000")
-          echo "Vercel frontend HTTP status: $code"
+          code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 30 --retry 2 --retry-delay 5 "${FRONTEND_URL%/}/" || echo "000")
+          echo "Frontend (${FRONTEND_URL}) HTTP status: $code"
           if [ "$code" != "200" ]; then
-            echo "::warning::Vercel returned HTTP $code during keep-alive check"
+            echo "::warning::Frontend returned HTTP $code during keep-alive check"
           fi

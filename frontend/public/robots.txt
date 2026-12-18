@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://whatsinpolicy.vercel.app/sitemap.xml

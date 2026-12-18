@@ -4,6 +4,7 @@ import "./globals.css";
 import { AppProvider } from "@/components/shell/AppContext";
 import { FloatingGlassNav } from "@/components/shell/FloatingGlassNav";
 import { SpotlightModal } from "@/components/shell/SpotlightModal";
+import { SITE_URL } from "@/lib/siteConfig";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -22,9 +23,6 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   display: "swap",
 });
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://whatsinpolicy.vercel.app";
 
 export const viewport: Viewport = {
   width: "device-width",

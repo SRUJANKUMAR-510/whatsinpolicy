@@ -18,6 +18,7 @@ interface ThemeOrigin {
 }
 
 export type InfoModalKind = "sponsor" | "donate" | "install" | null;
+export type NetworkState = "online" | "slow" | "offline";
 
 interface AppContextValue {
   theme: "light" | "dark";
@@ -30,6 +31,8 @@ interface AppContextValue {
   toggleSeniorMode: () => void;
   airGappedMode: boolean;
   toggleAirGappedMode: () => void;
+  networkState: NetworkState;
+  saveData: boolean;
   spotlightOpen: boolean;
   setSpotlightOpen: (open: boolean) => void;
   infoModal: InfoModalKind;
@@ -52,6 +55,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Lang>("en");
   const [seniorMode, setSeniorMode] = useState(false);
   const [airGappedMode, setAirGappedMode] = useState(false);
+  const [networkState, setNetworkState] = useState<NetworkState>("online");
+  const [saveData, setSaveData] = useState(false);
+  const [networkBannerDismissed, setNetworkBannerDismissed] = useState(false);
   const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [infoModal, setInfoModal] = useState<InfoModalKind>(null);
   const [sessionHistory, setSessionHistory] = useState<EphemeralHistoryItem[]>([]);
@@ -84,6 +90,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ) {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
+  }, []);
+
+  // Low-Internet & Offline Resilience Monitor (supports 2G, Data Saver & offline hospital basements)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const conn = (navigator as any).connection;
+
+    const evaluateNetwork = () => {
+      if (navigator.onLine === false) {
+        setNetworkState("offline");
+        setNetworkBannerDismissed(false);
+        return;
+      }
+      const isSaveData = Boolean(conn?.saveData);
+      const eff: string = conn?.effectiveType || "";
+      const isSlow = isSaveData || eff === "slow-2g" || eff === "2g";
+      setSaveData(isSaveData);
+      setNetworkState(isSlow ? "slow" : "online");
+      if (!isSlow) setNetworkBannerDismissed(false);
+    };
+
+    evaluateNetwork();
+    window.addEventListener("online", evaluateNetwork);
+    window.addEventListener("offline", evaluateNetwork);
+    if (conn && typeof conn.addEventListener === "function") {
+      conn.addEventListener("change", evaluateNetwork);
+    }
+    return () => {
+      window.removeEventListener("online", evaluateNetwork);
+      window.removeEventListener("offline", evaluateNetwork);
+      if (conn && typeof conn.removeEventListener === "function") {
+        conn.removeEventListener("change", evaluateNetwork);
+      }
+    };
   }, []);
 
   // Global Trackpad / Mouse Wheel Guard: NEVER increment/decrement <input type="number"> on scroll
@@ -244,6 +284,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         toggleSeniorMode: () => setSeniorMode((s) => !s),
         airGappedMode,
         toggleAirGappedMode: () => setAirGappedMode((a) => !a),
+        networkState,
+        saveData,
         spotlightOpen,
         setSpotlightOpen,
         infoModal,
@@ -254,8 +296,39 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         triggerInstallPWA,
       }}
     >
-      <MotionConfig reducedMotion={seniorMode ? "always" : "user"}>
+      <MotionConfig reducedMotion={seniorMode || saveData || networkState === "slow" ? "always" : "user"}>
         {children}
+        {networkState !== "online" && !networkBannerDismissed && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="safe-bottom fixed bottom-4 right-4 z-[9990] flex max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-full border border-border-hairline bg-surface/95 px-4 py-2 text-xs font-medium text-ink shadow-lg backdrop-blur-md"
+          >
+            <span
+              className={`h-2 w-2 shrink-0 rounded-full ${
+                networkState === "offline" ? "bg-amber-500" : "bg-sage"
+              }`}
+              aria-hidden="true"
+            />
+            <span>
+              {networkState === "offline"
+                ? lang === "hi"
+                  ? "ऑफ़लाइन मोड — स्थानीय IRDAI डेटा, कैलकुलेटर और पॉलिसी एक्स-रे सक्रिय हैं"
+                  : "Offline Mode — Local IRDAI data, calculators & Policy X-Ray stay active"
+                : lang === "hi"
+                  ? "धीमा नेटवर्क — तेज़ लोडिंग के लिए लाइट मोड सक्रिय"
+                  : "Low-Internet Lite Mode — Fast local fallback active"}
+            </span>
+            <button
+              type="button"
+              onClick={() => setNetworkBannerDismissed(true)}
+              aria-label="Dismiss network notice"
+              className="ml-1 rounded-full px-1.5 py-0.5 text-ink-muted transition-colors hover:bg-canvas-subtle hover:text-ink"
+            >
+              ✕
+            </button>
+          </div>
+        )}
         {beamSweep && (
           <div
             key={beamSweep.key}

@@ -40,7 +40,12 @@ class Settings:
             origin.strip()
             for origin in os.getenv(
                 "ALLOWED_ORIGINS",
-                "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001,https://whatsinpolicy.vercel.app,https://whatsinpolicy.in,https://whatsinpolicy.com",
+                "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001,http://127.0.0.1:3001,"
+                "https://whatsinpolicy.vercel.app,"
+                "https://whatsinpolicy.in,https://www.whatsinpolicy.in,"
+                "https://whatsinpolicy.app,https://www.whatsinpolicy.app,"
+                "https://whatsinpolicy.com,https://www.whatsinpolicy.com,"
+                "https://whatsinpolicy.me,https://whatsinpolicy.org",
             ).split(",")
             if origin.strip()
         )

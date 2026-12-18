@@ -140,18 +140,54 @@ export function getOfflineInsurerSideview(insurerId: string) {
   };
 }
 
+const LIVE_GET_CACHE_TTL_MS = 15 * 60 * 1000;
+const liveGetCache = new Map<string, { data: unknown; expiresAt: number }>();
+
+function getNetworkProfile(): { isOffline: boolean; timeoutMs: number } {
+  if (typeof navigator === "undefined") {
+    return { isOffline: false, timeoutMs: 5000 };
+  }
+  if (navigator.onLine === false) {
+    return { isOffline: true, timeoutMs: 0 };
+  }
+  const conn = (navigator as any).connection;
+  const effectiveType: string = conn?.effectiveType || "";
+  const isSlow =
+    Boolean(conn?.saveData) ||
+    effectiveType === "slow-2g" ||
+    effectiveType === "2g";
+  return { isOffline: false, timeoutMs: isSlow ? 2500 : 5000 };
+}
+
 async function fetchOrFallback<T>(
   path: string,
   init: RequestInit | undefined,
   offlineMode: boolean,
   fallbackFn: () => T
 ): Promise<{ data: T; source: "fastapi_live" | "browser_local" }> {
-  if (offlineMode) {
+  const method = (init?.method || "GET").toUpperCase();
+  const isGet = method === "GET";
+  const now = Date.now();
+  const cachedEntry = isGet ? liveGetCache.get(path) : undefined;
+  const hasFreshCache = Boolean(cachedEntry && cachedEntry.expiresAt > now);
+
+  const { isOffline, timeoutMs } = getNetworkProfile();
+
+  if (offlineMode || isOffline) {
+    if (cachedEntry) {
+      return { data: cachedEntry.data as T, source: "browser_local" };
+    }
     return { data: fallbackFn(), source: "browser_local" };
   }
+
+  // On slow 2G / Save-Data, serve fresh in-memory cache instantly to save bandwidth
+  if (hasFreshCache && timeoutMs <= 2500 && cachedEntry) {
+    return { data: cachedEntry.data as T, source: "fastapi_live" };
+  }
+
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     const resp = await fetch(`${API_BASE}${path}`, {
       ...init,
       headers: {
@@ -163,8 +199,18 @@ async function fetchOrFallback<T>(
     clearTimeout(timer);
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const json = (await resp.json()) as T;
+    if (isGet) {
+      if (liveGetCache.size >= 50) {
+        const oldestKey = liveGetCache.keys().next().value;
+        if (oldestKey) liveGetCache.delete(oldestKey);
+      }
+      liveGetCache.set(path, { data: json, expiresAt: Date.now() + LIVE_GET_CACHE_TTL_MS });
+    }
     return { data: json, source: "fastapi_live" };
   } catch {
+    if (cachedEntry) {
+      return { data: cachedEntry.data as T, source: "browser_local" };
+    }
     return { data: fallbackFn(), source: "browser_local" };
   }
 }
