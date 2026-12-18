@@ -2,7 +2,7 @@
   "metadata": {
     "dataset": "whatsinpolicy_india_public_schemes_directory",
     "version": "2026.2",
-    "note": "Comprehensive verified Indian Central Govt, State Govt, LIC Public/Social-Security, and Indian Post (PLI/RPLI) insurance schemes with honest gap analysis."
+    "note": "Comprehensive verified Indian Central Govt, State Govt, LIC Public/Social-Security, and India Post (PLI/RPLI) insurance schemes with honest gap analysis."
   },
   "schemes": [
     {
@@ -562,10 +562,10 @@
     },
     {
       "scheme_id": "indiapost_pli_santosh",
-      "name": "Indian Post PLI — Santosh (Endowment Assurance)",
+      "name": "India Post PLI — Santosh (Endowment Assurance)",
       "scheme_group": "india_post",
       "state_code": "ALL_INDIA",
-      "state_name": "All India (Indian Post)",
+      "state_name": "All India (India Post)",
       "category": "post_office_life",
       "cover_amount_inr": 5000000,
       "annual_premium_inr": 24000,
@@ -580,14 +580,14 @@
         "Bonus rates are declared annually (not fixed forever); overall IRR (~6%–6.8%) still trails long-term equity/EPF",
         "Claims & servicing happen via Post Office / PLI portal — slower digital UX than modern private term insurers"
       ],
-      "smart_pairing_advice": "If you specifically want a sovereign-backed guaranteed endowment, Indian Post PLI Santosh typically delivers 1.2%–1.8% higher IRR than traditional LIC/private endowments."
+      "smart_pairing_advice": "If you specifically want a sovereign-backed guaranteed endowment, India Post PLI Santosh typically delivers 1.2%–1.8% higher IRR than traditional LIC/private endowments."
     },
     {
       "scheme_id": "indiapost_pli_suraksha",
-      "name": "Indian Post PLI — Suraksha (Whole Life Assurance)",
+      "name": "India Post PLI — Suraksha (Whole Life Assurance)",
       "scheme_group": "india_post",
       "state_code": "ALL_INDIA",
-      "state_name": "All India (Indian Post)",
+      "state_name": "All India (India Post)",
       "category": "post_office_life",
       "cover_amount_inr": 5000000,
       "annual_premium_inr": 18000,
@@ -605,10 +605,10 @@
     },
     {
       "scheme_id": "indiapost_pli_yugal_suraksha",
-      "name": "Indian Post PLI — Yugal Suraksha (Joint Life Spouse Cover)",
+      "name": "India Post PLI — Yugal Suraksha (Joint Life Spouse Cover)",
       "scheme_group": "india_post",
       "state_code": "ALL_INDIA",
-      "state_name": "All India (Indian Post)",
+      "state_name": "All India (India Post)",
       "category": "post_office_life",
       "cover_amount_inr": 5000000,
       "annual_premium_inr": 26000,
@@ -626,10 +626,10 @@
     },
     {
       "scheme_id": "indiapost_rpli_gram_santosh",
-      "name": "Indian Post RPLI — Gram Santosh & Gram Suraksha (Rural Postal Life Insurance)",
+      "name": "India Post RPLI — Gram Santosh & Gram Suraksha (Rural Postal Life Insurance)",
       "scheme_group": "india_post",
       "state_code": "ALL_INDIA",
-      "state_name": "All India (Indian Post Rural)",
+      "state_name": "All India (India Post Rural)",
       "category": "post_office_life",
       "cover_amount_inr": 1000000,
       "annual_premium_inr": 9500,

@@ -358,7 +358,7 @@ def recommend_policies(
 
         if occ_class == "retired_parent" or (personal_inc == 0 and int(payload.get("age", 30)) >= 55):
             underwriting_flags.append(
-                "Retired / Non-Earning Parent Guidance: Pure Term Life is designed to replace earned income. Insurers generally do not issue new high-cover Term Life without active income proof (or charge steep premiums). Prioritize dedicated Senior Health Insurance + sovereign savings (SCSS / Indian Post) over costly endowment/ULIP plans."
+                "Retired / Non-Earning Parent Guidance: Pure Term Life is designed to replace earned income. Insurers generally do not issue new high-cover Term Life without active income proof (or charge steep premiums). Prioritize dedicated Senior Health Insurance + sovereign savings (SCSS / India Post) over costly endowment/ULIP plans."
             )
         elif occ_class == "homemaker_or_other" and personal_inc == 0:
             actuarial_guidance.append(

@@ -13,7 +13,7 @@ Formal Ontology Schema:
                        UNDERINSURANCE, HOSPITAL_OVERSTAY, SECTION_45_CONTEST, etc.)
     - IRDAIRegulation (Binding Master Circulars & Statutory Protections)
     - CourtRuling     (Supreme Court, High Court, NCDRC, and Ombudsman precedents)
-    - GovtScheme      (Central, State, LIC, and Indian Post schemes)
+    - GovtScheme      (Central, State, LIC, and India Post schemes)
 
   Typed Relations (Edges):
     - (Insurer)    -[OFFERS]->            (Plan)

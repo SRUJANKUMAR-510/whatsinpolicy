@@ -44,7 +44,7 @@ const GROUP_BADGE_LABELS: Record<string, { en: string; hi: string }> = {
   central_govt: { en: "Central Govt", hi: "केंद्र सरकार" },
   state_govt: { en: "State Govt", hi: "राज्य सरकार" },
   lic_public: { en: "LIC Public", hi: "LIC पब्लिक" },
-  india_post: { en: "Indian Post (PLI / RPLI)", hi: "भारतीय डाक (PLI / RPLI)" },
+  india_post: { en: "India Post (PLI / RPLI)", hi: "भारतीय डाक (PLI / RPLI)" },
   ppp_scheme: { en: "Public-Private (PPP)", hi: "पब्लिक-प्राइवेट (PPP)" },
 };
 
@@ -74,7 +74,7 @@ export default function PublicSchemesPage() {
   }, []);
 
   // Unambiguous filter handling:
-  // - Switching to Central / LIC / Indian Post / PPP resets stateCode to "all"
+  // - Switching to Central / LIC / India Post / PPP resets stateCode to "all"
   // - Selecting a specific Indian State automatically focuses State Govt Schemes (unless viewing All)
   const handleSelectGroup = (next: SchemeGroup) => {
     setSchemeGroup(next);

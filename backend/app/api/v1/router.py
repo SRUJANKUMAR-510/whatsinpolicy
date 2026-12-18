@@ -2,7 +2,7 @@
 - Pillar 1: Compare & Buy (Full IRDAI Underwriting Intake -> 10+ Ranked Insurer Plans)
 - Insurer Analytics Side-View (Indian Insurers' Track Record & Side-by-Side Analytics)
 - Pillar 2: 7-Node Cyclic Reflective Policy X-Ray + Deterministic ₹ Simulators
-- Pillar 3: Corporate GHI Gap + Searchable Central, State, LIC & Indian Post Schemes
+- Pillar 3: Corporate GHI Gap + Searchable Central, State, LIC & India Post Schemes
 - Pillar 4: Searchable Supreme Court / HC / NCDRC / Ombudsman Rulings + GraphRAG Dispute Thinking Engine
 - Pillar 5: Live SQLite-Backed Zero-PII Reviews, Feature Suggestions & Operator Telemetry
 """
@@ -346,7 +346,7 @@ def simulate_endowment_exit_endpoint(req: EndowmentExitRequest, request: Request
 
 
 # ===========================================================================
-# Pillar 3: Corporate GHI & Central / State / LIC / Indian Post Schemes
+# Pillar 3: Corporate GHI & Central / State / LIC / India Post Schemes
 # ===========================================================================
 @router.post("/corporate/ghi-gap", tags=["Pillar 3: Corporate & Public Schemes"])
 def corporate_ghi_gap(req: CorporateGHIGapRequest, request: Request) -> dict[str, Any]:

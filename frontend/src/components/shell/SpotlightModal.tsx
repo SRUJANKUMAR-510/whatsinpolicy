@@ -82,11 +82,11 @@ export function SpotlightModal() {
         title:
           lang === "hi"
             ? "केंद्र, राज्य, LIC, भारतीय डाक व PPP योजनाएँ"
-            : "Central, State, LIC, Indian Post & PPP Public Schemes",
+            : "Central, State, LIC, India Post & PPP Public Schemes",
         sub:
           lang === "hi"
             ? "केंद्र सरकार, 14+ राज्य, LIC, डाक जीवन बीमा (PLI/RPLI) व PPP योजनाएँ"
-            : "Central Govt, State Govt, LIC Public, Indian Post (PLI/RPLI) & PPP Schemes",
+            : "Central Govt, State Govt, LIC Public, India Post (PLI/RPLI) & PPP Schemes",
         href: "/tools/schemes",
         icon: Landmark,
       },

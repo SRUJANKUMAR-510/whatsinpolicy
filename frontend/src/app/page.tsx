@@ -143,7 +143,7 @@ const WORKFLOW_TILES = [
   {
     title: "Public & Govt Schemes",
     titleHi: "केंद्र, राज्य, LIC, डाक व PPP योजनाएँ",
-    desc: "Dedicated directory of Central Government schemes (PM-JAY, PMSBY, PMJJBY), State health schemes, LIC public plans, Indian Post (PLI/RPLI), and Public-Private Partnerships—with honest coverage gaps.",
+    desc: "Dedicated directory of Central Government schemes (PM-JAY, PMSBY, PMJJBY), State health schemes, LIC public plans, India Post (PLI/RPLI), and Public-Private Partnerships—with honest coverage gaps.",
     descHi: "केंद्र सरकार (आयुष्मान भारत, PMSBY), राज्य सरकार, LIC पब्लिक, भारतीय डाक जीवन बीमा (PLI/RPLI) व PPP योजनाओं की पूरी सूची—सीमाओं और आधिकारिक लिंक के साथ।",
     disclaimer: "Always confirm latest income limits & empaneled hospitals on the linked government portal.",
     disclaimerHi: "नवीनतम पात्रता व अस्पताल सूची के लिए हमेशा आधिकारिक सरकारी पोर्टल जांचें।",
@@ -191,7 +191,7 @@ const FAQS = [
   {
     q: "Why should anyone use WhatsInPolicy before buying, renewing, or disputing a policy?",
     qHi: "कोई भी पॉलिसी खरीदने, रिन्यू करने या विवाद से पहले WhatsInPolicy का उपयोग क्यों करे?",
-    a: "It puts every check an Indian policyholder needs in one calm, independent place: scan your entire policy wording for hidden clauses, verify an insurer's multi-year claim-settlement and complaint record, check if you are overpaying compared to peer plans, browse Central, State, LIC, Indian Post & PPP public schemes, and verify Supreme Court and Ombudsman rulings tied to your exact dispute—with zero spam calls.",
+    a: "It puts every check an Indian policyholder needs in one calm, independent place: scan your entire policy wording for hidden clauses, verify an insurer's multi-year claim-settlement and complaint record, check if you are overpaying compared to peer plans, browse Central, State, LIC, India Post & PPP public schemes, and verify Supreme Court and Ombudsman rulings tied to your exact dispute—with zero spam calls.",
     aHi: "यह भारतीय पॉलिसीधारकों के लिए एक ही जगह हर ज़रूरी जांच देता है: अपनी पॉलिसी की छिपी शर्तें स्कैन करें, कंपनी का कई सालों का क्लेम व शिकायत रिकॉर्ड देखें, प्रीमियम की सही तुलना करें, केंद्र/राज्य/LIC/डाक/PPP सरकारी योजनाएँ खोजें और अपने विवाद से जुड़े सुप्रीम कोर्ट फैसले पढ़ें—बिना किसी स्पैम कॉल के।",
   },
   {
