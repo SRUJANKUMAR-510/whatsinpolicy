@@ -356,28 +356,36 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-canvas text-ink">
       {/* =====================================================================
-          HERO — Painterly Morning Backdrop + Compact Security Capsule + 0-Spam
+          HERO — Vivid Agumbe Evergreen Rainforest Dawn + Compact Security Capsule
          ===================================================================== */}
-      <section className="relative overflow-hidden border-b border-hairline bg-surface/65">
-        {/* Bespoke Watercolor / Gouache Morning Sky Backdrop */}
+      <section className="relative overflow-hidden border-b border-hairline bg-canvas">
+        {/* Bespoke Agumbe Western Ghats Rainforest Dawn Painting (Full Vivid Visibility!) */}
         <div className="pointer-events-none absolute inset-0 select-none overflow-hidden" aria-hidden="true">
           <Image
-            src="/art/hero-clarity.jpg"
-            alt=""
+            src="/art/hero-agumbe.jpg"
+            alt="Agumbe evergreen rainforest in Karnataka at early morning sunrise with hornbill, kingfisher, spotted deer, and Malabar giant squirrel"
             fill
             priority
             sizes="100vw"
-            className={`object-cover object-bottom transition-opacity duration-500 ${
-              theme === "dark" ? "opacity-[0.16] saturate-75" : "opacity-80"
+            className={`object-cover object-center transition-opacity duration-500 ${
+              theme === "dark" ? "opacity-35 brightness-75 saturate-90" : "opacity-100"
             }`}
           />
-          <div
-            className={`absolute inset-0 ${
-              theme === "dark"
-                ? "bg-gradient-to-b from-canvas/85 via-canvas/70 to-canvas"
-                : "bg-gradient-to-b from-canvas/80 via-canvas/45 to-canvas"
-            }`}
-          />
+          {/* Subtle Center Text Halo ONLY — Keeps Lush Agumbe Trees & Wildlife 100% Vivid! */}
+          {theme === "dark" ? (
+            <div className="absolute inset-0 bg-gradient-to-b from-canvas/75 via-canvas/55 to-canvas" />
+          ) : (
+            <>
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(ellipse 56% 54% at 50% 34%, rgba(250,249,246,0.72) 0%, rgba(250,249,246,0.28) 58%, rgba(250,249,246,0) 100%)",
+                }}
+              />
+              <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-canvas via-canvas/65 to-transparent" />
+            </>
+          )}
         </div>
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 pb-12 pt-8 text-center sm:px-6 sm:pb-16 sm:pt-14">
@@ -386,7 +394,7 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-sage/35 bg-elevated/95 px-3.5 py-1.5 text-xs font-semibold text-ink shadow-pill backdrop-blur-sm sm:gap-2.5 sm:px-5 sm:py-2 sm:text-sm"
+            className="inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-sage/35 bg-elevated/95 px-3.5 py-1.5 text-xs font-semibold text-ink shadow-pill backdrop-blur-md sm:gap-2.5 sm:px-5 sm:py-2 sm:text-sm"
           >
             <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage/15 text-sage sm:h-7 sm:w-7">
               <Lock className="security-lock-blink h-3.5 w-3.5 stroke-[2.3] sm:h-4 sm:w-4" />
@@ -398,7 +406,11 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-5 max-w-4xl font-serif text-[34px] font-medium leading-[1.1] tracking-tight text-ink sm:mt-6 sm:text-5xl lg:text-6xl"
+            className={`mx-auto mt-5 max-w-3xl font-serif text-[34px] font-medium leading-[1.1] tracking-tight sm:mt-6 sm:text-5xl lg:text-6xl ${
+              theme === "dark"
+                ? "text-ink"
+                : "text-[#1E1D17] drop-shadow-[0_1px_12px_rgba(250,249,246,0.92)]"
+            }`}
           >
             {t.hero.headlinePrefix}{" "}
             <em className="italic text-sage">{t.hero.headlineEm}</em>{" "}
@@ -409,7 +421,11 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-muted sm:mt-5 sm:text-lg"
+            className={`mx-auto mt-4 max-w-xl text-[15px] font-medium leading-relaxed sm:mt-5 sm:text-lg ${
+              theme === "dark"
+                ? "text-muted"
+                : "text-[#2F2D26] drop-shadow-[0_1px_10px_rgba(250,249,246,0.95)]"
+            }`}
           >
             {t.hero.subtitle}
           </motion.p>
