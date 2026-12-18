@@ -356,34 +356,50 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-canvas text-ink">
       {/* =====================================================================
-          HERO — Vivid Agumbe Evergreen Rainforest Dawn + Compact Security Capsule
+          HERO — Dual-Orientation Agumbe Rainforest Dawn (1:1 Mobile & Desktop Parity!)
          ===================================================================== */}
-      <section className="relative overflow-hidden border-b border-hairline bg-canvas">
-        {/* Bespoke Agumbe Western Ghats Rainforest Dawn Painting (Full Vivid Visibility!) */}
+      <section className="relative isolate min-h-[calc(100dvh-4.25rem)] w-full overflow-hidden border-b border-hairline bg-canvas">
+        {/* Mobile 9:16 Portrait Agumbe Painting (< sm) + Desktop 16:9 Landscape Agumbe Painting (sm+) */}
         <div className="pointer-events-none absolute inset-0 select-none overflow-hidden" aria-hidden="true">
+          <Image
+            src="/art/hero-agumbe-mobile.jpg"
+            alt="Agumbe evergreen rainforest in Karnataka at sunrise with hornbill, kingfisher, spotted deer, and Malabar giant squirrel"
+            fill
+            priority
+            sizes="100vw"
+            className={`object-cover object-center transition-opacity duration-500 sm:hidden ${
+              theme === "dark"
+                ? "opacity-35 brightness-75 saturate-90"
+                : "opacity-100 saturate-[1.08] contrast-[1.02]"
+            }`}
+          />
           <Image
             src="/art/hero-agumbe.jpg"
             alt="Agumbe evergreen rainforest in Karnataka at early morning sunrise with hornbill, kingfisher, spotted deer, and Malabar giant squirrel"
             fill
             priority
             sizes="100vw"
-            className={`object-cover object-center transition-opacity duration-500 ${
-              theme === "dark" ? "opacity-35 brightness-75 saturate-90" : "opacity-100"
+            className={`hidden object-cover object-[center_64%] transition-opacity duration-500 sm:block ${
+              theme === "dark"
+                ? "opacity-35 brightness-75 saturate-90"
+                : "opacity-100 saturate-[1.08] contrast-[1.02]"
             }`}
           />
-          {/* Subtle Center Text Halo ONLY — Keeps Lush Agumbe Trees & Wildlife 100% Vivid! */}
+
+          {/* Calibrated Multi-Layer Headline Spotlight & Seamless Bottom Blend (Zero Milky Washout!) */}
           {theme === "dark" ? (
             <div className="absolute inset-0 bg-gradient-to-b from-canvas/75 via-canvas/55 to-canvas" />
           ) : (
             <>
+              <div className="absolute inset-0 bg-[#FAF9F6]/[0.10]" />
               <div
                 className="absolute inset-0"
                 style={{
                   background:
-                    "radial-gradient(ellipse 56% 54% at 50% 34%, rgba(250,249,246,0.72) 0%, rgba(250,249,246,0.28) 58%, rgba(250,249,246,0) 100%)",
+                    "radial-gradient(58% 42% at 50% 30%, rgba(250,249,246,0.72) 0%, rgba(250,249,246,0.22) 48%, rgba(250,249,246,0) 74%)",
                 }}
               />
-              <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-canvas via-canvas/65 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-canvas via-canvas/70 to-transparent sm:h-44" />
             </>
           )}
         </div>
@@ -625,51 +641,68 @@ export default function HomePage() {
       <HowItWorksShowcase />
 
       {/* =====================================================================
-          CENTERPIECE EDITORIAL ARTWORK — "See what's really inside every page"
+          CENTERPIECE FULL-BLEED EDITORIAL ART — Reverse-Engineered 60vh / 460px Framing
          ===================================================================== */}
-      <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-        <div className="relative flex min-h-[380px] flex-col items-center justify-between overflow-hidden rounded-[28px] border border-hairline px-5 py-9 text-center shadow-editorial sm:min-h-[460px] sm:px-10 sm:py-12">
-          <Image
-            src="/art/policy-clarity.jpg"
-            alt="Brass magnifying glass clearing fine-print fog over insurance policy folders into clear icons for home, car, shield, travel, and jewellery"
-            fill
-            loading="lazy"
-            sizes="(max-width: 768px) 100vw, 1152px"
-            className={`object-cover object-bottom transition-opacity duration-500 ${
-              theme === "dark" ? "opacity-45 brightness-90" : "opacity-95"
-            }`}
-          />
+      <section className="relative isolate flex h-[60vh] min-h-[460px] w-full items-start justify-center overflow-hidden bg-canvas">
+        <Image
+          src="/art/policy-clarity.jpg"
+          alt="Brass magnifying glass clearing fine-print fog over insurance policy folders into clear icons for home, car, shield, travel, and jewellery"
+          fill
+          loading="lazy"
+          sizes="100vw"
+          className={`object-cover object-bottom transition-opacity duration-500 sm:object-[50%_58%] ${
+            theme === "dark" ? "opacity-45 brightness-90" : "opacity-100"
+          }`}
+        />
+
+        {/* Seamless Top & Bottom Edge Fades + Upper Sky Halo (Keeps Lower Artwork Unobstructed!) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-36 bg-gradient-to-b from-canvas via-canvas/70 to-transparent sm:h-48"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-24 bg-gradient-to-t from-canvas via-canvas/55 to-transparent sm:h-32"
+        />
+        {theme === "dark" ? (
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 ${
-              theme === "dark"
-                ? "bg-gradient-to-b from-black/75 via-black/30 to-black/65"
-                : "bg-gradient-to-b from-[#FAF9F6]/85 via-transparent to-[#26251F]/25"
-            }`}
+            className="pointer-events-none absolute inset-0 z-[1] bg-black/45"
           />
+        ) : (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1]"
+            style={{
+              background:
+                "radial-gradient(54% 42% at 50% 22%, rgba(250,249,246,0.92) 0%, rgba(250,249,246,0.48) 42%, rgba(250,249,246,0) 74%)",
+            }}
+          />
+        )}
 
-          <div className="relative z-10 max-w-2xl">
-            <span
-              className={`inline-block rounded-full border px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] backdrop-blur-sm ${
-                theme === "dark"
-                  ? "border-white/20 bg-black/45 text-white/90"
-                  : "border-[#26251F]/15 bg-[#FAF9F6]/85 text-[#2F5C42]"
-              }`}
-            >
-              {lang === "hi" ? "हर भारतीय परिवार का निष्पक्ष साथी" : "BUILT FOR EVERY INDIAN FAMILY"}
-            </span>
-            <h2
-              className={`mt-3.5 font-serif text-3xl font-medium italic leading-[1.15] tracking-tight sm:text-5xl ${
-                theme === "dark" ? "text-white drop-shadow-sm" : "text-[#26251F]"
-              }`}
-            >
-              {lang === "hi"
-                ? "क्लेम के दिन से पहले हर पॉलिसी के भीतर का सच देखें।"
-                : "see what's really inside every page—before claim day."}
-            </h2>
-          </div>
-
-          <div className="relative z-10 mt-36 flex flex-col items-center gap-2 sm:mt-44">
+        {/* Top-Aligned Editorial Motto & CTA Sitting Cleanly in the Upper Sky */}
+        <div className="relative z-10 mx-auto flex w-full max-w-2xl flex-col items-center px-6 pt-10 text-center sm:pt-14">
+          <span
+            className={`inline-block rounded-full border px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] backdrop-blur-sm ${
+              theme === "dark"
+                ? "border-white/20 bg-black/45 text-white/90"
+                : "border-[#26251F]/15 bg-[#FAF9F6]/85 text-[#2F5C42]"
+            }`}
+          >
+            {lang === "hi" ? "हर भारतीय परिवार का निष्पक्ष साथी" : "BUILT FOR EVERY INDIAN FAMILY"}
+          </span>
+          <h2
+            className={`mt-3 font-serif text-[30px] font-medium italic leading-[1.1] tracking-tight sm:text-5xl ${
+              theme === "dark"
+                ? "text-white drop-shadow-sm"
+                : "text-[#1E1D17] drop-shadow-[0_2px_10px_rgba(250,249,246,0.95)]"
+            }`}
+          >
+            {lang === "hi"
+              ? "क्लेम के दिन से पहले हर पॉलिसी के भीतर का सच देखें।"
+              : "see what's really inside every page—before claim day."}
+          </h2>
+          <div className="mt-5 flex flex-col items-center gap-2">
             <Link
               href="/tools/recommend?category=health"
               className="inline-flex items-center gap-2 rounded-full bg-[#26251F] px-6 py-3 text-sm font-semibold text-[#FAF9F6] shadow-pill transition hover:scale-[1.01] hover:opacity-95"
@@ -677,7 +710,11 @@ export default function HomePage() {
               {lang === "hi" ? "निःशुल्क तुलना शुरू करें" : "Compare Plans Free"}
               <ArrowRight className="h-4 w-4 text-[#E3A94F]" />
             </Link>
-            <span className="rounded-full bg-[#26251F]/70 px-3 py-0.5 font-mono text-[10.5px] text-[#FAF9F6] backdrop-blur-sm">
+            <span
+              className={`font-mono text-[10.5px] font-medium ${
+                theme === "dark" ? "text-white/85" : "text-[#2F5C42]"
+              }`}
+            >
               {lang === "hi"
                 ? "0 फ़ोन नंबर · 0 स्पैम कॉल · 100% मुफ़्त"
                 : "0 Phone Numbers · 0 Spam Calls · 100% Free Forever"}
