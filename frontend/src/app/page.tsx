@@ -609,26 +609,26 @@ export default function HomePage() {
       <HowItWorksShowcase />
 
       {/* =====================================================================
-          CENTERPIECE EDITORIAL PAINTING — "No more decoding fine print alone."
+          CENTERPIECE EDITORIAL ARTWORK — "See what's really inside every page"
          ===================================================================== */}
       <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-        <div className="relative flex min-h-[340px] flex-col items-center justify-between overflow-hidden rounded-[28px] border border-hairline px-5 py-10 text-center shadow-editorial sm:min-h-[430px] sm:px-10 sm:py-14">
+        <div className="relative flex min-h-[380px] flex-col items-center justify-between overflow-hidden rounded-[28px] border border-hairline px-5 py-9 text-center shadow-editorial sm:min-h-[460px] sm:px-10 sm:py-12">
           <Image
-            src="/art/no-more-alone.jpg"
-            alt="Two gentle hands reaching toward each other in warm morning light"
+            src="/art/policy-clarity.jpg"
+            alt="Brass magnifying glass clearing fine-print fog over insurance policy folders into clear icons for home, car, shield, travel, and jewellery"
             fill
             loading="lazy"
             sizes="(max-width: 768px) 100vw, 1152px"
-            className={`object-cover object-center transition-opacity duration-500 ${
-              theme === "dark" ? "opacity-55 brightness-90" : "opacity-95"
+            className={`object-cover object-bottom transition-opacity duration-500 ${
+              theme === "dark" ? "opacity-45 brightness-90" : "opacity-95"
             }`}
           />
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute inset-0 ${
               theme === "dark"
-                ? "bg-gradient-to-b from-black/70 via-black/35 to-black/65"
-                : "bg-gradient-to-b from-[#FAF9F6]/85 via-[#FAF9F6]/20 to-[#26251F]/40"
+                ? "bg-gradient-to-b from-black/75 via-black/30 to-black/65"
+                : "bg-gradient-to-b from-[#FAF9F6]/85 via-transparent to-[#26251F]/25"
             }`}
           />
 
@@ -636,24 +636,24 @@ export default function HomePage() {
             <span
               className={`inline-block rounded-full border px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] backdrop-blur-sm ${
                 theme === "dark"
-                  ? "border-white/20 bg-black/40 text-white/90"
-                  : "border-[#26251F]/15 bg-[#FAF9F6]/80 text-[#2F5C42]"
+                  ? "border-white/20 bg-black/45 text-white/90"
+                  : "border-[#26251F]/15 bg-[#FAF9F6]/85 text-[#2F5C42]"
               }`}
             >
               {lang === "hi" ? "हर भारतीय परिवार का निष्पक्ष साथी" : "BUILT FOR EVERY INDIAN FAMILY"}
             </span>
             <h2
-              className={`mt-4 font-serif text-3xl font-medium italic leading-[1.15] tracking-tight sm:text-5xl ${
+              className={`mt-3.5 font-serif text-3xl font-medium italic leading-[1.15] tracking-tight sm:text-5xl ${
                 theme === "dark" ? "text-white drop-shadow-sm" : "text-[#26251F]"
               }`}
             >
               {lang === "hi"
-                ? "अब बीमा की बारीक शर्तें अकेले समझने की ज़रूरत नहीं।"
-                : "no more decoding fine print alone."}
+                ? "क्लेम के दिन से पहले हर पॉलिसी के भीतर का सच देखें।"
+                : "see what's really inside every page—before claim day."}
             </h2>
           </div>
 
-          <div className="relative z-10 mt-24 flex flex-col items-center gap-2.5 sm:mt-32">
+          <div className="relative z-10 mt-36 flex flex-col items-center gap-2 sm:mt-44">
             <Link
               href="/tools/recommend?category=health"
               className="inline-flex items-center gap-2 rounded-full bg-[#26251F] px-6 py-3 text-sm font-semibold text-[#FAF9F6] shadow-pill transition hover:scale-[1.01] hover:opacity-95"
@@ -661,7 +661,7 @@ export default function HomePage() {
               {lang === "hi" ? "निःशुल्क तुलना शुरू करें" : "Compare Plans Free"}
               <ArrowRight className="h-4 w-4 text-[#E3A94F]" />
             </Link>
-            <span className="rounded-full bg-black/35 px-3 py-0.5 font-mono text-[10.5px] text-white/95 backdrop-blur-sm">
+            <span className="rounded-full bg-[#26251F]/70 px-3 py-0.5 font-mono text-[10.5px] text-[#FAF9F6] backdrop-blur-sm">
               {lang === "hi"
                 ? "0 फ़ोन नंबर · 0 स्पैम कॉल · 100% मुफ़्त"
                 : "0 Phone Numbers · 0 Spam Calls · 100% Free Forever"}
