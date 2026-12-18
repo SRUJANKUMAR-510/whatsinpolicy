@@ -75,6 +75,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.setAttribute("data-senior", seniorMode ? "true" : "false");
   }, [seniorMode]);
 
+  // Register lightweight offline-first PWA Service Worker (enables native Install App + offline access)
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      "serviceWorker" in navigator &&
+      (window.location.protocol === "https:" || window.location.hostname === "localhost")
+    ) {
+      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+  }, []);
+
   // Global Trackpad / Mouse Wheel Guard: NEVER increment/decrement <input type="number"> on scroll
   useEffect(() => {
     const onWheel = () => {
