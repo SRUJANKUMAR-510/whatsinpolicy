@@ -499,8 +499,8 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                   <span
                     className={`rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-semibold ${
                       r.stance === "policyholder_protection"
-                        ? "bg-verdict-green/12 text-verdict-green"
-                        : "bg-verdict-amber/12 text-verdict-amber"
+                        ? "bg-verdict-green/15 text-verdict-green"
+                        : "bg-verdict-amber/15 text-verdict-amber"
                     }`}
                   >
                     {r.stance === "policyholder_protection"

@@ -170,7 +170,7 @@ export function HowItWorksShowcase() {
               <div className="space-y-2.5 rounded-2xl border border-hairline bg-canvas p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-2 text-xs font-semibold text-ink">
                   <span>{lang === "hi" ? "डिवाइस पर प्राइवेसी सुरक्षा" : "Hidden Automatically on Your Device"}</span>
-                  <span className="rounded-full bg-verdict-green/12 px-2.5 py-0.5 font-mono text-[11px] text-verdict-green">
+                  <span className="rounded-full bg-verdict-green/15 px-2.5 py-0.5 font-mono text-[11px] text-verdict-green">
                     0 Bytes Sent
                   </span>
                 </div>
@@ -213,12 +213,12 @@ export function HowItWorksShowcase() {
 
             {active === 1 && (
               <div className="relative overflow-hidden rounded-2xl border border-hairline bg-canvas p-4 sm:p-5">
-                <div className="mark-scan-line pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-sage/18 via-sage/5 to-transparent" />
+                <div className="mark-scan-line pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-sage/20 via-sage/5 to-transparent" />
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-muted">
                     {lang === "hi" ? "उदाहरण पॉलिसी शर्त" : "Sample Policy Clause"}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-verdict-red/12 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-verdict-red">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-verdict-red/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-verdict-red">
                     <AlertTriangle className="h-3 w-3" />
                     {lang === "hi" ? "छिपी कटौती मिली" : "Trap Found"}
                   </span>
@@ -240,7 +240,7 @@ export function HowItWorksShowcase() {
                   <span className="text-xs font-semibold text-ink">
                     {lang === "hi" ? "क्लेम संख्या बनाम असली भुगतान" : "Claims Settled vs. Rupees Paid"}
                   </span>
-                  <span className="rounded-full bg-copper/12 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-copper">
+                  <span className="rounded-full bg-copper/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-copper">
                     11.2% Gap
                   </span>
                 </div>

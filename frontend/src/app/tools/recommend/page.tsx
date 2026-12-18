@@ -2254,10 +2254,10 @@ export default function RecommendPage() {
                             className={`mt-1 inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
                               prem.budget_status === "WITHIN_BUDGET" ||
                               prem.budget_status === "UNDER_BUDGET_VALUE"
-                                ? "bg-verdict-green/12 text-verdict-green"
+                                ? "bg-verdict-green/15 text-verdict-green"
                                 : prem.budget_status === "SLIGHT_STRETCH"
-                                ? "bg-verdict-amber/12 text-verdict-amber"
-                                : "bg-verdict-red/12 text-verdict-red"
+                                ? "bg-verdict-amber/15 text-verdict-amber"
+                                : "bg-verdict-red/15 text-verdict-red"
                             }`}
                           >
                             {String(prem.budget_status || "").replaceAll("_", " ")}

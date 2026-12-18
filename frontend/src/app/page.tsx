@@ -356,31 +356,31 @@ export default function HomePage() {
             }`}
           />
 
-          {/* Calibrated Multi-Layer Headline Spotlight & Seamless Bottom Blend (Zero Milky Washout!) */}
+          {/* Calibrated Center Sky Halo — Crisp Text Contrast While Keeping Lush Agumbe Wildlife Vivid */}
           {theme === "dark" ? (
-            <div className="absolute inset-0 bg-gradient-to-b from-canvas/75 via-canvas/55 to-canvas" />
+            <div className="absolute inset-0 bg-gradient-to-b from-canvas/80 via-canvas/60 to-canvas" />
           ) : (
             <>
-              <div className="absolute inset-0 bg-[#FAF9F6]/[0.10]" />
+              <div className="absolute inset-0 bg-[#FAF9F6]/[0.08]" />
               <div
                 className="absolute inset-0"
                 style={{
                   background:
-                    "radial-gradient(58% 42% at 50% 30%, rgba(250,249,246,0.72) 0%, rgba(250,249,246,0.22) 48%, rgba(250,249,246,0) 74%)",
+                    "radial-gradient(ellipse 68% 48% at 50% 32%, rgba(250,249,246,0.92) 0%, rgba(250,249,246,0.68) 46%, rgba(250,249,246,0) 76%)",
                 }}
               />
-              <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-canvas via-canvas/70 to-transparent sm:h-44" />
+              <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-canvas via-canvas/75 to-transparent sm:h-44" />
             </>
           )}
         </div>
 
-        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-12 pt-8 text-center sm:px-6 sm:pb-16 sm:pt-14">
-          {/* Sleek Mobile-Safe Security-First Capsule with Blinking Lock */}
+        <div className="relative z-10 mx-auto max-w-6xl px-5 pb-12 pt-8 text-center sm:px-6 sm:pb-16 sm:pt-14">
+          {/* Sleek Mobile-Safe Security-First Capsule */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-sage/35 bg-elevated/95 px-3.5 py-1.5 text-xs font-semibold text-ink shadow-pill backdrop-blur-md sm:gap-2.5 sm:px-5 sm:py-2 sm:text-sm"
+            className="inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-sage/35 bg-elevated px-3.5 py-1.5 text-xs font-semibold text-ink shadow-pill sm:gap-2.5 sm:px-5 sm:py-2 sm:text-sm"
           >
             <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage/15 text-sage sm:h-7 sm:w-7">
               <Lock className="security-lock-blink h-3.5 w-3.5 stroke-[2.3] sm:h-4 sm:w-4" />
@@ -392,14 +392,22 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className={`mx-auto mt-5 max-w-3xl font-serif text-[34px] font-medium leading-[1.1] tracking-tight sm:mt-6 sm:text-5xl lg:text-6xl ${
+            className={`mx-auto mt-5 max-w-[300px] font-serif text-[32px] font-medium leading-[1.12] tracking-tight sm:mt-6 sm:max-w-3xl sm:text-5xl lg:text-6xl ${
               theme === "dark"
                 ? "text-ink"
-                : "text-[#1E1D17] drop-shadow-[0_1px_12px_rgba(250,249,246,0.92)]"
+                : "text-[#191813] drop-shadow-[0_1px_14px_rgba(250,249,246,1)]"
             }`}
           >
             {t.hero.headlinePrefix}{" "}
-            <em className="italic text-sage">{t.hero.headlineEm}</em>{" "}
+            <em
+              className={`italic ${
+                theme === "dark"
+                  ? "text-sage"
+                  : "text-[#194D33] drop-shadow-[0_1px_12px_rgba(250,249,246,1)]"
+              }`}
+            >
+              {t.hero.headlineEm}
+            </em>{" "}
             {t.hero.headlineSuffix}
           </motion.h1>
 
@@ -407,16 +415,16 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className={`mx-auto mt-4 max-w-xl text-[15px] font-medium leading-relaxed sm:mt-5 sm:text-lg ${
+            className={`mx-auto mt-4 max-w-[285px] text-[14.5px] font-medium leading-relaxed sm:mt-5 sm:max-w-xl sm:text-lg ${
               theme === "dark"
                 ? "text-muted"
-                : "text-[#2F2D26] drop-shadow-[0_1px_10px_rgba(250,249,246,0.95)]"
+                : "text-[#26251F] drop-shadow-[0_1px_12px_rgba(250,249,246,1)]"
             }`}
           >
             {t.hero.subtitle}
           </motion.p>
 
-          {/* Unmistakable Primary Theme Buttons (Instant Clickability Without Reading!) */}
+          {/* Unmistakable Primary Theme Buttons (100% Solid High-Contrast Backgrounds!) */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -433,7 +441,7 @@ export default function HomePage() {
 
             <Link
               href="/tools/xray"
-              className="btn-secondary bg-elevated/95 text-sm backdrop-blur-sm sm:px-6 sm:py-3.5 sm:text-[15px]"
+              className="btn-secondary bg-elevated text-sm shadow-pill sm:px-6 sm:py-3.5 sm:text-[15px]"
             >
               <FileSearch className="h-4 w-4" />
               {t.hero.ctaAudit}
@@ -442,14 +450,14 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setSpotlightOpen(true)}
-              className="hidden items-center justify-center gap-2 rounded-full border border-hairline bg-elevated/92 px-4 py-3 text-xs font-semibold text-ink backdrop-blur-sm transition hover:border-sage hover:text-sage sm:inline-flex"
+              className="hidden items-center justify-center gap-2 rounded-full border border-sage/35 bg-elevated px-4 py-3 text-xs font-semibold text-ink shadow-pill transition hover:border-sage hover:text-sage sm:inline-flex"
             >
               <Search className="h-3.5 w-3.5 text-sage" />
               {t.hero.ctaSearch}
             </button>
           </motion.div>
 
-          {/* Clean 4-Number Coverage Bar */}
+          {/* Clean 4-Number Coverage Bar (100% Solid Opaque Cards — WCAG AAA Contrast!) */}
           <div className="mx-auto mt-10 grid max-w-3xl grid-cols-2 gap-2.5 sm:mt-14 sm:grid-cols-4 sm:gap-3">
             {[
               {
@@ -471,12 +479,12 @@ export default function HomePage() {
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-2xl border border-hairline bg-elevated/92 px-3.5 py-3 text-center shadow-specular backdrop-blur-md sm:px-4"
+                className="rounded-2xl border border-hairline bg-elevated px-3.5 py-3 text-center shadow-pill sm:px-4"
               >
                 <div className="font-mono text-xl font-bold tabular-nums text-sage sm:text-2xl">
                   {item.val}
                 </div>
-                <div className="mt-0.5 text-xs font-medium text-muted">{item.label}</div>
+                <div className="mt-0.5 text-xs font-medium text-ink/80">{item.label}</div>
               </div>
             ))}
           </div>
@@ -572,68 +580,20 @@ export default function HomePage() {
       <HowItWorksShowcase />
 
       {/* =====================================================================
-          CENTERPIECE FULL-BLEED EDITORIAL ART — Reverse-Engineered 60vh / 460px Framing
+          CENTERPIECE ARTWORK — Full Uncropped Fit Across Both Mobile & Laptop
          ===================================================================== */}
-      <section className="relative isolate flex h-[60vh] min-h-[460px] w-full items-start justify-center overflow-hidden bg-canvas">
-        <Image
-          src="/art/policy-clarity.jpg"
-          alt="Brass magnifying glass clearing fine-print fog over insurance policy folders into clear icons for home, car, shield, travel, and jewellery"
-          fill
-          loading="eager"
-          sizes="100vw"
-          className={`object-cover object-[54%_bottom] transition-opacity duration-500 sm:object-[50%_58%] ${
-            theme === "dark" ? "opacity-45 brightness-90" : "opacity-100"
-          }`}
-        />
-
-        {/* Seamless Top & Bottom Edge Fades + Upper Sky Halo (Keeps Lower Artwork Unobstructed!) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-24 bg-gradient-to-b from-canvas via-canvas/60 to-transparent sm:h-40"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-16 bg-gradient-to-t from-canvas via-canvas/45 to-transparent sm:h-28"
-        />
-        {theme === "dark" ? (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[1] bg-black/45"
-          />
-        ) : (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[1]"
-            style={{
-              background:
-                "radial-gradient(54% 42% at 50% 22%, rgba(250,249,246,0.92) 0%, rgba(250,249,246,0.48) 42%, rgba(250,249,246,0) 74%)",
-            }}
-          />
-        )}
-
-        {/* Top-Aligned Editorial Motto & CTA Sitting Cleanly in the Upper Sky */}
-        <div className="relative z-10 mx-auto flex w-full max-w-2xl flex-col items-center px-6 pt-10 text-center sm:pt-14">
-          <span
-            className={`inline-block rounded-full border px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] backdrop-blur-sm ${
-              theme === "dark"
-                ? "border-white/20 bg-black/45 text-white/90"
-                : "border-[#26251F]/15 bg-[#FAF9F6]/85 text-[#2F5C42]"
-            }`}
-          >
+      <section className="relative overflow-hidden bg-canvas pt-10 sm:pt-14">
+        {/* Header & Primary CTA Positioned Cleanly ABOVE the Artwork (Zero Lens Overlap!) */}
+        <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center px-5 text-center">
+          <span className="inline-block rounded-full border border-sage/25 bg-elevated px-3.5 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-sage shadow-sm">
             {lang === "hi" ? "हर भारतीय परिवार का निष्पक्ष साथी" : "BUILT FOR EVERY INDIAN FAMILY"}
           </span>
-          <h2
-            className={`mt-3 font-serif text-[30px] font-medium italic leading-[1.1] tracking-tight sm:text-5xl ${
-              theme === "dark"
-                ? "text-white drop-shadow-sm"
-                : "text-[#1E1D17] drop-shadow-[0_2px_10px_rgba(250,249,246,0.95)]"
-            }`}
-          >
+          <h2 className="mt-3.5 font-serif text-[30px] font-medium italic leading-[1.12] tracking-tight text-ink sm:text-5xl">
             {lang === "hi"
               ? "क्लेम के दिन से पहले हर पॉलिसी के भीतर का सच देखें।"
               : "see what's really inside every page—before claim day."}
           </h2>
-          <div className="mt-5 flex flex-col items-center gap-2">
+          <div className="mt-5">
             <Link
               href="/tools/recommend?category=health"
               className="btn-primary text-sm sm:px-7 sm:py-3.5"
@@ -641,6 +601,40 @@ export default function HomePage() {
               {lang === "hi" ? "निःशुल्क तुलना शुरू करें" : "Compare Plans Free"}
               <ArrowRight className="h-4 w-4" />
             </Link>
+          </div>
+        </div>
+
+        {/* Full Uncropped 16:9 Magnifying-Glass Painting (All 5 Icons & Handle Visible on Every Screen!) */}
+        <div className="relative mx-auto -mt-6 w-full max-w-5xl px-2 sm:-mt-16 sm:px-6 lg:-mt-24">
+          <div className="relative overflow-hidden rounded-3xl">
+            <Image
+              src="/art/policy-clarity.jpg"
+              alt="Brass magnifying glass clearing fine-print fog over insurance policy folders into clear icons for home, car, shield, travel, and jewellery"
+              width={1600}
+              height={900}
+              loading="eager"
+              sizes="(max-width: 1024px) 100vw, 1024px"
+              className={`h-auto w-full object-contain transition-opacity duration-500 ${
+                theme === "dark" ? "opacity-85 brightness-90" : "opacity-100"
+              }`}
+            />
+            {/* Soft seamless edge blends into page canvas */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-canvas to-transparent sm:h-28"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-canvas to-transparent sm:h-16"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 hidden w-16 bg-gradient-to-r from-canvas to-transparent sm:block"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 hidden w-16 bg-gradient-to-l from-canvas to-transparent sm:block"
+            />
           </div>
         </div>
       </section>
