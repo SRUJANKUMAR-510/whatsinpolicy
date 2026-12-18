@@ -579,9 +579,9 @@ export default function HomePage() {
           src="/art/policy-clarity.jpg"
           alt="Brass magnifying glass clearing fine-print fog over insurance policy folders into clear icons for home, car, shield, travel, and jewellery"
           fill
-          loading="lazy"
+          loading="eager"
           sizes="100vw"
-          className={`object-cover object-bottom transition-opacity duration-500 sm:object-[50%_58%] ${
+          className={`object-cover object-[54%_bottom] transition-opacity duration-500 sm:object-[50%_58%] ${
             theme === "dark" ? "opacity-45 brightness-90" : "opacity-100"
           }`}
         />
@@ -589,11 +589,11 @@ export default function HomePage() {
         {/* Seamless Top & Bottom Edge Fades + Upper Sky Halo (Keeps Lower Artwork Unobstructed!) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-36 bg-gradient-to-b from-canvas via-canvas/70 to-transparent sm:h-48"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[2] h-24 bg-gradient-to-b from-canvas via-canvas/60 to-transparent sm:h-40"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-24 bg-gradient-to-t from-canvas via-canvas/55 to-transparent sm:h-32"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-16 bg-gradient-to-t from-canvas via-canvas/45 to-transparent sm:h-28"
         />
         {theme === "dark" ? (
           <div
