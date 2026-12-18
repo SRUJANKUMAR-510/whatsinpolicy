@@ -94,8 +94,8 @@ export default function InsurersPage() {
               onClick={() => setSegment(item.k)}
               className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                 segment === item.k
-                  ? "border-ink bg-ink text-canvas shadow-pill"
-                  : "border-hairline bg-elevated text-muted hover:border-sage/40 hover:text-ink"
+                  ? "border-sage bg-sage text-[rgb(var(--accent-sage-ink))] shadow-sm"
+                  : "border-sage/30 bg-sage/[0.06] text-sage hover:bg-sage/15"
               }`}
             >
               {item.l}

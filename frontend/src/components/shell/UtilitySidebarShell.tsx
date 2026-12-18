@@ -213,8 +213,8 @@ export function UtilitySidebarShell({ children }: { children: React.ReactNode })
               href="/tools/recommend?category=health"
               className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                 pathname === "/tools/recommend"
-                  ? "border-ink bg-ink text-canvas shadow-sm"
-                  : "border-hairline bg-elevated text-muted"
+                  ? "border-sage bg-sage text-[rgb(var(--accent-sage-ink))] shadow-sm"
+                  : "border-sage/30 bg-sage/[0.06] text-sage"
               }`}
             >
               {t.nav.compareBuy}
@@ -228,8 +228,8 @@ export function UtilitySidebarShell({ children }: { children: React.ReactNode })
                   href={e.href}
                   className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                     isActive
-                      ? "border-ink bg-ink text-canvas shadow-sm"
-                      : "border-hairline bg-elevated text-muted"
+                      ? "border-sage bg-sage text-[rgb(var(--accent-sage-ink))] shadow-sm"
+                      : "border-sage/30 bg-sage/[0.06] text-sage"
                   }`}
                 >
                   {e.label}

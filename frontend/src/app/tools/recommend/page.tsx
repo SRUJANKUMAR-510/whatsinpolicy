@@ -650,11 +650,11 @@ export default function RecommendPage() {
                 }}
                 className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition duration-150 sm:px-4 ${
                   active
-                    ? "border-ink bg-ink text-canvas shadow-pill"
-                    : "border-hairline bg-elevated text-muted hover:border-sage/40 hover:text-ink"
+                    ? "border-sage bg-sage text-[rgb(var(--accent-sage-ink))] shadow-sm"
+                    : "border-sage/30 bg-sage/[0.06] text-sage hover:bg-sage/15"
                 }`}
               >
-                <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? "text-copper" : "text-sage"}`} />
+                <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? "text-[rgb(var(--accent-sage-ink))]" : "text-sage"}`} />
                 {item.label}
               </button>
             );
@@ -2025,16 +2025,14 @@ export default function RecommendPage() {
             <Info className="h-3.5 w-3.5 shrink-0 text-sage" />
             {t.compare.disclaimerNote}
           </p>
-          <span className="wip-cta-ring">
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-2.5 text-xs font-semibold text-canvas transition hover:opacity-95"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-copper" />
-              {loading ? t.compare.matchingButton : t.compare.matchButton}
-            </button>
-          </span>
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn-primary text-xs sm:text-sm"
+          >
+            <Sparkles className="h-4 w-4" />
+            {loading ? t.compare.matchingButton : t.compare.matchButton}
+          </button>
         </div>
       </form>
 
@@ -2331,7 +2329,7 @@ export default function RecommendPage() {
                         <button
                           type="button"
                           onClick={() => handleConfirmPlan(item.plan_id)}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-canvas transition hover:opacity-90"
+                          className="btn-primary-sm"
                         >
                           {t.compare.confirmCta}
                           <ArrowRight className="h-3.5 w-3.5" />

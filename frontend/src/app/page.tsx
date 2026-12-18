@@ -27,9 +27,6 @@ import {
   ThumbsUp,
   Sparkles,
   Calculator,
-  PhoneOff,
-  MailX,
-  Info,
 } from "lucide-react";
 import { useAppShell } from "@/components/shell/AppContext";
 import { HowItWorksShowcase } from "@/components/landing/HowItWorksShowcase";
@@ -48,54 +45,54 @@ const CATEGORIES = [
   {
     key: "health",
     label: "Health & Medical",
-    labelHi: "हेल्थ और मेडिकल बीमा",
-    sub: "Individual · Family Floater · Super Top-Up · 60+ Parents",
-    subHi: "व्यक्तिगत · फैमिली फ्लोटर · सुपर टॉप-अप · 60+ माता-पिता",
+    labelHi: "हेल्थ और मेडिकल",
+    sub: "Family · 60+ Parents · Super Top-Up",
+    subHi: "परिवार · 60+ माता-पिता · सुपर टॉप-अप",
     icon: HeartPulse,
     href: "/tools/recommend?category=health",
   },
   {
     key: "term_life",
-    label: "Life & Pure Term",
-    labelHi: "लाइफ और प्योर टर्म बीमा",
-    sub: "Income-Based Term Match · LIC & Endowment Return Check",
-    subHi: "आय आधारित प्योर टर्म चयन · LIC और एंडोमेंट रिटर्न जांच",
+    label: "Term Life",
+    labelHi: "टर्म लाइफ",
+    sub: "Pure Term · LIC Return Check",
+    subHi: "प्योर टर्म · LIC रिटर्न जांच",
     icon: ShieldCheck,
     href: "/tools/recommend?category=term_life",
   },
   {
     key: "motor",
-    label: "Motor & EV",
-    labelHi: "मोटर और ईवी बीमा",
-    sub: "Car · 2-Wheeler · EV Battery · Monsoon Hydrostatic Lock",
-    subHi: "कार · टू-व्हीलर · ईवी बैटरी · मानसून फ्लड इंजन लॉक",
+    label: "Car, Bike & EV",
+    labelHi: "कार, बाइक और EV",
+    sub: "Zero-Dep · Flood Lock · EV Battery",
+    subHi: "ज़ीरो-डेप · फ्लड लॉक · EV बैटरी",
     icon: Car,
     href: "/tools/recommend?category=motor",
   },
   {
     key: "travel",
-    label: "Travel Insurance",
+    label: "Travel",
     labelHi: "ट्रैवल बीमा",
-    sub: "Schengen €30k Mandate · US/Canada · Student · Multi-Trip",
-    subHi: "शेंगेन €30k नियम · अमेरिका/कनाडा · छात्र · मल्टी-ट्रिप",
+    sub: "Visa Cover · Abroad · Senior Parents",
+    subHi: "वीज़ा कवर · विदेश यात्रा · वरिष्ठ अभिभावक",
     icon: Plane,
     href: "/tools/recommend?category=travel",
   },
   {
     key: "home",
-    label: "Home (Bharat Griha Raksha)",
-    labelHi: "होम बीमा (भारत गृह रक्षा)",
-    sub: "Owner & Tenant · Mandatory Waiver of Under-Insurance",
-    subHi: "मकान मालिक व किरायेदार · अंडर-इंश्योरेंस छूट नियम",
+    label: "Home (BGR)",
+    labelHi: "होम बीमा",
+    sub: "Owner & Tenant · Rebuild Cost",
+    subHi: "मकान मालिक व किरायेदार · निर्माण लागत",
     icon: Home,
     href: "/tools/recommend?category=home",
   },
   {
     key: "jewellery",
-    label: "Jewellery & Valuables",
-    labelHi: "ज्वेलरी और कीमती सामान",
-    sub: "All-Risk Gold & Diamond · Locker vs. Regular Wear",
-    subHi: "सोना व हीरा ऑल-रिस्क · लॉकर बनाम नियमित उपयोग",
+    label: "Jewellery",
+    labelHi: "ज्वेलरी बीमा",
+    sub: "Gold & Diamond · Locker or Daily Wear",
+    subHi: "सोना व हीरा · लॉकर या नियमित उपयोग",
     icon: Gem,
     href: "/tools/recommend?category=jewellery",
   },
@@ -103,109 +100,82 @@ const CATEGORIES = [
 
 const WORKFLOW_TILES = [
   {
-    title: "Compare & Buy",
-    titleHi: "तुलना करें और चुनें",
-    desc: "Enter your real Indian underwriting details and budget range. Compare matching plans transparently with pros, watchouts, and Amount Paid ratios before visiting any insurer checkout.",
-    descHi: "अपनी असली ज़रूरतें और बजट भरें। किसी भी कंपनी की वेबसाइट पर जाने से पहले सभी योग्य प्लान के फायदे, कमियाँ और अमाउंट पेमेंट रिकॉर्ड निष्पक्ष रूप से देखें।",
-    disclaimer: "Educational comparison from public CIS brochures & IRDAI filings; indicative estimates, not binding quotes.",
-    disclaimerHi: "सार्वजनिक CIS ब्रोशर व IRDAI आंकड़ों पर आधारित शैक्षिक तुलना; दिखाए गए प्रीमियम अनुमानित हैं।",
-    tag: "COMPARE FIRST · THEN BUY",
-    tagHi: "पहले तुलना · फिर चुनाव",
+    title: "Compare Plans",
+    titleHi: "प्लान तुलना करें",
+    desc: "Match plans to your age, needs, and budget — with real pros & cons.",
+    descHi: "अपनी उम्र और बजट के अनुसार सही प्लान और उनकी असली कमियाँ देखें।",
     href: "/tools/recommend?category=health",
     icon: ShieldCheck,
     spanClass: "lg:col-span-2",
   },
   {
-    title: "Existing Policy X-Ray",
-    titleHi: "मौजूदा पॉलिसी एक्स-रे",
-    desc: "Upload any health, motor, office GHI, or LIC PDF—or paste policy wording. Personal IDs are masked inside your browser before scanning for room-rent caps, co-pay traps, and Hold/Port/Exit advice.",
-    descHi: "अपनी हेल्थ, मोटर, ऑफ़िस GHI या LIC पॉलिसी PDF अपलोड करें। निजी जानकारी ब्राउज़र में ही छिपती है और रूम-रेंट कैप, को-पे व पोर्टिंग सलाह तुरंत मिलती है।",
-    disclaimer: "Informational clause check; always verify final coverage against your signed policy schedule.",
-    disclaimerHi: "शैक्षिक शर्त जांच; अंतिम पुष्टि हमेशा अपनी हस्ताक्षरित पॉलिसी कॉपी से करें।",
-    tag: "PRIVATE BROWSER SCAN",
-    tagHi: "सुरक्षित ब्राउज़र स्कैन",
+    title: "Scan My Policy PDF",
+    titleHi: "पॉलिसी PDF स्कैन करें",
+    desc: "Spot room-rent caps & co-pays privately. Your ID stays on your device.",
+    descHi: "रूम-रेंट सीमा और को-पे पकड़ें। निजी जानकारी आपके डिवाइस पर सुरक्षित रहती है।",
     href: "/tools/xray",
     icon: FileSearch,
     spanClass: "lg:col-span-2",
   },
   {
-    title: "Indian Insurers Track Record",
-    titleHi: "भारतीय बीमा कंपनियों का ट्रैक रिकॉर्ड",
-    desc: "Check any IRDAI-licensed Indian insurer's real history—Count CSR vs. Amount Paid, Complaints per 10,000 claims, Solvency, and 3-year trends—side by side before trusting their plans.",
-    descHi: "किसी भी कंपनी का प्लान चुनने से पहले उसका IRDAI रिकॉर्ड—काउंट बनाम अमाउंट सेटलमेंट, शिकायत दर, सॉल्वेंसी व 3 साल का रुझान—आमने-सामने जांचें।",
-    disclaimer: "Compiled from public IRDAI Annual Reports & insurer NL-37 / L-39 public disclosures.",
-    disclaimerHi: "सार्वजनिक IRDAI वार्षिक रिपोर्टों व आधिकारिक NL-37 / L-39 आंकड़ों पर आधारित।",
-    tag: "IRDAI NL-37 & L-39",
-    tagHi: "IRDAI आधिकारिक रिकॉर्ड",
+    title: "Insurer Track Records",
+    titleHi: "बीमा कंपनियों का रिकॉर्ड",
+    desc: "See how much each company actually pays, complaints, and 3-year trends.",
+    descHi: "जानें कौन सी कंपनी सच में पूरा क्लेम देती है और किस पर ज़्यादा शिकायतें हैं।",
     href: "/tools/insurers",
     icon: Building2,
     spanClass: "lg:col-span-2",
   },
   {
-    title: "Public & Govt Schemes",
-    titleHi: "केंद्र, राज्य, LIC, डाक व PPP योजनाएँ",
-    desc: "Dedicated directory of Central Government schemes (PM-JAY, PMSBY, PMJJBY), State health schemes, LIC public plans, India Post (PLI/RPLI), and Public-Private Partnerships—with honest coverage gaps.",
-    descHi: "केंद्र सरकार (आयुष्मान भारत, PMSBY), राज्य सरकार, LIC पब्लिक, भारतीय डाक जीवन बीमा (PLI/RPLI) व PPP योजनाओं की पूरी सूची—सीमाओं और आधिकारिक लिंक के साथ।",
-    disclaimer: "Always confirm latest income limits & empaneled hospitals on the linked government portal.",
-    disclaimerHi: "नवीनतम पात्रता व अस्पताल सूची के लिए हमेशा आधिकारिक सरकारी पोर्टल जांचें।",
-    tag: "CENTRAL · STATE · LIC · POST · PPP",
-    tagHi: "केंद्र · राज्य · LIC · डाक · PPP",
+    title: "Govt, LIC & India Post Schemes",
+    titleHi: "सरकारी, LIC और डाक योजनाएँ",
+    desc: "Central, State, LIC, India Post (PLI/RPLI) & PPP schemes with official links.",
+    descHi: "केंद्र, राज्य, LIC, India Post और PPP योजनाएँ—सीमाओं और लिंक के साथ।",
     href: "/tools/schemes",
     icon: Landmark,
     spanClass: "lg:col-span-3",
   },
   {
-    title: "Court Rulings & Dispute Resolution",
-    titleHi: "कोर्ट फैसले व विवाद समाधान",
-    desc: "Search landmark Supreme Court, High Court & Consumer Commission rulings, check your claim dispute strength without years in court, draft 3-tier escalation notices, and read IRDAI Market Pulse & Playbooks.",
-    descHi: "सुप्रीम कोर्ट व हाई कोर्ट के प्रमुख फैसले खोजें, अपने क्लेम विवाद की मजबूती जांचें, 3-स्तरीय शिकायत नोटिस तैयार करें और IRDAI नियम प्लेबुक पढ़ें।",
-    disclaimer: "Consumer legal reference & self-help templates; not formal legal representation.",
-    disclaimerHi: "उपभोक्ता कानूनी मार्गदर्शिका; यह औपचारिक वकील की सलाह का विकल्प नहीं है।",
-    tag: "RULINGS · ANALYZER · PLAYBOOKS",
-    tagHi: "फैसले · विवाद जांच · प्लेबुक",
+    title: "Court Rulings & Claim Help",
+    titleHi: "कोर्ट फैसले व क्लेम मदद",
+    desc: "Find Supreme Court rulings, check rejected claims, and copy Ombudsman letters.",
+    descHi: "सुप्रीम कोर्ट फैसले खोजें, रिजेक्ट क्लेम जांचें और शिकायत पत्र कॉपी करें।",
     href: "/tools/legal",
     icon: Scale,
     spanClass: "lg:col-span-3",
   },
 ];
 
-// High-Trust Consumer FAQs led by our 0-Spam Calls & Emails Guarantee (Zero Tech Jargon)
 const FAQS = [
   {
-    q: "How can WhatsInPolicy guarantee 0 telemarketing calls and 0 spam emails—what makes it special?",
-    qHi: "WhatsInPolicy 0 स्पैम कॉल और 0 स्पैम ईमेल की गारंटी कैसे देता है—इसमें क्या खास है?",
-    a: "Traditional insurance portals and brokers make money by capturing your mobile number behind mandatory OTP walls and selling your lead to call centers for 15%–35% commissions. WhatsInPolicy is built from the ground up so spam is impossible: we never ask for your mobile number, email, or login, our system actively rejects personal contact fields, we accept ₹0 commission from any insurer, personal IDs in your policy PDF are masked locally in your browser, and checkout links open clean official insurer websites without tracking tags.",
-    aHi: "अन्य बीमा पोर्टल OTP के ज़रिए आपका फ़ोन नंबर लेकर कॉल-सेंटर को बेचते हैं और 15%–35% कमीशन कमाते हैं। WhatsInPolicy में फ़ोन, ईमेल या लॉगिन कभी माँगा ही नहीं जाता—हम ₹0 कमीशन लेते हैं, आपकी PDF की निजी जानकारी आपके ब्राउज़र में ही छिपा दी जाती है, और आप बिना किसी ट्रैकिंग के सीधे कंपनी की आधिकारिक वेबसाइट पर जाते हैं।",
+    q: "How do you guarantee 0 spam calls and emails?",
+    qHi: "आप 0 स्पैम कॉल और ईमेल की गारंटी कैसे देते हैं?",
+    a: "We never ask for your phone number, email, or login, and we take ₹0 from insurers. When you pick a plan, we send you straight to the insurer's official website with zero tracking.",
+    aHi: "हम कभी फ़ोन नंबर, ईमेल या लॉगिन नहीं माँगते और ₹0 कमीशन लेते हैं। प्लान चुनने पर आप बिना किसी ट्रैकिंग के सीधे कंपनी की आधिकारिक वेबसाइट पर जाते हैं।",
   },
   {
-    q: "How is WhatsInPolicy better and safer than other insurance apps and generic chatbots?",
-    qHi: "यह अन्य बीमा ऐप्स और सामान्य चैटबॉट (जैसे ChatGPT) से बेहतर और सुरक्षित क्यों है?",
-    a: "Broker apps hide unfavorable policy clauses behind sales pitches, while generic chatbots often guess Indian policy clauses wrongly, miscalculate proportionate room-rent deductions and LIC returns, lack verified insurer Count-vs-Amount settlement records, and require uploading your private unmasked PDF to external servers. WhatsInPolicy pairs exact Indian insurance math, automatic on-device privacy masking, official IRDAI public disclosure data, and verified court rulings—100% free and commission-free.",
-    aHi: "ब्रोकर ऐप्स बिक्री के चक्कर में कठिन शर्तें छिपाते हैं, जबकि सामान्य चैटबॉट भारतीय बीमा नियमों का गलत अनुमान लगा सकते हैं और आपकी निजी PDF बाहरी सर्वर पर भेजते हैं। WhatsInPolicy में सटीक भारतीय बीमा गणना, ब्राउज़र में निजी सुरक्षा, आधिकारिक IRDAI रिकॉर्ड और प्रमाणित अदालती फैसले एक साथ मुफ़्त मिलते हैं।",
+    q: "How is this better than broker apps or ChatGPT?",
+    qHi: "यह ब्रोकर ऐप्स या ChatGPT से बेहतर क्यों है?",
+    a: "Broker apps hide bad clauses to close a sale, and chatbots often guess Indian insurance rules wrongly. We use real IRDAI data, exact rupee formulas, and keep your PDF private on your device.",
+    aHi: "ब्रोकर ऐप्स बिक्री के लिए कठिन शर्तें छिपाते हैं और चैटबॉट नियम गलत बता सकते हैं। हम असली IRDAI आंकड़ों, सटीक गणना और डिवाइस-प्राइवेसी का उपयोग करते हैं।",
   },
   {
-    q: "Most salaried employees already have employer-provided health insurance—why is this tool still needed?",
-    qHi: "अधिकांश कर्मचारियों के पास ऑफ़िस का हेल्थ बीमा होता है—फिर भी इस टूल की ज़रूरत क्यों है?",
-    a: "Corporate Group Health Insurance (GHI) ends the day you resign, switch jobs, retire, or face a layoff—often right after a health condition is diagnosed. Many HR policies also include hidden 1% room-rent limits, 20%–30% parental co-pays, or tight disease sub-limits. WhatsInPolicy checks your HR benefit summary, explains your 30–45 day IRDAI migration window, and helps you pair an affordable personal base cover or Super Top-Up safely.",
-    aHi: "नौकरी बदलने, रिटायर होने या छंटनी होते ही कॉर्पोरेट बीमा खत्म हो जाता है—अक्सर किसी बीमारी के पता चलने के ठीक बाद। कई HR पॉलिसियों में रूम-रेंट सीमा और माता-पिता पर 20%–30% को-पे छिपा होता है। WhatsInPolicy आपके ऑफ़िस कवर की कमियाँ दिखाकर सही पर्सनल बेस या सुपर टॉप-अप चुनने में मदद करता है।",
+    q: "I already have office health insurance. Do I still need this?",
+    qHi: "मेरे पास ऑफ़िस का हेल्थ बीमा है। क्या मुझे इसकी ज़रूरत है?",
+    a: "Yes. Office cover stops the day you change jobs or retire, and often has hidden room-rent limits or parent co-pays. Use our calculator to check gaps and plan an affordable backup.",
+    aHi: "हाँ। नौकरी बदलने या रिटायर होने पर ऑफ़िस बीमा बंद हो जाता है और इसमें अक्सर रूम-रेंट सीमा या को-पे होता है। हमारे कैलकुलेटर से कमी जांचें।",
   },
   {
-    q: "Why should anyone use WhatsInPolicy before buying, renewing, or disputing a policy?",
-    qHi: "कोई भी पॉलिसी खरीदने, रिन्यू करने या विवाद से पहले WhatsInPolicy का उपयोग क्यों करे?",
-    a: "It puts every check an Indian policyholder needs in one calm, independent place: scan your entire policy wording for hidden clauses, verify an insurer's multi-year claim-settlement and complaint record, check if you are overpaying compared to peer plans, browse Central, State, LIC, India Post & PPP public schemes, and verify Supreme Court and Ombudsman rulings tied to your exact dispute—with zero spam calls.",
-    aHi: "यह भारतीय पॉलिसीधारकों के लिए एक ही जगह हर ज़रूरी जांच देता है: अपनी पॉलिसी की छिपी शर्तें स्कैन करें, कंपनी का कई सालों का क्लेम व शिकायत रिकॉर्ड देखें, प्रीमियम की सही तुलना करें, केंद्र/राज्य/LIC/डाक/PPP सरकारी योजनाएँ खोजें और अपने विवाद से जुड़े सुप्रीम कोर्ट फैसले पढ़ें—बिना किसी स्पैम कॉल के।",
+    q: "Is my policy PDF safe to upload?",
+    qHi: "क्या मेरी पॉलिसी PDF अपलोड करना सुरक्षित है?",
+    a: "Yes. Your Name, Phone, Email, PAN, Aadhaar, and Policy Number are masked automatically inside your browser before scanning—nothing personal is ever stored.",
+    aHi: "हाँ। आपका नाम, फ़ोन, ईमेल, पैन, आधार और पॉलिसी नंबर स्कैन से पहले ही ब्राउज़र में छिप जाते हैं—कुछ भी सेव नहीं होता।",
   },
   {
-    q: "Does my policy PDF stay safe under India's DPDP Act?",
-    qHi: "क्या मेरी पॉलिसी PDF भारत के DPDP कानून के तहत सुरक्षित है?",
-    a: "Yes. Personal identifiers (Name, Aadhaar, PAN, Mobile, Email, Policy Number, and Vehicle Number) are masked locally inside your browser before anything is processed. You can also turn on '0-Byte Local' mode in the top bar so zero bytes leave your computer, and every Decision PDF or Policy Report PDF is generated directly in your browser.",
-    aHi: "हाँ। आपका नाम, आधार, पैन, मोबाइल, ईमेल, पॉलिसी नंबर और वाहन नंबर आपके ब्राउज़र में ही स्वतः छिपा दिए जाते हैं। आप ऊपर दिए '0-बाइट लोकल' मोड को चालू कर सकते हैं जिससे एक भी बाइट आपके डिवाइस से बाहर नहीं जाता।",
-  },
-  {
-    q: "How can I contest a wrongful claim rejection without spending years in civil court?",
-    qHi: "बिना सालों कोर्ट के चक्कर लगाए गलत क्लेम रिजेक्शन के खिलाफ न्याय कैसे पाएं?",
-    a: "Our Claim Dispute Analyzer checks the proofs you hold, flags any past rejection pattern, matches binding IRDAI circulars (such as the 60-month moratorium, 3-hour cashless discharge rule, and Section 45) plus Supreme Court precedents, and guides you through India's fastest free resolution ladder: Tier 1 Company GRO (14 days) → IRDAI Bima Bharosa (30 days) → Free Binding Insurance Ombudsman up to ₹50 Lakh.",
-    aHi: "हमारा क्लेम विवाद विश्लेषक आपके दस्तावेज़ों की जांच कर IRDAI नियमों (60-माह सुरक्षा, 3-घंटे कैशलेस डिस्चार्ज नियम, धारा 45) और सुप्रीम कोर्ट के फैसलों के साथ सबसे तेज़ और मुफ़्त रास्ता (GRO → बीमा भरोसा → ₹50 लाख तक बाध्यकारी बीमा लोकपाल) तैयार करता है।",
+    q: "My claim was wrongly rejected. Can this help without court?",
+    qHi: "मेरा क्लेम गलत तरीके से रिजेक्ट हुआ। क्या बिना कोर्ट मदद मिलेगी?",
+    a: "Yes. Check your case under Court & Claims, match relevant Supreme Court rulings, and escalate free via Company GRO (14 days) → IRDAI Bima Bharosa → Insurance Ombudsman (up to ₹50 Lakh).",
+    aHi: "हाँ। 'कोर्ट व क्लेम मदद' में अपना केस जांचें, सुप्रीम कोर्ट फैसले जोड़ें और मुफ़्त GRO → बीमा भरोसा → बीमा लोकपाल (₹50 लाख तक) में शिकायत करें।",
   },
 ];
 
@@ -446,97 +416,67 @@ export default function HomePage() {
             {t.hero.subtitle}
           </motion.p>
 
-          {/* Primary Focal CTAs (Clean Stacked on Mobile, Inline Row on Desktop) */}
+          {/* Unmistakable Primary Theme Buttons (Instant Clickability Without Reading!) */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.13, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-6 flex max-w-md flex-col items-stretch justify-center gap-2.5 sm:mt-7 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5"
+            className="mx-auto mt-7 flex max-w-md flex-col items-stretch justify-center gap-3 sm:mt-8 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5"
           >
-            <span className="wip-cta-ring justify-center">
-              <Link
-                href="/tools/recommend?category=health"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-canvas transition hover:opacity-95 sm:w-auto"
-              >
-                {t.hero.ctaCompare}
-                <ArrowRight className="h-4 w-4 text-copper" />
-              </Link>
-            </span>
+            <Link
+              href="/tools/recommend?category=health"
+              className="btn-primary text-sm sm:px-7 sm:py-3.5 sm:text-[15px]"
+            >
+              {t.hero.ctaCompare}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
 
             <Link
               href="/tools/xray"
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-hairline bg-elevated/95 px-6 py-3 text-sm font-semibold text-ink shadow-specular backdrop-blur-sm transition hover:border-sage/40 hover:text-sage"
+              className="btn-secondary bg-elevated/95 text-sm backdrop-blur-sm sm:px-6 sm:py-3.5 sm:text-[15px]"
             >
-              <FileSearch className="h-4 w-4 text-sage" />
+              <FileSearch className="h-4 w-4" />
               {t.hero.ctaAudit}
             </Link>
 
             <button
               type="button"
               onClick={() => setSpotlightOpen(true)}
-              className="hidden items-center justify-center gap-2 rounded-full border border-hairline bg-elevated/90 px-4 py-3 text-xs font-medium text-muted backdrop-blur-sm transition hover:border-sage/40 hover:text-ink sm:inline-flex"
+              className="hidden items-center justify-center gap-2 rounded-full border border-hairline bg-elevated/92 px-4 py-3 text-xs font-semibold text-ink backdrop-blur-sm transition hover:border-sage hover:text-sage sm:inline-flex"
             >
-              <Search className="h-3.5 w-3.5" />
+              <Search className="h-3.5 w-3.5 text-sage" />
               {t.hero.ctaSearch}
-              <kbd className="rounded border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-[10px]">
-                Ctrl K
-              </kbd>
             </button>
           </motion.div>
 
-          {/* 0 Spam Calls & 0 Spam Emails Explicit Guarantee Banner */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-6 max-w-3xl rounded-2xl border border-sage/30 bg-elevated/92 px-4 py-3 text-left shadow-specular backdrop-blur-md sm:px-5 sm:py-3.5"
-          >
-            <div className="flex items-start gap-3 sm:items-center sm:gap-3.5">
-              <div className="flex shrink-0 items-center gap-1.5 pt-0.5 text-sage sm:gap-2 sm:pt-0">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sage/12 sm:h-9 sm:w-9">
-                  <PhoneOff className="h-4 w-4" />
-                </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sage/12 sm:h-9 sm:w-9">
-                  <MailX className="h-4 w-4" />
-                </span>
-              </div>
-              <div className="min-w-0">
-                <div className="text-xs font-bold text-sage sm:text-sm">{t.hero.spamGuaranteeTitle}</div>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted sm:text-[13px]">
-                  {t.hero.spamGuaranteeBody}
-                </p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Open-Ended `+` Verified Coverage Strip */}
-          <div className="mx-auto mt-7 grid max-w-4xl grid-cols-2 gap-2.5 sm:mt-9 sm:grid-cols-4 sm:gap-3">
+          {/* Clean 4-Number Coverage Bar */}
+          <div className="mx-auto mt-10 grid max-w-3xl grid-cols-2 gap-2.5 sm:mt-14 sm:grid-cols-4 sm:gap-3">
             {[
               {
                 label: t.hero.statInsurers,
-                val: `${stats.insurers}+ IRDAI`,
+                val: `${stats.insurers}+`,
               },
               {
                 label: t.hero.statPlans,
-                val: lang === "hi" ? `${stats.plans}+ प्लान` : `${stats.plans}+ Plans`,
+                val: `${stats.plans}+`,
               },
               {
                 label: t.hero.statRulings,
-                val: lang === "hi" ? `${stats.rulings}+ फैसले` : `${stats.rulings}+ Rulings`,
+                val: `${stats.rulings}+`,
               },
               {
                 label: t.hero.statSchemes,
-                val: lang === "hi" ? `${stats.schemes}+ योजनाएँ` : `${stats.schemes}+ Schemes`,
+                val: `${stats.schemes}+`,
               },
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-2xl border border-hairline bg-elevated/92 px-3.5 py-3 text-left shadow-specular backdrop-blur-md sm:px-4 sm:py-3.5"
+                className="rounded-2xl border border-hairline bg-elevated/92 px-3.5 py-3 text-center shadow-specular backdrop-blur-md sm:px-4"
               >
-                <div className="font-mono text-lg font-semibold tabular-nums text-sage sm:text-xl">
+                <div className="font-mono text-xl font-bold tabular-nums text-sage sm:text-2xl">
                   {item.val}
                 </div>
-                <div className="mt-0.5 text-[11.5px] leading-snug text-muted sm:text-xs">{item.label}</div>
+                <div className="mt-0.5 text-xs font-medium text-muted">{item.label}</div>
               </div>
             ))}
           </div>
@@ -544,21 +484,15 @@ export default function HomePage() {
       </section>
 
       {/* =====================================================================
-          CHOOSE WHERE TO START — 5 Dedicated Truth Tools with Plain Disclaimers
+          CORE TOOLS — Short, Scannable Cards with Clear Clickable Buttons
          ===================================================================== */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span className="editorial-eyebrow">{t.landing.startEyebrow}</span>
-            <h2 className="mt-1.5 font-serif text-3xl font-medium text-ink sm:text-4xl">
-              {t.landing.startHeading}
-            </h2>
-          </div>
-          <Link
-            href="/tools/simulators"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-sage hover:underline"
-          >
-            <Calculator className="h-4 w-4" />
+      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-serif text-3xl font-medium text-ink sm:text-4xl">
+            {t.landing.startHeading}
+          </h2>
+          <Link href="/tools/simulators" className="btn-secondary-sm">
+            <Calculator className="h-3.5 w-3.5" />
             {t.landing.simLink}
           </Link>
         </div>
@@ -570,58 +504,53 @@ export default function HomePage() {
               <Link
                 key={tile.title}
                 href={tile.href}
-                className={`bento-card group flex flex-col justify-between rounded-[20px] p-6 ${tile.spanClass}`}
+                className={`bento-card group flex flex-col justify-between rounded-[20px] p-5 sm:p-6 ${tile.spanClass}`}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-hairline bg-surface text-sage">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="editorial-eyebrow rounded-full border border-hairline bg-surface px-2.5 py-1 text-right">
-                      {lang === "hi" ? tile.tagHi : tile.tag}
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-serif text-2xl font-medium text-ink transition group-hover:text-sage">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sage/10 text-sage">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-3.5 font-serif text-2xl font-medium text-ink transition group-hover:text-sage">
                     {lang === "hi" ? tile.titleHi : tile.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
                     {lang === "hi" ? tile.descHi : tile.desc}
                   </p>
-                  <p className="mt-3 flex items-start gap-1.5 rounded-xl border border-hairline bg-surface/75 px-3 py-2 text-[11.5px] leading-relaxed text-subtle">
-                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage" />
-                    <span>{lang === "hi" ? tile.disclaimerHi : tile.disclaimer}</span>
-                  </p>
                 </div>
-                <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-sage">
-                  {t.landing.openWorkspace}
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-1" />
+                <div className="mt-5">
+                  <span className="btn-secondary-sm group-hover:border-sage group-hover:bg-sage group-hover:text-[rgb(var(--accent-sage-ink))]">
+                    {t.landing.openWorkspace}
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                  </span>
                 </div>
               </Link>
             );
           })}
         </div>
 
-        {/* Category Directory (Clean — No redundant 10+ Insurers badge) */}
-        <div className="mt-10">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="editorial-eyebrow">{t.landing.catEyebrow}</span>
-            <span className="font-mono text-xs text-subtle">{t.landing.catSub}</span>
+        {/* Compare by Insurance Type — Clean Compact Grid */}
+        <div className="mt-12">
+          <div className="mb-4">
+            <h3 className="font-serif text-2xl font-medium text-ink sm:text-3xl">
+              {t.landing.catEyebrow}
+            </h3>
+            <p className="mt-1 text-sm text-muted">{t.landing.catSub}</p>
           </div>
-          <div className="editorial-feed divide-y divide-hairline">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {CATEGORIES.map((c) => {
               const Icon = c.icon;
               return (
                 <Link
                   key={c.key}
                   href={c.href}
-                  className="editorial-row group flex items-center justify-between gap-4 px-5 py-4"
+                  className="bento-card group flex items-center justify-between gap-3 rounded-2xl p-4"
                 >
-                  <div className="flex min-w-0 items-center gap-3.5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-hairline bg-surface text-sage">
-                      <Icon className="h-4 w-4" />
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sage/10 text-sage">
+                      <Icon className="h-4.5 w-4.5" />
                     </span>
                     <div className="min-w-0">
-                      <div className="text-[15.5px] font-medium text-ink transition group-hover:text-sage">
+                      <div className="text-[15px] font-semibold text-ink transition group-hover:text-sage">
                         {lang === "hi" ? c.labelHi : c.label}
                       </div>
                       <div className="truncate text-xs text-muted">
@@ -629,7 +558,9 @@ export default function HomePage() {
                       </div>
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-subtle transition-transform duration-150 group-hover:translate-x-1 group-hover:text-sage" />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage/10 text-sage transition group-hover:bg-sage group-hover:text-[rgb(var(--accent-sage-ink))]">
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
                 </Link>
               );
             })}
@@ -705,20 +636,11 @@ export default function HomePage() {
           <div className="mt-5 flex flex-col items-center gap-2">
             <Link
               href="/tools/recommend?category=health"
-              className="inline-flex items-center gap-2 rounded-full bg-[#26251F] px-6 py-3 text-sm font-semibold text-[#FAF9F6] shadow-pill transition hover:scale-[1.01] hover:opacity-95"
+              className="btn-primary text-sm sm:px-7 sm:py-3.5"
             >
               {lang === "hi" ? "निःशुल्क तुलना शुरू करें" : "Compare Plans Free"}
-              <ArrowRight className="h-4 w-4 text-[#E3A94F]" />
+              <ArrowRight className="h-4 w-4" />
             </Link>
-            <span
-              className={`font-mono text-[10.5px] font-medium ${
-                theme === "dark" ? "text-white/85" : "text-[#2F5C42]"
-              }`}
-            >
-              {lang === "hi"
-                ? "0 फ़ोन नंबर · 0 स्पैम कॉल · 100% मुफ़्त"
-                : "0 Phone Numbers · 0 Spam Calls · 100% Free Forever"}
-            </span>
           </div>
         </div>
       </section>
@@ -743,9 +665,9 @@ export default function HomePage() {
                 setShowReviewForm((v) => !v);
                 setShowSuggestionForm(false);
               }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-canvas transition hover:opacity-90"
+              className="btn-primary-sm"
             >
-              <Star className="h-3.5 w-3.5 text-copper" />
+              <Star className="h-3.5 w-3.5" />
               {t.landing.leaveReview}
             </button>
             <button
@@ -755,9 +677,9 @@ export default function HomePage() {
                 setShowSuggestionForm((v) => !v);
                 setShowReviewForm(false);
               }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-elevated px-4 py-2.5 text-xs font-semibold text-ink transition hover:border-sage/50 hover:text-sage"
+              className="btn-secondary-sm"
             >
-              <MessageSquarePlus className="h-3.5 w-3.5 text-sage" />
+              <MessageSquarePlus className="h-3.5 w-3.5" />
               {t.landing.suggestFeature}
             </button>
           </div>
@@ -1177,27 +1099,27 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={triggerInstallPWA}
-                className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-elevated px-4 py-2.5 text-xs font-semibold text-ink transition hover:border-sage/50"
+                className="btn-secondary-sm"
               >
-                <Download className="h-3.5 w-3.5 text-sage" /> {t.nav.installApp}
+                <Download className="h-3.5 w-3.5" /> {t.nav.installApp}
               </button>
               <a
                 href={SPONSOR_REDIRECT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-elevated px-4 py-2.5 text-xs font-semibold text-ink transition hover:border-sage/50"
+                className="btn-secondary-sm"
               >
-                <Megaphone className="h-3.5 w-3.5 text-sage" />
-                {lang === "hi" ? "स्पॉन्सर स्लॉट ↗" : "Book Sponsor Slot ↗"}
+                <Megaphone className="h-3.5 w-3.5" />
+                {lang === "hi" ? "स्पॉन्सर स्लॉट ↗" : "Sponsor a Slot ↗"}
               </a>
               <a
                 href={DONATE_REDIRECT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-canvas transition hover:opacity-90"
+                className="btn-primary-sm"
               >
-                <HeartHandshake className="h-3.5 w-3.5 text-copper" />
-                {lang === "hi" ? "डोनेट · मुफ़्त रखें ↗" : "Donate · Keep Free ↗"}
+                <HeartHandshake className="h-3.5 w-3.5" />
+                {lang === "hi" ? "सहयोग करें ↗" : "Donate · Keep Free ↗"}
               </a>
             </div>
           </div>

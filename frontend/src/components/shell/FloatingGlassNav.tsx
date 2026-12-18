@@ -99,10 +99,10 @@ export function FloatingGlassNav() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-medium transition duration-150 ease-editorial 2xl:px-3 2xl:text-[13px] ${
+                  className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-semibold transition duration-150 ease-editorial 2xl:px-3 2xl:text-[13px] ${
                     active
-                      ? "bg-ink text-canvas"
-                      : "text-muted hover:bg-hoverwash hover:text-ink"
+                      ? "bg-sage text-[rgb(var(--accent-sage-ink))] shadow-sm"
+                      : "text-muted hover:bg-sage/10 hover:text-sage"
                   }`}
                 >
                   {item.label}
@@ -214,7 +214,7 @@ export function FloatingGlassNav() {
           <button
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-ink text-canvas transition hover:opacity-90 sm:h-9 sm:w-9 xl:hidden"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-sage text-[rgb(var(--accent-sage-ink))] shadow-sm transition hover:opacity-90 sm:h-9 sm:w-9 xl:hidden"
             aria-label={t.nav.menu}
             aria-expanded={mobileOpen}
           >
@@ -252,16 +252,16 @@ export function FloatingGlassNav() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center justify-between rounded-2xl px-3.5 py-3 text-sm font-medium transition ${
+                  className={`flex items-center justify-between rounded-2xl px-3.5 py-3 text-sm font-semibold transition ${
                     active
-                      ? "bg-ink text-canvas"
-                      : "bg-elevated/85 text-ink hover:bg-hoverwash"
+                      ? "bg-sage text-[rgb(var(--accent-sage-ink))] shadow-sm"
+                      : "bg-elevated/90 text-ink hover:bg-sage/10 hover:text-sage"
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
                     <Icon
                       className={`h-4 w-4 shrink-0 ${
-                        active ? "text-copper" : "text-sage"
+                        active ? "text-[rgb(var(--accent-sage-ink))]" : "text-sage"
                       }`}
                     />
                     <span>{item.label}</span>
@@ -315,10 +315,10 @@ export function FloatingGlassNav() {
           <Link
             href="/tools/recommend?category=health"
             onClick={() => setMobileOpen(false)}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-ink px-4 py-3 text-sm font-semibold text-canvas transition hover:opacity-95"
+            className="btn-primary mt-3 w-full text-sm"
           >
             <span>{t.hero.ctaCompare}</span>
-            <ArrowRight className="h-4 w-4 text-copper" />
+            <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       )}

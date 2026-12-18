@@ -185,7 +185,7 @@ export default function PolicyXRayPage() {
                 </option>
                 <option value="home">{t.nav.catHome}</option>
               </select>
-              <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-elevated px-3.5 py-1.5 text-xs font-semibold text-sage transition hover:border-sage">
+              <label className="btn-secondary-sm shrink-0 cursor-pointer whitespace-nowrap">
                 <Upload className="h-3.5 w-3.5 shrink-0" />
                 {t.xray.uploadBtn}
                 <input
@@ -221,28 +221,15 @@ export default function PolicyXRayPage() {
               <RotateCcw className="h-3 w-3" /> {t.xray.clearBtn}
             </button>
 
-            {auditing || rawText.trim().length < 40 ? (
-              <button
-                type="button"
-                onClick={runAudit}
-                disabled
-                className="inline-flex cursor-not-allowed items-center gap-2 rounded-full border border-hairline bg-elevated px-5 py-2.5 text-xs font-semibold text-muted"
-              >
-                <ScanLine className="h-3.5 w-3.5 opacity-60" />
-                {auditing ? t.xray.runningBtn : t.xray.runBtn}
-              </button>
-            ) : (
-              <span className="wip-cta-ring">
-                <button
-                  type="button"
-                  onClick={runAudit}
-                  className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-xs font-semibold text-canvas"
-                >
-                  <ScanLine className="h-3.5 w-3.5 text-copper" />
-                  {t.xray.runBtn}
-                </button>
-              </span>
-            )}
+            <button
+              type="button"
+              onClick={runAudit}
+              disabled={auditing || rawText.trim().length < 40}
+              className="btn-primary text-xs sm:text-sm"
+            >
+              <ScanLine className="h-4 w-4" />
+              {auditing ? t.xray.runningBtn : t.xray.runBtn}
+            </button>
           </div>
         </div>
 
@@ -325,9 +312,9 @@ export default function PolicyXRayPage() {
                     setPdfSaved(true);
                     window.setTimeout(() => setPdfSaved(false), 3000);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-canvas"
+                  className="btn-primary-sm"
                 >
-                  <FileDown className="h-3.5 w-3.5 text-copper" />
+                  <FileDown className="h-3.5 w-3.5" />
                   {pdfSaved
                     ? lang === "hi"
                       ? "PDF डाउनलोड हो गई!"

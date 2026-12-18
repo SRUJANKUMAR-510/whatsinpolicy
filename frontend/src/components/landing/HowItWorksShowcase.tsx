@@ -9,7 +9,6 @@ import {
   Scale,
   CheckCircle2,
   Lock,
-  Info,
   ArrowRight,
   AlertTriangle,
 } from "lucide-react";
@@ -18,66 +17,58 @@ import { useAppShell } from "@/components/shell/AppContext";
 const STEPS = [
   {
     id: 0,
-    short: "Privacy Shield",
-    shortHi: "प्राइवेसी शील्ड",
+    short: "1. Hide Private Info",
+    shortHi: "1. निजी जानकारी छिपाएं",
     route: "whatsinpolicy / policy-xray",
     href: "/tools/xray",
     cta: "Try Policy X-Ray",
-    ctaHi: "पॉलिसी एक्स-रे आज़माएँ",
-    eyebrow: "STEP 01 · ON-DEVICE MASKING",
-    eyebrowHi: "कदम 01 · डिवाइस पर गोपनीयता",
-    title: "Your personal details never leave your device.",
-    titleHi: "आपकी निजी जानकारी कभी आपके डिवाइस से बाहर नहीं जाती।",
-    desc: "Name, PAN, Aadhaar, Mobile, Email, and Policy Number are masked automatically inside your browser before scanning.",
-    descHi: "पॉलिसी जांच से पहले नाम, पैन, आधार, मोबाइल, ईमेल और पॉलिसी नंबर आपके ब्राउज़र में ही छिपा दिए जाते हैं।",
+    ctaHi: "पॉलिसी स्कैन करें",
+    title: "Your personal info stays on your device.",
+    titleHi: "आपकी निजी जानकारी आपके डिवाइस पर रहती है।",
+    desc: "Phone, PAN, Aadhaar, and policy number are masked automatically in your browser before checking.",
+    descHi: "जांच से पहले फ़ोन, पैन, आधार और पॉलिसी नंबर आपके ब्राउज़र में ही छिप जाते हैं।",
     icon: ShieldCheck,
   },
   {
     id: 1,
-    short: "Clause X-Ray",
-    shortHi: "शर्त एक्स-रे",
-    route: "whatsinpolicy / clause-audit",
+    short: "2. Spot Hidden Traps",
+    shortHi: "2. छिपी शर्तें पकड़ें",
+    route: "whatsinpolicy / clause-check",
     href: "/tools/xray",
-    cta: "Scan Your Policy",
-    ctaHi: "पॉलिसी स्कैन करें",
-    eyebrow: "STEP 02 · CLAUSE-BY-CLAUSE CHECK",
-    eyebrowHi: "कदम 02 · हर शर्त की गहरी जांच",
-    title: "Exposes hidden caps with exact rupee impact.",
-    titleHi: "छिपी शर्तों और कटौतियों को स्पष्ट रुपये में दिखाता है।",
-    desc: "Spots 1% room-rent caps, proportionate surgery deductions, mandatory co-pays, and monsoon flood exclusions before claim time.",
-    descHi: "1% रूम-रेंट सीमा, आनुपातिक अस्पताल कटौती, को-पे और मानसून इंजन-लॉक जैसी शर्तों को क्लेम से पहले पकड़ता है।",
+    cta: "Scan My Policy",
+    ctaHi: "मेरी पॉलिसी जांचें",
+    title: "Catch costly clauses before hospital day.",
+    titleHi: "अस्पताल जाने से पहले छिपी कटौतियाँ जानें।",
+    desc: "Flags 1% room-rent caps, mandatory co-pays, and flood exclusions with clear rupee impact.",
+    descHi: "1% रूम-रेंट सीमा, अनिवार्य को-पे और फ्लड कटौती को साफ़ शब्दों में दिखाता है।",
     icon: FileSearch,
   },
   {
     id: 2,
-    short: "Insurer Record",
-    shortHi: "कंपनी रिकॉर्ड",
+    short: "3. Check Real Payouts",
+    shortHi: "3. असली भुगतान देखें",
     route: "whatsinpolicy / insurers",
     href: "/tools/insurers",
-    cta: "Inspect 26+ Insurers",
-    ctaHi: "बीमा कंपनियों का रिकॉर्ड देखें",
-    eyebrow: "STEP 03 · IRDAI NL-37 & L-39",
-    eyebrowHi: "कदम 03 · आधिकारिक IRDAI रिकॉर्ड",
-    title: "Claims settled by count vs. rupees actually paid.",
-    titleHi: "सिर्फ़ संख्या नहीं—असली रुपये का भुगतान रिकॉर्ड देखें।",
-    desc: "Look past marketing CSR claims. Inspect Amount Paid Ratio, Complaints per 10,000 claims, Solvency, and 3-year trends side by side.",
-    descHi: "विज्ञापन से आगे देखें। अमाउंट सेटलमेंट रेशियो, शिकायत दर, सॉल्वेंसी और 3 साल का IRDAI रुझान साथ देखें।",
+    cta: "Compare 26+ Insurers",
+    ctaHi: "बीमा कंपनियाँ देखें",
+    title: "See who actually pays full claims.",
+    titleHi: "जानें कौन सी कंपनी सच में पूरा क्लेम देती है।",
+    desc: "Compare Claims Settled vs. Rupees Actually Paid, complaint counts, and 3-year IRDAI history.",
+    descHi: "क्लेम संख्या बनाम असली भुगतान, शिकायत दर और 3 साल का IRDAI रिकॉर्ड देखें।",
     icon: BarChart3,
   },
   {
     id: 3,
-    short: "Ombudsman Path",
-    shortHi: "लोकपाल समाधान",
-    route: "whatsinpolicy / dispute-resolution",
+    short: "4. Fight Wrong Denials",
+    shortHi: "4. गलत रिजेक्शन से लड़ें",
+    route: "whatsinpolicy / court-claims",
     href: "/tools/legal",
-    cta: "Open Dispute Tools",
-    ctaHi: "विवाद समाधान खोलें",
-    eyebrow: "STEP 04 · ZERO-COURT ESCALATION",
-    eyebrowHi: "कदम 04 · मुफ़्त कानूनी समाधान",
-    title: "Resolve rightful claims without years in court.",
-    titleHi: "बिना सालों अदालत के चक्कर लगाए सही क्लेम पाएं।",
-    desc: "Verify your proofs, cite matching Supreme Court rulings, and draft free Tier 1 GRO → Bima Bharosa → Binding Ombudsman notices.",
-    descHi: "दस्तावेज़ जांचें, सुप्रीम कोर्ट फैसले जोड़ें और मुफ़्त GRO → बीमा भरोसा → ₹50 लाख तक बाध्यकारी लोकपाल नोटिस बनाएँ।",
+    cta: "Open Claim Help",
+    ctaHi: "क्लेम मदद खोलें",
+    title: "Resolve disputes without years in court.",
+    titleHi: "सालों कोर्ट जाए बिना अपना क्लेम पाएं।",
+    desc: "Match Supreme Court rulings and escalate free via Company GRO → Bima Bharosa → Ombudsman (₹50L).",
+    descHi: "सुप्रीम कोर्ट फैसले जोड़ें और मुफ़्त GRO → बीमा भरोसा → लोकपाल (₹50L) तक जाएं।",
     icon: Scale,
   },
 ];
@@ -99,291 +90,234 @@ export function HowItWorksShowcase() {
 
   return (
     <section
-      className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16"
+      className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="mb-7 text-center">
-        <span className="editorial-eyebrow text-sage">{t.landing.howEyebrow}</span>
-        <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
+      <div className="mb-6 text-center">
+        <h2 className="font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
           {t.landing.howHeading}
         </h2>
-        <p className="mx-auto mt-2 max-w-2xl text-sm text-muted">
+        <p className="mx-auto mt-1.5 max-w-xl text-sm text-muted">
           {lang === "hi"
-            ? "किसी भी चरण पर टैप करें और देखें कि WhatsInPolicy बिना किसी लॉगिन या स्पैम के हर पॉलिसी को कैसे जांचता है।"
-            : "Tap any step below to preview how WhatsInPolicy checks every Indian policy—with zero login and zero spam calls."}
+            ? "किसी भी चरण पर क्लिक करें और लाइव प्रीव्यू देखें।"
+            : "Click any step to preview how it works."}
         </p>
       </div>
 
-      {/* Interactive Step Pills Linked by Arrows (Clean Wrap on Mobile, Single Row on Desktop) */}
+      {/* Clear Clickable Step Buttons */}
       <div className="mb-6 flex flex-wrap items-center justify-center gap-2">
-        {STEPS.map((step, idx) => {
+        {STEPS.map((step) => {
           const Icon = step.icon;
           const isActive = active === step.id;
           return (
-            <React.Fragment key={step.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  setActive(step.id);
-                  setPaused(true);
-                }}
-                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition duration-150 sm:px-4 ${
-                  isActive
-                    ? "border-sage bg-sage/12 text-sage shadow-sm ring-1 ring-sage/25"
-                    : "border-hairline bg-elevated text-muted hover:border-sage/35 hover:text-ink"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span>{lang === "hi" ? step.shortHi : step.short}</span>
-              </button>
-              {idx < STEPS.length - 1 && (
-                <span aria-hidden="true" className="hidden text-xs text-subtle md:inline">
-                  →
-                </span>
-              )}
-            </React.Fragment>
+            <button
+              key={step.id}
+              type="button"
+              onClick={() => {
+                setActive(step.id);
+                setPaused(true);
+              }}
+              className={isActive ? "btn-primary-sm" : "btn-secondary-sm"}
+            >
+              <Icon className="h-3.5 w-3.5 shrink-0" />
+              <span>{lang === "hi" ? step.shortHi : step.short}</span>
+            </button>
           );
         })}
       </div>
 
-      {/* Framed Interactive Live Browser Window Mockup */}
-      <div className="relative overflow-hidden rounded-[28px] border border-hairline bg-gradient-to-br from-sage/12 via-surface to-copper/12 p-3 shadow-editorial sm:p-6">
-        <div className="overflow-hidden rounded-[20px] border border-hairline bg-elevated shadow-pill">
-          {/* Browser Window Top Chrome */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-surface/90 px-4 py-2.5">
-            <div className="flex items-center gap-1.5" aria-hidden="true">
-              <span className="h-2.5 w-2.5 rounded-full bg-verdict-red/60" />
-              <span className="h-2.5 w-2.5 rounded-full bg-verdict-amber/60" />
-              <span className="h-2.5 w-2.5 rounded-full bg-verdict-green/60" />
-            </div>
-
-            <div className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-hairline bg-canvas px-3 py-1 font-mono text-[11px] text-muted">
-              <Lock className="h-3 w-3 shrink-0 text-sage" />
-              <span className="truncate">{currentStep.route}</span>
-            </div>
-
-            <Link
-              href={currentStep.href}
-              className="hidden items-center gap-1 rounded-full bg-ink px-3 py-1 text-[11px] font-semibold text-canvas transition hover:opacity-90 sm:inline-flex"
-            >
-              {lang === "hi" ? currentStep.ctaHi : currentStep.cta}
-              <ArrowRight className="h-3 w-3 text-copper" />
-            </Link>
+      {/* Clean Framed Live Browser Preview */}
+      <div className="overflow-hidden rounded-[24px] border border-hairline bg-elevated shadow-editorial">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-surface px-4 py-2.5">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-verdict-red/55" />
+            <span className="h-2.5 w-2.5 rounded-full bg-verdict-amber/55" />
+            <span className="h-2.5 w-2.5 rounded-full bg-verdict-green/55" />
           </div>
 
-          {/* Interactive 2-Pane Preview Body */}
-          <div className="grid gap-6 p-4 sm:p-6 lg:grid-cols-12 lg:items-center">
-            {/* Left Step Narrative */}
-            <div key={`copy-${active}`} className="wf-fade space-y-3 lg:col-span-5">
-              <span className="editorial-eyebrow text-sage">
-                {lang === "hi" ? currentStep.eyebrowHi : currentStep.eyebrow}
-              </span>
-              <h3 className="font-serif text-2xl font-medium leading-snug text-ink sm:text-[26px]">
-                {lang === "hi" ? currentStep.titleHi : currentStep.title}
-              </h3>
-              <p className="text-sm leading-relaxed text-muted">
-                {lang === "hi" ? currentStep.descHi : currentStep.desc}
-              </p>
-              <div className="pt-1">
-                <Link
-                  href={currentStep.href}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:opacity-90"
-                >
-                  {lang === "hi" ? currentStep.ctaHi : currentStep.cta}
-                  <ArrowRight className="h-3.5 w-3.5 text-copper" />
-                </Link>
-              </div>
+          <div className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-hairline bg-canvas px-3 py-1 font-mono text-[11px] text-muted">
+            <Lock className="h-3 w-3 shrink-0 text-sage" />
+            <span className="truncate">{currentStep.route}</span>
+          </div>
+
+          <Link href={currentStep.href} className="btn-primary-sm hidden sm:inline-flex">
+            {lang === "hi" ? currentStep.ctaHi : currentStep.cta}
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-12 lg:items-center">
+          {/* Left Concise Narrative */}
+          <div key={`copy-${active}`} className="wf-fade space-y-3 lg:col-span-5">
+            <h3 className="font-serif text-2xl font-medium leading-snug text-ink sm:text-[26px]">
+              {lang === "hi" ? currentStep.titleHi : currentStep.title}
+            </h3>
+            <p className="text-sm leading-relaxed text-muted">
+              {lang === "hi" ? currentStep.descHi : currentStep.desc}
+            </p>
+            <div className="pt-2">
+              <Link href={currentStep.href} className="btn-primary text-xs sm:text-sm">
+                {lang === "hi" ? currentStep.ctaHi : currentStep.cta}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
+          </div>
 
-            {/* Right Live Interactive UI Card */}
-            <div key={`viz-${active}`} className="wf-fade lg:col-span-7">
-              {active === 0 && (
-                <div className="space-y-2.5 rounded-2xl border border-hairline bg-canvas p-4 sm:p-5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="editorial-eyebrow">
-                      {lang === "hi" ? "ब्राउज़र में निजी सुरक्षा जांच" : "On-Device Personal-ID Masking"}
-                    </span>
-                    <span className="rounded-full bg-verdict-green/12 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-verdict-green">
-                      0 Bytes Sent
-                    </span>
-                  </div>
-                  <div className="space-y-2 font-mono text-xs">
-                    {[
-                      {
-                        field: lang === "hi" ? "फ़ोन नंबर / ईमेल / PAN" : "Mobile / Email / PAN",
-                        status: lang === "hi" ? "ब्राउज़र में छिपाया गया" : "MASKED LOCALLY",
-                        ok: true,
-                      },
-                      {
-                        field: lang === "hi" ? "पॉलिसी नंबर व आधार" : "Policy No. & Aadhaar",
-                        status: lang === "hi" ? "डिवाइस पर सुरक्षित" : "REMOVED IN RAM",
-                        ok: true,
-                      },
-                      {
-                        field: lang === "hi" ? "केवल पॉलिसी की शर्तें" : "Policy Clauses Only",
-                        status: lang === "hi" ? "जांच के लिए तैयार" : "READY TO SCAN",
-                        ok: false,
-                      },
-                    ].map((row) => (
-                      <div
-                        key={row.field}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-elevated px-3.5 py-2.5"
-                      >
-                        <span className="text-muted">{row.field}</span>
-                        <span
-                          className={`inline-flex items-center gap-1.5 font-semibold ${
-                            row.ok ? "text-verdict-green" : "text-sage"
-                          }`}
-                        >
-                          {row.ok && <CheckCircle2 className="h-3.5 w-3.5" />}
-                          {row.status}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+          {/* Right Live Visual Preview */}
+          <div key={`viz-${active}`} className="wf-fade lg:col-span-7">
+            {active === 0 && (
+              <div className="space-y-2.5 rounded-2xl border border-hairline bg-canvas p-4 sm:p-5">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold text-ink">
+                  <span>{lang === "hi" ? "डिवाइस पर प्राइवेसी सुरक्षा" : "Hidden Automatically on Your Device"}</span>
+                  <span className="rounded-full bg-verdict-green/12 px-2.5 py-0.5 font-mono text-[11px] text-verdict-green">
+                    0 Bytes Sent
+                  </span>
                 </div>
-              )}
-
-              {active === 1 && (
-                <div className="relative overflow-hidden rounded-2xl border border-hairline bg-canvas p-4 sm:p-5">
-                  <div className="mark-scan-line pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-sage/18 via-sage/5 to-transparent" />
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="editorial-eyebrow">
-                      {lang === "hi" ? "पॉलिसी शर्त स्कैनर · पृष्ठ 14" : "Clause Scanner · Sample Wording"}
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-verdict-red/12 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-verdict-red">
-                      <AlertTriangle className="h-3 w-3" />
-                      {lang === "hi" ? "बड़ा जोखिम मिला" : "RED TRAP FLAGGED"}
-                    </span>
-                  </div>
-                  <p className="mt-2.5 font-serif text-base leading-relaxed text-ink sm:text-lg">
-                    {lang === "hi"
-                      ? "“रूम रेंट सम इंश्योर्ड के 1% प्रतिदिन तक सीमित है; अधिक किराए वाले कमरे पर संबंधित मेडिकल खर्चों में आनुपातिक कटौती लागू होगी।”"
-                      : "“Room rent restricted to 1% of Sum Insured per day; proportionate deductions apply to associate medical charges.”"}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <span className="rounded-full border border-verdict-red/30 bg-verdict-red/10 px-3 py-1 font-mono text-[11px] font-semibold text-verdict-red">
-                      {lang === "hi" ? "संभावित कटौती: ₹1.9L तक" : "POTENTIAL BILL CUT: UP TO ₹1.9L"}
-                    </span>
-                    <span className="rounded-full border border-hairline bg-elevated px-3 py-1 font-mono text-[11px] text-muted">
-                      {lang === "hi" ? "सीधी शर्त उद्धृत" : "VERBATIM CLAUSE CITED"}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {active === 2 && (
-                <div className="space-y-3.5 rounded-2xl border border-hairline bg-canvas p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="editorial-eyebrow">
-                      {lang === "hi"
-                        ? "काउंट CSR बनाम अमाउंट सेटलमेंट"
-                        : "Count CSR vs. Rupees Actually Paid"}
-                    </span>
-                    <span className="rounded-full border border-copper/35 bg-copper/10 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-copper">
-                      11.2% Gap Flagged
-                    </span>
-                  </div>
+                <div className="space-y-2 text-xs">
                   {[
                     {
-                      label: lang === "hi" ? "निपटाए गए क्लेम (संख्या)" : "Claims Settled (by Count)",
-                      pct: 97.4,
-                      color: "bg-sage",
+                      field: lang === "hi" ? "फ़ोन, ईमेल और PAN" : "Phone, Email & PAN",
+                      status: lang === "hi" ? "छिपाया गया" : "Hidden",
+                      ok: true,
                     },
                     {
-                      label: lang === "hi" ? "वास्तव में चुकाई राशि (Amount CSR)" : "Rupees Actually Paid (Amount CSR)",
-                      pct: 86.2,
-                      color: "bg-copper",
+                      field: lang === "hi" ? "आधार व पॉलिसी नंबर" : "Aadhaar & Policy No.",
+                      status: lang === "hi" ? "छिपाया गया" : "Hidden",
+                      ok: true,
                     },
                     {
-                      label: lang === "hi" ? "30 दिन में तेज़ निपटान" : "30-Day Fast Turnaround",
-                      pct: 94.8,
-                      color: "bg-verdict-green",
+                      field: lang === "hi" ? "पॉलिसी की शर्तें" : "Policy Rules Only",
+                      status: lang === "hi" ? "जांच के लिए तैयार" : "Ready to Scan",
+                      ok: false,
                     },
-                  ].map((bar) => (
-                    <div key={bar.label} className="space-y-1.5">
-                      <div className="flex justify-between gap-2 text-xs">
-                        <span className="text-muted">{bar.label}</span>
-                        <span className="font-mono font-semibold tabular-nums text-ink">
-                          {bar.pct}%
-                        </span>
-                      </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-surface">
-                        <div
-                          className={`bar-grow h-full rounded-full ${bar.color}`}
-                          style={{ width: `${bar.pct}%` }}
-                        />
-                      </div>
+                  ].map((row) => (
+                    <div
+                      key={row.field}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-elevated px-3.5 py-2.5"
+                    >
+                      <span className="font-medium text-muted">{row.field}</span>
+                      <span
+                        className={`inline-flex items-center gap-1.5 font-mono font-semibold ${
+                          row.ok ? "text-verdict-green" : "text-sage"
+                        }`}
+                      >
+                        {row.ok && <CheckCircle2 className="h-3.5 w-3.5" />}
+                        {row.status}
+                      </span>
                     </div>
                   ))}
                 </div>
-              )}
+              </div>
+            )}
 
-              {active === 3 && (
-                <div className="space-y-3 rounded-2xl border border-hairline bg-canvas p-4 sm:p-5">
-                  <div className="editorial-eyebrow">
-                    {lang === "hi" ? "मुफ़्त और तेज़ क्लेम समाधान मार्ग" : "Fastest Free Statutory Escalation Ladder"}
-                  </div>
-                  <div className="grid gap-2 sm:grid-cols-3">
-                    {[
-                      {
-                        step: "Tier 1 · 14 Days",
-                        label: lang === "hi" ? "कंपनी GRO नोटिस" : "Insurer GRO Notice",
-                        accent: "border-hairline bg-elevated text-ink",
-                      },
-                      {
-                        step: "Tier 2 · 30 Days",
-                        label: lang === "hi" ? "IRDAI बीमा भरोसा" : "IRDAI Bima Bharosa",
-                        accent: "border-sage/35 bg-sage/10 text-sage",
-                      },
-                      {
-                        step: "Tier 3 · ₹0 Fee",
-                        label: lang === "hi" ? "बाध्यकारी लोकपाल (₹50L)" : "Binding Ombudsman (₹50L)",
-                        accent: "border-copper/40 bg-copper/10 text-copper",
-                      },
-                    ].map((tier) => (
-                      <div
-                        key={tier.step}
-                        className={`rounded-xl border px-3 py-2.5 ${tier.accent}`}
-                      >
-                        <div className="font-mono text-[10px] uppercase opacity-75">{tier.step}</div>
-                        <div className="mt-0.5 text-xs font-semibold">{tier.label}</div>
-                      </div>
-                    ))}
-                  </div>
-                  <p className="text-xs leading-relaxed text-muted">
-                    {lang === "hi"
-                      ? "सुप्रीम कोर्ट के Manmohan Nanda (2021) व IRDAI 60-माह सुरक्षा नियम के साथ तैयार नोटिस—सालों कोर्ट जाने से बचें।"
-                      : "Backed by SC Manmohan Nanda (2021) & IRDAI's 60-month moratorium + ₹5,000/day insurer delay penalty."}
-                  </p>
+            {active === 1 && (
+              <div className="relative overflow-hidden rounded-2xl border border-hairline bg-canvas p-4 sm:p-5">
+                <div className="mark-scan-line pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-sage/18 via-sage/5 to-transparent" />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-muted">
+                    {lang === "hi" ? "उदाहरण पॉलिसी शर्त" : "Sample Policy Clause"}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-verdict-red/12 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-verdict-red">
+                    <AlertTriangle className="h-3 w-3" />
+                    {lang === "hi" ? "छिपी कटौती मिली" : "Trap Found"}
+                  </span>
                 </div>
-              )}
-            </div>
-          </div>
+                <p className="mt-2.5 font-serif text-base leading-relaxed text-ink sm:text-lg">
+                  {lang === "hi"
+                    ? "“रूम रेंट 1% तक सीमित है — बड़ा कमरा लेने पर पूरा सर्जरी बिल उसी अनुपात में कटेगा।”"
+                    : "“Room rent is capped at 1% — picking a private room cuts your entire surgery payout too.”"}
+                </p>
+                <div className="mt-3.5 inline-flex rounded-full border border-verdict-red/30 bg-verdict-red/10 px-3 py-1 font-mono text-[11px] font-semibold text-verdict-red">
+                  {lang === "hi" ? "संभावित नुकसान: ₹1.9 लाख तक" : "Possible out-of-pocket hit: ₹1.9 Lakh"}
+                </div>
+              </div>
+            )}
 
-          {/* Footer Bar Inside Browser Mockup */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline bg-surface/80 px-4 py-2.5 text-xs text-muted">
-            <span className="inline-flex items-center gap-1.5">
-              <Info className="h-3.5 w-3.5 shrink-0 text-sage" />
-              {t.landing.howDisclaimer}
-            </span>
-            <div className="flex items-center gap-1.5">
-              {STEPS.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => {
-                    setActive(s.id);
-                    setPaused(true);
-                  }}
-                  aria-label={`Step ${s.id + 1}`}
-                  className={`h-1.5 rounded-full transition-all ${
-                    active === s.id ? "w-6 bg-sage" : "w-1.5 bg-hairline"
-                  }`}
-                />
-              ))}
-            </div>
+            {active === 2 && (
+              <div className="space-y-3.5 rounded-2xl border border-hairline bg-canvas p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-ink">
+                    {lang === "hi" ? "क्लेम संख्या बनाम असली भुगतान" : "Claims Settled vs. Rupees Paid"}
+                  </span>
+                  <span className="rounded-full bg-copper/12 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-copper">
+                    11.2% Gap
+                  </span>
+                </div>
+                {[
+                  {
+                    label: lang === "hi" ? "क्लेम संख्या (Count CSR)" : "Claims Settled (Count)",
+                    pct: 97.4,
+                    color: "bg-sage",
+                  },
+                  {
+                    label: lang === "hi" ? "असली भुगतान (Amount Paid)" : "Rupees Actually Paid",
+                    pct: 86.2,
+                    color: "bg-copper",
+                  },
+                  {
+                    label: lang === "hi" ? "30 दिन में भुगतान" : "Paid Within 30 Days",
+                    pct: 94.8,
+                    color: "bg-verdict-green",
+                  },
+                ].map((bar) => (
+                  <div key={bar.label} className="space-y-1.5">
+                    <div className="flex justify-between gap-2 text-xs">
+                      <span className="text-muted">{bar.label}</span>
+                      <span className="font-mono font-semibold tabular-nums text-ink">
+                        {bar.pct}%
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-surface">
+                      <div
+                        className={`bar-grow h-full rounded-full ${bar.color}`}
+                        style={{ width: `${bar.pct}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {active === 3 && (
+              <div className="space-y-3 rounded-2xl border border-hairline bg-canvas p-4 sm:p-5">
+                <div className="text-xs font-semibold text-ink">
+                  {lang === "hi" ? "मुफ़्त शिकायत की 3 सीढ़ियाँ" : "3-Step Free Complaint Path"}
+                </div>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {[
+                    {
+                      step: "1 · 14 Days",
+                      label: lang === "hi" ? "कंपनी GRO" : "Company GRO",
+                      accent: "border-hairline bg-elevated text-ink",
+                    },
+                    {
+                      step: "2 · 30 Days",
+                      label: lang === "hi" ? "IRDAI बीमा भरोसा" : "Bima Bharosa",
+                      accent: "border-sage/35 bg-sage/10 text-sage",
+                    },
+                    {
+                      step: "3 · ₹0 Fee",
+                      label: lang === "hi" ? "बीमा लोकपाल (₹50L)" : "Ombudsman (₹50L)",
+                      accent: "border-copper/40 bg-copper/10 text-copper",
+                    },
+                  ].map((tier) => (
+                    <div
+                      key={tier.step}
+                      className={`rounded-xl border px-3 py-2.5 ${tier.accent}`}
+                    >
+                      <div className="font-mono text-[10px] uppercase opacity-75">{tier.step}</div>
+                      <div className="mt-0.5 text-xs font-semibold">{tier.label}</div>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-muted">
+                  {lang === "hi"
+                    ? "सुप्रीम कोर्ट के फैसलों के साथ तैयार पत्र कॉपी करें।"
+                    : "Copy a ready letter backed by Supreme Court rulings—no lawyer needed."}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>

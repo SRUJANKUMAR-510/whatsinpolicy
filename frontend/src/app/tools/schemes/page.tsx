@@ -152,15 +152,15 @@ export default function PublicSchemesPage() {
                 onClick={() => handleSelectGroup(item.key)}
                 className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition sm:px-4 ${
                   active
-                    ? "border-ink bg-ink text-canvas shadow-pill"
-                    : "border-hairline bg-elevated text-muted hover:border-sage/40 hover:text-ink"
+                    ? "border-sage bg-sage text-[rgb(var(--accent-sage-ink))] shadow-sm"
+                    : "border-sage/30 bg-sage/[0.06] text-sage hover:bg-sage/15"
                 }`}
               >
-                <Landmark className={`h-3.5 w-3.5 shrink-0 ${active ? "text-copper" : "text-sage"}`} />
+                <Landmark className={`h-3.5 w-3.5 shrink-0 ${active ? "text-[rgb(var(--accent-sage-ink))]" : "text-sage"}`} />
                 <span>{item.label}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
-                    active ? "bg-canvas/15 text-canvas" : "bg-surface text-subtle"
+                    active ? "bg-white/20 text-[rgb(var(--accent-sage-ink))]" : "bg-surface text-sage"
                   }`}
                 >
                   {item.count}

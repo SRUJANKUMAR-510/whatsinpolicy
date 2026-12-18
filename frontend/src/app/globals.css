@@ -29,7 +29,9 @@
   --text-muted: 112 107 98;        /* #706B62 high-contrast metadata ink */
   --border-hairline: rgba(43, 42, 36, 0.13);
   --specular-top: rgba(255, 255, 255, 0.94);
-  --accent-sage: 47 92 66;         /* #2F5C42 Forest Sage */
+  --accent-sage: 37 93 63;         /* #255D3F Crisp Forest Sage Primary */
+  --accent-sage-hover: 29 76 51;   /* #1D4C33 Deeper hover state */
+  --accent-sage-ink: 255 255 255;  /* #FFFFFF text on primary button */
   --accent-copper: 184 123 36;     /* #B87B24 Warm Editorial Amber */
   --verdict-green: 25 120 67;      /* #197843 Deep Forest Green */
   --verdict-amber: 180 105 14;     /* #B4690E Warm Ochre */
@@ -54,7 +56,9 @@
   --text-muted: 138 132 121;       /* #8A8479 crisp metadata ink */
   --border-hairline: rgba(245, 241, 230, 0.115);
   --specular-top: rgba(255, 250, 238, 0.09);
-  --accent-sage: 74 222 128;       /* #4ADE80 luminous sage emerald */
+  --accent-sage: 52 211 153;       /* #34D399 Vibrant Emerald Primary */
+  --accent-sage-hover: 110 231 183;/* #6EE7B7 Lighter emerald hover */
+  --accent-sage-ink: 14 21 17;     /* #0E1511 crisp dark ink on bright emerald button */
   --accent-copper: 227 169 79;     /* #E3A94F warm amber copper */
   --verdict-green: 52 211 153;     /* #34D399 emerald */
   --verdict-amber: 245 176 65;     /* #F5B041 warm amber */
@@ -170,24 +174,9 @@ h3 {
   animation: wip-halo-fade 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* ==========================================================================
-   Security-First Blinking Lock & Trust Capsule Animation
-   ========================================================================== */
-@keyframes wip-security-lock-blink {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-    filter: drop-shadow(0 0 8px rgb(var(--accent-sage) / 0.72));
-  }
-  50% {
-    opacity: 0.42;
-    transform: scale(0.93);
-    filter: drop-shadow(0 0 2px rgb(var(--accent-sage) / 0.25));
-  }
-}
-
+/* Calm Trust Lock (No distracting blinking neon glow) */
 .security-lock-blink {
-  animation: wip-security-lock-blink 1.65s ease-in-out infinite;
+  opacity: 1;
 }
 
 .tabular-nums {
@@ -279,33 +268,10 @@ h3 {
   box-shadow: inset 0 0 0 2px rgb(var(--accent-sage) / 0.75);
 }
 
-/* Signature Slow-Rotating Conic Amber CTA Ring */
+/* Clean CTA Wrapper (Retired flashy spinning border for calm, clear primary buttons) */
 .wip-cta-ring {
-  position: relative;
   display: inline-flex;
   border-radius: 9999px;
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--wip-angle),
-    rgb(var(--accent-copper) / 0.28) 0deg,
-    rgb(var(--accent-copper) / 0.96) 75deg,
-    rgb(var(--accent-sage) / 0.78) 160deg,
-    rgb(var(--accent-copper) / 0.28) 260deg,
-    rgb(var(--accent-copper) / 0.28) 360deg
-  );
-  animation: wip-rotate-ring 5.5s linear infinite;
-  box-shadow: 0 10px 26px -10px rgb(var(--accent-copper) / 0.45);
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.wip-cta-ring:hover {
-  transform: translateY(-1px);
-}
-
-@keyframes wip-rotate-ring {
-  to {
-    --wip-angle: 360deg;
-  }
 }
 
 @keyframes wip-fade-sharp {
@@ -360,8 +326,104 @@ h3 {
   animation: wip-scan-sweep 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-/* Pixel-Consistent Inputs & Selects inside @layer components so Tailwind utilities (e.g. pl-11) NEVER get overridden */
+/* Pixel-Consistent Inputs, Selects & Unmistakable Primary Theme Buttons */
 @layer components {
+  /* Primary Theme CTA — Solid Forest Sage (Light) / Vibrant Emerald (Dark) */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background-color: rgb(var(--accent-sage));
+    color: rgb(var(--accent-sage-ink));
+    font-weight: 600;
+    padding: 0.72rem 1.35rem;
+    box-shadow: 0 8px 20px -8px rgb(var(--accent-sage) / 0.55), 0 1px 2px rgba(0, 0, 0, 0.08);
+    transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+    cursor: pointer;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: rgb(var(--accent-sage-hover));
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -8px rgb(var(--accent-sage) / 0.62);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+  }
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* Secondary Interactive Button — Clearly Clickable Tinted Sage Outline */
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    border: 1.5px solid rgb(var(--accent-sage) / 0.42);
+    background-color: rgb(var(--accent-sage) / 0.08);
+    color: rgb(var(--accent-sage));
+    font-weight: 600;
+    padding: 0.68rem 1.25rem;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+    cursor: pointer;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: rgb(var(--accent-sage));
+    border-color: rgb(var(--accent-sage));
+    color: rgb(var(--accent-sage-ink));
+    transform: translateY(-1px);
+  }
+  .btn-secondary:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+  }
+
+  /* Compact Primary Action Pill (For Inside Cards & Toolbars) */
+  .btn-primary-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    background-color: rgb(var(--accent-sage));
+    color: rgb(var(--accent-sage-ink));
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.48rem 0.95rem;
+    box-shadow: 0 4px 12px -5px rgb(var(--accent-sage) / 0.5);
+    transition: background-color 150ms ease, transform 150ms ease;
+    cursor: pointer;
+  }
+  .btn-primary-sm:hover:not(:disabled) {
+    background-color: rgb(var(--accent-sage-hover));
+    transform: translateY(-0.5px);
+  }
+
+  .btn-secondary-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    border: 1.5px solid rgb(var(--accent-sage) / 0.38);
+    background-color: rgb(var(--accent-sage) / 0.07);
+    color: rgb(var(--accent-sage));
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    cursor: pointer;
+  }
+  .btn-secondary-sm:hover:not(:disabled) {
+    background-color: rgb(var(--accent-sage));
+    border-color: rgb(var(--accent-sage));
+    color: rgb(var(--accent-sage-ink));
+  }
+
   .field-input {
     width: 100%;
     min-height: 2.85rem;

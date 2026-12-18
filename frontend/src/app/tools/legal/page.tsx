@@ -313,11 +313,11 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                 onClick={() => setTab(item.k)}
                 className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition ${
                   active
-                    ? "border-ink bg-ink text-canvas shadow-pill"
-                    : "border-hairline bg-elevated text-muted hover:border-sage/40 hover:text-ink"
+                    ? "border-sage bg-sage text-[rgb(var(--accent-sage-ink))] shadow-sm"
+                    : "border-sage/30 bg-sage/[0.06] text-sage hover:bg-sage/15"
                 }`}
               >
-                <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? "text-copper" : "text-sage"}`} />
+                <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? "text-[rgb(var(--accent-sage-ink))]" : "text-sage"}`} />
                 {item.l}
               </button>
             );
@@ -727,16 +727,14 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                   className="field-input font-mono text-xs"
                 />
               </div>
-              <span className="wip-cta-ring">
-                <button
-                  type="submit"
-                  disabled={thinkLoading}
-                  className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-2.5 text-xs font-semibold text-canvas"
-                >
-                  <ShieldCheck className="h-4 w-4 text-copper" />
-                  {thinkLoading ? t.legal.thinkRunning : t.legal.thinkBtn}
-                </button>
-              </span>
+              <button
+                type="submit"
+                disabled={thinkLoading}
+                className="btn-primary text-xs sm:text-sm"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                {thinkLoading ? t.legal.thinkRunning : t.legal.thinkBtn}
+              </button>
             </div>
           </form>
 
@@ -775,7 +773,7 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                     <button
                       type="button"
                       onClick={sendToDrafter}
-                      className="rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-canvas"
+                      className="btn-primary-sm"
                     >
                       {lang === "hi" ? "शिकायत पत्र बनाएं →" : "Draft Escalation Notice →"}
                     </button>
