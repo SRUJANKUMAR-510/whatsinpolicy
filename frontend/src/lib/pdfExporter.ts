@@ -3,18 +3,39 @@
  *
  * Works universally on Desktop (Chrome, Edge, Safari, Firefox), Android Chrome,
  * and iOS Safari with ZERO popups, ZERO server round-trips, and ZERO external fonts.
+ *
+ * Every generated page automatically carries a subtle diagonal authenticity watermark
+ * behind the foreground content, with natural pagination (no artificial page cap).
  */
 
 import { jsPDF } from "jspdf";
+import {
+  CATEGORY_DOCUMENTS_READY,
+  CATEGORY_GUARDRAILS,
+  CATEGORY_PURCHASE_STEPS,
+  filterCategoryDenialTriggers,
+  selectCategoryRulings,
+} from "./categoryDecisionData";
 
 const PAGE_W = 210; // A4 width (mm)
 const PAGE_H = 297; // A4 height (mm)
-const MARGIN = 15;
+const MARGIN = 14;
 const CONTENT_W = PAGE_W - MARGIN * 2;
+const FOOTER_GUARD_Y = PAGE_H - 17;
+
+// Brand Palette (Editorial Forest Sage + Warm Ink)
+const RGB_SAGE: [number, number, number] = [31, 81, 53];
+const RGB_INK: [number, number, number] = [34, 33, 28];
+const RGB_MUTED: [number, number, number] = [88, 84, 76];
+const RGB_SUBTLE: [number, number, number] = [125, 120, 111];
+const RGB_LINE: [number, number, number] = [212, 218, 213];
+const RGB_AMBER: [number, number, number] = [154, 92, 22];
 
 function sanitizePdfText(value: unknown): string {
   return String(value ?? "")
     .replace(/₹/g, "Rs. ")
+    .replace(/€/g, "EUR ")
+    .replace(/£/g, "GBP ")
     .replace(/[—–]/g, "-")
     .replace(/[“”]/g, '"')
     .replace(/[‘’]/g, "'")
@@ -33,96 +54,489 @@ function formatPdfINR(amount: number | undefined | null): string {
   return `Rs. ${Math.round(Number(amount)).toLocaleString("en-IN")}`;
 }
 
+function formatCategoryLabel(category: string | undefined): string {
+  const map: Record<string, string> = {
+    health: "Health & Medical",
+    term_life: "Life & Pure Term",
+    endowment_ulip: "Life / Endowment",
+    motor: "Motor & EV",
+    travel: "Travel Insurance",
+    home: "Home (BGR)",
+    jewellery: "Jewellery & Valuables",
+  };
+  const key = String(category || "insurance").toLowerCase();
+  return map[key] || key.replace(/_/g, " ").toUpperCase();
+}
+
+function cleanPreparedFor(raw: unknown): string {
+  const text = sanitizePdfText(raw);
+  if (!text) return "";
+  // Strip legacy prefixes like "Prepared locally for Ajay | Zero-Commission Benchmark"
+  const stripped = text
+    .replace(/^prepared\s+(locally\s+)?for\s*:?\s*/i, "")
+    .replace(/\s*\|\s*zero-commission\s+benchmark$/i, "")
+    .replace(/^personal\s+zero-commission\s+benchmark\s+shortlist$/i, "")
+    .trim();
+  return stripped;
+}
+
 class EditorialPdfBuilder {
   doc: jsPDF;
   y: number;
 
   constructor() {
     this.doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    this.drawPageWatermark();
     this.y = MARGIN;
   }
 
+  /**
+   * Subtle diagonal authenticity watermark rendered behind content on EVERY page.
+   * Uses soft sage-grey RGB before foreground text so it works identically across
+   * Chrome, Edge, Adobe Reader, iOS QuickLook, and Android PDF viewers.
+   */
+  drawPageWatermark(): void {
+    this.doc.setFont("helvetica", "bold");
+    this.doc.setFontSize(26);
+    this.doc.setTextColor(233, 238, 234);
+    this.doc.text("WhatsInPolicy  |  Zero Commission", PAGE_W / 2, PAGE_H / 2 + 12, {
+      align: "center",
+      angle: 35,
+    });
+
+    this.doc.setFont("helvetica", "normal");
+    this.doc.setFontSize(10.5);
+    this.doc.setTextColor(239, 243, 240);
+    this.doc.text(
+      "Authentic Local Consumer Copy  |  Independent IRDAI Public Disclosures",
+      PAGE_W / 2 + 6,
+      PAGE_H / 2 + 24,
+      {
+        align: "center",
+        angle: 35,
+      }
+    );
+  }
+
   ensureSpace(neededMm: number): void {
-    if (this.y + neededMm > PAGE_H - 18) {
+    if (this.y + neededMm > FOOTER_GUARD_Y) {
       this.doc.addPage();
+      this.drawPageWatermark();
       this.y = MARGIN;
     }
   }
 
   addHeader(title: string, subtitle: string, badge: string): void {
-    this.doc.setFillColor(246, 245, 240);
-    this.doc.roundedRect(MARGIN, this.y, CONTENT_W, 24, 3, 3, "F");
-    this.doc.setDrawColor(47, 92, 66);
-    this.doc.setLineWidth(0.5);
-    this.doc.line(MARGIN, this.y + 24, MARGIN + CONTENT_W, this.y + 24);
+    // Clean deep sage top stripe + bordered editorial header (transparent body preserves watermark feel)
+    this.doc.setFillColor(...RGB_SAGE);
+    this.doc.rect(MARGIN, this.y, CONTENT_W, 2.2, "F");
+
+    this.doc.setDrawColor(...RGB_LINE);
+    this.doc.setLineWidth(0.3);
+    this.doc.roundedRect(MARGIN, this.y + 2.2, CONTENT_W, 22.5, 2, 2, "S");
 
     this.doc.setFont("helvetica", "bold");
     this.doc.setFontSize(14);
-    this.doc.setTextColor(38, 37, 31);
-    this.doc.text(sanitizePdfText(title), MARGIN + 4, this.y + 9);
+    this.doc.setTextColor(...RGB_INK);
+    this.doc.text(sanitizePdfText(title), MARGIN + 4, this.y + 10);
+
+    // Subtle right authenticity badge
+    this.doc.setFont("helvetica", "bold");
+    this.doc.setFontSize(7.2);
+    this.doc.setTextColor(...RGB_SAGE);
+    this.doc.text("LOCAL COPY | 0 SPAM", MARGIN + CONTENT_W - 4, this.y + 9.5, { align: "right" });
 
     this.doc.setFont("helvetica", "normal");
-    this.doc.setFontSize(8.5);
-    this.doc.setTextColor(82, 78, 70);
-    this.doc.text(sanitizePdfText(subtitle), MARGIN + 4, this.y + 15.5);
+    this.doc.setFontSize(8.3);
+    this.doc.setTextColor(...RGB_MUTED);
+    this.doc.text(sanitizePdfText(subtitle), MARGIN + 4, this.y + 16);
 
     this.doc.setFont("helvetica", "bold");
-    this.doc.setFontSize(8.5);
-    this.doc.setTextColor(47, 92, 66);
-    this.doc.text(sanitizePdfText(badge), MARGIN + 4, this.y + 21);
+    this.doc.setFontSize(8.2);
+    this.doc.setTextColor(...RGB_SAGE);
+    this.doc.text(sanitizePdfText(badge), MARGIN + 4, this.y + 21.5);
 
-    this.y += 30;
+    this.y += 29.5;
   }
 
   addSectionHeading(heading: string): void {
-    this.ensureSpace(12);
+    this.ensureSpace(14);
     this.doc.setFont("helvetica", "bold");
-    this.doc.setFontSize(11);
-    this.doc.setTextColor(47, 92, 66);
+    this.doc.setFontSize(10.8);
+    this.doc.setTextColor(...RGB_SAGE);
     this.doc.text(sanitizePdfText(heading), MARGIN, this.y);
-    this.doc.setDrawColor(215, 212, 204);
-    this.doc.setLineWidth(0.25);
+    this.doc.setDrawColor(...RGB_LINE);
+    this.doc.setLineWidth(0.3);
     this.doc.line(MARGIN, this.y + 2, MARGIN + CONTENT_W, this.y + 2);
-    this.y += 7;
+    this.y += 6.8;
   }
 
-  addKeyValue(label: string, value: string): void {
-    const cleanVal = sanitizePdfText(value);
-    const lines = this.doc.splitTextToSize(`${sanitizePdfText(label)}: ${cleanVal}`, CONTENT_W);
-    this.ensureSpace(lines.length * 4.8 + 2);
-    this.doc.setFont("helvetica", "normal");
-    this.doc.setFontSize(9.5);
-    this.doc.setTextColor(38, 37, 31);
-    this.doc.text(lines, MARGIN, this.y);
-    this.y += lines.length * 4.8 + 1.5;
-  }
-
-  addBullets(items: string[], emptyFallback = "None recorded."): void {
-    const list = items.length > 0 ? items : [emptyFallback];
-    this.doc.setFont("helvetica", "normal");
+  addSubHeading(heading: string): void {
+    this.ensureSpace(9);
+    this.doc.setFont("helvetica", "bold");
     this.doc.setFontSize(9.2);
-    this.doc.setTextColor(52, 49, 44);
-    for (const raw of list) {
-      const wrapped = this.doc.splitTextToSize(`- ${sanitizePdfText(raw)}`, CONTENT_W - 4);
-      this.ensureSpace(wrapped.length * 4.5 + 1.5);
-      this.doc.text(wrapped, MARGIN + 2, this.y);
-      this.y += wrapped.length * 4.5 + 1.5;
+    this.doc.setTextColor(...RGB_INK);
+    this.doc.text(sanitizePdfText(heading), MARGIN, this.y);
+    this.y += 4.8;
+  }
+
+  addKeyValueGrid(pairs: Array<{ label: string; value: string }>): void {
+    const colW = (CONTENT_W - 4) / 2;
+    for (let i = 0; i < pairs.length; i += 2) {
+      const left = pairs[i];
+      const right = pairs[i + 1];
+      const leftW = right ? colW : CONTENT_W;
+
+      this.doc.setFont("helvetica", "bold");
+      this.doc.setFontSize(9);
+      const leftValLines = this.doc.splitTextToSize(sanitizePdfText(left.value), leftW - 5);
+      const rightValLines = right
+        ? this.doc.splitTextToSize(sanitizePdfText(right.value), colW - 5)
+        : [];
+      const maxLines = Math.max(leftValLines.length, rightValLines.length, 1);
+      const rowH = 5 + maxLines * 4.2 + 2.4;
+
+      this.ensureSpace(rowH + 1.5);
+
+      // Left (or full-width if odd final row) cell
+      this.doc.setDrawColor(...RGB_LINE);
+      this.doc.setLineWidth(0.2);
+      this.doc.roundedRect(MARGIN, this.y, leftW, rowH, 1.5, 1.5, "S");
+      this.doc.setFont("helvetica", "bold");
+      this.doc.setFontSize(7.2);
+      this.doc.setTextColor(...RGB_SUBTLE);
+      this.doc.text(sanitizePdfText(left.label).toUpperCase(), MARGIN + 2.5, this.y + 4);
+      this.doc.setFont("helvetica", "bold");
+      this.doc.setFontSize(9);
+      this.doc.setTextColor(...RGB_INK);
+      this.doc.text(leftValLines, MARGIN + 2.5, this.y + 8.5);
+
+      // Right cell (if present)
+      if (right) {
+        const rx = MARGIN + colW + 4;
+        this.doc.setDrawColor(...RGB_LINE);
+        this.doc.roundedRect(rx, this.y, colW, rowH, 1.5, 1.5, "S");
+        this.doc.setFont("helvetica", "bold");
+        this.doc.setFontSize(7.2);
+        this.doc.setTextColor(...RGB_SUBTLE);
+        this.doc.text(sanitizePdfText(right.label).toUpperCase(), rx + 2.5, this.y + 4);
+        this.doc.setFont("helvetica", "bold");
+        this.doc.setFontSize(9);
+        this.doc.setTextColor(...RGB_INK);
+        this.doc.text(rightValLines, rx + 2.5, this.y + 8.5);
+      }
+
+      this.y += rowH + 2.4;
     }
-    this.y += 2;
+    this.y += 1.4;
+  }
+
+  addCalloutBox(title: string, lines: string[], footnote?: string): void {
+    const wrappedBlocks: string[][] = [];
+    this.doc.setFont("helvetica", "normal");
+    this.doc.setFontSize(8.7);
+    let innerH = 6; // title row
+
+    for (const raw of lines) {
+      const w = this.doc.splitTextToSize(`- ${sanitizePdfText(raw)}`, CONTENT_W - 10);
+      wrappedBlocks.push(w);
+      innerH += w.length * 4.1 + 1.2;
+    }
+    let footLines: string[] = [];
+    if (footnote) {
+      this.doc.setFontSize(7.6);
+      footLines = this.doc.splitTextToSize(sanitizePdfText(footnote), CONTENT_W - 10);
+      innerH += footLines.length * 3.6 + 2;
+    }
+    innerH += 2.5;
+
+    this.ensureSpace(innerH + 2);
+
+    // Subtle bordered box with crisp sage left bar (transparent interior keeps watermark legible)
+    this.doc.setDrawColor(...RGB_LINE);
+    this.doc.setLineWidth(0.25);
+    this.doc.roundedRect(MARGIN, this.y, CONTENT_W, innerH, 1.8, 1.8, "S");
+    this.doc.setFillColor(...RGB_SAGE);
+    this.doc.rect(MARGIN, this.y, 1.6, innerH, "F");
+
+    let cy = this.y + 5;
+    this.doc.setFont("helvetica", "bold");
+    this.doc.setFontSize(8.8);
+    this.doc.setTextColor(...RGB_SAGE);
+    this.doc.text(sanitizePdfText(title), MARGIN + 4.5, cy);
+    cy += 4.6;
+
+    this.doc.setFont("helvetica", "normal");
+    this.doc.setFontSize(8.7);
+    this.doc.setTextColor(...RGB_INK);
+    for (const block of wrappedBlocks) {
+      this.doc.text(block, MARGIN + 4.5, cy);
+      cy += block.length * 4.1 + 1.2;
+    }
+
+    if (footLines.length > 0) {
+      this.doc.setFont("helvetica", "italic");
+      this.doc.setFontSize(7.6);
+      this.doc.setTextColor(...RGB_MUTED);
+      this.doc.text(footLines, MARGIN + 4.5, cy + 0.8);
+    }
+
+    this.y += innerH + 5.5;
+  }
+
+  addMetricTiles(tiles: Array<{ label: string; value: string; hint?: string }>): void {
+    const cols = 3;
+    const gap = 3;
+    const tileW = (CONTENT_W - gap * (cols - 1)) / cols;
+    const tileH = 15.5;
+
+    for (let rowStart = 0; rowStart < tiles.length; rowStart += cols) {
+      this.ensureSpace(tileH + 3);
+      for (let c = 0; c < cols; c++) {
+        const tile = tiles[rowStart + c];
+        if (!tile) continue;
+        const x = MARGIN + c * (tileW + gap);
+        this.doc.setDrawColor(...RGB_LINE);
+        this.doc.setLineWidth(0.25);
+        this.doc.roundedRect(x, this.y, tileW, tileH, 1.6, 1.6, "S");
+
+        this.doc.setFont("helvetica", "bold");
+        this.doc.setFontSize(7);
+        this.doc.setTextColor(...RGB_SUBTLE);
+        this.doc.text(sanitizePdfText(tile.label).toUpperCase(), x + 2.8, this.y + 4.4);
+
+        this.doc.setFont("helvetica", "bold");
+        this.doc.setFontSize(11.2);
+        this.doc.setTextColor(...RGB_INK);
+        this.doc.text(sanitizePdfText(tile.value), x + 2.8, this.y + 10.2);
+
+        if (tile.hint) {
+          this.doc.setFont("helvetica", "normal");
+          this.doc.setFontSize(6.8);
+          this.doc.setTextColor(...RGB_MUTED);
+          this.doc.text(sanitizePdfText(tile.hint), x + 2.8, this.y + 13.8);
+        }
+      }
+      this.y += tileH + 2.8;
+    }
+    this.y += 1.2;
+  }
+
+  addBullets(
+    items: string[],
+    options?: {
+      marker?: string;
+      markerColor?: [number, number, number];
+      emptyFallback?: string;
+    }
+  ): void {
+    const marker = options?.marker ?? "-";
+    const markerColor = options?.markerColor ?? RGB_SAGE;
+    const list = items.length > 0 ? items : [options?.emptyFallback || "None recorded."];
+
+    for (const raw of list) {
+      this.doc.setFont("helvetica", "normal");
+      this.doc.setFontSize(9);
+      const wrapped = this.doc.splitTextToSize(sanitizePdfText(raw), CONTENT_W - 8);
+      this.ensureSpace(wrapped.length * 4.3 + 1.6);
+
+      this.doc.setFont("helvetica", "bold");
+      this.doc.setFontSize(9);
+      this.doc.setTextColor(...markerColor);
+      this.doc.text(marker, MARGIN + 1.2, this.y);
+
+      this.doc.setFont("helvetica", "normal");
+      this.doc.setFontSize(9);
+      this.doc.setTextColor(...RGB_INK);
+      this.doc.text(wrapped, MARGIN + 6.5, this.y);
+      this.y += wrapped.length * 4.3 + 1.5;
+    }
+    this.y += 1.5;
+  }
+
+  addNumberedSteps(items: string[]): void {
+    items.forEach((raw, idx) => {
+      this.doc.setFont("helvetica", "normal");
+      this.doc.setFontSize(9);
+      const wrapped = this.doc.splitTextToSize(sanitizePdfText(raw), CONTENT_W - 9);
+      this.ensureSpace(wrapped.length * 4.3 + 1.8);
+
+      this.doc.setFont("helvetica", "bold");
+      this.doc.setFontSize(9);
+      this.doc.setTextColor(...RGB_SAGE);
+      this.doc.text(`${idx + 1}.`, MARGIN + 1.2, this.y);
+
+      this.doc.setFont("helvetica", "normal");
+      this.doc.setFontSize(9);
+      this.doc.setTextColor(...RGB_INK);
+      this.doc.text(wrapped, MARGIN + 7.5, this.y);
+      this.y += wrapped.length * 4.3 + 1.6;
+    });
+    this.y += 1.5;
+  }
+
+  addClickableLinkBox(label: string, url: string, note: string): void {
+    const cleanUrl = sanitizePdfText(url);
+    this.ensureSpace(17);
+
+    this.doc.setDrawColor(...RGB_SAGE);
+    this.doc.setLineWidth(0.35);
+    this.doc.roundedRect(MARGIN, this.y, CONTENT_W, 14.5, 1.8, 1.8, "S");
+
+    this.doc.setFont("helvetica", "bold");
+    this.doc.setFontSize(7.4);
+    this.doc.setTextColor(...RGB_SUBTLE);
+    this.doc.text(sanitizePdfText(label).toUpperCase(), MARGIN + 3.5, this.y + 4.5);
+
+    this.doc.setFont("helvetica", "bold");
+    this.doc.setFontSize(9.5);
+    this.doc.setTextColor(...RGB_SAGE);
+    if (cleanUrl.startsWith("http://") || cleanUrl.startsWith("https://")) {
+      this.doc.textWithLink(cleanUrl, MARGIN + 3.5, this.y + 9.4, { url: cleanUrl });
+      const textW = this.doc.getTextWidth(cleanUrl);
+      this.doc.setDrawColor(...RGB_SAGE);
+      this.doc.setLineWidth(0.2);
+      this.doc.line(MARGIN + 3.5, this.y + 10.1, MARGIN + 3.5 + textW, this.y + 10.1);
+    } else {
+      this.doc.text(cleanUrl || "Verify on official IRDAI insurer website", MARGIN + 3.5, this.y + 9.4);
+    }
+
+    this.doc.setFont("helvetica", "normal");
+    this.doc.setFontSize(7.5);
+    this.doc.setTextColor(...RGB_MUTED);
+    this.doc.text(sanitizePdfText(note), MARGIN + 3.5, this.y + 13.2);
+
+    this.y += 19.5;
+  }
+
+  addComparisonRows(
+    rows: Array<{
+      planName: string;
+      insurerName: string;
+      uin: string;
+      amountPaid: string;
+      complaints: string;
+    }>
+  ): void {
+    if (rows.length === 0) return;
+
+    // Compact table header
+    this.ensureSpace(14);
+    const col1W = 86;
+    const col2W = 42;
+    const col3W = 26;
+    const col4W = CONTENT_W - col1W - col2W - col3W;
+
+    this.doc.setDrawColor(...RGB_LINE);
+    this.doc.setLineWidth(0.25);
+    this.doc.line(MARGIN, this.y + 3.2, MARGIN + CONTENT_W, this.y + 3.2);
+
+    this.doc.setFont("helvetica", "bold");
+    this.doc.setFontSize(7.4);
+    this.doc.setTextColor(...RGB_SUBTLE);
+    this.doc.text("PLAN & INSURER", MARGIN + 1, this.y + 1.5);
+    this.doc.text("UIN", MARGIN + col1W + 1, this.y + 1.5);
+    this.doc.text("AMOUNT PAID", MARGIN + col1W + col2W + 1, this.y + 1.5);
+    this.doc.text("COMPLAINTS/10K", MARGIN + col1W + col2W + col3W + 1, this.y + 1.5);
+    this.y += 5.8;
+
+    for (const r of rows) {
+      this.doc.setFont("helvetica", "bold");
+      this.doc.setFontSize(8.7);
+      const planLines = this.doc.splitTextToSize(sanitizePdfText(r.planName), col1W - 3);
+      this.doc.setFont("helvetica", "normal");
+      this.doc.setFontSize(7.8);
+      const insLines = this.doc.splitTextToSize(sanitizePdfText(r.insurerName), col1W - 3);
+      const uinLines = this.doc.splitTextToSize(sanitizePdfText(r.uin), col2W - 2);
+
+      const blockH = Math.max(planLines.length * 4 + insLines.length * 3.6 + 2, uinLines.length * 3.8 + 4, 9.5);
+      this.ensureSpace(blockH + 2);
+
+      this.doc.setFont("helvetica", "bold");
+      this.doc.setFontSize(8.7);
+      this.doc.setTextColor(...RGB_INK);
+      this.doc.text(planLines, MARGIN + 1, this.y);
+
+      this.doc.setFont("helvetica", "normal");
+      this.doc.setFontSize(7.8);
+      this.doc.setTextColor(...RGB_MUTED);
+      this.doc.text(insLines, MARGIN + 1, this.y + planLines.length * 4);
+
+      this.doc.setFont("helvetica", "normal");
+      this.doc.setFontSize(7.6);
+      this.doc.setTextColor(...RGB_MUTED);
+      this.doc.text(uinLines, MARGIN + col1W + 1, this.y);
+
+      this.doc.setFont("helvetica", "bold");
+      this.doc.setFontSize(8.6);
+      this.doc.setTextColor(...RGB_SAGE);
+      this.doc.text(sanitizePdfText(r.amountPaid), MARGIN + col1W + col2W + 1, this.y);
+
+      this.doc.setFont("helvetica", "normal");
+      this.doc.setFontSize(8.6);
+      this.doc.setTextColor(...RGB_INK);
+      this.doc.text(
+        sanitizePdfText(r.complaints),
+        MARGIN + col1W + col2W + col3W + Math.min(col4W - 2, 1),
+        this.y
+      );
+
+      this.doc.setDrawColor(232, 235, 232);
+      this.doc.setLineWidth(0.18);
+      this.doc.line(MARGIN, this.y + blockH - 1.8, MARGIN + CONTENT_W, this.y + blockH - 1.8);
+      this.y += blockH + 1;
+    }
+    this.y += 1.5;
+  }
+
+  addRulingsList(rulings: Array<{ case_name: string; year?: string | number; court?: string; holding_plain_english: string }>): void {
+    for (const r of rulings) {
+      const cleanName = sanitizePdfText(r.case_name);
+      const yearStr = r.year ? String(r.year) : "";
+      const title =
+        yearStr && !cleanName.includes(yearStr) ? `${cleanName} (${yearStr})` : cleanName;
+      const courtTag = r.court ? ` - ${sanitizePdfText(r.court)}` : "";
+      const body = sanitizePdfText(r.holding_plain_english);
+
+      this.doc.setFont("helvetica", "bold");
+      this.doc.setFontSize(8.8);
+      const titleLines = this.doc.splitTextToSize(`${title}${courtTag}`, CONTENT_W - 4);
+      this.doc.setFont("helvetica", "normal");
+      this.doc.setFontSize(8.5);
+      const bodyLines = this.doc.splitTextToSize(body, CONTENT_W - 6);
+
+      const needed = titleLines.length * 4.1 + bodyLines.length * 4.0 + 3.5;
+      this.ensureSpace(needed);
+
+      this.doc.setFont("helvetica", "bold");
+      this.doc.setFontSize(8.8);
+      this.doc.setTextColor(...RGB_INK);
+      this.doc.text(titleLines, MARGIN + 1.5, this.y);
+      this.y += titleLines.length * 4.1 + 0.6;
+
+      this.doc.setFont("helvetica", "normal");
+      this.doc.setFontSize(8.5);
+      this.doc.setTextColor(...RGB_MUTED);
+      this.doc.text(bodyLines, MARGIN + 3.5, this.y);
+      this.y += bodyLines.length * 4.0 + 2.8;
+    }
   }
 
   addFooter(disclaimer: string): void {
     const pageCount = this.doc.getNumberOfPages();
     for (let i = 1; i <= pageCount; i++) {
       this.doc.setPage(i);
-      this.doc.setDrawColor(220, 218, 212);
-      this.doc.setLineWidth(0.2);
-      this.doc.line(MARGIN, PAGE_H - 14, MARGIN + CONTENT_W, PAGE_H - 14);
+      this.doc.setDrawColor(...RGB_LINE);
+      this.doc.setLineWidth(0.25);
+      this.doc.line(MARGIN, PAGE_H - 13, MARGIN + CONTENT_W, PAGE_H - 13);
       this.doc.setFont("helvetica", "normal");
-      this.doc.setFontSize(7.5);
-      this.doc.setTextColor(112, 107, 98);
-      this.doc.text(sanitizePdfText(disclaimer), MARGIN, PAGE_H - 9);
-      this.doc.text(`Page ${i} of ${pageCount}`, MARGIN + CONTENT_W - 18, PAGE_H - 9);
+      this.doc.setFontSize(7.2);
+      this.doc.setTextColor(...RGB_SUBTLE);
+      this.doc.text(sanitizePdfText(disclaimer), MARGIN, PAGE_H - 8.5);
+      this.doc.setFont("helvetica", "bold");
+      this.doc.text(`Page ${i} of ${pageCount}`, MARGIN + CONTENT_W, PAGE_H - 8.5, {
+        align: "right",
+      });
     }
   }
 
@@ -133,88 +547,229 @@ class EditorialPdfBuilder {
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export function exportDecisionDossierPDF(dossier: any): void {
+export function buildDecisionDossierPdfDocument(dossier: any): EditorialPdfBuilder {
   const sheet = dossier?.decision_sheet_pdf_3page || {};
   const p1 = sheet.page_1_confirmed_choice_and_alternatives || {};
   const p2 = sheet.page_2_insurer_analytics_and_legal_brief || {};
   const p3 = sheet.page_3_safe_execution_checklist || {};
   const ins = p2.insurer_analytics || {};
   const m = ins.current_metrics_fy24_25 || {};
+  const category = String(p1.category || "health").toLowerCase();
 
   const pdf = new EditorialPdfBuilder();
 
   pdf.addHeader(
-    "WhatsInPolicy - Decision PDF Report",
-    "Generated 100% locally in your browser | No Login | Zero Insurer Commission",
-    `UIN: ${p1.uin || "Public CIS"} | Verified: ${p1.cis_verified_date || "Latest Public Filing"}`
+    "WhatsInPolicy - Policy Decision Guide",
+    "Generated 100% locally in your browser | No Login | Zero Commission | 0 Spam Calls",
+    `UIN: ${p1.uin || "Public CIS"} | CIS Verified: ${p1.cis_verified_date || "Latest Public Filing"}`
   );
 
+  // =========================================================================
+  // 1. Confirmed Plan Selection
+  // =========================================================================
   pdf.addSectionHeading("1. Confirmed Plan Selection");
-  if (p1.anonymous_goal_summary) {
-    pdf.addKeyValue("Prepared For", p1.anonymous_goal_summary);
+  const preparedName = cleanPreparedFor(p1.local_prepared_for || p1.anonymous_goal_summary);
+  const premRange = p1.indicative_annual_premium_inr;
+  const premiumDisplay =
+    premRange?.low && premRange?.high
+      ? `${formatPdfINR(premRange.low)} - ${formatPdfINR(premRange.high)} / yr`
+      : formatPdfINR(p1.target_budget_inr);
+
+  const summaryGrid: Array<{ label: string; value: string }> = [
+    { label: "Selected Plan", value: p1.confirmed_plan_name || "Selected Insurance Plan" },
+    { label: "Insurer", value: ins.display_name || p1.insurer_name || "IRDAI-Licensed Insurer" },
+    { label: "Category", value: formatCategoryLabel(category) },
+    {
+      label: premRange?.low ? "Indicative Premium Range" : "Target Annual Budget",
+      value: premiumDisplay,
+    },
+  ];
+  if (p1.target_budget_inr && premRange?.low) {
+    summaryGrid.push({
+      label: "Your Target Budget",
+      value: formatPdfINR(p1.target_budget_inr),
+    });
   }
-  pdf.addKeyValue("Selected Plan", p1.confirmed_plan_name || "Selected Insurance Plan");
-  pdf.addKeyValue("Insurer", ins.display_name || p1.insurer_name || "IRDAI-Licensed Insurer");
-  pdf.addKeyValue("Category", String(p1.category || "Insurance").toUpperCase());
-  pdf.addKeyValue("Target Annual Budget", formatPdfINR(p1.target_budget_inr));
+  if (preparedName) {
+    summaryGrid.push({
+      label: "Prepared For",
+      value: `${preparedName} (Local Browser Only)`,
+    });
+  }
   if (p1.cis_clause_ref) {
-    pdf.addKeyValue("CIS Reference", p1.cis_clause_ref);
+    summaryGrid.push({
+      label: "CIS Reference",
+      value: p1.cis_clause_ref,
+    });
   }
+  pdf.addKeyValueGrid(summaryGrid);
 
+  // Concise engine reasoning callout so the buyer feels clear & confident
+  const fitReasons: string[] = [];
+  if (p1.overall_match_score) {
+    fitReasons.push(
+      `WhatsInPolicy Fit Score: ${p1.overall_match_score}/100 (weighted across CIS clauses, IRDAI Amount Paid CSR, and your budget).`
+    );
+  }
+  if (p1.user_profile_summary) {
+    fitReasons.push(`Matched for your inputs: ${p1.user_profile_summary}`);
+  }
+  const highlights: string[] = Array.isArray(p1.match_highlights) ? p1.match_highlights : [];
+  for (const h of highlights.slice(0, 2)) {
+    fitReasons.push(h);
+  }
+  if (fitReasons.length === 0) {
+    fitReasons.push(
+      `Shortlisted against IRDAI public disclosures (${m.amount_settlement_ratio_pct ?? "-"}% Amount Paid CSR) and verified CIS clause checks.`
+    );
+  }
+  pdf.addCalloutBox(
+    "Why This Plan Fits Your Profile",
+    fitReasons,
+    "Note: Quotes & clauses reflect verified public CIS and IRDAI filings. Always confirm exact live premium, riders, and recent insurer updates on the official website before paying."
+  );
+
+  // =========================================================================
+  // 2. Verified Clause Pros
+  // =========================================================================
   pdf.addSectionHeading("2. Verified Clause Pros");
-  pdf.addBullets(p1.key_pros || []);
+  pdf.addBullets(p1.key_pros || [], { marker: "+", markerColor: RGB_SAGE });
 
+  // =========================================================================
+  // 3. Fine-Print Watchouts
+  // =========================================================================
   pdf.addSectionHeading("3. Fine-Print Watchouts");
-  pdf.addBullets(p1.key_watchouts || []);
+  pdf.addBullets(p1.key_watchouts || [], { marker: "!", markerColor: RGB_AMBER });
 
+  // =========================================================================
+  // 4. Alternative Plans Compared
+  // =========================================================================
   const alts: any[] = p1.compared_alternatives || [];
   if (alts.length > 0) {
-    pdf.addSectionHeading("4. Runner-Up Alternatives Compared");
-    pdf.addBullets(
-      alts.map(
-        (a) =>
-          `${a.plan_name} (${a.insurer_name}) | UIN: ${a.uin} | Amount Paid: ${
-            a.amount_settlement_ratio_pct ?? "-"
-          }% | Complaints/10k: ${a.complaints_per_10k_claims ?? "-"}`
-      )
+    pdf.addSectionHeading("4. Alternative Plans Compared");
+    pdf.addComparisonRows(
+      alts.map((a) => ({
+        planName: a.plan_name || "Alternative Plan",
+        insurerName: a.insurer_name || "",
+        uin: a.uin || "-",
+        amountPaid: a.amount_settlement_ratio_pct != null ? `${a.amount_settlement_ratio_pct}%` : "-",
+        complaints: a.complaints_per_10k_claims != null ? String(a.complaints_per_10k_claims) : "-",
+      }))
     );
   }
 
+  // =========================================================================
+  // 5. Insurer IRDAI Track Record (NL-37 & L-39)
+  // =========================================================================
   pdf.addSectionHeading("5. Insurer IRDAI Track Record (Public Disclosures NL-37 & L-39)");
-  pdf.addBullets([
-    `Claims Settled (Count CSR): ${m.claim_settlement_ratio_count_pct ?? "-"}%`,
-    `Amount Paid Ratio (Amount CSR): ${m.amount_settlement_ratio_pct ?? "-"}%`,
-    `Denial / Repudiation Rate: ${m.repudiation_denial_rate_pct ?? "-"}%`,
-    `Complaints per 10,000 Claims: ${m.complaints_per_10k_claims ?? "-"}`,
-    `Solvency Ratio: ${m.solvency_ratio ?? "-"}x (IRDAI Minimum: 1.50x)`,
-    `30-Day Settlement Speed: ${m.settlement_within_30d_pct ?? "-"}%`,
+  pdf.addMetricTiles([
+    {
+      label: "Claims Settled (Count)",
+      value: `${m.claim_settlement_ratio_count_pct ?? "-"}%`,
+      hint: "Share of claims approved",
+    },
+    {
+      label: "Amount Paid Ratio",
+      value: `${m.amount_settlement_ratio_pct ?? "-"}%`,
+      hint: "Share of claimed Rs. paid",
+    },
+    {
+      label: "Denial Rate",
+      value: `${m.repudiation_denial_rate_pct ?? "-"}%`,
+      hint: "Lower is better",
+    },
+    {
+      label: "Complaints / 10k Claims",
+      value: `${m.complaints_per_10k_claims ?? "-"}`,
+      hint: "IRDAI grievance density",
+    },
+    {
+      label: "Solvency Ratio",
+      value: `${m.solvency_ratio ?? "-"}x`,
+      hint: "IRDAI statutory min: 1.50x",
+    },
+    {
+      label: "30-Day Settlement Speed",
+      value: `${m.settlement_within_30d_pct ?? "-"}%`,
+      hint: "Settled within 30 days",
+    },
   ]);
 
-  if ((ins.top_denial_reasons || []).length > 0) {
-    pdf.addSectionHeading("6. Common Historical Denial Triggers to Watch");
-    pdf.addBullets(ins.top_denial_reasons || []);
-  }
+  // =========================================================================
+  // 6. Common Denial Triggers to Watch (Strictly Category-Relevant!)
+  // =========================================================================
+  const categoryTriggers: string[] =
+    Array.isArray(p2.category_denial_triggers) && p2.category_denial_triggers.length > 0
+      ? p2.category_denial_triggers
+      : filterCategoryDenialTriggers(category, ins.top_denial_reasons);
+  pdf.addSectionHeading("6. Common Denial Triggers to Watch");
+  pdf.addBullets(categoryTriggers, { marker: "!", markerColor: RGB_AMBER });
 
-  const rulings: any[] = p2.relevant_supreme_court_rulings || [];
-  if (rulings.length > 0) {
-    pdf.addSectionHeading("7. Applicable Supreme Court & Consumer Precedents");
-    pdf.addBullets(
-      rulings.map((r) => `${r.case_name} (${r.year}): ${r.holding_plain_english}`)
-    );
-  }
-
-  pdf.addSectionHeading("8. Safe Official Checkout & Proposal Checklist");
-  pdf.addKeyValue(
-    "Verified Official Insurer Website (0 Bytes Sent)",
-    p3.verified_official_url || dossier?.safe_official_redirect?.official_url || ""
+  // =========================================================================
+  // 7. Documents Needed & Direct Official Purchase Steps
+  // =========================================================================
+  pdf.addSectionHeading("7. Documents Needed & Direct Official Purchase Steps");
+  const officialUrl =
+    p3.verified_official_url || dossier?.safe_official_redirect?.official_url || "";
+  pdf.addClickableLinkBox(
+    "Verified Official Insurer Website (Click to Open Directly - 0 Bytes Sent)",
+    officialUrl,
+    "Opens bare official insurer domain directly. WhatsInPolicy sends 0 personal details and takes Rs. 0 commission."
   );
-  pdf.addBullets(p3.riders_to_verify_at_checkout || [], "Confirm exact coverage & riders in CIS.");
-  pdf.addBullets(p3.proposal_disclosure_guardrails || []);
+
+  const docsReady: string[] =
+    Array.isArray(p3.documents_to_keep_ready) && p3.documents_to_keep_ready.length > 0
+      ? p3.documents_to_keep_ready
+      : CATEGORY_DOCUMENTS_READY[category] || CATEGORY_DOCUMENTS_READY.health;
+  pdf.addSubHeading("Documents to Keep Ready Before Applying");
+  pdf.addBullets(docsReady, { marker: "[ ]", markerColor: RGB_SAGE });
+
+  const purchaseSteps: string[] =
+    Array.isArray(p3.direct_purchase_steps) && p3.direct_purchase_steps.length > 0
+      ? p3.direct_purchase_steps
+      : CATEGORY_PURCHASE_STEPS[category] || CATEGORY_PURCHASE_STEPS.health;
+  pdf.addSubHeading("Step-by-Step Direct Purchase Guide (No Telemarketing / Broker Traps)");
+  pdf.addNumberedSteps(purchaseSteps);
+
+  const riders: string[] = p3.riders_to_verify_at_checkout || [];
+  if (riders.length > 0) {
+    pdf.addSubHeading("Riders & Plan Terms to Confirm at Checkout");
+    pdf.addBullets(riders, { marker: "+", markerColor: RGB_SAGE });
+  }
+
+  const guardrails: string[] =
+    Array.isArray(p3.proposal_disclosure_guardrails) &&
+    p3.proposal_disclosure_guardrails.length > 0 &&
+    !p3.proposal_disclosure_guardrails.some(
+      (g: string) =>
+        (category !== "motor" && /GR-27\s+NCB/i.test(g)) ||
+        (category !== "health" && /IRDAI Portability/i.test(g))
+    )
+      ? p3.proposal_disclosure_guardrails
+      : CATEGORY_GUARDRAILS[category] || CATEGORY_GUARDRAILS.health;
+  pdf.addSubHeading("Key Proposal & Disclosure Rules");
+  pdf.addBullets(guardrails, { marker: "-", markerColor: RGB_MUTED });
+
+  // =========================================================================
+  // 8. Applicable Court Rulings & Precedents (LAST Section, Strictly 2-3 Category-Matched!)
+  // =========================================================================
+  const rawRulings: any[] = p2.relevant_supreme_court_rulings || [];
+  const rulings = selectCategoryRulings(category, rawRulings);
+  if (rulings.length > 0) {
+    pdf.addSectionHeading("8. Applicable Court Rulings & Precedents");
+    pdf.addRulingsList(rulings);
+  }
 
   pdf.addFooter(
-    "WhatsInPolicy | Educational consumer analysis from public CIS & IRDAI filings. Always verify final wording before purchase."
+    "WhatsInPolicy | Independent consumer guide from public CIS & IRDAI filings. Verify final policy wording on the insurer site."
   );
 
+  return pdf;
+}
+
+export function exportDecisionDossierPDF(dossier: any): void {
+  const p1 = dossier?.decision_sheet_pdf_3page?.page_1_confirmed_choice_and_alternatives || {};
+  const pdf = buildDecisionDossierPdfDocument(dossier);
   pdf.save(`WhatsInPolicy_Decision_${p1.confirmed_plan_id || "Report"}`);
 }
 
@@ -235,13 +790,19 @@ export function exportAuditTruthSheetPDF(audit: any): void {
   );
 
   pdf.addSectionHeading("1. Policy Summary & Action Verdict");
-  pdf.addKeyValue("Policy / Plan", spec.plan_name || "Scanned Policy Document");
-  pdf.addKeyValue("Insurer", spec.insurer_name || "Identified from Document");
-  pdf.addKeyValue("Category", String(spec.category || "Insurance").toUpperCase());
-  pdf.addKeyValue("Recommended Action", verdict.headline || verdict.action || "Review Clauses");
+  const summaryRows: Array<{ label: string; value: string }> = [
+    { label: "Policy / Plan", value: spec.plan_name || "Scanned Policy Document" },
+    { label: "Insurer", value: spec.insurer_name || "Identified from Document" },
+    { label: "Category", value: formatCategoryLabel(spec.category) },
+    { label: "Recommended Action", value: verdict.headline || verdict.action || "Review Clauses" },
+  ];
   if (audit?.price_benchmark?.summary) {
-    pdf.addKeyValue("Market Cost Benchmark", audit.price_benchmark.summary);
+    summaryRows.push({
+      label: "Market Cost Benchmark",
+      value: audit.price_benchmark.summary,
+    });
   }
+  pdf.addKeyValueGrid(summaryRows);
 
   pdf.addSectionHeading(`2. Major Hidden Traps Found (${(audit?.red_traps || []).length})`);
   pdf.addBullets(
@@ -251,19 +812,31 @@ export function exportAuditTruthSheetPDF(audit: any): void {
           f.financial_impact_hint ? ` (${f.financial_impact_hint})` : ""
         }`
     ),
-    "No severe red-flag traps detected in supplied wording."
+    {
+      marker: "!",
+      markerColor: RGB_AMBER,
+      emptyFallback: "No severe red-flag traps detected in supplied wording.",
+    }
   );
 
   pdf.addSectionHeading(`3. Important Watchouts (${(audit?.watchouts || []).length})`);
   pdf.addBullets(
     (audit?.watchouts || []).map((f: any) => `${f.title}: ${f.plain_english_explanation}`),
-    "No secondary watchouts flagged."
+    {
+      marker: "-",
+      markerColor: RGB_AMBER,
+      emptyFallback: "No secondary watchouts flagged.",
+    }
   );
 
   pdf.addSectionHeading(`4. Policyholder Strengths (${(audit?.pros || []).length})`);
   pdf.addBullets(
     (audit?.pros || []).map((f: any) => `${f.title}: ${f.plain_english_explanation}`),
-    "Include full policy schedule clauses to extract positive protections."
+    {
+      marker: "+",
+      markerColor: RGB_SAGE,
+      emptyFallback: "Include full policy schedule clauses to extract positive protections.",
+    }
   );
 
   if (cites.length > 0) {
@@ -271,16 +844,17 @@ export function exportAuditTruthSheetPDF(audit: any): void {
     pdf.addBullets(
       cites.map(
         (c) => `Page ${c.page} (${c.section}): "${c.quote}" [${c.verified ? "Verified" : "Check CIS"}]`
-      )
+      ),
+      { marker: ">", markerColor: RGB_MUTED }
     );
   }
 
   pdf.addSectionHeading("6. Recommended Next Steps & Disclosure Guardrails");
-  pdf.addBullets(verdict.next_steps || []);
-  pdf.addBullets(audit?.proposal_obligations || []);
+  pdf.addBullets(verdict.next_steps || [], { marker: "+", markerColor: RGB_SAGE });
+  pdf.addBullets(audit?.proposal_obligations || [], { marker: "-", markerColor: RGB_MUTED });
 
   pdf.addFooter(
-    "WhatsInPolicy | Generated 100% locally inside your browser. Educational policy review only."
+    "WhatsInPolicy | Generated 100% locally inside your browser. Independent educational policy review only."
   );
 
   pdf.save("WhatsInPolicy_Policy_Report");

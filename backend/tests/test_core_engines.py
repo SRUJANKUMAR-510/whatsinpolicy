@@ -350,6 +350,43 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
         self.assertIn("page_1_executive_summary", result.truth_sheet_pdf_payload)
         self.assertIn("page_2_evidence_and_actions", result.truth_sheet_pdf_payload)
 
+    def test_decision_dossier_category_purity_and_execution_kit(self) -> None:
+        from app.engines.decision_engine import build_final_decision_dossier
+
+        # Travel policy on a multi-line general insurer must NEVER leak motor triggers/rulings/guardrails
+        travel = build_final_decision_dossier(confirmed_plan_id="bajaj_allianz_travel_ace")
+        sheet = travel["decision_sheet_pdf_3page"]
+        p2 = sheet["page_2_insurer_analytics_and_legal_brief"]
+        p3 = sheet["page_3_safe_execution_checklist"]
+
+        rulings = p2["relevant_supreme_court_rulings"]
+        self.assertGreaterEqual(len(rulings), 2)
+        self.assertLessEqual(len(rulings), 3)
+        ruling_ids = {r["ruling_id"] for r in rulings}
+        self.assertIn("manmohan_nanda_2021", ruling_ids)
+        self.assertNotIn("om_prakash_2017", ruling_ids)
+
+        triggers = p2["category_denial_triggers"]
+        self.assertGreaterEqual(len(triggers), 2)
+        for t in triggers:
+            self.assertNotIn("waterlogging", t.lower())
+            self.assertNotIn("engine protector", t.lower())
+
+        docs = p3["documents_to_keep_ready"]
+        self.assertTrue(any("passport" in d.lower() for d in docs))
+        self.assertEqual(len(p3["direct_purchase_steps"]), 4)
+        for g in p3["proposal_disclosure_guardrails"]:
+            self.assertNotIn("gr-27", g.lower())
+            self.assertNotIn("portability", g.lower())
+
+        # Health policy must include Health-pure rulings, docs, and portability guardrail
+        health = build_final_decision_dossier(confirmed_plan_id="hdfc_ergo_optima_secure")
+        hp2 = health["decision_sheet_pdf_3page"]["page_2_insurer_analytics_and_legal_brief"]
+        hp3 = health["decision_sheet_pdf_3page"]["page_3_safe_execution_checklist"]
+        self.assertLessEqual(len(hp2["relevant_supreme_court_rulings"]), 3)
+        self.assertIn("jacob_punnen_2021", {r["ruling_id"] for r in hp2["relevant_supreme_court_rulings"]})
+        self.assertTrue(any("porting" in g.lower() for g in hp3["proposal_disclosure_guardrails"]))
+
 
 if __name__ == "__main__":
     unittest.main()

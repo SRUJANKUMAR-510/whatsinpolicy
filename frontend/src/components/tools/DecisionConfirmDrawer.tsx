@@ -110,6 +110,25 @@ export function DecisionConfirmDrawer({
               </ul>
             </div>
 
+            {/* Documents Ready Preview */}
+            {Array.isArray(p3?.documents_to_keep_ready) && p3.documents_to_keep_ready.length > 0 && (
+              <div className="mt-3 rounded-2xl border border-hairline bg-canvas p-4">
+                <div className="text-xs font-bold uppercase tracking-wider text-sage">
+                  {lang === "hi"
+                    ? "आवेदन करने से पहले ये दस्तावेज़ तैयार रखें (PDF में पूरी सूची)"
+                    : "Documents to Keep Ready Before Applying (Full Steps in PDF)"}
+                </div>
+                <ul className="mt-2 space-y-1.5 text-xs text-muted">
+                  {p3.documents_to_keep_ready.slice(0, 4).map((docItem: string) => (
+                    <li key={docItem} className="flex items-start gap-2">
+                      <span className="mt-0.5 font-mono text-[11px] font-bold text-sage">•</span>
+                      <span>{docItem}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {/* Zero-Data Transfer Proof */}
             <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-verdict-green/30 bg-verdict-green/10 p-3.5 text-xs text-ink">
               <Lock className="mt-0.5 h-4 w-4 shrink-0 text-verdict-green" />
@@ -128,12 +147,12 @@ export function DecisionConfirmDrawer({
               <button
                 type="button"
                 onClick={handleDownloadPdf}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-copper/50 bg-copper/15 px-4 py-3.5 text-sm font-bold text-ink transition hover:bg-copper/25"
+                className="btn-primary w-full justify-center rounded-2xl px-4 py-3.5 text-sm font-bold"
               >
                 {downloaded ? (
-                  <Check className="h-4 w-4 text-verdict-green" />
+                  <Check className="h-4 w-4" />
                 ) : (
-                  <FileDown className="h-4 w-4 text-copper" />
+                  <FileDown className="h-4 w-4" />
                 )}
                 {downloaded
                   ? lang === "hi"
@@ -149,7 +168,7 @@ export function DecisionConfirmDrawer({
                 target="_blank"
                 rel="noopener noreferrer nofollow"
                 referrerPolicy="no-referrer"
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-ink px-4 py-3.5 text-sm font-bold text-canvas transition hover:opacity-90"
+                className="btn-secondary w-full justify-center rounded-2xl px-4 py-3.5 text-sm font-bold"
               >
                 <span>
                   {lang === "hi"

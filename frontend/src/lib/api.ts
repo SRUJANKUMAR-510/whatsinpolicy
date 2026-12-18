@@ -13,6 +13,13 @@ import guidesBundle from "@/data/process_guides.json";
 import pulseBundle from "@/data/market_pulse.json";
 import schemesBundle from "@/data/govt_schemes.json";
 import { scrubIndianPIILocally } from "./localPrivacy";
+import {
+  CATEGORY_DOCUMENTS_READY,
+  CATEGORY_GUARDRAILS,
+  CATEGORY_PURCHASE_STEPS,
+  filterCategoryDenialTriggers,
+  selectCategoryRulings,
+} from "./categoryDecisionData";
 
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
@@ -383,22 +390,30 @@ export async function confirmDecisionAPI(
       const plan: any =
         plansBundle.plans.find((p: any) => p.plan_id === confirmedPlanId) ||
         plansBundle.plans[0];
+      const cat = String(plan.category || "health").toLowerCase();
       const domain = OFFICIAL_DOMAINS[plan.insurer_id] || "www.irdai.gov.in";
       const sideview = getOfflineInsurerSideview(plan.insurer_id);
-      const alts = plansBundle.plans
-        .filter((p: any) => p.category === plan.category && p.insurer_id !== plan.insurer_id)
-        .slice(0, 2)
-        .map((a: any) => {
-          const aIns = getOfflineInsurers().find((i) => i.insurer_id === a.insurer_id);
-          return {
-            plan_id: a.plan_id,
-            plan_name: a.plan_name,
-            insurer_name: aIns?.display_name || a.insurer_id,
-            uin: a.uin,
-            amount_settlement_ratio_pct: aIns?.metrics.amount_settlement_ratio_pct,
-            complaints_per_10k_claims: aIns?.metrics.complaints_per_10k_claims,
-          };
-        });
+      const explicitAlts = (comparedIds || [])
+        .filter((id) => id !== plan.plan_id)
+        .map((id) => plansBundle.plans.find((p: any) => p.plan_id === id))
+        .filter(Boolean);
+      const altSource =
+        explicitAlts.length > 0
+          ? explicitAlts.slice(0, 4)
+          : plansBundle.plans
+              .filter((p: any) => p.category === plan.category && p.insurer_id !== plan.insurer_id)
+              .slice(0, 2);
+      const alts = altSource.map((a: any) => {
+        const aIns = getOfflineInsurers().find((i) => i.insurer_id === a.insurer_id);
+        return {
+          plan_id: a.plan_id,
+          plan_name: a.plan_name,
+          insurer_name: aIns?.display_name || a.insurer_id,
+          uin: a.uin,
+          amount_settlement_ratio_pct: aIns?.metrics.amount_settlement_ratio_pct,
+          complaints_per_10k_claims: aIns?.metrics.complaints_per_10k_claims,
+        };
+      });
 
       return {
         confirmation_status: "USER_CONFIRMED_READY_FOR_SAFE_HANDOFF",
@@ -420,7 +435,8 @@ export async function confirmDecisionAPI(
           page_1_confirmed_choice_and_alternatives: {
             confirmed_plan_id: plan.plan_id,
             confirmed_plan_name: plan.plan_name,
-            category: plan.category,
+            insurer_name: sideview?.display_name || plan.insurer_id,
+            category: cat,
             uin: plan.uin,
             cis_verified_date: plan.cis_verified_date || "2026-12-01",
             cis_clause_ref: plan.cis_clause_ref,
@@ -431,20 +447,22 @@ export async function confirmDecisionAPI(
           },
           page_2_insurer_analytics_and_legal_brief: {
             insurer_analytics: sideview,
-            relevant_supreme_court_rulings: rulingsBundle.rulings
-              .filter((r: any) => r.categories.includes(plan.category))
-              .slice(0, 4),
+            category_denial_triggers: filterCategoryDenialTriggers(
+              cat,
+              sideview?.top_denial_reasons || []
+            ),
+            relevant_supreme_court_rulings: selectCategoryRulings(cat, rulingsBundle.rulings),
           },
           page_3_safe_execution_checklist: {
             verified_official_url: `https://${domain}`,
             verified_domain: domain,
             riders_to_verify_at_checkout: plan.riders_to_verify_at_checkout || [],
-            proposal_disclosure_guardrails: [
-              "Disclose every medical condition, smoking status, and existing policy truthfully yourself (Reliance Life v. Rekhaben Rathod, SC 2019).",
-              "Switching health insurers? Apply for IRDAI Portability 45–60 days before renewal — NEVER cancel before new policy issuance.",
-              "Switching motor insurers? Verify exact GR-27 NCB % from your expiring policy schedule.",
-              "Inspect your delivered policy PDF within IRDAI's universal 30-day Free-Look window.",
-            ],
+            documents_to_keep_ready:
+              CATEGORY_DOCUMENTS_READY[cat] || CATEGORY_DOCUMENTS_READY.health,
+            direct_purchase_steps:
+              CATEGORY_PURCHASE_STEPS[cat] || CATEGORY_PURCHASE_STEPS.health,
+            proposal_disclosure_guardrails:
+              CATEGORY_GUARDRAILS[cat] || CATEGORY_GUARDRAILS.health,
           },
         },
       };

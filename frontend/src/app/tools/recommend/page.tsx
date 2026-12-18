@@ -599,16 +599,69 @@ export default function RecommendPage() {
     setSideInsurer(getOfflineInsurerSideview(insurerId));
   };
 
+  const buildUserProfileSummary = () => {
+    const parts: string[] = [];
+    if (age) parts.push(`Age ${age}`);
+    if (category === "health") {
+      if (familySize) parts.push(`${familySize} member(s)`);
+      parts.push(cityTier.replace("_", " ").toUpperCase());
+      if (sumInsuredLakhs) parts.push(`Cover Rs. ${sumInsuredLakhs}L`);
+      if (peds.length > 0 && !peds.includes("none")) parts.push(`PEDs: ${peds.join(", ")}`);
+    } else if (category === "term_life") {
+      if (annualIncome) parts.push(`Income Rs. ${Number(annualIncome).toLocaleString("en-IN")}/yr`);
+      else if (householdIncome) parts.push(`Household Rs. ${Number(householdIncome).toLocaleString("en-IN")}/yr`);
+      if (dependents) parts.push(`${dependents} dependent(s)`);
+      if (coverTillAge) parts.push(`Cover till age ${coverTillAge}`);
+    } else if (category === "motor") {
+      parts.push(`${vehicleType.toUpperCase()} (${fuelType.toUpperCase()})`);
+      if (idvInr) parts.push(`IDV Rs. ${Number(idvInr).toLocaleString("en-IN")}`);
+      parts.push(isNewVehicle ? "New vehicle (0% NCB)" : `NCB ${ncbPct || 0}%`);
+    } else if (category === "travel") {
+      parts.push(travelRegion.replace(/_/g, " ").toUpperCase());
+      if (tripDays) parts.push(`${tripDays} days`);
+      if (travellersCount) parts.push(`${travellersCount} traveller(s)`);
+      parts.push(tripType.replace(/_/g, " "));
+    } else if (category === "home") {
+      parts.push(`${ownership} · ${propertyType}`);
+      if (rebuildValue) parts.push(`Rebuild Rs. ${rebuildValue}L`);
+      if (contentsValue) parts.push(`Contents Rs. ${contentsValue}L`);
+    } else if (category === "jewellery") {
+      if (jewelleryValue) parts.push(`Value Rs. ${Number(jewelleryValue).toLocaleString("en-IN")}`);
+      parts.push(wornOutside ? "Worn outside home" : "Home / locker only");
+    }
+    if (budgetMin || budgetMax) {
+      parts.push(
+        `Budget Rs. ${Number(budgetMin || 0).toLocaleString("en-IN")} - Rs. ${Number(
+          budgetMax || 0
+        ).toLocaleString("en-IN")}/yr`
+      );
+    }
+    return parts.join(" | ");
+  };
+
   const handleConfirmPlan = async (planId: string) => {
     const { data } = await confirmDecisionAPI(
       planId,
       shortlist,
-      Number(budgetMax || 20000),
+      Number(budgetMax || 0) || undefined,
       airGappedMode
     );
     const p1 = (data as any)?.decision_sheet_pdf_3page?.page_1_confirmed_choice_and_alternatives;
-    if (localPdfLabel.trim() && p1) {
-      p1.anonymous_goal_summary = `Prepared locally for ${localPdfLabel.trim()} · Zero-Commission Benchmark`;
+    const matchedPlan = (result?.recommendations || []).find((r: any) => r.plan_id === planId);
+    if (p1) {
+      if (localPdfLabel.trim()) {
+        p1.local_prepared_for = localPdfLabel.trim();
+        p1.anonymous_goal_summary = localPdfLabel.trim();
+      }
+      if (matchedPlan) {
+        p1.overall_match_score = matchedPlan.overall_match_score;
+        p1.indicative_annual_premium_inr = matchedPlan.indicative_annual_premium_inr;
+        p1.match_highlights = matchedPlan.match_highlights || [];
+      }
+      const profileSummary = buildUserProfileSummary();
+      if (profileSummary) {
+        p1.user_profile_summary = profileSummary;
+      }
     }
     setConfirmDossier(data);
   };
