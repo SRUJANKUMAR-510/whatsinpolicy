@@ -162,14 +162,14 @@ export default function PolicyXRayPage() {
 
       {/* Input + Live Browser Masking Preview */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="bento-card rounded-[20px] bg-surface p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="bento-card rounded-[20px] bg-surface p-4 sm:p-5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <span className="editorial-eyebrow">{t.xray.uploadTitle}</span>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <select
                 value={categoryHint}
                 onChange={(e) => setCategoryHint(e.target.value)}
-                className="rounded-full border border-hairline bg-elevated px-3 py-1 text-xs text-ink"
+                className="min-w-0 flex-1 rounded-full border border-hairline bg-elevated px-3 py-1.5 text-xs text-ink sm:flex-none"
               >
                 <option value="auto">
                   {lang === "hi" ? "श्रेणी स्वतः पहचानें" : "Auto-Detect Category"}
@@ -185,8 +185,8 @@ export default function PolicyXRayPage() {
                 </option>
                 <option value="home">{t.nav.catHome}</option>
               </select>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-hairline bg-elevated px-3 py-1 text-xs font-semibold text-sage transition hover:border-sage">
-                <Upload className="h-3.5 w-3.5" />
+              <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-elevated px-3.5 py-1.5 text-xs font-semibold text-sage transition hover:border-sage">
+                <Upload className="h-3.5 w-3.5 shrink-0" />
                 {t.xray.uploadBtn}
                 <input
                   type="file"
@@ -221,33 +221,44 @@ export default function PolicyXRayPage() {
               <RotateCcw className="h-3 w-3" /> {t.xray.clearBtn}
             </button>
 
-            <span className="wip-cta-ring">
+            {auditing || rawText.trim().length < 40 ? (
               <button
                 type="button"
                 onClick={runAudit}
-                disabled={auditing || rawText.trim().length < 40}
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2 text-xs font-semibold text-canvas disabled:opacity-50"
+                disabled
+                className="inline-flex cursor-not-allowed items-center gap-2 rounded-full border border-hairline bg-elevated px-5 py-2.5 text-xs font-semibold text-muted"
               >
-                <ScanLine className="h-3.5 w-3.5 text-copper" />
+                <ScanLine className="h-3.5 w-3.5 opacity-60" />
                 {auditing ? t.xray.runningBtn : t.xray.runBtn}
               </button>
-            </span>
+            ) : (
+              <span className="wip-cta-ring">
+                <button
+                  type="button"
+                  onClick={runAudit}
+                  className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-xs font-semibold text-canvas"
+                >
+                  <ScanLine className="h-3.5 w-3.5 text-copper" />
+                  {t.xray.runBtn}
+                </button>
+              </span>
+            )}
           </div>
         </div>
 
         {/* Live Browser Privacy Masking Proof Pane */}
-        <div className="bento-card relative overflow-hidden rounded-[20px] p-5">
+        <div className="bento-card relative overflow-hidden rounded-[20px] p-4 sm:p-5">
           {auditing && (
             <div className="mark-scan-line pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-sage/20 to-transparent" />
           )}
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="editorial-eyebrow">{t.xray.privacyPreviewTitle}</span>
             <button
               type="button"
               onClick={() => setShowMasked((m) => !m)}
-              className="inline-flex items-center gap-1 rounded-full border border-hairline bg-surface px-2.5 py-1 text-xs text-muted hover:text-ink"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-muted hover:text-ink"
             >
-              <Eye className="h-3.5 w-3.5" />
+              <Eye className="h-3.5 w-3.5 shrink-0" />
               {showMasked ? t.xray.showMasked : t.xray.showRaw}
             </button>
           </div>

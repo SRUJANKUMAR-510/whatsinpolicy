@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
@@ -30,7 +30,17 @@ export function UtilitySidebarShell({ children }: { children: React.ReactNode })
   const searchParams = useSearchParams();
   const activeCat = searchParams?.get("category") || "";
   const [collapsed, setCollapsed] = useState(false);
+  const activeMobilePillRef = useRef<HTMLAnchorElement | null>(null);
   const { sessionHistory, wipeSession, triggerInstallPWA, setInfoModal, t, lang } = useAppShell();
+
+  // Keep active tool pill centered & visible in the mobile quick-nav rail
+  useEffect(() => {
+    activeMobilePillRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "center",
+    });
+  }, [pathname]);
 
   const categoryLinks = [
     { label: t.nav.catHealth, cat: "health", icon: HeartPulse },
@@ -194,32 +204,43 @@ export function UtilitySidebarShell({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Main Tool Canvas (Full Responsive Mobile + Tablet + Desktop) */}
-      <main className="min-w-0 flex-1 px-3.5 py-5 sm:px-6 lg:px-8">
-        {/* Compact Horizontal Quick-Nav Strip on Mobile (< md) */}
-        <div className="no-scrollbar mb-4 flex gap-2 overflow-x-auto pb-1.5 md:hidden">
-          <Link
-            href="/tools/recommend?category=health"
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${
-              pathname === "/tools/recommend"
-                ? "border-ink bg-ink text-canvas"
-                : "border-hairline bg-elevated text-muted"
-            }`}
-          >
-            {t.nav.compareBuy}
-          </Link>
-          {engineLinks.map((e) => (
+      <main className="min-w-0 flex-1 px-3 py-4 sm:px-6 sm:py-5 lg:px-8">
+        {/* Auto-Centering Horizontal Quick-Nav Rail on Mobile (< md) with Scroll Fade Hint */}
+        <div className="relative mb-4 md:hidden">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1.5 pr-8">
             <Link
-              key={e.href}
-              href={e.href}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${
-                pathname === e.href
-                  ? "border-ink bg-ink text-canvas"
+              ref={pathname === "/tools/recommend" ? activeMobilePillRef : null}
+              href="/tools/recommend?category=health"
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                pathname === "/tools/recommend"
+                  ? "border-ink bg-ink text-canvas shadow-sm"
                   : "border-hairline bg-elevated text-muted"
               }`}
             >
-              {e.label}
+              {t.nav.compareBuy}
             </Link>
-          ))}
+            {engineLinks.map((e) => {
+              const isActive = pathname === e.href;
+              return (
+                <Link
+                  key={e.href}
+                  ref={isActive ? activeMobilePillRef : null}
+                  href={e.href}
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                    isActive
+                      ? "border-ink bg-ink text-canvas shadow-sm"
+                      : "border-hairline bg-elevated text-muted"
+                  }`}
+                >
+                  {e.label}
+                </Link>
+              );
+            })}
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-canvas via-canvas/70 to-transparent"
+          />
         </div>
         {children}
       </main>

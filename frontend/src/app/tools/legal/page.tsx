@@ -300,27 +300,33 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
         <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted">{t.legal.sub}</p>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="flex flex-wrap gap-2">
-        {tabItems.map((item) => {
-          const Icon = item.i;
-          const active = tab === item.k;
-          return (
-            <button
-              key={item.k}
-              type="button"
-              onClick={() => setTab(item.k)}
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
-                active
-                  ? "border-ink bg-ink text-canvas shadow-pill"
-                  : "border-hairline bg-elevated text-muted hover:border-sage/40 hover:text-ink"
-              }`}
-            >
-              <Icon className={`h-3.5 w-3.5 ${active ? "text-copper" : "text-sage"}`} />
-              {item.l}
-            </button>
-          );
-        })}
+      {/* Navigation Tabs — Clean Single-Row Horizontal Scroll on Mobile, Wrapped on Desktop */}
+      <div className="relative">
+        <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 pr-6 sm:flex-wrap sm:overflow-visible sm:pr-0">
+          {tabItems.map((item) => {
+            const Icon = item.i;
+            const active = tab === item.k;
+            return (
+              <button
+                key={item.k}
+                type="button"
+                onClick={() => setTab(item.k)}
+                className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-semibold transition ${
+                  active
+                    ? "border-ink bg-ink text-canvas shadow-pill"
+                    : "border-hairline bg-elevated text-muted hover:border-sage/40 hover:text-ink"
+                }`}
+              >
+                <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? "text-copper" : "text-sage"}`} />
+                {item.l}
+              </button>
+            );
+          })}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-canvas to-transparent sm:hidden"
+        />
       </div>
 
       {/* =====================================================================
@@ -643,16 +649,16 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
             <div className="grid gap-4 md:grid-cols-2">
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "1. क्या हुआ? (आपकी स्थिति) *" : "1. What Happened? (Your Situation) *"}
+                  {lang === "hi" ? "1. क्या हुआ? (आपकी स्थिति)\u00A0*" : "1. What Happened? (Situation)\u00A0*"}
                 </label>
                 <textarea
-                  rows={3}
+                  rows={4}
                   value={thinkSituation}
                   onChange={(e) => setThinkSituation(e.target.value)}
                   placeholder={
                     lang === "hi"
-                      ? "अस्पताल में भर्ती, दुर्घटना या क्लेम घटना का संक्षिप्त विवरण लिखें (आधार/पैन/फ़ोन न लिखें)..."
-                      : "Briefly describe the hospitalization, accident, or claim event (without sharing Aadhaar/PAN/mobile)..."
+                      ? "अस्पताल भर्ती या क्लेम घटना संक्षेप में लिखें (आधार/पैन/फ़ोन न लिखें)..."
+                      : "Briefly describe the claim event (without Aadhaar/PAN/mobile)..."
                   }
                   className="field-input"
                 />
@@ -660,17 +666,17 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi"
-                    ? "2. बीमा कंपनी / TPA ने क्या गलत किया? *"
-                    : "2. What Did the Insurer / TPA Do Wrong? *"}
+                    ? "2. बीमा कंपनी / TPA ने क्या गलत किया?\u00A0*"
+                    : "2. What Did the Insurer / TPA Do Wrong?\u00A0*"}
                 </label>
                 <textarea
-                  rows={3}
+                  rows={4}
                   value={thinkWrong}
                   onChange={(e) => setThinkWrong(e.target.value)}
                   placeholder={
                     lang === "hi"
-                      ? "जैसे: पुरानी असंबंधित बीमारी बताकर कैशलेस रोका, मनमानी कटौती की, या डिस्चार्ज 6 घंटे टाला..."
-                      : "e.g. Rejected cashless citing unrelated old BP checkup, slashed 40% citing reasonable & customary, or delayed discharge by 6 hours..."
+                      ? "जैसे: कैशलेस रोका, मनमानी कटौती की, या डिस्चार्ज 6 घंटे टाला..."
+                      : "e.g. Rejected cashless citing old BP, slashed 40%, or delayed discharge..."
                   }
                   className="field-input"
                 />
@@ -919,23 +925,23 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
          ===================================================================== */}
       {tab === "dispute" && (
         <div className="grid gap-5 lg:grid-cols-12">
-          <div className="bento-card space-y-4 rounded-[20px] bg-surface p-6 lg:col-span-5">
+          <div className="bento-card space-y-4 rounded-[20px] bg-surface p-4 sm:p-6 lg:col-span-5">
             <span className="editorial-eyebrow">{t.legal.drafterTitle}</span>
             <div className="form-field">
               <label className="editorial-eyebrow">
-                {lang === "hi" ? "बीमा कंपनी *" : "Insurance Company *"}
+                {lang === "hi" ? "बीमा कंपनी\u00A0*" : "Insurance Company\u00A0*"}
               </label>
               <input
                 value={insurerName}
                 onChange={(e) => setInsurerName(e.target.value)}
-                placeholder="e.g. HDFC ERGO / Star Health / ICICI Lombard"
+                placeholder="e.g. HDFC ERGO, Star Health, LIC"
                 className="field-input"
               />
             </div>
-            <div className="grid grid-cols-2 items-end gap-3">
+            <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2">
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "क्लेम राशि (₹) *" : "Claim Amount (₹) *"}
+                  {lang === "hi" ? "क्लेम राशि (₹)\u00A0*" : "Claim Amount (₹)\u00A0*"}
                 </label>
                 <input
                   type="number"
@@ -957,7 +963,7 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                   step="any"
                   value={delayHoursStr}
                   onChange={(e) => setDelayHoursStr(e.target.value)}
-                  placeholder="e.g. 5 (0 if N/A)"
+                  placeholder="e.g. 5 (or 0)"
                   className="field-input font-mono"
                 />
               </div>

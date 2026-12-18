@@ -284,27 +284,33 @@ export default function SimulatorsPage() {
         </div>
       </div>
 
-      {/* 6 Simulator Tabs */}
-      <div className="flex flex-wrap gap-2">
-        {tabs.map((item) => {
-          const Icon = item.i;
-          const active = tab === item.k;
-          return (
-            <button
-              key={item.k}
-              type="button"
-              onClick={() => setTab(item.k)}
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
-                active
-                  ? "border-ink bg-ink text-canvas shadow-pill"
-                  : "border-hairline bg-elevated text-muted hover:border-sage/40 hover:text-ink"
-              }`}
-            >
-              <Icon className={`h-3.5 w-3.5 ${active ? "text-copper" : "text-sage"}`} />
-              {item.l}
-            </button>
-          );
-        })}
+      {/* 6 Simulator Tabs — Single-Row Scrollable on Mobile, Wrapped on Desktop */}
+      <div className="relative">
+        <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 pr-6 sm:flex-wrap sm:overflow-visible sm:pr-0">
+          {tabs.map((item) => {
+            const Icon = item.i;
+            const active = tab === item.k;
+            return (
+              <button
+                key={item.k}
+                type="button"
+                onClick={() => setTab(item.k)}
+                className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition sm:px-4 ${
+                  active
+                    ? "border-ink bg-ink text-canvas shadow-pill"
+                    : "border-hairline bg-elevated text-muted hover:border-sage/40 hover:text-ink"
+                }`}
+              >
+                <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? "text-copper" : "text-sage"}`} />
+                {item.l}
+              </button>
+            );
+          })}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-canvas to-transparent sm:hidden"
+        />
       </div>
 
       {/* TAB 1: HEALTH CLAIM SIMULATOR */}

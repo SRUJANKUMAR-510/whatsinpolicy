@@ -16,7 +16,7 @@ export function WhatsInPolicyLogo({
 }) {
   const gradId = React.useId();
   return (
-    <span className="inline-flex items-center gap-2.5 select-none">
+    <span className="inline-flex items-center gap-2 select-none sm:gap-2.5">
       <svg
         width={size}
         height={size}
@@ -62,7 +62,7 @@ export function WhatsInPolicyLogo({
         />
       </svg>
       {showWordmark && (
-        <span className="font-serif text-[20px] font-semibold tracking-tight text-ink sm:text-[21px]">
+        <span className="font-serif text-[17.5px] font-semibold tracking-tight text-ink sm:text-[20px]">
           WhatsIn<span className="text-sage">Policy</span>
         </span>
       )}

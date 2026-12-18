@@ -140,33 +140,39 @@ export default function PublicSchemesPage() {
         <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-muted">{t.schemes.sub}</p>
       </div>
 
-      {/* Category Pillar Tabs */}
-      <div className="flex flex-wrap gap-2">
-        {groupTabs.map((item) => {
-          const active = schemeGroup === item.key;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => handleSelectGroup(item.key)}
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition ${
-                active
-                  ? "border-ink bg-ink text-canvas shadow-pill"
-                  : "border-hairline bg-elevated text-muted hover:border-sage/40 hover:text-ink"
-              }`}
-            >
-              <Landmark className={`h-3.5 w-3.5 ${active ? "text-copper" : "text-sage"}`} />
-              <span>{item.label}</span>
-              <span
-                className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
-                  active ? "bg-canvas/15 text-canvas" : "bg-surface text-subtle"
+      {/* Category Pillar Tabs — Single-Row Scrollable on Mobile, Wrapped on Desktop */}
+      <div className="relative">
+        <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 pr-6 sm:flex-wrap sm:overflow-visible sm:pr-0">
+          {groupTabs.map((item) => {
+            const active = schemeGroup === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => handleSelectGroup(item.key)}
+                className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition sm:px-4 ${
+                  active
+                    ? "border-ink bg-ink text-canvas shadow-pill"
+                    : "border-hairline bg-elevated text-muted hover:border-sage/40 hover:text-ink"
                 }`}
               >
-                {item.count}
-              </span>
-            </button>
-          );
-        })}
+                <Landmark className={`h-3.5 w-3.5 shrink-0 ${active ? "text-copper" : "text-sage"}`} />
+                <span>{item.label}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                    active ? "bg-canvas/15 text-canvas" : "bg-surface text-subtle"
+                  }`}
+                >
+                  {item.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-canvas to-transparent sm:hidden"
+        />
       </div>
 
       {/* Search & State Filter Bar (Clean Icon Alignment — No Overlap) */}

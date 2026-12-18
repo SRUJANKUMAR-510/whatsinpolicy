@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "motion/react";
 import {
   Search,
@@ -210,7 +211,7 @@ const FAQS = [
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default function HomePage() {
-  const { setSpotlightOpen, triggerInstallPWA, setInfoModal, airGappedMode, lang, t } =
+  const { setSpotlightOpen, triggerInstallPWA, setInfoModal, airGappedMode, theme, lang, t } =
     useAppShell();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [stats, setStats] = useState({
@@ -355,28 +356,49 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-canvas text-ink">
       {/* =====================================================================
-          HERO — Larger Blinking Security Capsule + 0-Spam Guarantee + Open `+` Stats
+          HERO — Painterly Morning Backdrop + Compact Security Capsule + 0-Spam
          ===================================================================== */}
-      <section className="paper-grain relative overflow-hidden border-b border-hairline bg-surface/65">
-        <div className="mx-auto max-w-6xl px-4 pb-14 pt-10 text-center sm:px-6 sm:pb-16 sm:pt-16">
-          {/* Larger Security-First Capsule with Blinking Lock Emblem */}
+      <section className="relative overflow-hidden border-b border-hairline bg-surface/65">
+        {/* Bespoke Watercolor / Gouache Morning Sky Backdrop */}
+        <div className="pointer-events-none absolute inset-0 select-none overflow-hidden" aria-hidden="true">
+          <Image
+            src="/art/hero-clarity.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className={`object-cover object-bottom transition-opacity duration-500 ${
+              theme === "dark" ? "opacity-[0.16] saturate-75" : "opacity-80"
+            }`}
+          />
+          <div
+            className={`absolute inset-0 ${
+              theme === "dark"
+                ? "bg-gradient-to-b from-canvas/85 via-canvas/70 to-canvas"
+                : "bg-gradient-to-b from-canvas/80 via-canvas/45 to-canvas"
+            }`}
+          />
+        </div>
+
+        <div className="relative z-10 mx-auto max-w-6xl px-4 pb-12 pt-8 text-center sm:px-6 sm:pb-16 sm:pt-14">
+          {/* Sleek Mobile-Safe Security-First Capsule with Blinking Lock */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="inline-flex flex-wrap items-center justify-center gap-2.5 rounded-full border-2 border-sage/35 bg-elevated px-5 py-2.5 text-sm font-semibold text-ink shadow-pill sm:px-6 sm:text-[15px]"
+            className="inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-sage/35 bg-elevated/95 px-3.5 py-1.5 text-xs font-semibold text-ink shadow-pill backdrop-blur-sm sm:gap-2.5 sm:px-5 sm:py-2 sm:text-sm"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-sage/15 text-sage">
-              <Lock className="security-lock-blink h-4.5 w-4.5 stroke-[2.3]" />
+            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sage/15 text-sage sm:h-7 sm:w-7">
+              <Lock className="security-lock-blink h-3.5 w-3.5 stroke-[2.3] sm:h-4 sm:w-4" />
             </span>
-            <span>{t.hero.securityCapsule}</span>
+            <span className="leading-snug">{t.hero.securityCapsule}</span>
           </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-6 max-w-4xl font-serif text-4xl font-medium leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl"
+            className="mx-auto mt-5 max-w-4xl font-serif text-[34px] font-medium leading-[1.1] tracking-tight text-ink sm:mt-6 sm:text-5xl lg:text-6xl"
           >
             {t.hero.headlinePrefix}{" "}
             <em className="italic text-sage">{t.hero.headlineEm}</em>{" "}
@@ -387,56 +409,31 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg"
+            className="mx-auto mt-4 max-w-2xl text-[15px] leading-relaxed text-muted sm:mt-5 sm:text-lg"
           >
             {t.hero.subtitle}
           </motion.p>
 
-          {/* 0 Spam Calls & 0 Spam Emails Explicit Guarantee Banner */}
+          {/* Primary Focal CTAs (Clean Stacked on Mobile, Inline Row on Desktop) */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-            className="mx-auto mt-6 max-w-3xl rounded-2xl border border-sage/30 bg-elevated/95 px-4 py-3.5 text-left shadow-specular sm:px-5"
+            transition={{ duration: 0.45, delay: 0.13, ease: [0.16, 1, 0.3, 1] }}
+            className="mx-auto mt-6 flex max-w-md flex-col items-stretch justify-center gap-2.5 sm:mt-7 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5"
           >
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3.5">
-              <div className="flex shrink-0 items-center gap-2 text-sage">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sage/12">
-                  <PhoneOff className="h-4.5 w-4.5" />
-                </span>
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sage/12">
-                  <MailX className="h-4.5 w-4.5" />
-                </span>
-              </div>
-              <div className="min-w-0">
-                <div className="text-sm font-bold text-sage">{t.hero.spamGuaranteeTitle}</div>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted sm:text-[13px]">
-                  {t.hero.spamGuaranteeBody}
-                </p>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Primary Focal CTAs (Clean — No redundant 10+ clutter) */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-7 flex flex-wrap items-center justify-center gap-3.5"
-          >
-            <span className="wip-cta-ring">
+            <span className="wip-cta-ring justify-center">
               <Link
                 href="/tools/recommend?category=health"
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-canvas transition hover:opacity-95"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-canvas transition hover:opacity-95 sm:w-auto"
               >
                 {t.hero.ctaCompare}
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 text-copper" />
               </Link>
             </span>
 
             <Link
               href="/tools/xray"
-              className="inline-flex items-center gap-2 rounded-full border border-hairline bg-elevated px-6 py-3 text-sm font-semibold text-ink shadow-specular transition hover:border-sage/40 hover:text-sage"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-hairline bg-elevated/95 px-6 py-3 text-sm font-semibold text-ink shadow-specular backdrop-blur-sm transition hover:border-sage/40 hover:text-sage"
             >
               <FileSearch className="h-4 w-4 text-sage" />
               {t.hero.ctaAudit}
@@ -445,22 +442,47 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setSpotlightOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-hairline bg-canvas/90 px-4 py-3 text-xs font-medium text-muted transition hover:border-sage/40 hover:text-ink"
+              className="hidden items-center justify-center gap-2 rounded-full border border-hairline bg-elevated/90 px-4 py-3 text-xs font-medium text-muted backdrop-blur-sm transition hover:border-sage/40 hover:text-ink sm:inline-flex"
             >
               <Search className="h-3.5 w-3.5" />
               {t.hero.ctaSearch}
-              <kbd className="hidden rounded border border-hairline bg-elevated px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+              <kbd className="rounded border border-hairline bg-canvas px-1.5 py-0.5 font-mono text-[10px]">
                 Ctrl K
               </kbd>
             </button>
           </motion.div>
 
+          {/* 0 Spam Calls & 0 Spam Emails Explicit Guarantee Banner */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            className="mx-auto mt-6 max-w-3xl rounded-2xl border border-sage/30 bg-elevated/92 px-4 py-3 text-left shadow-specular backdrop-blur-md sm:px-5 sm:py-3.5"
+          >
+            <div className="flex items-start gap-3 sm:items-center sm:gap-3.5">
+              <div className="flex shrink-0 items-center gap-1.5 pt-0.5 text-sage sm:gap-2 sm:pt-0">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sage/12 sm:h-9 sm:w-9">
+                  <PhoneOff className="h-4 w-4" />
+                </span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sage/12 sm:h-9 sm:w-9">
+                  <MailX className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-sage sm:text-sm">{t.hero.spamGuaranteeTitle}</div>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted sm:text-[13px]">
+                  {t.hero.spamGuaranteeBody}
+                </p>
+              </div>
+            </div>
+          </motion.div>
+
           {/* Open-Ended `+` Verified Coverage Strip */}
-          <div className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="mx-auto mt-7 grid max-w-4xl grid-cols-2 gap-2.5 sm:mt-9 sm:grid-cols-4 sm:gap-3">
             {[
               {
                 label: t.hero.statInsurers,
-                val: lang === "hi" ? `${stats.insurers}+ IRDAI` : `${stats.insurers}+ IRDAI`,
+                val: `${stats.insurers}+ IRDAI`,
               },
               {
                 label: t.hero.statPlans,
@@ -477,12 +499,12 @@ export default function HomePage() {
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-2xl border border-hairline bg-elevated/95 px-4 py-3.5 text-left shadow-specular"
+                className="rounded-2xl border border-hairline bg-elevated/92 px-3.5 py-3 text-left shadow-specular backdrop-blur-md sm:px-4 sm:py-3.5"
               >
-                <div className="font-mono text-xl font-semibold tabular-nums text-sage">
+                <div className="font-mono text-lg font-semibold tabular-nums text-sage sm:text-xl">
                   {item.val}
                 </div>
-                <div className="mt-0.5 text-xs text-muted">{item.label}</div>
+                <div className="mt-0.5 text-[11.5px] leading-snug text-muted sm:text-xs">{item.label}</div>
               </div>
             ))}
           </div>
@@ -583,8 +605,70 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Auto-Advancing 4-Step Showcase */}
+      {/* Interactive Live Browser Showcase */}
       <HowItWorksShowcase />
+
+      {/* =====================================================================
+          CENTERPIECE EDITORIAL PAINTING — "No more decoding fine print alone."
+         ===================================================================== */}
+      <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+        <div className="relative flex min-h-[340px] flex-col items-center justify-between overflow-hidden rounded-[28px] border border-hairline px-5 py-10 text-center shadow-editorial sm:min-h-[430px] sm:px-10 sm:py-14">
+          <Image
+            src="/art/no-more-alone.jpg"
+            alt="Two gentle hands reaching toward each other in warm morning light"
+            fill
+            loading="lazy"
+            sizes="(max-width: 768px) 100vw, 1152px"
+            className={`object-cover object-center transition-opacity duration-500 ${
+              theme === "dark" ? "opacity-55 brightness-90" : "opacity-95"
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 ${
+              theme === "dark"
+                ? "bg-gradient-to-b from-black/70 via-black/35 to-black/65"
+                : "bg-gradient-to-b from-[#FAF9F6]/85 via-[#FAF9F6]/20 to-[#26251F]/40"
+            }`}
+          />
+
+          <div className="relative z-10 max-w-2xl">
+            <span
+              className={`inline-block rounded-full border px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] backdrop-blur-sm ${
+                theme === "dark"
+                  ? "border-white/20 bg-black/40 text-white/90"
+                  : "border-[#26251F]/15 bg-[#FAF9F6]/80 text-[#2F5C42]"
+              }`}
+            >
+              {lang === "hi" ? "हर भारतीय परिवार का निष्पक्ष साथी" : "BUILT FOR EVERY INDIAN FAMILY"}
+            </span>
+            <h2
+              className={`mt-4 font-serif text-3xl font-medium italic leading-[1.15] tracking-tight sm:text-5xl ${
+                theme === "dark" ? "text-white drop-shadow-sm" : "text-[#26251F]"
+              }`}
+            >
+              {lang === "hi"
+                ? "अब बीमा की बारीक शर्तें अकेले समझने की ज़रूरत नहीं।"
+                : "no more decoding fine print alone."}
+            </h2>
+          </div>
+
+          <div className="relative z-10 mt-24 flex flex-col items-center gap-2.5 sm:mt-32">
+            <Link
+              href="/tools/recommend?category=health"
+              className="inline-flex items-center gap-2 rounded-full bg-[#26251F] px-6 py-3 text-sm font-semibold text-[#FAF9F6] shadow-pill transition hover:scale-[1.01] hover:opacity-95"
+            >
+              {lang === "hi" ? "निःशुल्क तुलना शुरू करें" : "Compare Plans Free"}
+              <ArrowRight className="h-4 w-4 text-[#E3A94F]" />
+            </Link>
+            <span className="rounded-full bg-black/35 px-3 py-0.5 font-mono text-[10.5px] text-white/95 backdrop-blur-sm">
+              {lang === "hi"
+                ? "0 फ़ोन नंबर · 0 स्पैम कॉल · 100% मुफ़्त"
+                : "0 Phone Numbers · 0 Spam Calls · 100% Free Forever"}
+            </span>
+          </div>
+        </div>
+      </section>
 
       {/* =====================================================================
           COMMUNITY REVIEWS & FEATURE SUGGESTIONS (100% Bilingual, Zero Version Jargon)
@@ -1015,139 +1099,242 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Dedicated Rectangular Independent Sponsor Slot Box */}
-        <div className="mt-8 rounded-2xl border border-dashed border-hairline bg-surface/90 p-5 sm:p-6">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+        {/* Unified Independent Sponsor Slot + Free-Forever Editorial Banner */}
+        <div className="bento-card mt-10 rounded-[24px] border border-dashed border-hairline bg-surface/95 p-5 sm:p-7">
+          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-sage/30 bg-sage/10 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-sage">
-                <Megaphone className="h-3 w-3" />
-                {lang === "hi"
-                  ? "स्वतंत्र स्पॉन्सर स्लॉट · 0 बीमा विज्ञापन · 0 ट्रैकिंग"
-                  : "Independent Sponsor Slot · Zero Insurer Ads · Zero Tracking"}
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-sage/30 bg-sage/10 px-3 py-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-sage">
+                <Megaphone className="h-3 w-3 shrink-0" />
+                <span>
+                  {lang === "hi"
+                    ? "स्वतंत्र स्पॉन्सर स्लॉट · 0 बीमा विज्ञापन"
+                    : "Independent Sponsor Slot · Zero Insurer Ads"}
+                </span>
               </span>
-              <h3 className="mt-2 font-serif text-xl font-medium text-ink">
-                {lang === "hi"
-                  ? "यह पारदर्शी स्पॉन्सर बॉक्स उपलब्ध है"
-                  : "Reserve This Ethical Non-Insurer Sponsor Slot"}
+              <h3 className="mt-2.5 font-serif text-2xl font-medium text-ink">
+                {t.landing.freeTitle}
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">
                 {lang === "hi"
-                  ? "पूर्ण निष्पक्षता के लिए बीमा कंपनियाँ और ब्रोकर प्रतिबंधित हैं। केवल नैतिक गैर-बीमा उत्पाद या प्राइवेसी टूल इस स्टेटिक, ज़ीरो-ट्रैकिंग बॉक्स को स्पॉन्सर कर सकते हैं।"
-                  : "Insurance companies and brokers are strictly barred to protect consumer neutrality. Ethical non-insurance brands, privacy tools, or developer products can sponsor this static, zero-tracking placement to help keep WhatsInPolicy 100% free."}
+                  ? "WhatsInPolicy किसी भी बीमा कंपनी या ब्रोकर से ₹0 कमीशन लेता है। इसे हर भारतीय परिवार के लिए मुफ़्त रखने हेतु आप ऐप इंस्टॉल कर सकते हैं, स्वैच्छिक सहयोग कर सकते हैं, या नैतिक गैर-बीमा ब्रांड के रूप में यह स्टेटिक ज़ीरो-ट्रैकिंग स्लॉट बुक कर सकते हैं।"
+                  : "WhatsInPolicy takes ₹0 from insurance companies or brokers. Help keep every tool free for Indian families—install it as an app, support us directly, or reserve this static, zero-tracking placement for an ethical non-insurance brand."}
               </p>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5 lg:shrink-0">
+              <button
+                type="button"
+                onClick={triggerInstallPWA}
+                className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-elevated px-4 py-2.5 text-xs font-semibold text-ink transition hover:border-sage/50"
+              >
+                <Download className="h-3.5 w-3.5 text-sage" /> {t.nav.installApp}
+              </button>
               <a
                 href={SPONSOR_REDIRECT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-elevated px-4 py-2 text-xs font-semibold text-ink transition hover:border-sage/50"
+                className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-elevated px-4 py-2.5 text-xs font-semibold text-ink transition hover:border-sage/50"
               >
                 <Megaphone className="h-3.5 w-3.5 text-sage" />
-                {lang === "hi" ? "स्पॉन्सर स्लॉट बुक करें ↗" : "Book Sponsor Slot ↗"}
+                {lang === "hi" ? "स्पॉन्सर स्लॉट ↗" : "Book Sponsor Slot ↗"}
               </a>
               <a
                 href={DONATE_REDIRECT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-canvas transition hover:opacity-90"
               >
                 <HeartHandshake className="h-3.5 w-3.5 text-copper" />
-                {lang === "hi" ? "डोनेट करें · मुफ़्त रखें ↗" : "Donate · Keep Free ↗"}
+                {lang === "hi" ? "डोनेट · मुफ़्त रखें ↗" : "Donate · Keep Free ↗"}
               </a>
             </div>
           </div>
         </div>
-
-        <div className="bento-card mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-surface p-6">
-          <div className="max-w-xl">
-            <div className="flex items-center gap-2 text-base font-semibold text-ink">
-              <HeartHandshake className="h-4.5 w-4.5 text-copper" />
-              {t.landing.freeTitle}
-            </div>
-            <p className="mt-1 text-sm leading-relaxed text-muted">{t.landing.freeBody}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={triggerInstallPWA}
-              className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-elevated px-4 py-2 text-xs font-semibold text-ink transition hover:border-sage/50"
-            >
-              <Download className="h-3.5 w-3.5" /> {t.nav.installApp}
-            </button>
-            <button
-              type="button"
-              onClick={() => setInfoModal("sponsor")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-elevated px-4 py-2 text-xs font-semibold text-ink transition hover:border-sage/50"
-            >
-              <Megaphone className="h-3.5 w-3.5" /> {t.nav.sponsorSlot}
-            </button>
-            <button
-              type="button"
-              onClick={() => setInfoModal("donate")}
-              className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:opacity-90"
-            >
-              <HeartHandshake className="h-3.5 w-3.5 text-copper" /> {t.nav.donateFree}
-            </button>
-          </div>
-        </div>
       </section>
 
-      {/* Editorial Footer */}
-      <footer className="paper-grain border-t border-hairline bg-surface/80 pb-8 pt-12">
+      {/* =====================================================================
+          EDITORIAL FOOTER — Strikethrough Manifesto + 4-Col (2x2 Mobile) Grid
+         ===================================================================== */}
+      <footer className="paper-grain border-t border-hairline bg-surface/85 pb-8 pt-12 sm:pt-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="grid gap-8 pb-10 sm:grid-cols-3">
-            <div>
-              <span className="editorial-eyebrow">{t.landing.footerAboutTitle}</span>
-              <p className="mt-2 text-xs leading-relaxed text-muted">
-                {t.landing.footerAboutBody}
-              </p>
+          {/* Top Signature Strikethrough Manifesto ("Claim insurance protected. / stressed") */}
+          <div className="mb-10 flex flex-col justify-between gap-6 border-b border-hairline pb-10 sm:flex-row sm:items-end">
+            <div className="flex flex-wrap items-start gap-x-3 font-serif text-3xl font-medium tracking-tight text-ink sm:text-5xl">
+              <span>{lang === "hi" ? "बीमा चुनें" : "Claim insurance"}</span>
+              <span className="inline-flex flex-col leading-[1.05]">
+                <span className="italic text-sage">
+                  {lang === "hi" ? "भरोसे से।" : "protected."}
+                </span>
+                <span className="text-2xl text-subtle/60 line-through decoration-verdict-red/50 decoration-2 sm:text-4xl">
+                  {lang === "hi" ? "उलझन में" : "stressed"}
+                </span>
+              </span>
             </div>
-            <div className="space-y-2 text-sm">
-              <div className="editorial-eyebrow mb-2">{t.landing.footerCoreTitle}</div>
+
+            <div className="max-w-xs text-xs leading-relaxed text-muted">
+              {t.landing.footerAboutBody}
+            </div>
+          </div>
+
+          {/* 4 Balanced Link Columns — Clean 2x2 Grid on Mobile, 4 Columns on Desktop */}
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 pb-10 sm:grid-cols-4">
+            <div className="space-y-2.5 text-sm">
+              <div className="editorial-eyebrow mb-2 text-ink">
+                {lang === "hi" ? "मुख्य उपकरण" : "Products"}
+              </div>
               <div>
-                <Link href="/tools/recommend?category=health" className="text-muted hover:text-sage">
-                  {t.nav.compareBuy} ↗
+                <Link href="/tools/recommend?category=health" className="text-muted transition hover:text-sage">
+                  {t.nav.compareBuy}
                 </Link>
               </div>
               <div>
-                <Link href="/tools/xray" className="text-muted hover:text-sage">
-                  {t.nav.policyXray} ↗
+                <Link href="/tools/xray" className="text-muted transition hover:text-sage">
+                  {t.nav.policyXray}
                 </Link>
               </div>
               <div>
-                <Link href="/tools/simulators" className="text-muted hover:text-sage">
-                  {t.nav.simulators} ↗
+                <Link href="/tools/simulators" className="text-muted transition hover:text-sage">
+                  {t.nav.simulators}
+                </Link>
+              </div>
+              <div>
+                <Link href="/tools/insurers" className="text-muted transition hover:text-sage">
+                  {t.nav.insurers}
+                </Link>
+              </div>
+              <div>
+                <Link href="/tools/schemes" className="text-muted transition hover:text-sage">
+                  {t.nav.publicSchemes}
                 </Link>
               </div>
             </div>
-            <div className="space-y-2 text-sm">
-              <div className="editorial-eyebrow mb-2">{t.landing.footerLawTitle}</div>
+
+            <div className="space-y-2.5 text-sm">
+              <div className="editorial-eyebrow mb-2 text-ink">
+                {lang === "hi" ? "उपभोक्ता गाइड" : "Guides"}
+              </div>
               <div>
-                <Link href="/tools/insurers" className="text-muted hover:text-sage">
-                  {t.nav.insurers} ↗
+                <Link href="/tools/simulators" className="text-muted transition hover:text-sage">
+                  {lang === "hi" ? "रूम-रेंट कटौती गाइड" : "Room-Rent Deduction Guide"}
                 </Link>
               </div>
               <div>
-                <Link href="/tools/schemes" className="text-muted hover:text-sage">
-                  {t.nav.publicSchemes} ↗
+                <Link href="/tools/recommend?category=motor" className="text-muted transition hover:text-sage">
+                  {lang === "hi" ? "मोटर NCB व फ्लड गाइड" : "Motor NCB & Flood Guide"}
                 </Link>
               </div>
               <div>
-                <Link href="/tools/legal" className="text-muted hover:text-sage">
-                  {t.nav.rulingsDisputes} ↗
+                <Link href="/tools/recommend?category=health" className="text-muted transition hover:text-sage">
+                  {lang === "hi" ? "वरिष्ठ माता-पिता बीमा गाइड" : "Parents & Seniors Health"}
                 </Link>
+              </div>
+              <div>
+                <Link href="/tools/legal" className="text-muted transition hover:text-sage">
+                  {lang === "hi" ? "IRDAI पोर्टेबिलिटी प्लेबुक" : "IRDAI Portability Playbook"}
+                </Link>
+              </div>
+              <div>
+                <Link href="/tools/legal" className="text-muted transition hover:text-sage">
+                  {lang === "hi" ? "बीमा लोकपाल 3-चरणीय गाइड" : "Ombudsman 3-Tier Guide"}
+                </Link>
+              </div>
+            </div>
+
+            <div className="space-y-2.5 text-sm">
+              <div className="editorial-eyebrow mb-2 text-ink">
+                {lang === "hi" ? "पारदर्शिता" : "Transparency"}
+              </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setInfoModal("install")}
+                  className="text-left text-muted transition hover:text-sage"
+                >
+                  {t.nav.installApp}
+                </button>
+              </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setInfoModal("sponsor")}
+                  className="text-left text-muted transition hover:text-sage"
+                >
+                  {t.nav.sponsorSlot}
+                </button>
+              </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setInfoModal("donate")}
+                  className="text-left text-muted transition hover:text-sage"
+                >
+                  {t.nav.donateFree}
+                </button>
+              </div>
+              <div>
+                <Link href="/tools/insurers" className="text-muted transition hover:text-sage">
+                  {lang === "hi" ? "IRDAI NL-37 व L-39 डेटा" : "IRDAI NL-37 & L-39 Data"}
+                </Link>
+              </div>
+            </div>
+
+            <div className="space-y-2.5 text-sm">
+              <div className="editorial-eyebrow mb-2 text-ink">
+                {lang === "hi" ? "संपर्क व समुदाय" : "Connect"}
+              </div>
+              <div>
+                <a
+                  href="https://github.com/SRUJANKUMAR-510/whatsinpolicy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted transition hover:text-sage"
+                >
+                  GitHub Open Source ↗
+                </a>
+              </div>
+              <div>
+                <a
+                  href={SPONSOR_REDIRECT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted transition hover:text-sage"
+                >
+                  {lang === "hi" ? "स्पॉन्सर पूछताछ ↗" : "Sponsor Inquiry ↗"}
+                </a>
+              </div>
+              <div>
+                <a
+                  href={DONATE_REDIRECT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted transition hover:text-sage"
+                >
+                  {lang === "hi" ? "समुदाय सहयोग ↗" : "GitHub Sponsors ↗"}
+                </a>
+              </div>
+              <div>
+                <a
+                  href="https://github.com/SRUJANKUMAR-510/whatsinpolicy/issues/new"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted transition hover:text-sage"
+                >
+                  {lang === "hi" ? "सुझाव / बग रिपोर्ट ↗" : "Report an Issue ↗"}
+                </a>
               </div>
             </div>
           </div>
 
           <div className="select-none overflow-hidden border-t border-hairline pt-6 text-center">
-            <div className="font-serif text-5xl font-medium tracking-tight text-ink/15 sm:text-7xl md:text-8xl">
+            <div className="font-serif text-4xl font-medium tracking-tight text-ink/15 sm:text-7xl md:text-8xl">
               WhatsInPolicy
             </div>
-            <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-subtle">
-              {t.landing.footerTagline}
-            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-subtle">
+              <span>{lang === "hi" ? "कोई लॉगिन नहीं" : "No Login"}</span>
+              <span>{lang === "hi" ? "0 कुकीज़" : "0 Cookies"}</span>
+              <span>{lang === "hi" ? "कोई फ़ोन नंबर नहीं" : "No Phone Number"}</span>
+              <span>{lang === "hi" ? "0 स्पैम कॉल" : "0 Spam Calls"}</span>
+              <span>{lang === "hi" ? "0% कमीशन" : "0% Commission"}</span>
+            </div>
           </div>
         </div>
       </footer>

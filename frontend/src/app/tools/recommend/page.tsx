@@ -623,8 +623,8 @@ export default function RecommendPage() {
     <div className="space-y-6 pb-20">
       {/* Editorial Header (Zero Internal Engine Jargon) */}
       <div className="border-b border-hairline pb-5">
-        <span className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-semibold uppercase tracking-[0.11em] text-sage">
-          <Lock className="security-lock-blink h-3.5 w-3.5" /> {t.compare.eyebrow}
+        <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.09em] text-sage sm:text-[11.5px]">
+          <Lock className="security-lock-blink h-3.5 w-3.5 shrink-0" /> {t.compare.eyebrow}
         </span>
         <h1 className="mt-1.5 font-serif text-3xl font-medium tracking-tight text-ink sm:text-4xl">
           {t.compare.title}
@@ -632,45 +632,51 @@ export default function RecommendPage() {
         <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">{t.compare.sub}</p>
       </div>
 
-      {/* 6 Insurance Category Tabs */}
-      <div className="flex flex-wrap gap-2">
-        {catTabs.map((item) => {
-          const Icon = item.icon;
-          const active = category === item.key;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => {
-                setCategory(item.key);
-                setResult(null);
-                setShortlist([]);
-                setFormError("");
-              }}
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition duration-150 ${
-                active
-                  ? "border-ink bg-ink text-canvas shadow-pill"
-                  : "border-hairline bg-elevated text-muted hover:border-sage/40 hover:text-ink"
-              }`}
-            >
-              <Icon className={`h-3.5 w-3.5 ${active ? "text-copper" : "text-sage"}`} />
-              {item.label}
-            </button>
-          );
-        })}
+      {/* 6 Insurance Category Tabs — Single-Row Scrollable on Mobile, Wrapped on Desktop */}
+      <div className="relative">
+        <div className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto pb-1 pr-6 sm:flex-wrap sm:overflow-visible sm:pr-0">
+          {catTabs.map((item) => {
+            const Icon = item.icon;
+            const active = category === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => {
+                  setCategory(item.key);
+                  setResult(null);
+                  setShortlist([]);
+                  setFormError("");
+                }}
+                className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition duration-150 sm:px-4 ${
+                  active
+                    ? "border-ink bg-ink text-canvas shadow-pill"
+                    : "border-hairline bg-elevated text-muted hover:border-sage/40 hover:text-ink"
+                }`}
+              >
+                <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? "text-copper" : "text-sage"}`} />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-canvas to-transparent sm:hidden"
+        />
       </div>
 
       {/* IRDAI Underwriting Intake Form */}
-      <form onSubmit={runMatch} className="paper-grain bento-card rounded-[22px] bg-surface p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
-          <div>
+      <form onSubmit={runMatch} className="paper-grain bento-card rounded-[22px] bg-surface p-4 sm:p-6">
+        <div className="mb-4 flex items-start justify-between gap-3 border-b border-hairline pb-3">
+          <div className="min-w-0">
             <span className="editorial-eyebrow">{t.compare.stepTitle}</span>
             <p className="mt-0.5 text-xs text-muted">{t.compare.stepSub}</p>
           </div>
           <button
             type="button"
             onClick={resetAllFields}
-            className="inline-flex items-center gap-1 rounded-full border border-hairline bg-elevated px-3 py-1.5 text-xs font-medium text-muted hover:text-ink"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-hairline bg-elevated px-3 py-1.5 text-xs font-medium text-muted hover:text-ink"
           >
             <RotateCcw className="h-3 w-3" /> {t.compare.clearForm}
           </button>

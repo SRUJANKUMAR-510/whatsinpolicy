@@ -67,7 +67,7 @@
 
 /* Fluid Comfortable Typography Scale (Auto-Fits Phones, Tablets, Laptops & Wide Monitors) */
 html {
-  font-size: 16.5px;
+  font-size: 15.5px;
   scroll-behavior: smooth;
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
@@ -77,13 +77,13 @@ html {
 
 @media (min-width: 640px) {
   html {
-    font-size: 17.5px;
+    font-size: 16.5px;
   }
 }
 
 @media (min-width: 1280px) {
   html {
-    font-size: 18px;
+    font-size: 17.5px;
   }
 }
 
