@@ -309,9 +309,14 @@ def recommend_policies(
     underwriting_flags: list[str] = []
 
     if category == "health":
+        buyer_profile = str(payload.get("buyer_profile", "self_individual"))
         existing_corp = float(payload.get("existing_corporate_cover_lakhs", 0.0))
         existing_ind = float(payload.get("existing_individual_cover_lakhs", 0.0))
-        if payload.get("covers_seniors_60plus") and payload.get("age", 30) < 55:
+        if buyer_profile in ("single_parent", "both_parents"):
+            actuarial_guidance.append(
+                "Parent / Senior Buyer Guide: No personal income is required for Health Insurance — eligibility depends only on age, city zone, and truthful medical history. Buying a dedicated parent policy (separate from your own) prevents young-member premiums from jumping to senior slabs and unlocks a separate Section 80D deduction (up to ₹50,000 for 60+ parents)."
+            )
+        if payload.get("covers_seniors_60plus") and payload.get("age", 30) < 55 and buyer_profile not in ("single_parent", "both_parents"):
             actuarial_guidance.append(
                 "Separate Senior Policy Tip: Keep 60+ parents on a separate policy rather than your young family floater — floater premiums price on the oldest member."
             )
@@ -346,13 +351,31 @@ def recommend_policies(
             )
     elif category == "term_life":
         existing_life = int(payload.get("existing_life_cover_inr", 0))
-        gross_need = int(payload.get("annual_income_inr", 1200000)) * 12 + int(payload.get("existing_loans_inr", 0))
-        net_need = max(5000000, gross_need - existing_life)
+        occ_class = str(payload.get("occupation_class", "salaried"))
+        personal_inc = int(payload.get("annual_income_inr", 0))
+        household_inc = int(payload.get("household_income_inr", 0))
+        effective_inc = personal_inc if personal_inc > 0 else int(household_inc * 0.5)
+
+        if occ_class == "retired_parent" or (personal_inc == 0 and int(payload.get("age", 30)) >= 55):
+            underwriting_flags.append(
+                "Retired / Non-Earning Parent Guidance: Pure Term Life is designed to replace earned income. Insurers generally do not issue new high-cover Term Life without active income proof (or charge steep premiums). Prioritize dedicated Senior Health Insurance + sovereign savings (SCSS / Indian Post) over costly endowment/ULIP plans."
+            )
+        elif occ_class == "homemaker_or_other" and personal_inc == 0:
+            actuarial_guidance.append(
+                "Independent Homemaker Term Cover: Even with ₹0 personal income, leading Indian insurers offer ₹50L–₹1 Cr independent homemaker term cover based on spouse/household income (typically up to 50% of spouse's cover)."
+            )
+
+        gross_need = max(5000000, effective_inc * 12 + int(payload.get("existing_loans_inr", 0)))
+        net_need = max(2500000, gross_need - existing_life)
         recommended_crores = round(net_need / 10000000.0, 2)
         actuarial_guidance.append(
             f"IRDAI Human Life Value Target: ~₹{recommended_crores:.2f} Cr net pure term cover (12× income + loans − existing cover). Avoid Return-of-Premium or Endowment mixes."
         )
-        if payload.get("education_level") != "graduate_plus" or payload.get("occupation_class") == "homemaker_or_other":
+        if payload.get("payout_mode") == "monthly_income":
+            actuarial_guidance.append(
+                "Nominee Payout Mode Note: Monthly Income splits the claim over 10–15 years (good if dependents are unfamiliar with managing large lump sums); Combo pays 50% upfront for immediate loans + monthly income."
+            )
+        if payload.get("education_level") != "graduate_plus" or occ_class == "homemaker_or_other":
             underwriting_flags.append(
                 "Eligibility Note: High-cover private term plans often require graduate/ITR proof; if restricted, IRDAI's standardized Saral Jeevan Bima guarantees universal eligibility up to ₹25L."
             )
@@ -361,6 +384,14 @@ def recommend_policies(
                 "Zero Dependents Check: If nobody relies on your income and you have zero loans, prioritize comprehensive Health Insurance first."
             )
     elif category == "motor":
+        if payload.get("is_new_vehicle") or float(payload.get("vehicle_age_years", 1)) == 0:
+            actuarial_guidance.append(
+                "Brand-New Vehicle Tip: No-Claim Bonus (NCB) always starts at 0% on a new vehicle. Prioritize Return to Invoice (RTI) + Zero-Dep in Years 1–3 so theft/total loss pays full on-road invoice value."
+            )
+        if payload.get("parking_type") == "open_street" and payload.get("flood_prone_city"):
+            actuarial_guidance.append(
+                "Open-Street / Flood-Zone Parking: Engine Hydrostatic Lock Protect + Consumables + Zero-Dep are strongly recommended."
+            )
         if payload.get("claim_made_last_year"):
             underwriting_flags.append(
                 "GR-27 NCB Reset: A claim in the expiring year resets No-Claim Bonus (NCB) to 0% unless you held an NCB Protector endorsement — declare accurately to avoid claim rejection."
@@ -379,6 +410,10 @@ def recommend_policies(
         )
     elif category == "travel":
         region = str(payload.get("destination_region", "schengen_europe"))
+        if payload.get("traveller_profile") == "senior_parent" or int(payload.get("traveller_age", 30)) >= 60:
+            actuarial_guidance.append(
+                "Senior Parent Abroad Tip: Choose plans with explicit Pre-Existing Disease (PED) life-threatening emergency cover, cashless hospitalization, and zero per-illness sub-limits."
+            )
         if region == "schengen_europe":
             actuarial_guidance.append(
                 "Schengen Mandate: Minimum €30,000 (~$35K–$50K) medical + repatriation cover with zero sub-limit exceptions is mandatory for visa issuance."
@@ -429,7 +464,7 @@ def recommend_policies(
                 + float(payload.get("existing_individual_cover_lakhs", 0.0)),
             )
             if plan.get("room_rent_limit") == "no_limit":
-                clause_score += 12
+                clause_score += 14 if payload.get("room_preference") == "any_room" else 12
                 match_reasons.append("Zero room-rent cap")
             if plan.get("copay_pct", 0) == 0:
                 clause_score += 6
@@ -443,17 +478,19 @@ def recommend_policies(
             elif payload.get("wants_consumables_cover") and not plan.get("consumables_covered"):
                 clause_score -= 10
             if plan.get("ped_waiting_months", 36) <= 24:
-                clause_score += 5
+                is_parent_profile = payload.get("buyer_profile") in ("single_parent", "both_parents")
+                clause_score += 9 if is_parent_profile else 5
                 match_reasons.append(f"Shorter {plan['ped_waiting_months']}m PED wait")
-            if payload.get("covers_seniors_60plus") and not plan.get("senior_friendly", True):
+            if (payload.get("covers_seniors_60plus") or payload.get("buyer_profile") in ("single_parent", "both_parents")) and not plan.get("senior_friendly", True):
                 clause_score -= 15
         elif category == "motor":
+            effective_ncb = 0 if payload.get("is_new_vehicle") else int(payload.get("ncb_pct", 20))
             est_low, est_high = _estimate_motor_premium(
                 plan,
                 vehicle_type=str(payload.get("vehicle_type", "car")),
                 fuel_type=str(payload.get("fuel_type", "petrol")),
                 idv_inr=int(payload.get("idv_inr", 700000)),
-                ncb_pct=int(payload.get("ncb_pct", 20)),
+                ncb_pct=effective_ncb,
                 rto_zone=str(payload.get("rto_zone", "zone_a_metro")),
                 policy_cover_type=str(payload.get("policy_cover_type", "comprehensive")),
                 claim_made_last_year=bool(payload.get("claim_made_last_year", False)),
@@ -480,11 +517,14 @@ def recommend_policies(
                 clause_score += 4
         elif category == "term_life":
             existing_life = float(payload.get("existing_life_cover_inr", 0))
+            personal_inc = float(payload.get("annual_income_inr", 0))
+            household_inc = float(payload.get("household_income_inr", 0))
+            effective_inc = personal_inc if personal_inc > 0 else household_inc * 0.5
             recommended_crores = round(
                 max(
                     0.25,
                     (
-                        float(payload.get("annual_income_inr", 1200000)) * 12
+                        effective_inc * 12
                         + float(payload.get("existing_loans_inr", 0))
                         - existing_life
                     )

@@ -56,7 +56,7 @@
   1. **Central Government Schemes** *(default view — PM-JAY + 70+ Senior Cover, PMSBY, PMJJBY, PMFBY, ESIC, CGHS, ECHS, APY)*
   2. **State Government Schemes** *(14+ Indian states — Karnataka AB-ArK, Tamil Nadu CMCHIS, Maharashtra MJPJAY, Kerala KASP, Rajasthan MAA, Gujarat PMJAY-MA, West Bengal Swasthya Sathi, and more)*
   3. **LIC Public & Social-Security Schemes**
-  4. **India Post Insurance (PLI & RPLI)**
+  4. **Indian Post Insurance (PLI & RPLI)**
   5. **Public-Private Partnerships (PPP)** *(Bima Vistaar / Bima Trinity, PM-JAY Hybrid Empanelment, PMJDY, RWBCIS)*
 - Includes honest coverage gaps, smart pairing advice, and direct official government portal links.
 

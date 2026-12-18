@@ -41,6 +41,7 @@ import {
   submitSuggestionAPI,
   upvoteSuggestionAPI,
 } from "@/lib/api";
+import { DONATE_REDIRECT_URL, SPONSOR_REDIRECT_URL } from "@/lib/siteConfig";
 
 const CATEGORIES = [
   {
@@ -142,7 +143,7 @@ const WORKFLOW_TILES = [
   {
     title: "Public & Govt Schemes",
     titleHi: "केंद्र, राज्य, LIC, डाक व PPP योजनाएँ",
-    desc: "Dedicated directory of Central Government schemes (PM-JAY, PMSBY, PMJJBY), State health schemes, LIC public plans, India Post (PLI/RPLI), and Public-Private Partnerships—with honest coverage gaps.",
+    desc: "Dedicated directory of Central Government schemes (PM-JAY, PMSBY, PMJJBY), State health schemes, LIC public plans, Indian Post (PLI/RPLI), and Public-Private Partnerships—with honest coverage gaps.",
     descHi: "केंद्र सरकार (आयुष्मान भारत, PMSBY), राज्य सरकार, LIC पब्लिक, भारतीय डाक जीवन बीमा (PLI/RPLI) व PPP योजनाओं की पूरी सूची—सीमाओं और आधिकारिक लिंक के साथ।",
     disclaimer: "Always confirm latest income limits & empaneled hospitals on the linked government portal.",
     disclaimerHi: "नवीनतम पात्रता व अस्पताल सूची के लिए हमेशा आधिकारिक सरकारी पोर्टल जांचें।",
@@ -190,7 +191,7 @@ const FAQS = [
   {
     q: "Why should anyone use WhatsInPolicy before buying, renewing, or disputing a policy?",
     qHi: "कोई भी पॉलिसी खरीदने, रिन्यू करने या विवाद से पहले WhatsInPolicy का उपयोग क्यों करे?",
-    a: "It puts every check an Indian policyholder needs in one calm, independent place: scan your entire policy wording for hidden clauses, verify an insurer's multi-year claim-settlement and complaint record, check if you are overpaying compared to peer plans, browse Central, State, LIC, India Post & PPP public schemes, and verify Supreme Court and Ombudsman rulings tied to your exact dispute—with zero spam calls.",
+    a: "It puts every check an Indian policyholder needs in one calm, independent place: scan your entire policy wording for hidden clauses, verify an insurer's multi-year claim-settlement and complaint record, check if you are overpaying compared to peer plans, browse Central, State, LIC, Indian Post & PPP public schemes, and verify Supreme Court and Ombudsman rulings tied to your exact dispute—with zero spam calls.",
     aHi: "यह भारतीय पॉलिसीधारकों के लिए एक ही जगह हर ज़रूरी जांच देता है: अपनी पॉलिसी की छिपी शर्तें स्कैन करें, कंपनी का कई सालों का क्लेम व शिकायत रिकॉर्ड देखें, प्रीमियम की सही तुलना करें, केंद्र/राज्य/LIC/डाक/PPP सरकारी योजनाएँ खोजें और अपने विवाद से जुड़े सुप्रीम कोर्ट फैसले पढ़ें—बिना किसी स्पैम कॉल के।",
   },
   {
@@ -1014,7 +1015,51 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="bento-card mt-10 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-surface p-6">
+        {/* Dedicated Rectangular Independent Sponsor Slot Box */}
+        <div className="mt-8 rounded-2xl border border-dashed border-hairline bg-surface/90 p-5 sm:p-6">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-sage/30 bg-sage/10 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-sage">
+                <Megaphone className="h-3 w-3" />
+                {lang === "hi"
+                  ? "स्वतंत्र स्पॉन्सर स्लॉट · 0 बीमा विज्ञापन · 0 ट्रैकिंग"
+                  : "Independent Sponsor Slot · Zero Insurer Ads · Zero Tracking"}
+              </span>
+              <h3 className="mt-2 font-serif text-xl font-medium text-ink">
+                {lang === "hi"
+                  ? "यह पारदर्शी स्पॉन्सर बॉक्स उपलब्ध है"
+                  : "Reserve This Ethical Non-Insurer Sponsor Slot"}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted sm:text-sm">
+                {lang === "hi"
+                  ? "पूर्ण निष्पक्षता के लिए बीमा कंपनियाँ और ब्रोकर प्रतिबंधित हैं। केवल नैतिक गैर-बीमा उत्पाद या प्राइवेसी टूल इस स्टेटिक, ज़ीरो-ट्रैकिंग बॉक्स को स्पॉन्सर कर सकते हैं।"
+                  : "Insurance companies and brokers are strictly barred to protect consumer neutrality. Ethical non-insurance brands, privacy tools, or developer products can sponsor this static, zero-tracking placement to help keep WhatsInPolicy 100% free."}
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <a
+                href={SPONSOR_REDIRECT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-elevated px-4 py-2 text-xs font-semibold text-ink transition hover:border-sage/50"
+              >
+                <Megaphone className="h-3.5 w-3.5 text-sage" />
+                {lang === "hi" ? "स्पॉन्सर स्लॉट बुक करें ↗" : "Book Sponsor Slot ↗"}
+              </a>
+              <a
+                href={DONATE_REDIRECT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:opacity-90"
+              >
+                <HeartHandshake className="h-3.5 w-3.5 text-copper" />
+                {lang === "hi" ? "डोनेट करें · मुफ़्त रखें ↗" : "Donate · Keep Free ↗"}
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="bento-card mt-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-surface p-6">
           <div className="max-w-xl">
             <div className="flex items-center gap-2 text-base font-semibold text-ink">
               <HeartHandshake className="h-4.5 w-4.5 text-copper" />

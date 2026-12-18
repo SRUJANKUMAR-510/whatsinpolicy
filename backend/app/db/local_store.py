@@ -2,7 +2,7 @@
 
 Provides zero-install full-stack database persistence on Windows/Linux/macOS:
   - Seeds & syncs verified public reference catalogs (IRDAI insurers, CIS plans,
-    Supreme Court / HC / NCDRC / Ombudsman rulings, Central/State/LIC/India Post schemes)
+    Supreme Court / HC / NCDRC / Ombudsman rulings, Central/State/LIC/Indian Post schemes)
     into structured SQLite tables + FTS5 full-text indexes + hashed dense vector store.
   - Persists user-submitted Reviews & Feature Suggestions (100% PII-scrubbed, starting
     COMPLETELY EMPTY on fresh launch — zero fake/prefilled user reviews!).

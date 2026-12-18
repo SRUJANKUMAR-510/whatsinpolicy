@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class ZeroPIIModel(BaseModel):
@@ -21,13 +21,18 @@ class ZeroPIIModel(BaseModel):
 # ---------------------------------------------------------------------------
 class HealthNeedsRequest(ZeroPIIModel):
     category: Literal["health"] = "health"
+    buyer_profile: Literal[
+        "self_individual", "family_floater", "single_parent", "both_parents"
+    ] = "self_individual"
     age: int = Field(..., ge=18, le=85, description="Primary applicant age (years)")
     family_size: int = Field(1, ge=1, le=8, description="Total members to cover")
     covers_seniors_60plus: bool = Field(
         False, description="Whether any covered member is aged 60+"
     )
     city_tier: Literal["zone_1", "zone_2", "zone_3", "metro", "tier1", "tier2"] = "zone_1"
-    occupation_risk: Literal["desk_salaried", "self_employed", "field_travel", "hazardous_industrial"] = "desk_salaried"
+    occupation_risk: Literal[
+        "desk_salaried", "self_employed", "field_travel", "hazardous_industrial", "homemaker_retired"
+    ] = "desk_salaried"
     target_sum_insured_lakhs: float = Field(10.0, gt=0, le=500.0)
     annual_budget_inr: float = Field(18000.0, gt=0, le=100000000.0)
     budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
@@ -55,9 +60,11 @@ class MotorNeedsRequest(ZeroPIIModel):
     vehicle_type: Literal["car", "two_wheeler", "ev"] = "car"
     fuel_type: Literal["petrol", "diesel", "cng", "ev"] = "petrol"
     vehicle_age_years: float = Field(2.0, ge=0.0, le=25.0)
+    is_new_vehicle: bool = False
     idv_inr: float = Field(700000.0, gt=0, le=50000000.0)
     city_tier: Literal["zone_1", "zone_2", "zone_3", "metro", "tier1", "tier2"] = "metro"
     rto_zone: Literal["zone_a_metro", "zone_b_rest"] = "zone_a_metro"
+    parking_type: Literal["covered", "open_street"] = "covered"
     policy_cover_type: Literal["comprehensive", "own_damage_only", "third_party_only"] = "comprehensive"
     flood_prone_city: bool = True
     ncb_pct: int = Field(20, ge=0, le=50)
@@ -78,8 +85,11 @@ class TermLifeNeedsRequest(ZeroPIIModel):
     category: Literal["term_life"] = "term_life"
     age: int = Field(30, ge=18, le=65)
     gender: Literal["male", "female", "other"] = "male"
-    annual_income_inr: float = Field(1200000.0, gt=0, le=500000000.0)
-    occupation_class: Literal["salaried", "self_employed", "professional", "homemaker_or_other"] = "salaried"
+    annual_income_inr: float = Field(1200000.0, ge=0, le=500000000.0)
+    household_income_inr: float = Field(0.0, ge=0, le=500000000.0)
+    occupation_class: Literal[
+        "salaried", "self_employed", "professional", "homemaker_or_other", "retired_parent"
+    ] = "salaried"
     education_level: Literal["graduate_plus", "diploma_12th", "other"] = "graduate_plus"
     dependents_count: int = Field(2, ge=0, le=15)
     existing_loans_inr: float = Field(0.0, ge=0.0, le=500000000.0)
@@ -100,6 +110,12 @@ class TermLifeNeedsRequest(ZeroPIIModel):
     budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
     budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
     top_n: int = Field(10, ge=1, le=20)
+
+    @model_validator(mode="after")
+    def _validate_income_for_occupation(self) -> TermLifeNeedsRequest:
+        if self.occupation_class not in ("homemaker_or_other", "retired_parent") and self.annual_income_inr <= 0:
+            raise ValueError("annual_income_inr must be greater than 0 for earning occupations")
+        return self
 
 
 class HomeNeedsRequest(ZeroPIIModel):
@@ -125,6 +141,7 @@ class TravelNeedsRequest(ZeroPIIModel):
         "schengen_europe", "us_canada", "asia_middle_east", "worldwide", "domestic"
     ] = "schengen_europe"
     trip_type: Literal["single_leisure", "business_multi_trip", "student_abroad"] = "single_leisure"
+    traveller_profile: Literal["individual", "family", "senior_parent"] = "individual"
     trip_days: int = Field(10, ge=1, le=365)
     traveller_age: int = Field(30, ge=1, le=85)
     travellers_count: int = Field(1, ge=1, le=15)

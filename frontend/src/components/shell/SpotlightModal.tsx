@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useAppShell } from "./AppContext";
 import { BUNDLED_DATA } from "@/lib/api";
+import { DONATE_REDIRECT_URL, SPONSOR_REDIRECT_URL } from "@/lib/siteConfig";
 
 export function SpotlightModal() {
   const { spotlightOpen, setSpotlightOpen, infoModal, setInfoModal, lang } = useAppShell();
@@ -81,11 +82,11 @@ export function SpotlightModal() {
         title:
           lang === "hi"
             ? "केंद्र, राज्य, LIC, भारतीय डाक व PPP योजनाएँ"
-            : "Central, State, LIC, India Post & PPP Public Schemes",
+            : "Central, State, LIC, Indian Post & PPP Public Schemes",
         sub:
           lang === "hi"
             ? "केंद्र सरकार, 14+ राज्य, LIC, डाक जीवन बीमा (PLI/RPLI) व PPP योजनाएँ"
-            : "Central Govt, State Govt, LIC Public, India Post (PLI/RPLI) & PPP Schemes",
+            : "Central Govt, State Govt, LIC Public, Indian Post (PLI/RPLI) & PPP Schemes",
         href: "/tools/schemes",
         icon: Landmark,
       },
@@ -297,14 +298,34 @@ export function SpotlightModal() {
                   ? "पूर्ण निष्पक्षता के लिए बीमा कंपनियों और ब्रोकरों को स्पॉन्सरशिप की अनुमति नहीं है। केवल गैर-बीमा प्राइवेसी या डेवलपर टूल ही बिना ट्रैकिंग वाले स्पॉन्सर बैज के लिए आवेदन कर सकते हैं।"
                   : "To preserve total neutrality, insurance companies and brokers are strictly prohibited from sponsoring slots. Only non-insurance privacy/developer tools may request a static, zero-tracking sponsorship badge."}
               </p>
-              <div className="mt-5 flex justify-end">
+              <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setInfoModal(null)}
-                  className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-canvas"
+                  className="rounded-full border border-hairline bg-elevated px-4 py-2 text-xs font-semibold text-muted hover:text-ink"
                 >
                   {lang === "hi" ? "बंद करें" : "Close"}
                 </button>
+                {infoModal === "sponsor" && (
+                  <a
+                    href={SPONSOR_REDIRECT_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:opacity-90"
+                  >
+                    {lang === "hi" ? "स्पॉन्सर स्लॉट बुक करें ↗" : "Request Sponsor Slot ↗"}
+                  </a>
+                )}
+                {infoModal === "donate" && (
+                  <a
+                    href={DONATE_REDIRECT_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:opacity-90"
+                  >
+                    {lang === "hi" ? "सहयोग करें (मुफ़्त रखें) ↗" : "Support · Keep Free ↗"}
+                  </a>
+                )}
               </div>
             </motion.div>
           </motion.div>

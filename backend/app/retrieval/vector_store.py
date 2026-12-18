@@ -2,7 +2,7 @@
 
 Provides one consistent interface for semantic + lexical hybrid retrieval across:
   - Supreme Court / High Court / NCDRC / Ombudsman Rulings
-  - Central, State, LIC & India Post Insurance Schemes
+  - Central, State, LIC & Indian Post Insurance Schemes
   - Public CIS Policy Clauses
 """
 

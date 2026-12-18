@@ -29,6 +29,7 @@ import {
 import { formatINR } from "@/lib/localPrivacy";
 import { InsurerSideSheet } from "@/components/tools/InsurerSideSheet";
 import { DecisionConfirmDrawer } from "@/components/tools/DecisionConfirmDrawer";
+import { InfoTip } from "@/components/ui/InfoTip";
 
 const PED_OPTIONS = [
   { key: "none", label: "None", labelHi: "कोई नहीं" },
@@ -72,7 +73,9 @@ export default function RecommendPage() {
   const [budgetMin, setBudgetMin] = useState("");
   const [budgetMax, setBudgetMax] = useState("");
 
-  // Health IRDAI Underwriting Intake (True IRDAI Zones 1/2/3 + Decimal Lakhs + Alcohol + Implants + BMI)
+  // Health IRDAI Underwriting Intake (True IRDAI Zones 1/2/3 + Decimal Lakhs + Alcohol + Implants + BMI + Buyer Profile)
+  const [buyerProfile, setBuyerProfile] = useState("self_individual");
+  const [roomPreference, setRoomPreference] = useState("single_private");
   const [familySize, setFamilySize] = useState("");
   const [cityTier, setCityTier] = useState("zone_1");
   const [occupationRisk, setOccupationRisk] = useState("desk_salaried");
@@ -94,6 +97,7 @@ export default function RecommendPage() {
   // Term Life IRDAI Underwriting Intake
   const [gender, setGender] = useState("male");
   const [annualIncome, setAnnualIncome] = useState("");
+  const [householdIncome, setHouseholdIncome] = useState("");
   const [occupationClass, setOccupationClass] = useState("salaried");
   const [educationLevel, setEducationLevel] = useState("graduate_plus");
   const [dependents, setDependents] = useState("");
@@ -109,6 +113,8 @@ export default function RecommendPage() {
   // Motor & EV IRDAI Underwriting Intake
   const [vehicleType, setVehicleType] = useState("car");
   const [fuelType, setFuelType] = useState("petrol");
+  const [isNewVehicle, setIsNewVehicle] = useState(false);
+  const [parkingType, setParkingType] = useState("covered");
   const [vehicleAge, setVehicleAge] = useState("");
   const [idvInr, setIdvInr] = useState("");
   const [rtoZone, setRtoZone] = useState("zone_a_metro");
@@ -125,6 +131,7 @@ export default function RecommendPage() {
   // Travel IRDAI Underwriting Intake
   const [travelRegion, setTravelRegion] = useState("schengen_europe");
   const [tripType, setTripType] = useState("single_leisure");
+  const [travellerProfile, setTravellerProfile] = useState("individual");
   const [tripDays, setTripDays] = useState("");
   const [travellersCount, setTravellersCount] = useState("");
   const [wantsPedTravel, setWantsPedTravel] = useState(false);
@@ -194,6 +201,8 @@ export default function RecommendPage() {
     setAge("");
     setBudgetMin("");
     setBudgetMax("");
+    setBuyerProfile("self_individual");
+    setRoomPreference("single_private");
     setFamilySize("");
     setSumInsuredLakhs("");
     setExistingCorpLakhs("");
@@ -204,13 +213,17 @@ export default function RecommendPage() {
     setRecentSurgeries(false);
     setSmokerTobacco(false);
     setAnnualIncome("");
+    setHouseholdIncome("");
     setDependents("");
     setExistingLoans("");
     setExistingLifeCover("");
     setCoverTillAge("");
+    setIsNewVehicle(false);
+    setParkingType("covered");
     setVehicleAge("");
     setIdvInr("");
     setNcbPct("");
+    setTravellerProfile("individual");
     setTripDays("");
     setTravellersCount("");
     setCarpetArea("");
@@ -304,9 +317,12 @@ export default function RecommendPage() {
       }
       payload = {
         ...payload,
+        buyer_profile: buyerProfile,
+        room_preference: roomPreference,
         age: Math.round(ageNum),
         family_size: Math.round(famNum),
-        covers_seniors_60plus: coversSeniors,
+        covers_seniors_60plus:
+          coversSeniors || buyerProfile === "single_parent" || buyerProfile === "both_parents",
         city_tier: cityTier,
         occupation_risk: occupationRisk,
         target_sum_insured_lakhs: siNum,
@@ -325,7 +341,10 @@ export default function RecommendPage() {
       };
     } else if (category === "term_life") {
       const ageNum = Number(age);
-      const incNum = Number(annualIncome);
+      const isNonEarningProfile =
+        occupationClass === "homemaker_or_other" || occupationClass === "retired_parent";
+      const incNum = annualIncome.trim() === "" && isNonEarningProfile ? 0 : Number(annualIncome);
+      const hhIncNum = householdIncome.trim() === "" ? 0 : Number(householdIncome);
       const depNum = dependents.trim() === "" ? 0 : Number(dependents);
       const loansNum = existingLoans.trim() === "" ? 0 : Number(existingLoans);
       const existingLifeNum = existingLifeCover.trim() === "" ? 0 : Number(existingLifeCover);
@@ -339,11 +358,19 @@ export default function RecommendPage() {
         );
         return;
       }
-      if (!Number.isFinite(incNum) || incNum <= 0) {
+      if (!Number.isFinite(incNum) || incNum < 0 || (!isNonEarningProfile && incNum <= 0)) {
         setFormError(
           lang === "hi"
-            ? "कृपया ₹0 से अधिक वार्षिक आय भरें।"
-            : "Please enter a positive Annual Income (greater than ₹0)."
+            ? "कृपया सही वार्षिक आय भरें (गृहिणी / सेवानिवृत्त अभिभावक ₹0 भर सकते हैं)।"
+            : "Please enter a valid Annual Income (Homemakers / Retired Parents may enter ₹0 and optionally add Household Income)."
+        );
+        return;
+      }
+      if (!Number.isFinite(hhIncNum) || hhIncNum < 0) {
+        setFormError(
+          lang === "hi"
+            ? "पारिवारिक आय ऋणात्मक नहीं हो सकती।"
+            : "Household income cannot be negative."
         );
         return;
       }
@@ -368,6 +395,7 @@ export default function RecommendPage() {
         age: Math.round(ageNum),
         gender,
         annual_income_inr: Math.round(incNum),
+        household_income_inr: Math.round(hhIncNum),
         occupation_class: occupationClass,
         education_level: educationLevel,
         dependents_count: Math.round(depNum),
@@ -383,8 +411,8 @@ export default function RecommendPage() {
       };
     } else if (category === "motor") {
       const idvNum = Number(idvInr);
-      const vAge = vehicleAge.trim() === "" ? 0 : Number(vehicleAge);
-      const ncbVal = ncbPct.trim() === "" ? 0 : Number(ncbPct);
+      const vAge = isNewVehicle ? 0 : vehicleAge.trim() === "" ? 0 : Number(vehicleAge);
+      const ncbVal = isNewVehicle ? 0 : ncbPct.trim() === "" ? 0 : Number(ncbPct);
       if (!Number.isFinite(idvNum) || idvNum <= 0) {
         setFormError(
           lang === "hi"
@@ -413,12 +441,14 @@ export default function RecommendPage() {
         ...payload,
         vehicle_type: vehicleType,
         fuel_type: vehicleType === "ev" ? "ev" : fuelType,
+        is_new_vehicle: isNewVehicle,
+        parking_type: parkingType,
         vehicle_age_years: vAge,
         idv_inr: Math.round(idvNum),
         rto_zone: rtoZone,
         policy_cover_type: policyCoverType,
         ncb_pct: Math.round(ncbVal),
-        claim_made_last_year: claimLastYear,
+        claim_made_last_year: isNewVehicle ? false : claimLastYear,
         flood_prone_city: floodProne,
         wants_zero_dep: wantsZeroDep,
         wants_engine_protect: wantsEngineProtect,
@@ -459,10 +489,11 @@ export default function RecommendPage() {
         ...payload,
         destination_region: travelRegion,
         trip_type: tripType,
+        traveller_profile: travellerProfile,
         trip_days: Math.round(daysNum),
         traveller_age: Math.round(ageNum),
         travellers_count: Math.round(countNum),
-        wants_ped_cover: wantsPedTravel,
+        wants_ped_cover: wantsPedTravel || travellerProfile === "senior_parent",
         wants_adventure_sports: wantsAdventure,
         wants_flight_delay_cover: wantsFlightDelay,
         wants_gadget_baggage_cover: wantsGadgetCover,
@@ -684,9 +715,57 @@ export default function RecommendPage() {
             </div>
           )}
 
-          {/* HEALTH FIELDS — Authentic IRDAI Zones + Decimal Lakhs + Alcohol + BMI */}
+          {/* HEALTH FIELDS — Authentic IRDAI Zones + Buyer Profile + Decimal Lakhs + Alcohol + BMI */}
           {category === "health" && (
             <>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "यह पॉलिसी किसके लिए है?" : "Who Is This Plan For?"}
+                  <InfoTip
+                    label={lang === "hi" ? "अभिभावक / परिवार चयन" : "Buying for Parents vs Family"}
+                    body={
+                      lang === "hi"
+                        ? "माता-पिता के लिए स्वास्थ्य बीमा लेने हेतु किसी व्यक्तिगत आय (income) की ज़रूरत नहीं होती। माता-पिता की अलग पॉलिसी रखने से युवाओं का प्रीमियम नहीं बढ़ता।"
+                        : "Parents, homemakers, and retirees do NOT need any personal income for Health Insurance — only age, hospital zone, and medical history matter. Separate parent policies prevent young-family premiums from jumping to senior slabs."
+                    }
+                    example={
+                      lang === "hi"
+                        ? "सुझाव: 55+ माता-पिता के लिए अलग पॉलिसी चुनें।"
+                        : "Tip: Always keep 55+ parents on a dedicated policy separate from young earners."
+                    }
+                  />
+                </label>
+                <select
+                  value={buyerProfile}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setBuyerProfile(val);
+                    if (val === "single_parent") {
+                      setCoversSeniors(true);
+                      if (!familySize) setFamilySize("1");
+                      setOccupationRisk("homemaker_retired");
+                    } else if (val === "both_parents") {
+                      setCoversSeniors(true);
+                      if (!familySize || familySize === "1") setFamilySize("2");
+                      setOccupationRisk("homemaker_retired");
+                    }
+                  }}
+                  className="field-input"
+                >
+                  <option value="self_individual">
+                    {lang === "hi" ? "स्वयं (व्यक्तिगत)" : "Self / Individual"}
+                  </option>
+                  <option value="family_floater">
+                    {lang === "hi" ? "स्वयं + जीवनसाथी / बच्चे (फैमिली फ्लोटर)" : "Self + Spouse / Kids (Family Floater)"}
+                  </option>
+                  <option value="single_parent">
+                    {lang === "hi" ? "एक अभिभावक / वरिष्ठ नागरिक (कोई आय आवश्यक नहीं)" : "Single Parent / Senior (No Income Needed)"}
+                  </option>
+                  <option value="both_parents">
+                    {lang === "hi" ? "दोनों माता-पिता (वरिष्ठ दंपति)" : "Both Parents (Senior Couple)"}
+                  </option>
+                </select>
+              </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "कुल सदस्य *" : "Members to Cover *"}
@@ -704,6 +783,19 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "IRDAI शहर / अस्पताल ज़ोन" : "IRDAI Hospital Pricing Zone"}
+                  <InfoTip
+                    label={lang === "hi" ? "IRDAI अस्पताल ज़ोन" : "IRDAI Hospital Pricing Zone"}
+                    body={
+                      lang === "hi"
+                        ? "भारतीय बीमा कंपनियाँ अस्पताल के खर्च के अनुसार शहरों को ज़ोन 1, 2 और 3 में बाँटती हैं। जहाँ आप इलाज कराना चाहते हैं वह ज़ोन चुनें।"
+                        : "Indian insurers price health plans by hospital-cost zones. Zone 1 covers Delhi NCR, Mumbai MMR & Gujarat metros; Zone 2 covers Bengaluru, Hyderabad, Chennai, Pune & Kolkata; Zone 3 covers Tier-2/3 cities."
+                    }
+                    example={
+                      lang === "hi"
+                        ? "यदि आप छोटे शहर में रहते हैं पर मेट्रो में इलाज चाहते हैं, तो ज़ोन 1/2 चुनें।"
+                        : "Live in Tier-2 but prefer metro hospitals? Pick Zone 1 or Zone 2 to avoid zone co-pay."
+                    }
+                  />
                 </label>
                 <select
                   value={cityTier}
@@ -742,6 +834,9 @@ export default function RecommendPage() {
                   <option value="self_employed">
                     {lang === "hi" ? "स्व-रोज़गार / व्यवसाय" : "Self-Employed / Business"}
                   </option>
+                  <option value="homemaker_retired">
+                    {lang === "hi" ? "गृहिणी / सेवानिवृत्त अभिभावक" : "Homemaker / Retired Parent"}
+                  </option>
                   <option value="field_travel">
                     {lang === "hi" ? "नियमित फ़ील्ड / यात्रा कार्य" : "Frequent Field / Travel"}
                   </option>
@@ -752,7 +847,43 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
+                  {lang === "hi" ? "अस्पताल रूम प्राथमिकता" : "Hospital Room Preference"}
+                  <InfoTip
+                    label={lang === "hi" ? "अस्पताल रूम कैप का असर" : "Why Room Preference Matters"}
+                    body={
+                      lang === "hi"
+                        ? "यदि पॉलिसी में 1% रूम कैप है और आप महंगा कमरा लेते हैं, तो सर्जन और OT बिल में भी उसी अनुपात में कटौती होती है।"
+                        : "Policies with a 1% room-rent cap slash your entire surgery & doctor bill proportionately if you choose a higher room category. 'Any Room' prioritizes zero room-rent cap plans."
+                    }
+                  />
+                </label>
+                <select
+                  value={roomPreference}
+                  onChange={(e) => setRoomPreference(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="single_private">
+                    {lang === "hi" ? "सिंगल प्राइवेट AC रूम" : "Single Private AC Room"}
+                  </option>
+                  <option value="any_room">
+                    {lang === "hi" ? "कोई भी कमरा / सूट (0% कैप)" : "Any Room / Suite (No Cap)"}
+                  </option>
+                  <option value="shared">
+                    {lang === "hi" ? "ट्विन शेयरिंग (बजट)" : "Twin Sharing (Budget)"}
+                  </option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
                   {lang === "hi" ? "लक्ष्य कवर (₹ लाख — दशमलव मान्य) *" : "Target Cover (₹ Lakhs) *"}
+                  <InfoTip
+                    label={lang === "hi" ? "लक्ष्य कवर कैसे चुनें" : "How to Pick Target Cover"}
+                    body={
+                      lang === "hi"
+                        ? "मेट्रो शहरों में कम से कम ₹10–₹15 लाख और वरिष्ठ अभिभावकों के लिए ₹10–₹25 लाख कवर सुरक्षित माना जाता है। दशमलव (जैसे 7.5) मान्य हैं।"
+                        : "In metros, ₹10L–₹15L is a solid baseline (₹15L–₹25L for parents/seniors). You can enter decimals like 7.5 for ₹7.5 Lakhs."
+                    }
+                  />
                 </label>
                 <input
                   type="number"
@@ -767,6 +898,14 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "मौजूदा ऑफ़िस GHI (₹ लाख)" : "Existing Office GHI (₹ Lakhs)"}
+                  <InfoTip
+                    label={lang === "hi" ? "ऑफ़िस ग्रुप हेल्थ कवर (GHI)" : "Employer Group Health (GHI)"}
+                    body={
+                      lang === "hi"
+                        ? "कंपनी से मिला बीमा कवर (₹ लाख में)। यदि आप माता-पिता या स्व-रोज़गार के लिए देख रहे हैं और ऑफ़िस कवर नहीं है, तो 0 लिखें या खाली छोड़ दें।"
+                        : "Health cover provided by an employer (or a child's employer for parents). Enter 0 or leave blank if none."
+                    }
+                  />
                 </label>
                 <input
                   type="number"
@@ -774,7 +913,7 @@ export default function RecommendPage() {
                   step="any"
                   value={existingCorpLakhs}
                   onChange={(e) => setExistingCorpLakhs(e.target.value)}
-                  placeholder="e.g. 5 or 3.5 (0 if none)"
+                  placeholder="e.g. 5 or 0 if none"
                   className="field-input font-mono"
                 />
               </div>
@@ -843,15 +982,33 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "वार्षिक आय (₹) *" : "Annual Income (₹) *"}
+                  {lang === "hi" ? "वार्षिक आय (₹)" : "Annual Income (₹)"}
+                  {occupationClass !== "homemaker_or_other" && occupationClass !== "retired_parent" ? " *" : ""}
+                  <InfoTip
+                    label={lang === "hi" ? "टर्म बीमा में आय का नियम" : "How Income Works in Term Life"}
+                    body={
+                      lang === "hi"
+                        ? "वेतनभोगी/व्यवसायी अपनी सालाना आय भरें (आमतौर पर आय का 12–15× कवर मिलता है)। गृहिणी या सेवानिवृत्त अभिभावक ₹0 भर सकते हैं और नीचे पारिवारिक आय जोड़ सकते हैं।"
+                        : "Salaried & self-employed buyers enter their gross annual income (insurers typically approve 10×–20× cover). Homemakers or retired parents can enter ₹0 — homemakers qualify for ₹50L–₹1 Cr cover using spouse/household income."
+                    }
+                    example={
+                      lang === "hi"
+                        ? "उदाहरण: वेतनभोगी 1400000 · गृहिणी / सेवानिवृत्त: 0"
+                        : "Example: Salaried 1400000 · Homemaker / Retired Parent: 0"
+                    }
+                  />
                 </label>
                 <input
                   type="number"
-                  min={1}
+                  min={0}
                   step="any"
                   value={annualIncome}
                   onChange={(e) => setAnnualIncome(e.target.value)}
-                  placeholder="e.g. 1400000"
+                  placeholder={
+                    occupationClass === "homemaker_or_other" || occupationClass === "retired_parent"
+                      ? "0 (if no personal income)"
+                      : "e.g. 1400000"
+                  }
                   className="field-input font-mono"
                 />
               </div>
@@ -872,10 +1029,37 @@ export default function RecommendPage() {
                     {lang === "hi" ? "स्व-रोज़गार / व्यवसाय" : "Self-Employed / Business"}
                   </option>
                   <option value="homemaker_or_other">
-                    {lang === "hi" ? "गृहिणी / अन्य" : "Homemaker / Other"}
+                    {lang === "hi" ? "गृहिणी / आश्रित जीवनसाथी" : "Homemaker / Dependent Spouse"}
+                  </option>
+                  <option value="retired_parent">
+                    {lang === "hi" ? "सेवानिवृत्त अभिभावक / पेंशनभोगी" : "Retired Parent / Pensioner"}
                   </option>
                 </select>
               </div>
+              {(occupationClass === "homemaker_or_other" || occupationClass === "retired_parent") && (
+                <div className="form-field">
+                  <label className="editorial-eyebrow">
+                    {lang === "hi" ? "जीवनसाथी / पारिवारिक आय (₹)" : "Spouse / Household Income (₹)"}
+                    <InfoTip
+                      label={lang === "hi" ? "गृहिणी टर्म कवर पात्रता" : "Homemaker / Parent Eligibility"}
+                      body={
+                        lang === "hi"
+                          ? "गृहिणी के लिए कई भारतीय बीमा कंपनियाँ जीवनसाथी की आय के आधार पर ₹50 लाख–₹1 करोड़ तक स्वतंत्र टर्म कवर देती हैं।"
+                          : "Several Indian insurers grant independent ₹50L–₹1 Cr homemaker term cover based on spouse/household annual income (usually up to 50% of spouse's cover)."
+                      }
+                    />
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step="any"
+                    value={householdIncome}
+                    onChange={(e) => setHouseholdIncome(e.target.value)}
+                    placeholder="e.g. 1200000 (optional)"
+                    className="field-input font-mono"
+                  />
+                </div>
+              )}
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "शिक्षा स्तर" : "Education Level"}
@@ -937,6 +1121,14 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "किस आयु तक कवर" : "Cover Till Age"}
+                  <InfoTip
+                    label={lang === "hi" ? "सही कवर आयु कैसे चुनें" : "Choosing Cover Till Age"}
+                    body={
+                      lang === "hi"
+                        ? "आमतौर पर 60–65 वर्ष (सेवानिवृत्ति और लोन समाप्ति तक) सबसे किफ़ायती होता है। 85 वर्ष तक कवर लेने से प्रीमियम दोगुना हो सकता है।"
+                        : "Covering until age 60–65 (when kids are independent & loans end) is usually the smartest value. Stretching to age 80–85 nearly doubles the premium unnecessarily."
+                    }
+                  />
                 </label>
                 <input
                   type="number"
@@ -951,6 +1143,19 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "नॉमिनी भुगतान तरीका" : "Nominee Payout Mode"}
+                  <InfoTip
+                    label={lang === "hi" ? "नॉमिनी को क्लेम राशि कैसे मिले" : "Nominee Payout Mode Explained"}
+                    body={
+                      lang === "hi"
+                        ? "100% एकमुश्त: पूरा पैसा तुरंत मिलता है (लोन चुकाने व FD के लिए)। मासिक आय: 10–15 साल तक हर महीने तनख्वाह की तरह भुगतान। कॉम्बो: 50% तुरंत + शेष मासिक आय।"
+                        : "100% Lump Sum pays the full cover immediately (best to close loans & invest). Monthly Income splits payout like a monthly salary over 10–15 yrs. Combo pays part lump sum + monthly income."
+                    }
+                    example={
+                      lang === "hi"
+                        ? "यदि परिवार बड़े निवेश संभाल सकता है तो 'एकमुश्त' सबसे अच्छा है।"
+                        : "Best for most families: 100% Lump Sum (or Combo if dependents prefer monthly cashflow)."
+                    }
+                  />
                 </label>
                 <select
                   value={payoutMode}
@@ -972,6 +1177,40 @@ export default function RecommendPage() {
           {/* MOTOR & EV FIELDS */}
           {category === "motor" && (
             <>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "वाहन स्थिति (नया / रिन्यूअल)" : "New Vehicle vs Renewal"}
+                  <InfoTip
+                    label={lang === "hi" ? "नया वाहन बनाम रिन्यूअल" : "Brand-New Car / Bike"}
+                    body={
+                      lang === "hi"
+                        ? "नए वाहन में NCB हमेशा 0% होता है और पहले 3 साल के लिए Return to Invoice (RTI) + Zero-Dep सबसे ज़रूरी हैं।"
+                        : "Buying a brand-new car or bike? Select 'Brand-New Vehicle' — NCB automatically sets to 0% and we prioritize Return-to-Invoice (RTI) & Zero-Dep."
+                    }
+                  />
+                </label>
+                <select
+                  value={isNewVehicle ? "new" : "renewal"}
+                  onChange={(e) => {
+                    const isNew = e.target.value === "new";
+                    setIsNewVehicle(isNew);
+                    if (isNew) {
+                      setVehicleAge("0");
+                      setNcbPct("0");
+                      setClaimLastYear(false);
+                      setWantsRti(true);
+                    }
+                  }}
+                  className="field-input"
+                >
+                  <option value="renewal">
+                    {lang === "hi" ? "मौजूदा वाहन (रिन्यूअल)" : "Existing Vehicle (Renewal)"}
+                  </option>
+                  <option value="new">
+                    {lang === "hi" ? "बिल्कुल नया वाहन (0% NCB)" : "Brand-New Vehicle (0% NCB)"}
+                  </option>
+                </select>
+              </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "वाहन श्रेणी" : "Vehicle Class"}
@@ -1006,6 +1245,19 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "वाहन IDV / मूल्य (₹) *" : "Vehicle IDV / Value (₹) *"}
+                  <InfoTip
+                    label={lang === "hi" ? "IDV (बीमित घोषित मूल्य) क्या है?" : "What is Vehicle IDV?"}
+                    body={
+                      lang === "hi"
+                        ? "IDV वह अधिकतम राशि है जो चोरी या टोटल लॉस होने पर बीमा कंपनी देती है। नई कार के लिए यह एक्स-शोरूम कीमत का ~95% होता है; पुरानी कार के लिए पिछली पॉलिसी देखें।"
+                        : "Insured Declared Value (IDV) is the maximum payout if your vehicle is stolen or totalled. For a new car, enter ~95% of ex-showroom price; for renewals, copy IDV from your expiring policy."
+                    }
+                    example={
+                      lang === "hi"
+                        ? "उदाहरण: ₹10L एक्स-शोरूम नई कार → IDV ~ ₹9,50,000"
+                        : "Example: ₹10L ex-showroom new car → enter ~950000"
+                    }
+                  />
                 </label>
                 <input
                   type="number"
@@ -1026,15 +1278,24 @@ export default function RecommendPage() {
                   min={0}
                   max={25}
                   step="any"
-                  value={vehicleAge}
+                  disabled={isNewVehicle}
+                  value={isNewVehicle ? "0" : vehicleAge}
                   onChange={(e) => setVehicleAge(e.target.value)}
-                  placeholder="e.g. 2"
-                  className="field-input font-mono"
+                  placeholder={isNewVehicle ? "0 (New)" : "e.g. 2"}
+                  className="field-input font-mono disabled:opacity-60"
                 />
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "RTO पंजीकरण ज़ोन" : "RTO Registration Zone"}
+                  <InfoTip
+                    label={lang === "hi" ? "RTO ज़ोन A बनाम ज़ोन B" : "RTO Zone A vs Zone B"}
+                    body={
+                      lang === "hi"
+                        ? "ज़ोन A में दिल्ली, मुंबई, बेंगलुरु, हैदराबाद, चेन्नई, कोलकाता, पुणे और अहमदाबाद आते हैं। बाकी सभी शहर ज़ोन B में आते हैं।"
+                        : "Zone A covers India's 8 major metro RTOs (Delhi, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad). All other cities fall under Zone B."
+                    }
+                  />
                 </label>
                 <select
                   value={rtoZone}
@@ -1051,7 +1312,32 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
+                  {lang === "hi" ? "पार्किंग प्रकार" : "Overnight Parking"}
+                </label>
+                <select
+                  value={parkingType}
+                  onChange={(e) => setParkingType(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="covered">
+                    {lang === "hi" ? "कवर्ड गैराज / बेसमेंट" : "Covered Garage / Society"}
+                  </option>
+                  <option value="open_street">
+                    {lang === "hi" ? "खुली सड़क / बाढ़ संभावित क्षेत्र" : "Open Street / Roadside"}
+                  </option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
                   {lang === "hi" ? "कवर प्रकार" : "Cover Type"}
+                  <InfoTip
+                    label={lang === "hi" ? "मोटर कवर प्रकार" : "Motor Cover Types"}
+                    body={
+                      lang === "hi"
+                        ? "Comprehensive: आपकी कार + थर्ड-पार्टी दोनों कवर। Standalone OD: केवल आपकी कार (जब 3-वर्षीय TP पहले से सक्रिय हो)। Third-Party: केवल कानूनी न्यूनतम।"
+                        : "Comprehensive covers your vehicle + legal third-party liability. Standalone OD is for cars that already have an active 3-year new-car Third-Party policy. Third-Party Only covers zero damage to your own vehicle."
+                    }
+                  />
                 </label>
                 <select
                   value={policyCoverType}
@@ -1066,15 +1352,29 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "मौजूदा NCB % (0–50)" : "Existing NCB % (0–50)"}
+                  <InfoTip
+                    label={lang === "hi" ? "नो-क्लेम बोनस (NCB %) कैसे भरें?" : "What is NCB % & How to Calculate It?"}
+                    body={
+                      lang === "hi"
+                        ? "NCB हर क्लेम-मुक्त वर्ष पर ओन-डैमेज प्रीमियम में मिलने वाली छूट है। नया वाहन होने पर या पिछले साल क्लेम करने पर 0 लिखें। यह आपकी पिछली पॉलिसी के पहले पेज पर लिखा होता है।"
+                        : "No-Claim Bonus (NCB) is your renewal discount for claim-free years. Buying a new car or made a claim last year? Enter 0. Otherwise check 'NCB %' on your expiring policy schedule."
+                    }
+                    example={
+                      lang === "hi"
+                        ? "नया वाहन: 0% · 1 साल बिना क्लेम: 20% · 2 साल: 25% · 3 साल: 35% · 4 साल: 45% · 5+ साल: 50%"
+                        : "New car: 0% · 1 claim-free yr: 20% · 2 yrs: 25% · 3 yrs: 35% · 4 yrs: 45% · 5+ yrs: 50%"
+                    }
+                  />
                 </label>
                 <input
                   type="number"
                   min={0}
                   max={50}
-                  value={ncbPct}
+                  disabled={isNewVehicle}
+                  value={isNewVehicle ? "0" : ncbPct}
                   onChange={(e) => setNcbPct(e.target.value)}
-                  placeholder="e.g. 20"
-                  className="field-input font-mono"
+                  placeholder={isNewVehicle ? "0% (New Vehicle)" : "0 for new · 20/25/35/45/50"}
+                  className="field-input font-mono disabled:opacity-60"
                 />
               </div>
             </>
@@ -1126,6 +1426,33 @@ export default function RecommendPage() {
                   placeholder="e.g. 12"
                   className="field-input font-mono"
                 />
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "यात्री प्रोफ़ाइल" : "Traveller Profile"}
+                  <InfoTip
+                    label={lang === "hi" ? "वरिष्ठ माता-पिता विदेश यात्रा" : "Traveller Profile"}
+                    body={
+                      lang === "hi"
+                        ? "यदि वरिष्ठ माता-पिता विदेश में बच्चों से मिलने जा रहे हैं, तो 'Senior Parent' चुनें—हम PED आपातकालीन कवर वाले प्लान को प्राथमिकता देंगे।"
+                        : "Select 'Senior Parent Visiting Abroad' if parents aged 55+ are visiting children in the US/Canada/Europe — we prioritize plans with life-threatening PED emergency & cashless medical cover."
+                    }
+                  />
+                </label>
+                <select
+                  value={travellerProfile}
+                  onChange={(e) => {
+                    setTravellerProfile(e.target.value);
+                    if (e.target.value === "senior_parent") setWantsPedTravel(true);
+                  }}
+                  className="field-input"
+                >
+                  <option value="individual">{lang === "hi" ? "व्यक्तिगत यात्री" : "Individual / Solo"}</option>
+                  <option value="family">{lang === "hi" ? "परिवार / समूह" : "Family / Group"}</option>
+                  <option value="senior_parent">
+                    {lang === "hi" ? "वरिष्ठ अभिभावक (विदेश यात्रा)" : "Senior Parent Visiting Abroad"}
+                  </option>
+                </select>
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
@@ -1197,6 +1524,19 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "पुनर्निर्माण मूल्य (₹) *" : "Rebuilding Value (₹) *"}
+                  <InfoTip
+                    label={lang === "hi" ? "पुनर्निर्माण मूल्य बनाम बाज़ार कीमत" : "Rebuilding Cost ≠ Market Price"}
+                    body={
+                      lang === "hi"
+                        ? "होम बीमा (BGR) केवल घर दोबारा बनाने की लागत कवर करता है, ज़मीन की कीमत नहीं। कार्पेट एरिया × ₹2,500–₹4,000/वर्ग फुट से अनुमान लगाएँ।"
+                        : "Bharat Griha Raksha insures ONLY the cost to reconstruct your house — NOT the land/market price. Multiply carpet area (sq.ft.) × ₹2,500–₹4,000/sq.ft."
+                    }
+                    example={
+                      lang === "hi"
+                        ? "उदाहरण: 1,200 sq.ft. फ़्लैट × ₹3,500 = ₹42,00,000"
+                        : "Example: 1,200 sq.ft. flat × ₹3,500/sq.ft. = ₹42,00,000"
+                    }
+                  />
                 </label>
                 <input
                   type="number"
@@ -1246,6 +1586,14 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "घोषित कुल मूल्य (₹) *" : "Total Declared Value (₹) *"}
+                  <InfoTip
+                    label={lang === "hi" ? "आभूषण मूल्य कैसे तय करें" : "How to Declare Jewellery Value"}
+                    body={
+                      lang === "hi"
+                        ? "वर्तमान 22K/24K सोने व हीरे के बाज़ार मूल्य का योग भरें। ₹5 लाख से अधिक (या ₹1 लाख प्रति आइटम) पर सरकारी मूल्यांकन प्रमाणपत्र ज़रूरी होता है।"
+                        : "Enter today's replacement value of gold/diamonds (not old purchase price). Above ₹5L total (or ₹1L per piece), insurers require a certified jeweller valuation."
+                    }
+                  />
                 </label>
                 <input
                   type="number"
