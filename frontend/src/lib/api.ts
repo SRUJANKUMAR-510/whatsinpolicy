@@ -27,22 +27,42 @@ export const API_BASE =
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const OFFICIAL_DOMAINS: Record<string, string> = {
+  // General Insurers (25)
   hdfc_ergo: "www.hdfcergo.com",
   icici_lombard: "www.icicilombard.com",
   bajaj_allianz_general: "www.bajajallianz.com",
   tata_aig: "www.tataaig.com",
-  niva_bupa: "www.nivabupa.com",
-  care_health: "www.careinsurance.com",
-  star_health: "www.starhealth.in",
-  aditya_birla_health: "www.adityabirlahealth.com",
   zurich_kotak_general: "www.zurichkotak.com",
   sbi_general: "www.sbigeneral.in",
   acko_general: "www.acko.com",
   new_india_assurance: "www.newindia.co.in",
-  manipal_cigna: "www.manipalcigna.com",
   digit_general: "www.godigit.com",
   reliance_general: "www.reliancegeneral.co.in",
   royal_sundaram: "www.royalsundaram.in",
+  national_insurance: "nationalinsurance.nic.co.in",
+  oriental_insurance: "www.orientalinsurance.org.in",
+  united_india: "uiic.co.in",
+  chola_ms: "www.cholainsurance.com",
+  iffco_tokio: "www.iffcotokio.co.in",
+  future_generali_general: "www.generalicentral.com",
+  universal_sompo: "www.universalsompo.com",
+  shriram_general: "www.shriramgi.com",
+  magma_hdi: "www.magmainsurance.com",
+  liberty_general: "www.libertyinsurance.in",
+  navi_general: "navi.com",
+  zuno_general: "www.hizuno.com",
+  raheja_qbe: "www.rahejaqbe.com",
+  kshema_general: "kshema.co",
+  // Standalone Health Insurers — SAHI (8)
+  niva_bupa: "www.nivabupa.com",
+  care_health: "www.careinsurance.com",
+  star_health: "www.starhealth.in",
+  aditya_birla_health: "www.adityabirlahealth.com",
+  manipal_cigna: "www.manipalcigna.com",
+  narayana_health: "www.narayanahealth.insurance",
+  galaxy_health: "www.galaxyhealth.com",
+  prudential_hcl_health: "prudentialhealth.in",
+  // Active Retail Life Insurers (25)
   hdfc_life: "www.hdfclife.com",
   icici_prudential_life: "www.iciciprulife.com",
   axis_max_life: "www.axismaxlife.com",
@@ -53,6 +73,21 @@ const OFFICIAL_DOMAINS: Record<string, string> = {
   lic_india: "licindia.in",
   pnb_metlife: "www.pnbmetlife.com",
   aditya_birla_sun_life: "lifeinsurance.adityabirlacapital.com",
+  canara_hsbc_life: "www.canarahsbclife.com",
+  indiafirst_life: "www.indiafirstlife.com",
+  sud_life: "www.sudlife.in",
+  bandhan_life: "www.bandhanlife.com",
+  ageas_federal_life: "www.ageasfederal.com",
+  bharti_axa_life: "www.bhartiaxa.com",
+  edelweiss_life: "www.edelweisslife.in",
+  future_generali_life: "www.generalicentrallife.com",
+  indusind_nippon_life: "www.indusindnipponlife.com",
+  shriram_life: "www.shriramlife.com",
+  aviva_life: "www.avivaindia.com",
+  pramerica_life: "www.pramericalife.in",
+  acko_life: "www.acko.com",
+  digit_life: "www.godigit.com",
+  creditaccess_life: "creditaccesslife.in",
 };
 
 function computeLocalTrustScore(insurer: any) {
@@ -62,7 +97,7 @@ function computeLocalTrustScore(insurer: any) {
   const asr = Number(m.amount_settlement_ratio_pct || 0);
   const denial = Number(m.repudiation_denial_rate_pct || 0);
   const comp = Number(m.complaints_per_10k_claims || 20);
-  const solv = Number(m.solvency_ratio || 1.5);
+  const solv = Number(m.solvency_ratio ?? 1.5);
   const speed = Number(m.settlement_within_30d_pct || 90);
   const gap = Math.max(0, +(csr - asr).toFixed(2));
 
@@ -89,7 +124,9 @@ function computeLocalTrustScore(insurer: any) {
         ? "A+ (Top Consumer Track Record)"
         : score >= 72
         ? "A (Strong & Reliable)"
-        : "B (Average — Inspect Fine Print)",
+        : score >= 60
+        ? "B (Average — Inspect Fine Print)"
+        : "C (High Friction / Watch Closely)",
     count_vs_amount_csr_gap_pct: gap,
     csr_gap_interpretation:
       gap >= 6

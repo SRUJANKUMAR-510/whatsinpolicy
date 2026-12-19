@@ -1,5 +1,10 @@
 """Hardcoded, IRDAI-Verified Official Insurer URL Registry (Zero Tracking / Zero Affiliate).
 
+Covers all 58 active retail-facing IRDAI-licensed insurers in India:
+  - 25 General Insurers (4 Public PSU + 21 Private)
+  - 8 Standalone Health Insurers (SAHI)
+  - 25 Active Retail Life Insurers (LIC + 24 Private)
+
 Security & IRDAI Safe-Harbor Guarantees:
 1. NEVER accepts arbitrary/user-supplied redirect URLs (eliminates OWASP Open Redirect).
 2. ZERO query parameters, ZERO UTM tags, ZERO affiliate/partner IDs, ZERO user data.
@@ -14,22 +19,42 @@ from typing import Final
 from urllib.parse import urlparse
 
 OFFICIAL_INSURER_DOMAINS: Final[dict[str, str]] = {
+    # General Insurers (25)
     "hdfc_ergo": "www.hdfcergo.com",
     "icici_lombard": "www.icicilombard.com",
     "bajaj_allianz_general": "www.bajajallianz.com",
     "tata_aig": "www.tataaig.com",
-    "niva_bupa": "www.nivabupa.com",
-    "care_health": "www.careinsurance.com",
-    "star_health": "www.starhealth.in",
-    "aditya_birla_health": "www.adityabirlahealth.com",
     "zurich_kotak_general": "www.zurichkotak.com",
     "sbi_general": "www.sbigeneral.in",
     "acko_general": "www.acko.com",
     "new_india_assurance": "www.newindia.co.in",
-    "manipal_cigna": "www.manipalcigna.com",
     "digit_general": "www.godigit.com",
     "reliance_general": "www.reliancegeneral.co.in",
     "royal_sundaram": "www.royalsundaram.in",
+    "national_insurance": "nationalinsurance.nic.co.in",
+    "oriental_insurance": "www.orientalinsurance.org.in",
+    "united_india": "uiic.co.in",
+    "chola_ms": "www.cholainsurance.com",
+    "iffco_tokio": "www.iffcotokio.co.in",
+    "future_generali_general": "www.generalicentral.com",
+    "universal_sompo": "www.universalsompo.com",
+    "shriram_general": "www.shriramgi.com",
+    "magma_hdi": "www.magmainsurance.com",
+    "liberty_general": "www.libertyinsurance.in",
+    "navi_general": "navi.com",
+    "zuno_general": "www.hizuno.com",
+    "raheja_qbe": "www.rahejaqbe.com",
+    "kshema_general": "kshema.co",
+    # Standalone Health Insurers — SAHI (8)
+    "niva_bupa": "www.nivabupa.com",
+    "care_health": "www.careinsurance.com",
+    "star_health": "www.starhealth.in",
+    "aditya_birla_health": "www.adityabirlahealth.com",
+    "manipal_cigna": "www.manipalcigna.com",
+    "narayana_health": "www.narayanahealth.insurance",
+    "galaxy_health": "www.galaxyhealth.com",
+    "prudential_hcl_health": "prudentialhealth.in",
+    # Active Retail Life Insurers (25)
     "hdfc_life": "www.hdfclife.com",
     "icici_prudential_life": "www.iciciprulife.com",
     "axis_max_life": "www.axismaxlife.com",
@@ -40,6 +65,21 @@ OFFICIAL_INSURER_DOMAINS: Final[dict[str, str]] = {
     "lic_india": "licindia.in",
     "pnb_metlife": "www.pnbmetlife.com",
     "aditya_birla_sun_life": "lifeinsurance.adityabirlacapital.com",
+    "canara_hsbc_life": "www.canarahsbclife.com",
+    "indiafirst_life": "www.indiafirstlife.com",
+    "sud_life": "www.sudlife.in",
+    "bandhan_life": "www.bandhanlife.com",
+    "ageas_federal_life": "www.ageasfederal.com",
+    "bharti_axa_life": "www.bhartiaxa.com",
+    "edelweiss_life": "www.edelweisslife.in",
+    "future_generali_life": "www.generalicentrallife.com",
+    "indusind_nippon_life": "www.indusindnipponlife.com",
+    "shriram_life": "www.shriramlife.com",
+    "aviva_life": "www.avivaindia.com",
+    "pramerica_life": "www.pramericalife.in",
+    "acko_life": "www.acko.com",
+    "digit_life": "www.godigit.com",
+    "creditaccess_life": "creditaccesslife.in",
 }
 
 _CATEGORY_PATHS: Final[dict[tuple[str, str], str]] = {
@@ -99,6 +139,28 @@ _CATEGORY_PATHS: Final[dict[tuple[str, str], str]] = {
     ("royal_sundaram", "health"): "/health-insurance",
     ("royal_sundaram", "home"): "/home-insurance",
     ("royal_sundaram", "jewellery"): "/home-insurance",
+    # New General Insurers
+    ("chola_ms", "health"): "/health-insurance",
+    ("chola_ms", "motor"): "/car-insurance",
+    ("chola_ms", "travel"): "/travel-insurance",
+    ("chola_ms", "home"): "/home-insurance",
+    ("chola_ms", "jewellery"): "/home-insurance",
+    ("iffco_tokio", "health"): "/health-insurance",
+    ("iffco_tokio", "motor"): "/motor-insurance",
+    ("iffco_tokio", "travel"): "/travel-insurance",
+    ("iffco_tokio", "home"): "/home-insurance",
+    ("iffco_tokio", "jewellery"): "/home-insurance",
+    ("navi_general", "health"): "/health-insurance",
+    ("navi_general", "motor"): "/insurance",
+    ("liberty_general", "health"): "/health-insurance",
+    ("liberty_general", "motor"): "/car-insurance",
+    ("liberty_general", "travel"): "/travel-insurance",
+    ("liberty_general", "home"): "/home-insurance",
+    ("zuno_general", "health"): "/health-insurance",
+    ("zuno_general", "motor"): "/car-insurance",
+    ("zuno_general", "travel"): "/travel-insurance",
+    ("zuno_general", "home"): "/home-insurance",
+    # Life Insurers
     ("hdfc_life", "term_life"): "/term-insurance-plans",
     ("icici_prudential_life", "term_life"): "/term-insurance-plans.html",
     ("axis_max_life", "term_life"): "/term-insurance-plans",
@@ -109,6 +171,18 @@ _CATEGORY_PATHS: Final[dict[tuple[str, str], str]] = {
     ("lic_india", "term_life"): "/web/guest/insurance-plan",
     ("pnb_metlife", "term_life"): "/life-insurance-plans/term-insurance.html",
     ("aditya_birla_sun_life", "term_life"): "/term-insurance",
+    ("canara_hsbc_life", "term_life"): "/term-insurance",
+    ("indiafirst_life", "term_life"): "/term-insurance",
+    ("sud_life", "term_life"): "/products/term-insurance",
+    ("bandhan_life", "term_life"): "/term-insurance-plans",
+    ("ageas_federal_life", "term_life"): "/term-insurance",
+    ("bharti_axa_life", "term_life"): "/term-insurance-plans",
+    ("edelweiss_life", "term_life"): "/term-insurance-plans",
+    ("shriram_life", "term_life"): "/term-insurance",
+    ("aviva_life", "term_life"): "/term-insurance",
+    ("pramerica_life", "term_life"): "/term-insurance",
+    ("acko_life", "term_life"): "/life-insurance/",
+    ("digit_life", "term_life"): "/life/",
 }
 
 

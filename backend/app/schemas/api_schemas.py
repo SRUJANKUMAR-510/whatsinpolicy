@@ -52,7 +52,7 @@ class HealthNeedsRequest(ZeroPIIModel):
     wants_zero_copay: bool = True
     existing_corporate_cover_lakhs: float = Field(0.0, ge=0.0, le=500.0)
     existing_individual_cover_lakhs: float = Field(0.0, ge=0.0, le=500.0)
-    top_n: int = Field(10, ge=1, le=20, description="Number of distinct insurers to rank")
+    top_n: int = Field(10, ge=1, le=35, description="Number of distinct insurers to rank")
 
 
 class MotorNeedsRequest(ZeroPIIModel):
@@ -78,7 +78,7 @@ class MotorNeedsRequest(ZeroPIIModel):
     wants_rti: bool = False
     wants_rsa: bool = False
     wants_consumables: bool = True
-    top_n: int = Field(10, ge=1, le=20)
+    top_n: int = Field(10, ge=1, le=35)
 
 
 class TermLifeNeedsRequest(ZeroPIIModel):
@@ -109,7 +109,7 @@ class TermLifeNeedsRequest(ZeroPIIModel):
     annual_budget_inr: float = Field(18000.0, gt=0, le=100000000.0)
     budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
     budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
-    top_n: int = Field(10, ge=1, le=20)
+    top_n: int = Field(10, ge=1, le=35)
 
     @model_validator(mode="after")
     def _validate_income_for_occupation(self) -> TermLifeNeedsRequest:
@@ -132,7 +132,7 @@ class HomeNeedsRequest(ZeroPIIModel):
     annual_budget_inr: float = Field(6000.0, gt=0, le=100000000.0)
     budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
     budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
-    top_n: int = Field(10, ge=1, le=20)
+    top_n: int = Field(10, ge=1, le=35)
 
 
 class TravelNeedsRequest(ZeroPIIModel):
@@ -152,7 +152,7 @@ class TravelNeedsRequest(ZeroPIIModel):
     annual_budget_inr: float = Field(3500.0, gt=0, le=100000000.0)
     budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
     budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
-    top_n: int = Field(10, ge=1, le=20)
+    top_n: int = Field(10, ge=1, le=35)
 
 
 class JewelleryNeedsRequest(ZeroPIIModel):
@@ -168,7 +168,7 @@ class JewelleryNeedsRequest(ZeroPIIModel):
     annual_budget_inr: float = Field(7000.0, gt=0, le=100000000.0)
     budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
     budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
-    top_n: int = Field(10, ge=1, le=20)
+    top_n: int = Field(10, ge=1, le=35)
 
 
 class DecisionConfirmRequest(ZeroPIIModel):

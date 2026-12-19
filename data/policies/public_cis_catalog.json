@@ -1,7 +1,7 @@
 {
   "metadata": {
     "dataset": "whatsinpolicy_public_cis_catalog",
-    "version": "2026.2",
+    "version": "2026.4-v2-all-india-138",
     "disclaimer": "Educational benchmark built from publicly mandated Customer Information Sheets (CIS) and indicative age/sum-insured brochure rate bands. Zero commissions, zero affiliate links, not a binding insurer quote."
   },
   "plans": [
@@ -1877,6 +1877,2194 @@
         "Confirm Agreed-Value basis + whether coverage is Home-Only (BGR) vs Worn/All-Risk Anywhere in India",
         "Itemize every piece > ₹1 Lakh with purchase invoices, photos, or registered valuer certificate",
         "Verify Bank Locker vs Home vs Transit split percentages before paying"
+      ]
+    },
+    {
+      "plan_id": "national_parivar_mediclaim_plus",
+      "insurer_id": "national_insurance",
+      "plan_name": "National Parivar Mediclaim Plus Policy",
+      "category": "health",
+      "uin": "NICHLIP22112V022122",
+      "indicative_annual_premium_10l_age30_metro": 11200,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "single_private_ac",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": false,
+      "restoration_type": "once_unrelated",
+      "ncb_max_pct": 50,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "PSU-backed affordable family floater with Single Private AC room on Plan B/C",
+        "Low renewal shock for senior parents compared to aggressive private pricing"
+      ],
+      "key_watchouts": [
+        "Non-medical consumables require optional add-on",
+        "TPA claim turnaround is slower than top digital insurers; verify PSU solvency note"
+      ],
+      "cis_clause_ref": "CIS Sec 2.1 (Plan B/C Room Rent), Sec 4.1 (36m PED Waiting)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "oriental_happy_family_floater_diamond",
+      "insurer_id": "oriental_insurance",
+      "plan_name": "Oriental Happy Family Floater (Diamond Plan)",
+      "category": "health",
+      "uin": "OICHLIP22098V042122",
+      "indicative_annual_premium_10l_age30_metro": 11800,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "no_limit",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": false,
+      "restoration_type": "once_unrelated",
+      "ncb_max_pct": 50,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "Diamond tier removes mandatory 10% co-pay & room-rent cap found on Silver tier",
+        "Economical PSU family floater pricing across Tier-1 & Tier-2 cities"
+      ],
+      "key_watchouts": [
+        "Avoid Silver tier (10% co-pay & 1% room-rent cap); pick Gold/Diamond carefully",
+        "Negative PSU solvency (-1.03x) & TPA-driven reimbursement processing"
+      ],
+      "cis_clause_ref": "CIS Sec 1.3 (Diamond Plan Zero Co-Pay), Sec 3.2 (36m PED)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "united_india_family_medicare_super",
+      "insurer_id": "united_india",
+      "plan_name": "United India Family Medicare (Platinum)",
+      "category": "health",
+      "uin": "UIICHLIP22145V032122",
+      "indicative_annual_premium_10l_age30_metro": 11400,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "single_private_ac",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": false,
+      "restoration_type": "once_unrelated",
+      "ncb_max_pct": 50,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "PSU-backed economical family floater with pan-India public hospital acceptance",
+        "Zero mandatory co-pay on Platinum tier for entry age below 60"
+      ],
+      "key_watchouts": [
+        "Standard base plan has 1% room-rent cap — explicitly opt for Single Private / Platinum tier",
+        "Slower TPA approvals & negative PSU solvency (-0.65x)"
+      ],
+      "cis_clause_ref": "CIS Sec 2.2 (Room Rent Category), Sec 4.1 (PED Waiting)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "chola_ms_flexi_health_supreme",
+      "insurer_id": "chola_ms",
+      "plan_name": "Chola MS Flexi Health Supreme",
+      "category": "health",
+      "uin": "CHOHLIP23124V022223",
+      "indicative_annual_premium_10l_age30_metro": 12600,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "no_limit",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": true,
+      "restoration_type": "unlimited_same_or_unrelated",
+      "ncb_max_pct": 100,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "Zero room-rent cap, unlimited restoration & optional consumables cover",
+        "Backed by strong 2.18x solvency & Murugappa/Mitsui Sumitomo heritage"
+      ],
+      "key_watchouts": [
+        "Consumables & PED waiting reduction must be toggled ON as optional riders",
+        "Verify exact hospital network tie-ups in northern/eastern Tier-2 towns"
+      ],
+      "cis_clause_ref": "CIS Sec 1.5 (Any Room), Sec 3.4 (Consumables & Restoration Add-on)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "iffco_tokio_health_protector_plus",
+      "insurer_id": "iffco_tokio",
+      "plan_name": "IFFCO-Tokio Health Protector Plus",
+      "category": "health",
+      "uin": "ITGHLIP23089V022223",
+      "indicative_annual_premium_10l_age30_metro": 12100,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "no_limit",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": false,
+      "restoration_type": "once_same_or_unrelated",
+      "ncb_max_pct": 100,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "Zero room-rent limit on Plus variant with wide cooperative & semi-urban reach",
+        "Healthy 1.85x solvency & improved FY24-25 health ICR (83.74%)"
+      ],
+      "key_watchouts": [
+        "Non-medical consumables not built into base tier — check add-on availability",
+        "100% restoration limited to once per policy year"
+      ],
+      "cis_clause_ref": "CIS Sec 2.1 (No Room Cap on Plus), Sec 4.3 (Annual Restoration)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "future_generali_health_absolute",
+      "insurer_id": "future_generali_general",
+      "plan_name": "Future Generali (Generali Central) Health Absolute",
+      "category": "health",
+      "uin": "FGIHLIP23102V022223",
+      "indicative_annual_premium_10l_age30_metro": 12800,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "no_limit",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": true,
+      "restoration_type": "unlimited_same_or_unrelated",
+      "ncb_max_pct": 100,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "In-house health claims team with zero room-rent cap & consumables option",
+        "Includes annual wellness, maternity/OPD options & 1.96x insurer solvency"
+      ],
+      "key_watchouts": [
+        "Some wellness/OPD benefits carry sub-limits — read CIS schedule carefully",
+        "Brand transitioning to Generali Central"
+      ],
+      "cis_clause_ref": "CIS Sec 1.2 (Any Room), Sec 3.1 (In-House Claims & Consumables)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "universal_sompo_complete_health",
+      "insurer_id": "universal_sompo",
+      "plan_name": "Universal Sompo Complete Health Care (Privilege)",
+      "category": "health",
+      "uin": "USGHILP22114V032122",
+      "indicative_annual_premium_10l_age30_metro": 11900,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "single_private_ac",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": false,
+      "restoration_type": "once_unrelated",
+      "ncb_max_pct": 100,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "Competitively priced Privilege tier backed by Indian Bank/IOB/Sompo Japan (1.98x solvency)",
+        "Zero mandatory co-pay below age 55 & 100% cumulative bonus"
+      ],
+      "key_watchouts": [
+        "Consumables not included by default; verify Privilege vs Basic room-rent rules",
+        "Smaller cashless hospital network than top-4 private peers"
+      ],
+      "cis_clause_ref": "CIS Sec 2.3 (Privilege Room Tier), Sec 4.2 (Cumulative Bonus)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "magma_onehealth_support_plus",
+      "insurer_id": "magma_hdi",
+      "plan_name": "Magma OneHealth (Support Plus)",
+      "category": "health",
+      "uin": "MAGHLIP23078V022223",
+      "indicative_annual_premium_10l_age30_metro": 12300,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "no_limit",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": true,
+      "restoration_type": "once_same_or_unrelated",
+      "ncb_max_pct": 100,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "Modular OneHealth Support Plus offers zero room-rent cap & optional consumables cover",
+        "Backed by 1.92x solvency & HDI Global SE underwriting"
+      ],
+      "key_watchouts": [
+        "Verify exact Support Plus tier (lower tiers carry room-rent limits)",
+        "Smaller hospital network outside major metros"
+      ],
+      "cis_clause_ref": "CIS Sec 1.4 (Support Plus No Room Cap), Sec 3.3 (Consumables Rider)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "liberty_health_connect_supra",
+      "insurer_id": "liberty_general",
+      "plan_name": "Liberty Health Connect Supra",
+      "category": "health",
+      "uin": "LIBHLIP23064V022223",
+      "indicative_annual_premium_10l_age30_metro": 12200,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "no_limit",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": true,
+      "restoration_type": "once_same_or_unrelated",
+      "ncb_max_pct": 100,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "Zero room-rent cap & super top-up flexibility with Consumables add-on",
+        "Backed by Liberty Mutual Group with healthy 1.81x solvency"
+      ],
+      "key_watchouts": [
+        "Consumables & NCB protector must be selected explicitly at checkout",
+        "Verify cashless hospital coverage in your city"
+      ],
+      "cis_clause_ref": "CIS Sec 2.1 (No Room Cap), Sec 4.4 (Consumables & Restore)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "navi_health_insurance",
+      "insurer_id": "navi_general",
+      "plan_name": "Navi Health Insurance (Comprehensive)",
+      "category": "health",
+      "uin": "NAVHLIP23151V022223",
+      "indicative_annual_premium_10l_age30_metro": 10900,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "no_limit",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": true,
+      "restoration_type": "unlimited_same_or_unrelated",
+      "ncb_max_pct": 100,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "Zero room-rent cap, 12,000+ cashless hospitals & exceptional 4.56x solvency ratio",
+        "Paperless app claims with fast 30-day payouts & monthly payment option"
+      ],
+      "key_watchouts": [
+        "100% app-only customer service (no physical branch offices)",
+        "Strict digital medical underwriting on pre-existing disclosures"
+      ],
+      "cis_clause_ref": "CIS Sec 1.1 (No Room Cap & Unlimited Restore), Sec 3.2 (Consumables)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "zuno_health_platinum",
+      "insurer_id": "zuno_general",
+      "plan_name": "Zuno Health Insurance (Platinum)",
+      "category": "health",
+      "uin": "ZUNHLIP23118V022223",
+      "indicative_annual_premium_10l_age30_metro": 11600,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "no_limit",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": true,
+      "restoration_type": "once_same_or_unrelated",
+      "ncb_max_pct": 100,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "Platinum variant removes room-rent cap & includes consumables add-on",
+        "Clean digital policy wording & fast video/app claim assistance"
+      ],
+      "key_watchouts": [
+        "Insurer solvency ratio (1.58x) is near the 1.50x IRDAI floor — keep on watch",
+        "Smaller cashless hospital footprint than top-5 insurers"
+      ],
+      "cis_clause_ref": "CIS Sec 1.3 (Platinum No Room Cap), Sec 4.1 (Waiting Periods)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "raheja_qbe_health_qube",
+      "insurer_id": "raheja_qbe",
+      "plan_name": "Raheja QBE Health QuBE (Comprehensive)",
+      "category": "health",
+      "uin": "RQBHILP22087V022122",
+      "indicative_annual_premium_10l_age30_metro": 12500,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "no_limit",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": true,
+      "restoration_type": "once_same_or_unrelated",
+      "ncb_max_pct": 100,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "Customizable modular Health QuBE with no room-rent cap & optional consumables",
+        "Backed by QBE Australia & Rajan Raheja Group (1.72x solvency)"
+      ],
+      "key_watchouts": [
+        "Smaller cashless hospital list (4,500+); check local empanelment first",
+        "Lower retail volume than mainstream health specialists"
+      ],
+      "cis_clause_ref": "CIS Sec 2.1 (Modular Room Limit), Sec 3.5 (Consumables Option)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "shriram_general_health_shield",
+      "insurer_id": "shriram_general",
+      "plan_name": "Shriram General Health Shield",
+      "category": "health",
+      "uin": "SGIHLIP23045V012223",
+      "indicative_annual_premium_10l_age30_metro": 10800,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "single_private_ac",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": false,
+      "restoration_type": "once_unrelated",
+      "ncb_max_pct": 50,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "Backed by ultra-strong 3.51x insurer solvency & affordable Tier-2/Tier-3 pricing",
+        "Single Private AC room & zero mandatory co-pay for younger families"
+      ],
+      "key_watchouts": [
+        "Primarily a motor insurer — smaller cashless hospital network (4,200+)",
+        "Non-medical consumables not built into base cover"
+      ],
+      "cis_clause_ref": "CIS Sec 1.4 (Single Private Room), Sec 3.1 (PED Waiting)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "narayana_health_aditi",
+      "insurer_id": "narayana_health",
+      "plan_name": "Narayana Health Aditi / Arya Integrated Plan",
+      "category": "health",
+      "uin": "NHIHLIP25004V012425",
+      "indicative_annual_premium_10l_age30_metro": 13200,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "no_limit",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": true,
+      "restoration_type": "unlimited_same_or_unrelated",
+      "ncb_max_pct": 100,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "High-cover hospital-integrated plan backed by Narayana Health Group (2.85x solvency)",
+        "Zero room-rent cap, consumables & seamless surgical care inside Narayana network"
+      ],
+      "key_watchouts": [
+        "Newest SAHI (2024) — multi-year renewal history still forming",
+        "Best value in cities with Narayana Health hospitals (check outside-network rules)"
+      ],
+      "cis_clause_ref": "CIS Sec 1.1 (Integrated Network & Any Room), Sec 2.4 (Consumables Included)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "galaxy_health_promise",
+      "insurer_id": "galaxy_health",
+      "plan_name": "Galaxy Promise Health Insurance (Signature)",
+      "category": "health",
+      "uin": "GHIHLIP25008V012425",
+      "indicative_annual_premium_10l_age30_metro": 12100,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "no_limit",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": true,
+      "restoration_type": "unlimited_same_or_unrelated",
+      "ncb_max_pct": 200,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "Modern SAHI product with zero room-rent cap, unlimited restore & consumables option",
+        "Strong 3.10x launch solvency led by Star Health founder V. Jagannathan"
+      ],
+      "key_watchouts": [
+        "Greenfield SAHI (licensed 2024) — limited multi-year IRDAI claims track record",
+        "Verify cashless hospital tie-ups in your city before purchase"
+      ],
+      "cis_clause_ref": "CIS Sec 1.2 (Signature Any Room), Sec 3.1 (Unlimited Restoration)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "prudential_hcl_pruhealth_core",
+      "insurer_id": "prudential_hcl_health",
+      "plan_name": "Prudential HCL PRUHealth Core",
+      "category": "health",
+      "uin": "PHHHLIP26001V012526",
+      "indicative_annual_premium_10l_age30_metro": 12900,
+      "sum_insured_options_lakhs": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        50,
+        100
+      ],
+      "room_rent_limit": "no_limit",
+      "copay_pct": 0,
+      "ped_waiting_months": 36,
+      "specific_illness_waiting_months": 24,
+      "consumables_covered": true,
+      "restoration_type": "unlimited_same_or_unrelated",
+      "ncb_max_pct": 100,
+      "day1_2x_cover": false,
+      "senior_friendly": true,
+      "key_pros": [
+        "Backed by UK's Prudential plc (70%) & HCL Group (30%) with 3.40x launch solvency",
+        "Digital-first zero room-rent cap plan with consumables & preventive health focus"
+      ],
+      "key_watchouts": [
+        "India's newest SAHI (licensed June 2026) — zero multi-year FY claim track record yet",
+        "Cashless hospital network still scaling up; verify preferred hospitals first"
+      ],
+      "cis_clause_ref": "CIS Sec 1.1 (Core Zero Room Cap), Sec 2.2 (Consumables & Prevention)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify ZERO Room Rent Cap (or Single Private AC Room minimum)",
+        "Toggle ON Non-Medical Consumables / Claim Protector rider",
+        "Confirm Zero Mandatory Co-Pay and check exact PED waiting period (<=36m)"
+      ]
+    },
+    {
+      "plan_id": "canara_hsbc_iselect_smart360",
+      "insurer_id": "canara_hsbc_life",
+      "plan_name": "Canara HSBC iSelect Smart360 Term Plan",
+      "category": "term_life",
+      "uin": "136N089V02",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 11800,
+      "critical_illness_rider": true,
+      "special_exit_value": true,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "Strong 2.06x solvency & ~99% amount settlement ratio with Special Exit Value",
+        "Optional spouse cover, life-stage upgrade & steady income payout modes"
+      ],
+      "key_watchouts": [
+        "Buy directly online to avoid branch cross-selling of bundled savings policies",
+        "Strict financial & medical underwriting above Rs. 1 Cr"
+      ],
+      "cis_clause_ref": "CIS Sec 1.1 (Death & Terminal Illness), Sec 3.2 (Special Exit Value)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "indiafirst_eterm_plus",
+      "insurer_id": "indiafirst_life",
+      "plan_name": "IndiaFirst Life e-Term Plus",
+      "category": "term_life",
+      "uin": "143N067V01",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 11400,
+      "critical_illness_rider": true,
+      "special_exit_value": false,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "Backed by Bank of Baroda & Warburg Pincus (2.00x solvency) with competitive pricing",
+        "Flexible lump-sum + monthly income payout & terminal illness cover"
+      ],
+      "key_watchouts": [
+        "FY24-25 count CSR trailed top-5 private life peers — compare Amount CSR closely",
+        "No Special Exit Value on base pure term tier"
+      ],
+      "cis_clause_ref": "CIS Sec 1.2 (Pure Term Death Benefit), Sec 2.4 (Payout Options)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "sud_life_eshield_insta",
+      "insurer_id": "sud_life",
+      "plan_name": "SUD Life e-Shield Insta Term",
+      "category": "term_life",
+      "uin": "142N081V01",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 11200,
+      "critical_illness_rider": true,
+      "special_exit_value": false,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "High 98.84% FY24-25 death CSR & strong 2.30x solvency (BOI + Union Bank + Dai-ichi)",
+        "Clean low-cost pure protection with quick digital issuance"
+      ],
+      "key_watchouts": [
+        "Narrower critical-illness rider list than HDFC/ICICI/Max Life",
+        "Check nominee digital claim assistance options"
+      ],
+      "cis_clause_ref": "CIS Sec 1.1 (Pure Protection Cover), Sec 2.3 (Terminal Illness)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "bandhan_life_iterm_prime",
+      "insurer_id": "bandhan_life",
+      "plan_name": "Bandhan Life iTerm Prime",
+      "category": "term_life",
+      "uin": "138N092V01",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 10900,
+      "critical_illness_rider": true,
+      "special_exit_value": true,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "Strong 2.69x solvency & competitive direct online pricing with Special Exit Value",
+        "Built-in terminal illness & optional instant claim payout on intimation"
+      ],
+      "key_watchouts": [
+        "Transitioned from Aegon Life to Bandhan Life — monitor FY25-26 CSR stability",
+        "Verify exact rider sub-limits before adding CI/ADB"
+      ],
+      "cis_clause_ref": "CIS Sec 1.1 (Special Exit & Terminal Illness), Sec 3.1 (Riders)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "ageas_federal_isurance_flexi",
+      "insurer_id": "ageas_federal_life",
+      "plan_name": "Ageas Federal iSurance Flexi Online Term",
+      "category": "term_life",
+      "uin": "135N076V02",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 11500,
+      "critical_illness_rider": true,
+      "special_exit_value": false,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "High 2.70x solvency ratio backed by Ageas Europe & Federal Bank",
+        "Simple online pure term with lump-sum or staggered family income option"
+      ],
+      "key_watchouts": [
+        "Count CSR (97.16%) slightly below 99%+ tier leaders",
+        "Physical branches concentrated mainly in South/West India"
+      ],
+      "cis_clause_ref": "CIS Sec 1.2 (Death Benefit & Payouts), Sec 2.5 (Accidental Rider)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "bharti_axa_flexi_term_pro",
+      "insurer_id": "bharti_axa_life",
+      "plan_name": "Bharti AXA Life Flexi Term Pro",
+      "category": "term_life",
+      "uin": "130N112V01",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 11600,
+      "critical_illness_rider": true,
+      "special_exit_value": true,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "Flexible life-stage cover upgrades & Special Exit Value option",
+        "Choice of joint-life cover & flexible payout schedules"
+      ],
+      "key_watchouts": [
+        "Lower solvency cushion (1.67x) & lower CSR than top-5 private life insurers",
+        "Higher complaint ratio — document all medical disclosures meticulously"
+      ],
+      "cis_clause_ref": "CIS Sec 1.1 (Flexi Death Benefit), Sec 3.3 (Special Exit Option)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "edelweiss_zindagi_protect",
+      "insurer_id": "edelweiss_life",
+      "plan_name": "Edelweiss Life Zindagi Protect",
+      "category": "term_life",
+      "uin": "147N084V01",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 11900,
+      "critical_illness_rider": true,
+      "special_exit_value": true,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "Strong ~98.4%+ death CSR with optional Better-Half spouse cover & Special Exit Value",
+        "Flexible premium-break option & terminal illness built in"
+      ],
+      "key_watchouts": [
+        "Better-Half & Return-of-Premium options raise premium sharply vs pure term",
+        "Smaller branch network than top-5 life insurers"
+      ],
+      "cis_clause_ref": "CIS Sec 1.2 (Pure Term & Better Half), Sec 3.1 (Special Exit)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "future_generali_flexi_online_term",
+      "insurer_id": "future_generali_life",
+      "plan_name": "Future Generali (Generali Central) Flexi Online Term",
+      "category": "term_life",
+      "uin": "133N088V02",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 11500,
+      "critical_illness_rider": true,
+      "special_exit_value": false,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "Solid 98.15% FY24-25 death CSR & 1.94x solvency backed by Generali Group",
+        "Choice of fixed income, increasing income, or lump-sum death payout"
+      ],
+      "key_watchouts": [
+        "Brand transitioning to Generali Central Life",
+        "No Special Exit Value on basic pure term tier"
+      ],
+      "cis_clause_ref": "CIS Sec 1.1 (Online Term Cover), Sec 2.2 (Income Payout Variants)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "indusind_nippon_digi_term",
+      "insurer_id": "indusind_nippon_life",
+      "plan_name": "IndusInd Nippon Life Digi-Term",
+      "category": "term_life",
+      "uin": "121N138V01",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 11700,
+      "critical_illness_rider": true,
+      "special_exit_value": false,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "Strong 2.15x solvency & 700+ physical branches across India for nominee claim support",
+        "Backed by Hinduja Group & Nippon Life (Japan) with terminal illness cover"
+      ],
+      "key_watchouts": [
+        "Recently rebranded from Reliance Nippon Life",
+        "Count CSR sits slightly behind top-4 private life leaders"
+      ],
+      "cis_clause_ref": "CIS Sec 1.1 (Digi-Term Death Cover), Sec 2.4 (Terminal Illness)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "shriram_life_online_term",
+      "insurer_id": "shriram_life",
+      "plan_name": "Shriram Life Online Term Plan",
+      "category": "term_life",
+      "uin": "128N091V01",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 10800,
+      "critical_illness_rider": true,
+      "special_exit_value": false,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "Strong 98.31% FY24-25 individual CSR & affordable premiums for Tier-2/Tier-3 buyers",
+        "Accessible underwriting for self-employed & non-metro earners"
+      ],
+      "key_watchouts": [
+        "Moderate 1.79x solvency ratio compared to 2.0x+ peers",
+        "Fewer high-cover modular riders than metro-centric term leaders"
+      ],
+      "cis_clause_ref": "CIS Sec 1.2 (Online Pure Term), Sec 2.1 (Payout Options)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "aviva_signature_3d_term",
+      "insurer_id": "aviva_life",
+      "plan_name": "Aviva Signature 3D Term Plan",
+      "category": "term_life",
+      "uin": "122N143V01",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 11400,
+      "critical_illness_rider": true,
+      "special_exit_value": false,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "Healthy 1.93x solvency (Dabur + Aviva UK) with customizable 3D protection options",
+        "Includes accidental death & critical illness rider options"
+      ],
+      "key_watchouts": [
+        "Lower FY24-25 count CSR & higher grievance density than top-5 peers",
+        "Smaller physical branch network across India"
+      ],
+      "cis_clause_ref": "CIS Sec 1.1 (3D Term Options), Sec 3.2 (Rider Terms)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "pramerica_trushield_term",
+      "insurer_id": "pramerica_life",
+      "plan_name": "Pramerica Life TruShield Term Plan",
+      "category": "term_life",
+      "uin": "140N079V01",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 11500,
+      "critical_illness_rider": true,
+      "special_exit_value": false,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "Strong 2.33x solvency backed by Prudential Financial (USA) & Piramal Capital",
+        "Supports defence/uniformed personnel & salaried retail applicants cleanly"
+      ],
+      "key_watchouts": [
+        "Smaller retail distribution & brand familiarity than top-6 peers",
+        "Count CSR (97.09%) trails 99%+ life leaders"
+      ],
+      "cis_clause_ref": "CIS Sec 1.1 (TruShield Pure Term), Sec 2.3 (Terminal Illness)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "acko_life_flexi_term",
+      "insurer_id": "acko_life",
+      "plan_name": "ACKO Life Flexi Term Plan",
+      "category": "term_life",
+      "uin": "164N001V01",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 10400,
+      "critical_illness_rider": true,
+      "special_exit_value": false,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "Zero-commission 100% digital term plan with dynamic cover & tenure flexibility",
+        "Healthy 1.96x solvency & transparent plain-English policy terms"
+      ],
+      "key_watchouts": [
+        "New 2023 licensee — negligible FY24-25 death claim volume in IRDAI Table I.11",
+        "100% digital service with no physical branches for family nominees"
+      ],
+      "cis_clause_ref": "CIS Sec 1.1 (Flexi Cover & Tenure), Sec 2.2 (Zero-Commission Direct)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "digit_glow_term_life",
+      "insurer_id": "digit_life",
+      "plan_name": "Go Digit Glow Term Life",
+      "category": "term_life",
+      "uin": "165N002V01",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 10700,
+      "critical_illness_rider": true,
+      "special_exit_value": true,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "High 3.85x solvency ratio (Fairfax-backed) with Special Exit Value & clean digital UX",
+        "Optional spouse cover, critical illness & instant payout support"
+      ],
+      "key_watchouts": [
+        "New 2023 licensee — multi-year death claim track record still maturing",
+        "Verify exact critical illness covered-list vs established term plans"
+      ],
+      "cis_clause_ref": "CIS Sec 1.1 (Glow Pure Term), Sec 2.5 (Special Exit Value)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "creditaccess_life_protect_term",
+      "insurer_id": "creditaccess_life",
+      "plan_name": "CreditAccess Life Protect Term",
+      "category": "term_life",
+      "uin": "163N003V01",
+      "indicative_annual_premium_1cr_age30_nonsmoker": 10900,
+      "critical_illness_rider": false,
+      "special_exit_value": false,
+      "terminal_illness_built_in": true,
+      "key_pros": [
+        "Strong 2.95x solvency & simplified accessible term cover for Tier-2/Tier-3 households",
+        "Straightforward pure protection without complex savings lock-ins"
+      ],
+      "key_watchouts": [
+        "New 2023 licensee — multi-year retail CSR track record still forming",
+        "No critical-illness rider or high-cover metro customization yet"
+      ],
+      "cis_clause_ref": "CIS Sec 1.1 (Pure Term Protection), Sec 2.1 (Nominee Claim Process)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Choose Regular Pay pure term (avoid Return of Premium unless specifically desired)",
+        "Verify Married Women's Property (MWP) Act endorsement at proposal stage if applicable",
+        "Disclose smoking, alcohol, medical history & existing life covers truthfully"
+      ]
+    },
+    {
+      "plan_id": "national_motor_comprehensive",
+      "insurer_id": "national_insurance",
+      "plan_name": "National Private Car / EV Package Policy",
+      "category": "motor",
+      "uin": "IRDAN058RP0001V01202122",
+      "indicative_annual_premium_base_rate_pct_idv": 2.15,
+      "zero_dep_available": true,
+      "engine_hydrostatic_protect": true,
+      "ev_battery_protect": false,
+      "return_to_invoice": true,
+      "consumables_covered": true,
+      "key_pros": [
+        "PSU-backed economical base own-damage tariff with Zero-Dep, Engine & RTI options",
+        "Pan-India branch & workshop acceptance across Tier-2/Tier-3 India"
+      ],
+      "key_watchouts": [
+        "Dedicated EV battery protection wording is less explicit than top digital insurers",
+        "Slower manual surveyor turnaround; negative PSU solvency (-0.67x)"
+      ],
+      "cis_clause_ref": "Motor CIS Sec 1 (OD + TP), Add-on Endorsements (Zero-Dep, Engine Protect)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm IDV matches fair market value & declare exact GR-27 NCB %",
+        "Toggle ON Zero Depreciation, Engine/Hydrostatic (or EV Battery) Protect & Consumables",
+        "Check Return-to-Invoice (RTI) add-on for vehicles under 3–5 years old"
+      ]
+    },
+    {
+      "plan_id": "oriental_motor_package",
+      "insurer_id": "oriental_insurance",
+      "plan_name": "Oriental Private Car / Two-Wheeler Package",
+      "category": "motor",
+      "uin": "IRDAN556RP0002V01202122",
+      "indicative_annual_premium_base_rate_pct_idv": 2.18,
+      "zero_dep_available": true,
+      "engine_hydrostatic_protect": true,
+      "ev_battery_protect": false,
+      "return_to_invoice": true,
+      "consumables_covered": true,
+      "key_pros": [
+        "Competitive PSU base rates with Nil-Depreciation, Engine & Return-to-Invoice add-ons",
+        "Wide small-town branch support across India"
+      ],
+      "key_watchouts": [
+        "EV battery water-ingress add-on not widely standardized; verify endorsement",
+        "Slower surveyor & reimbursement cycle; negative PSU solvency (-1.03x)"
+      ],
+      "cis_clause_ref": "Motor CIS Sec 1 (Package Cover), Endorsement (Nil-Dep & Engine Protect)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm IDV matches fair market value & declare exact GR-27 NCB %",
+        "Toggle ON Zero Depreciation, Engine/Hydrostatic (or EV Battery) Protect & Consumables",
+        "Check Return-to-Invoice (RTI) add-on for vehicles under 3–5 years old"
+      ]
+    },
+    {
+      "plan_id": "united_india_motor_package",
+      "insurer_id": "united_india",
+      "plan_name": "United India Private Car Package Policy",
+      "category": "motor",
+      "uin": "IRDAN545RP0001V01202122",
+      "indicative_annual_premium_base_rate_pct_idv": 2.16,
+      "zero_dep_available": true,
+      "engine_hydrostatic_protect": true,
+      "ev_battery_protect": false,
+      "return_to_invoice": true,
+      "consumables_covered": true,
+      "key_pros": [
+        "Affordable PSU motor package with Zero-Dep, Consumables & Engine Protect endorsements",
+        "Strong Southern & semi-urban workshop presence"
+      ],
+      "key_watchouts": [
+        "Check explicit EV battery endorsement before insuring electric vehicles",
+        "Traditional surveyor workflow & negative PSU solvency (-0.65x)"
+      ],
+      "cis_clause_ref": "Motor CIS Sec 1 (Own Damage), Add-on Schedule (Nil-Dep & RTI)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm IDV matches fair market value & declare exact GR-27 NCB %",
+        "Toggle ON Zero Depreciation, Engine/Hydrostatic (or EV Battery) Protect & Consumables",
+        "Check Return-to-Invoice (RTI) add-on for vehicles under 3–5 years old"
+      ]
+    },
+    {
+      "plan_id": "chola_ms_motor_protect",
+      "insurer_id": "chola_ms",
+      "plan_name": "Chola MS Private Car & EV Motor Protect",
+      "category": "motor",
+      "uin": "IRDAN123RP0004V02202223",
+      "indicative_annual_premium_base_rate_pct_idv": 2.25,
+      "zero_dep_available": true,
+      "engine_hydrostatic_protect": true,
+      "ev_battery_protect": true,
+      "return_to_invoice": true,
+      "consumables_covered": true,
+      "key_pros": [
+        "9,200+ cashless garages & strong 2.18x solvency with EV Battery & Hydrostatic Protect",
+        "Full add-on stack: Zero-Dep, Return-to-Invoice, Consumables & RSA"
+      ],
+      "key_watchouts": [
+        "Verify exact Zero-Dep claim count cap per policy year",
+        "Confirm local authorized OEM cashless tie-up"
+      ],
+      "cis_clause_ref": "Motor CIS Sec 2 (Zero-Dep & EV Battery), Sec 3 (Engine Hydrostatic Protect)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm IDV matches fair market value & declare exact GR-27 NCB %",
+        "Toggle ON Zero Depreciation, Engine/Hydrostatic (or EV Battery) Protect & Consumables",
+        "Check Return-to-Invoice (RTI) add-on for vehicles under 3–5 years old"
+      ]
+    },
+    {
+      "plan_id": "iffco_tokio_motor_comprehensive",
+      "insurer_id": "iffco_tokio",
+      "plan_name": "IFFCO-Tokio Motor Comprehensive + Value Auto",
+      "category": "motor",
+      "uin": "IRDAN106RP0003V02202223",
+      "indicative_annual_premium_base_rate_pct_idv": 2.22,
+      "zero_dep_available": true,
+      "engine_hydrostatic_protect": true,
+      "ev_battery_protect": true,
+      "return_to_invoice": true,
+      "consumables_covered": true,
+      "key_pros": [
+        "7,800+ cashless garages with Value Auto bundled Zero-Dep, Engine & Consumables",
+        "1.85x solvency & strong semi-urban/highway service reach"
+      ],
+      "key_watchouts": [
+        "Check claim-count limits on Depreciation Waiver add-on",
+        "Verify EV battery pack coverage explicitly on schedule"
+      ],
+      "cis_clause_ref": "Motor CIS Sec 1 (Comprehensive OD), Value Auto Add-on Endorsement",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm IDV matches fair market value & declare exact GR-27 NCB %",
+        "Toggle ON Zero Depreciation, Engine/Hydrostatic (or EV Battery) Protect & Consumables",
+        "Check Return-to-Invoice (RTI) add-on for vehicles under 3–5 years old"
+      ]
+    },
+    {
+      "plan_id": "future_generali_motor_total",
+      "insurer_id": "future_generali_general",
+      "plan_name": "Future Generali (Generali Central) Motor Total Protect",
+      "category": "motor",
+      "uin": "IRDAN132RP0005V02202223",
+      "indicative_annual_premium_base_rate_pct_idv": 2.28,
+      "zero_dep_available": true,
+      "engine_hydrostatic_protect": true,
+      "ev_battery_protect": true,
+      "return_to_invoice": true,
+      "consumables_covered": true,
+      "key_pros": [
+        "Comprehensive add-ons: Zero-Dep, Engine & Gearbox, EV Battery, RTI & Consumables",
+        "1.96x solvency & fast digital video inspection for renewals"
+      ],
+      "key_watchouts": [
+        "Check exact number of Zero-Dep claims allowed per year",
+        "Brand transitioning to Generali Central"
+      ],
+      "cis_clause_ref": "Motor CIS Sec 2 (Zero-Dep & RTI), Sec 4 (Engine/EV Battery)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm IDV matches fair market value & declare exact GR-27 NCB %",
+        "Toggle ON Zero Depreciation, Engine/Hydrostatic (or EV Battery) Protect & Consumables",
+        "Check Return-to-Invoice (RTI) add-on for vehicles under 3–5 years old"
+      ]
+    },
+    {
+      "plan_id": "universal_sompo_motor_package",
+      "insurer_id": "universal_sompo",
+      "plan_name": "Universal Sompo Motor Package + Complete Protect",
+      "category": "motor",
+      "uin": "IRDAN134RP0002V01202122",
+      "indicative_annual_premium_base_rate_pct_idv": 2.2,
+      "zero_dep_available": true,
+      "engine_hydrostatic_protect": true,
+      "ev_battery_protect": false,
+      "return_to_invoice": true,
+      "consumables_covered": true,
+      "key_pros": [
+        "Balanced pricing & 1.98x solvency with Zero-Dep, Engine Protect, RTI & Consumables",
+        "Strong bancassurance network for quick renewals"
+      ],
+      "key_watchouts": [
+        "Smaller cashless garage network (5,500+) than top-3 motor leaders",
+        "Verify EV battery add-on availability before buying for EVs"
+      ],
+      "cis_clause_ref": "Motor CIS Sec 1 (OD + TP), Add-on Endorsements (Zero-Dep, Engine)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm IDV matches fair market value & declare exact GR-27 NCB %",
+        "Toggle ON Zero Depreciation, Engine/Hydrostatic (or EV Battery) Protect & Consumables",
+        "Check Return-to-Invoice (RTI) add-on for vehicles under 3–5 years old"
+      ]
+    },
+    {
+      "plan_id": "shriram_general_motor",
+      "insurer_id": "shriram_general",
+      "plan_name": "Shriram General Motor Comprehensive",
+      "category": "motor",
+      "uin": "IRDAN137RP0001V02202223",
+      "indicative_annual_premium_base_rate_pct_idv": 2.12,
+      "zero_dep_available": true,
+      "engine_hydrostatic_protect": true,
+      "ev_battery_protect": false,
+      "return_to_invoice": true,
+      "consumables_covered": true,
+      "key_pros": [
+        "Ultra-strong 3.51x solvency & deep motor-specialist claims experience",
+        "Competitive rates across Tier-2/Tier-3 cities with Zero-Dep & Engine Protect"
+      ],
+      "key_watchouts": [
+        "Dedicated EV battery pack cover is limited — confirm endorsement for EVs",
+        "5,800+ garages; check OEM authorized dealer cashless tie-up"
+      ],
+      "cis_clause_ref": "Motor CIS Sec 1 (Comprehensive), Endorsement (Zero-Dep & Engine)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm IDV matches fair market value & declare exact GR-27 NCB %",
+        "Toggle ON Zero Depreciation, Engine/Hydrostatic (or EV Battery) Protect & Consumables",
+        "Check Return-to-Invoice (RTI) add-on for vehicles under 3–5 years old"
+      ]
+    },
+    {
+      "plan_id": "magma_onemotor",
+      "insurer_id": "magma_hdi",
+      "plan_name": "Magma OneMotor Comprehensive",
+      "category": "motor",
+      "uin": "IRDAN149RP0003V02202223",
+      "indicative_annual_premium_base_rate_pct_idv": 2.24,
+      "zero_dep_available": true,
+      "engine_hydrostatic_protect": true,
+      "ev_battery_protect": true,
+      "return_to_invoice": true,
+      "consumables_covered": true,
+      "key_pros": [
+        "Complete modern add-on menu: Zero-Dep, Engine/EV Battery Protect, RTI & Consumables",
+        "Healthy 1.92x solvency & streamlined digital claim tracking"
+      ],
+      "key_watchouts": [
+        "5,200+ garages — verify your preferred OEM workshop is cashless",
+        "Rebranded from Magma HDI to Magma General"
+      ],
+      "cis_clause_ref": "Motor CIS Sec 1 (OneMotor OD), Add-ons (Zero-Dep, EV Battery, RTI)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm IDV matches fair market value & declare exact GR-27 NCB %",
+        "Toggle ON Zero Depreciation, Engine/Hydrostatic (or EV Battery) Protect & Consumables",
+        "Check Return-to-Invoice (RTI) add-on for vehicles under 3–5 years old"
+      ]
+    },
+    {
+      "plan_id": "liberty_motor_package",
+      "insurer_id": "liberty_general",
+      "plan_name": "Liberty Private Car & EV Package",
+      "category": "motor",
+      "uin": "IRDAN150RP0002V02202223",
+      "indicative_annual_premium_base_rate_pct_idv": 2.26,
+      "zero_dep_available": true,
+      "engine_hydrostatic_protect": true,
+      "ev_battery_protect": true,
+      "return_to_invoice": true,
+      "consumables_covered": true,
+      "key_pros": [
+        "Digital-first video claims backed by Liberty Mutual (1.81x solvency)",
+        "Offers Zero-Dep, Engine Safe, EV Battery, Consumables & Gap Value (RTI)"
+      ],
+      "key_watchouts": [
+        "5,600+ garages — confirm local dealer cashless empanelment",
+        "Check claim cap on Zero-Dep add-on"
+      ],
+      "cis_clause_ref": "Motor CIS Sec 2 (Depreciation & Engine Safe), Sec 3 (Gap Value RTI)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm IDV matches fair market value & declare exact GR-27 NCB %",
+        "Toggle ON Zero Depreciation, Engine/Hydrostatic (or EV Battery) Protect & Consumables",
+        "Check Return-to-Invoice (RTI) add-on for vehicles under 3–5 years old"
+      ]
+    },
+    {
+      "plan_id": "navi_motor_comprehensive",
+      "insurer_id": "navi_general",
+      "plan_name": "Navi Car & Two-Wheeler Comprehensive",
+      "category": "motor",
+      "uin": "IRDAN155RP0001V02202223",
+      "indicative_annual_premium_base_rate_pct_idv": 2.08,
+      "zero_dep_available": true,
+      "engine_hydrostatic_protect": true,
+      "ev_battery_protect": true,
+      "return_to_invoice": true,
+      "consumables_covered": true,
+      "key_pros": [
+        "Exceptional 4.56x solvency & instant app-based paperless policy issuance",
+        "Competitive direct pricing with Zero-Dep, Engine/EV Protect & Consumables"
+      ],
+      "key_watchouts": [
+        "Smaller cashless garage footprint (4,200+); verify OEM tie-up first",
+        "100% digital app support only"
+      ],
+      "cis_clause_ref": "Motor CIS Sec 1 (Direct OD + TP), Add-on Schedule (Zero-Dep & Engine)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm IDV matches fair market value & declare exact GR-27 NCB %",
+        "Toggle ON Zero Depreciation, Engine/Hydrostatic (or EV Battery) Protect & Consumables",
+        "Check Return-to-Invoice (RTI) add-on for vehicles under 3–5 years old"
+      ]
+    },
+    {
+      "plan_id": "zuno_smartdrive_motor",
+      "insurer_id": "zuno_general",
+      "plan_name": "Zuno SmartDrive / SWITCH Motor Comprehensive",
+      "category": "motor",
+      "uin": "IRDAN159RP0002V02202223",
+      "indicative_annual_premium_base_rate_pct_idv": 2.05,
+      "zero_dep_available": true,
+      "engine_hydrostatic_protect": true,
+      "ev_battery_protect": true,
+      "return_to_invoice": true,
+      "consumables_covered": true,
+      "key_pros": [
+        "Innovative pay-as-you-drive (SWITCH) option saves money for low-mileage drivers",
+        "Full add-ons including Zero-Dep, Engine/EV Protect, RTI & Consumables"
+      ],
+      "key_watchouts": [
+        "Solvency ratio (1.58x) is near 1.50x floor; remember to keep SWITCH ON while driving",
+        "4,500+ garages — check local cashless workshop list"
+      ],
+      "cis_clause_ref": "Motor CIS Sec 1 (SmartDrive / SWITCH), Add-on Endorsements",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm IDV matches fair market value & declare exact GR-27 NCB %",
+        "Toggle ON Zero Depreciation, Engine/Hydrostatic (or EV Battery) Protect & Consumables",
+        "Check Return-to-Invoice (RTI) add-on for vehicles under 3–5 years old"
+      ]
+    },
+    {
+      "plan_id": "raheja_qbe_motor",
+      "insurer_id": "raheja_qbe",
+      "plan_name": "Raheja QBE Motor Comprehensive",
+      "category": "motor",
+      "uin": "IRDAN141RP0001V01202122",
+      "indicative_annual_premium_base_rate_pct_idv": 2.22,
+      "zero_dep_available": true,
+      "engine_hydrostatic_protect": true,
+      "ev_battery_protect": false,
+      "return_to_invoice": true,
+      "consumables_covered": true,
+      "key_pros": [
+        "Backed by QBE Australia (1.72x solvency) with Zero-Dep, Engine & RTI add-ons",
+        "Clean standard motor wordings with Consumables cover option"
+      ],
+      "key_watchouts": [
+        "Smaller garage network (3,800+); verify dealer tie-up before purchase",
+        "Confirm EV battery endorsement explicitly if insuring an EV"
+      ],
+      "cis_clause_ref": "Motor CIS Sec 1 (Package Policy), Add-ons (Zero-Dep, Engine, RTI)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm IDV matches fair market value & declare exact GR-27 NCB %",
+        "Toggle ON Zero Depreciation, Engine/Hydrostatic (or EV Battery) Protect & Consumables",
+        "Check Return-to-Invoice (RTI) add-on for vehicles under 3–5 years old"
+      ]
+    },
+    {
+      "plan_id": "national_overseas_mediclaim",
+      "insurer_id": "national_insurance",
+      "plan_name": "National Overseas Mediclaim (B&H / Leisure)",
+      "category": "travel",
+      "uin": "NICTIOP22014V022122",
+      "indicative_7day_premium_usd100k_age30": 1650,
+      "schengen_compliant": true,
+      "us_canada_high_cover": true,
+      "ped_life_threatening_covered": false,
+      "adventure_sports_addon": false,
+      "key_pros": [
+        "Economical PSU overseas medical cover accepted for Schengen & global visas",
+        "Straightforward medical evacuation & repatriation benefits"
+      ],
+      "key_watchouts": [
+        "Pre-existing emergency stabilization & adventure sports not covered on base plan",
+        "Negative PSU solvency (-0.67x) & manual overseas assistance coordination"
+      ],
+      "cis_clause_ref": "Travel CIS Sec 1.1 (Schengen Medical & Evacuation), Sec 3 (Exclusions)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm destination compliance (Schengen >= EUR 30,000; US/Canada >= $100,000-$250,000)",
+        "Check Pre-Existing Disease (PED) life-threatening emergency cover & deductible amount",
+        "Note strict per-item baggage sub-limits (do not pack uninsured gold/high-value jewellery)"
+      ]
+    },
+    {
+      "plan_id": "oriental_overseas_mediclaim",
+      "insurer_id": "oriental_insurance",
+      "plan_name": "Oriental Overseas Mediclaim (B&H)",
+      "category": "travel",
+      "uin": "OICTIOP22019V022122",
+      "indicative_7day_premium_usd100k_age30": 1680,
+      "schengen_compliant": true,
+      "us_canada_high_cover": true,
+      "ped_life_threatening_covered": false,
+      "adventure_sports_addon": false,
+      "key_pros": [
+        "Budget-friendly PSU travel policy compliant with Schengen EUR 30,000 visa rules",
+        "Covers overseas emergency hospitalization, passport loss & baggage delay"
+      ],
+      "key_watchouts": [
+        "Standard $100 deductible & no adventure sports cover",
+        "Negative PSU solvency (-1.03x) — verify emergency helpline before departure"
+      ],
+      "cis_clause_ref": "Travel CIS Sec 1 (Medical & Repatriation), Sec 4 (Deductible)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm destination compliance (Schengen >= EUR 30,000; US/Canada >= $100,000-$250,000)",
+        "Check Pre-Existing Disease (PED) life-threatening emergency cover & deductible amount",
+        "Note strict per-item baggage sub-limits (do not pack uninsured gold/high-value jewellery)"
+      ]
+    },
+    {
+      "plan_id": "united_india_overseas_travel",
+      "insurer_id": "united_india",
+      "plan_name": "United India Overseas Travel Insurance",
+      "category": "travel",
+      "uin": "UIICTIOP22021V022122",
+      "indicative_7day_premium_usd100k_age30": 1660,
+      "schengen_compliant": true,
+      "us_canada_high_cover": true,
+      "ped_life_threatening_covered": false,
+      "adventure_sports_addon": false,
+      "key_pros": [
+        "Affordable PSU international travel plan for Schengen, Asia & US/Canada trips",
+        "Covers emergency medical, baggage loss & personal liability abroad"
+      ],
+      "key_watchouts": [
+        "Limited PED emergency stabilization; check exact age-band medical sub-limits",
+        "Negative PSU solvency (-0.65x)"
+      ],
+      "cis_clause_ref": "Travel CIS Sec 1.2 (Medical Expenses & Evacuation), Sec 3 (Exclusions)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm destination compliance (Schengen >= EUR 30,000; US/Canada >= $100,000-$250,000)",
+        "Check Pre-Existing Disease (PED) life-threatening emergency cover & deductible amount",
+        "Note strict per-item baggage sub-limits (do not pack uninsured gold/high-value jewellery)"
+      ]
+    },
+    {
+      "plan_id": "chola_ms_travel_protection",
+      "insurer_id": "chola_ms",
+      "plan_name": "Chola MS Travel Protection Policy",
+      "category": "travel",
+      "uin": "CHOTIOP23041V022223",
+      "indicative_7day_premium_usd100k_age30": 1850,
+      "schengen_compliant": true,
+      "us_canada_high_cover": true,
+      "ped_life_threatening_covered": true,
+      "adventure_sports_addon": true,
+      "key_pros": [
+        "Strong 2.18x solvency with Schengen EUR 30,000+ & US/Canada $250k+ cover options",
+        "Covers life-threatening PED emergency stabilization & optional adventure sports"
+      ],
+      "key_watchouts": [
+        "Standard $50–$100 medical deductible applies on base variants",
+        "Check per-item electronics & baggage sub-limits carefully"
+      ],
+      "cis_clause_ref": "Travel CIS Sec 1.3 (Emergency Medical & PED), Sec 4.2 (Baggage & Delay)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm destination compliance (Schengen >= EUR 30,000; US/Canada >= $100,000-$250,000)",
+        "Check Pre-Existing Disease (PED) life-threatening emergency cover & deductible amount",
+        "Note strict per-item baggage sub-limits (do not pack uninsured gold/high-value jewellery)"
+      ]
+    },
+    {
+      "plan_id": "iffco_tokio_overseas_travel",
+      "insurer_id": "iffco_tokio",
+      "plan_name": "IFFCO-Tokio Overseas Travel Insurance",
+      "category": "travel",
+      "uin": "ITGTIOP23032V022223",
+      "indicative_7day_premium_usd100k_age30": 1780,
+      "schengen_compliant": true,
+      "us_canada_high_cover": true,
+      "ped_life_threatening_covered": true,
+      "adventure_sports_addon": false,
+      "key_pros": [
+        "Schengen & global visa compliant with 1.85x solvency & Tokio Marine global support",
+        "Covers emergency medical, flight delay, passport loss & trip cancellation"
+      ],
+      "key_watchouts": [
+        "Adventure sports excluded on standard leisure variant",
+        "Check exact deductible & senior-citizen medical sub-limits"
+      ],
+      "cis_clause_ref": "Travel CIS Sec 1.1 (Global Medical), Sec 2.4 (Trip & Baggage)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm destination compliance (Schengen >= EUR 30,000; US/Canada >= $100,000-$250,000)",
+        "Check Pre-Existing Disease (PED) life-threatening emergency cover & deductible amount",
+        "Note strict per-item baggage sub-limits (do not pack uninsured gold/high-value jewellery)"
+      ]
+    },
+    {
+      "plan_id": "future_generali_travel_suraksha",
+      "insurer_id": "future_generali_general",
+      "plan_name": "Future Generali (Generali Central) Future Travel Suraksha",
+      "category": "travel",
+      "uin": "FGITIOP23056V022223",
+      "indicative_7day_premium_usd100k_age30": 1920,
+      "schengen_compliant": true,
+      "us_canada_high_cover": true,
+      "ped_life_threatening_covered": true,
+      "adventure_sports_addon": true,
+      "key_pros": [
+        "Generali Global Assistance network with Schengen/US high-cover & PED emergency stabilization",
+        "Includes optional adventure sports, home burglary while away & flight delay"
+      ],
+      "key_watchouts": [
+        "Slightly higher premium for US/Canada $250k+ plans",
+        "Standard medical deductible applies unless waived"
+      ],
+      "cis_clause_ref": "Travel CIS Sec 1.2 (Generali Global Assistance & PED), Sec 3 (Riders)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm destination compliance (Schengen >= EUR 30,000; US/Canada >= $100,000-$250,000)",
+        "Check Pre-Existing Disease (PED) life-threatening emergency cover & deductible amount",
+        "Note strict per-item baggage sub-limits (do not pack uninsured gold/high-value jewellery)"
+      ]
+    },
+    {
+      "plan_id": "universal_sompo_worldwide_travel",
+      "insurer_id": "universal_sompo",
+      "plan_name": "Universal Sompo Worldwide Travel Insurance",
+      "category": "travel",
+      "uin": "USGTIOP22048V022122",
+      "indicative_7day_premium_usd100k_age30": 1760,
+      "schengen_compliant": true,
+      "us_canada_high_cover": true,
+      "ped_life_threatening_covered": false,
+      "adventure_sports_addon": false,
+      "key_pros": [
+        "Economical global & Schengen visa-compliant travel cover with 1.98x solvency",
+        "Covers emergency hospitalization, evacuation, baggage & passport loss"
+      ],
+      "key_watchouts": [
+        "PED emergency stabilization & adventure sports not included on base tier",
+        "Verify exact deductible & per-item baggage cap"
+      ],
+      "cis_clause_ref": "Travel CIS Sec 1.1 (Emergency Medical), Sec 3.1 (Exclusions)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm destination compliance (Schengen >= EUR 30,000; US/Canada >= $100,000-$250,000)",
+        "Check Pre-Existing Disease (PED) life-threatening emergency cover & deductible amount",
+        "Note strict per-item baggage sub-limits (do not pack uninsured gold/high-value jewellery)"
+      ]
+    },
+    {
+      "plan_id": "liberty_roamsafe_travel",
+      "insurer_id": "liberty_general",
+      "plan_name": "Liberty RoamSafe International Travel",
+      "category": "travel",
+      "uin": "LIBTIOP23029V022223",
+      "indicative_7day_premium_usd100k_age30": 1840,
+      "schengen_compliant": true,
+      "us_canada_high_cover": true,
+      "ped_life_threatening_covered": true,
+      "adventure_sports_addon": true,
+      "key_pros": [
+        "Backed by Liberty Mutual (1.81x solvency) with Schengen & US/Canada high-limit tiers",
+        "Supports life-threatening PED emergency stabilization & adventure sports add-on"
+      ],
+      "key_watchouts": [
+        "Check exact deductible per medical claim & trip cancellation named perils",
+        "Keep airline PIR mandatory for baggage claims"
+      ],
+      "cis_clause_ref": "Travel CIS Sec 1.2 (Medical & Evacuation), Sec 3.4 (Adventure Add-on)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm destination compliance (Schengen >= EUR 30,000; US/Canada >= $100,000-$250,000)",
+        "Check Pre-Existing Disease (PED) life-threatening emergency cover & deductible amount",
+        "Note strict per-item baggage sub-limits (do not pack uninsured gold/high-value jewellery)"
+      ]
+    },
+    {
+      "plan_id": "zuno_travel_insurance",
+      "insurer_id": "zuno_general",
+      "plan_name": "Zuno International Travel Insurance",
+      "category": "travel",
+      "uin": "ZUNTIOP23017V012223",
+      "indicative_7day_premium_usd100k_age30": 1790,
+      "schengen_compliant": true,
+      "us_canada_high_cover": true,
+      "ped_life_threatening_covered": true,
+      "adventure_sports_addon": true,
+      "key_pros": [
+        "Fast digital visa-ready certificate with Schengen EUR 30k+ & US/Canada $250k+ tiers",
+        "Includes flight delay, passport loss, PED emergency stabilization & adventure option"
+      ],
+      "key_watchouts": [
+        "Insurer solvency ratio (1.58x) sits near 1.50x IRDAI floor",
+        "Check strict per-item baggage & gadget sub-limits"
+      ],
+      "cis_clause_ref": "Travel CIS Sec 1.1 (Global Medical & PED), Sec 2.3 (Flight & Baggage)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm destination compliance (Schengen >= EUR 30,000; US/Canada >= $100,000-$250,000)",
+        "Check Pre-Existing Disease (PED) life-threatening emergency cover & deductible amount",
+        "Note strict per-item baggage sub-limits (do not pack uninsured gold/high-value jewellery)"
+      ]
+    },
+    {
+      "plan_id": "magma_onetravel",
+      "insurer_id": "magma_hdi",
+      "plan_name": "Magma OneTravel International",
+      "category": "travel",
+      "uin": "MAGTIOP23024V012223",
+      "indicative_7day_premium_usd100k_age30": 1810,
+      "schengen_compliant": true,
+      "us_canada_high_cover": true,
+      "ped_life_threatening_covered": true,
+      "adventure_sports_addon": false,
+      "key_pros": [
+        "Healthy 1.92x solvency with Schengen/US compliant cover & PED emergency stabilization",
+        "Clean digital issuance with cashless global assistance & trip delay benefits"
+      ],
+      "key_watchouts": [
+        "Adventure sports not included in base leisure variant",
+        "Standard $100 medical deductible on base plans"
+      ],
+      "cis_clause_ref": "Travel CIS Sec 1.2 (Medical & Evacuation), Sec 3.1 (Deductible)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm destination compliance (Schengen >= EUR 30,000; US/Canada >= $100,000-$250,000)",
+        "Check Pre-Existing Disease (PED) life-threatening emergency cover & deductible amount",
+        "Note strict per-item baggage sub-limits (do not pack uninsured gold/high-value jewellery)"
+      ]
+    },
+    {
+      "plan_id": "national_bharat_griha_raksha",
+      "insurer_id": "national_insurance",
+      "plan_name": "National Bharat Griha Raksha",
+      "category": "home",
+      "uin": "IRDAN058RP0012V01202021",
+      "indicative_annual_premium_per_lakh_inr": 52,
+      "contents_auto_cover_pct": 20,
+      "waiver_of_underinsurance": true,
+      "key_pros": [
+        "IRDAI-standardized Bharat Griha Raksha with complete Waiver of Underinsurance",
+        "Economical PSU pricing with automatic 20% general home contents cover"
+      ],
+      "key_watchouts": [
+        "Burglary & Rent for Alternative Accommodation must be added as optional covers",
+        "Negative PSU solvency (-0.67x) & manual surveyor process"
+      ],
+      "cis_clause_ref": "IRDAI Standard Bharat Griha Raksha CIS Sec 1 (No Underinsurance Penalty)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Insure structure at current Rebuilding Cost (carpet area x construction rate), NOT land value",
+        "Verify Waiver of Underinsurance (IRDAI Bharat Griha Raksha mandate) & Earthquake/Flood cover",
+        "Add Burglary & Alternative Accommodation rent extension if needed"
+      ]
+    },
+    {
+      "plan_id": "oriental_bharat_griha_raksha",
+      "insurer_id": "oriental_insurance",
+      "plan_name": "Oriental Bharat Griha Raksha",
+      "category": "home",
+      "uin": "IRDAN556RP0015V01202021",
+      "indicative_annual_premium_per_lakh_inr": 54,
+      "contents_auto_cover_pct": 20,
+      "waiver_of_underinsurance": true,
+      "key_pros": [
+        "IRDAI-standardized home fire, flood & earthquake cover with Waiver of Underinsurance",
+        "Includes 20% automatic contents cover up to Rs. 10L"
+      ],
+      "key_watchouts": [
+        "Add burglary & valuable contents explicitly if needed",
+        "Negative PSU solvency (-1.03x)"
+      ],
+      "cis_clause_ref": "IRDAI Standard Bharat Griha Raksha CIS Sec 1 & Sec 3 (Auto Contents)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Insure structure at current Rebuilding Cost (carpet area x construction rate), NOT land value",
+        "Verify Waiver of Underinsurance (IRDAI Bharat Griha Raksha mandate) & Earthquake/Flood cover",
+        "Add Burglary & Alternative Accommodation rent extension if needed"
+      ]
+    },
+    {
+      "plan_id": "united_india_bharat_griha_raksha",
+      "insurer_id": "united_india",
+      "plan_name": "United India Bharat Griha Raksha",
+      "category": "home",
+      "uin": "IRDAN545RP0011V01202021",
+      "indicative_annual_premium_per_lakh_inr": 53,
+      "contents_auto_cover_pct": 20,
+      "waiver_of_underinsurance": true,
+      "key_pros": [
+        "Standardized IRDAI home building + contents protection with Waiver of Underinsurance",
+        "Long-term multi-year policy discounts up to 10 years available"
+      ],
+      "key_watchouts": [
+        "Valuables/jewellery require explicit optional endorsement",
+        "Negative PSU solvency (-0.65x)"
+      ],
+      "cis_clause_ref": "IRDAI Standard Bharat Griha Raksha CIS Sec 1 (Rebuilding Basis)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Insure structure at current Rebuilding Cost (carpet area x construction rate), NOT land value",
+        "Verify Waiver of Underinsurance (IRDAI Bharat Griha Raksha mandate) & Earthquake/Flood cover",
+        "Add Burglary & Alternative Accommodation rent extension if needed"
+      ]
+    },
+    {
+      "plan_id": "chola_ms_bharat_griha_raksha",
+      "insurer_id": "chola_ms",
+      "plan_name": "Chola MS Bharat Griha Raksha",
+      "category": "home",
+      "uin": "IRDAN123RP0018V01202021",
+      "indicative_annual_premium_per_lakh_inr": 58,
+      "contents_auto_cover_pct": 20,
+      "waiver_of_underinsurance": true,
+      "key_pros": [
+        "Strong 2.18x solvency + IRDAI Waiver of Underinsurance & 20% auto contents",
+        "Covers fire, flood, cyclone, earthquake & optional burglary/valuables"
+      ],
+      "key_watchouts": [
+        "Ensure Sum Insured equals full construction rebuilding cost (exclude land value)",
+        "Add optional electrical/appliance breakdown cover if needed"
+      ],
+      "cis_clause_ref": "IRDAI Bharat Griha Raksha CIS Sec 1 (Waiver of Underinsurance)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Insure structure at current Rebuilding Cost (carpet area x construction rate), NOT land value",
+        "Verify Waiver of Underinsurance (IRDAI Bharat Griha Raksha mandate) & Earthquake/Flood cover",
+        "Add Burglary & Alternative Accommodation rent extension if needed"
+      ]
+    },
+    {
+      "plan_id": "iffco_tokio_bharat_griha_raksha",
+      "insurer_id": "iffco_tokio",
+      "plan_name": "IFFCO-Tokio Bharat Griha Raksha",
+      "category": "home",
+      "uin": "IRDAN106RP0014V01202021",
+      "indicative_annual_premium_per_lakh_inr": 56,
+      "contents_auto_cover_pct": 20,
+      "waiver_of_underinsurance": true,
+      "key_pros": [
+        "1.85x solvency with IRDAI standardized Waiver of Underinsurance & multi-year tenure",
+        "Covers building structure + 20% auto contents against fire, flood & quake"
+      ],
+      "key_watchouts": [
+        "Confirm optional burglary & alternate rent accommodation endorsements",
+        "Separate schedule needed for high-value electronics/jewellery"
+      ],
+      "cis_clause_ref": "IRDAI Bharat Griha Raksha CIS Sec 1 & Sec 4 (Optional Covers)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Insure structure at current Rebuilding Cost (carpet area x construction rate), NOT land value",
+        "Verify Waiver of Underinsurance (IRDAI Bharat Griha Raksha mandate) & Earthquake/Flood cover",
+        "Add Burglary & Alternative Accommodation rent extension if needed"
+      ]
+    },
+    {
+      "plan_id": "future_generali_bharat_griha_raksha",
+      "insurer_id": "future_generali_general",
+      "plan_name": "Future Generali (Generali Central) Bharat Griha Raksha",
+      "category": "home",
+      "uin": "IRDAN132RP0016V01202021",
+      "indicative_annual_premium_per_lakh_inr": 59,
+      "contents_auto_cover_pct": 20,
+      "waiver_of_underinsurance": true,
+      "key_pros": [
+        "Backed by Generali Group (1.96x solvency) with full Waiver of Underinsurance",
+        "Supports both homeowner building+contents and tenant contents-only cover"
+      ],
+      "key_watchouts": [
+        "Toggle ON burglary & terrorism/valuables add-ons explicitly",
+        "Brand transitioning to Generali Central"
+      ],
+      "cis_clause_ref": "IRDAI Bharat Griha Raksha CIS Sec 1 (Structure & Contents)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Insure structure at current Rebuilding Cost (carpet area x construction rate), NOT land value",
+        "Verify Waiver of Underinsurance (IRDAI Bharat Griha Raksha mandate) & Earthquake/Flood cover",
+        "Add Burglary & Alternative Accommodation rent extension if needed"
+      ]
+    },
+    {
+      "plan_id": "universal_sompo_bharat_griha_raksha",
+      "insurer_id": "universal_sompo",
+      "plan_name": "Universal Sompo Bharat Griha Raksha",
+      "category": "home",
+      "uin": "IRDAN134RP0013V01202021",
+      "indicative_annual_premium_per_lakh_inr": 55,
+      "contents_auto_cover_pct": 20,
+      "waiver_of_underinsurance": true,
+      "key_pros": [
+        "1.98x solvency & wide bank-linked accessibility with IRDAI Waiver of Underinsurance",
+        "Covers fire, flood, storm, earthquake & 20% automatic contents"
+      ],
+      "key_watchouts": [
+        "Add optional valuable contents & burglary cover if needed",
+        "Keep digital home photos & major appliance invoices ready"
+      ],
+      "cis_clause_ref": "IRDAI Bharat Griha Raksha CIS Sec 1 (No Average Clause)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Insure structure at current Rebuilding Cost (carpet area x construction rate), NOT land value",
+        "Verify Waiver of Underinsurance (IRDAI Bharat Griha Raksha mandate) & Earthquake/Flood cover",
+        "Add Burglary & Alternative Accommodation rent extension if needed"
+      ]
+    },
+    {
+      "plan_id": "shriram_bharat_griha_raksha",
+      "insurer_id": "shriram_general",
+      "plan_name": "Shriram General Bharat Griha Raksha",
+      "category": "home",
+      "uin": "IRDAN137RP0009V01202021",
+      "indicative_annual_premium_per_lakh_inr": 54,
+      "contents_auto_cover_pct": 20,
+      "waiver_of_underinsurance": true,
+      "key_pros": [
+        "Backed by very high 3.51x solvency with standardized IRDAI Waiver of Underinsurance",
+        "Affordable multi-year home protection across metro & Tier-2/Tier-3 cities"
+      ],
+      "key_watchouts": [
+        "Add burglary & alternative rent cover explicitly at checkout",
+        "Standardized BGR excludes wear-and-tear & seepage"
+      ],
+      "cis_clause_ref": "IRDAI Bharat Griha Raksha CIS Sec 1 (Rebuilding Cost Basis)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Insure structure at current Rebuilding Cost (carpet area x construction rate), NOT land value",
+        "Verify Waiver of Underinsurance (IRDAI Bharat Griha Raksha mandate) & Earthquake/Flood cover",
+        "Add Burglary & Alternative Accommodation rent extension if needed"
+      ]
+    },
+    {
+      "plan_id": "magma_bharat_griha_raksha",
+      "insurer_id": "magma_hdi",
+      "plan_name": "Magma Bharat Griha Raksha",
+      "category": "home",
+      "uin": "IRDAN149RP0011V01202021",
+      "indicative_annual_premium_per_lakh_inr": 57,
+      "contents_auto_cover_pct": 20,
+      "waiver_of_underinsurance": true,
+      "key_pros": [
+        "1.92x solvency + IRDAI Waiver of Underinsurance & 20% automatic home contents",
+        "Available for up to 10-year policy tenure with multi-year discount"
+      ],
+      "key_watchouts": [
+        "Confirm optional valuables & burglary extensions if required",
+        "Check sum insured against current local construction cost"
+      ],
+      "cis_clause_ref": "IRDAI Bharat Griha Raksha CIS Sec 1 & Sec 3 (Auto Contents)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Insure structure at current Rebuilding Cost (carpet area x construction rate), NOT land value",
+        "Verify Waiver of Underinsurance (IRDAI Bharat Griha Raksha mandate) & Earthquake/Flood cover",
+        "Add Burglary & Alternative Accommodation rent extension if needed"
+      ]
+    },
+    {
+      "plan_id": "liberty_bharat_griha_raksha",
+      "insurer_id": "liberty_general",
+      "plan_name": "Liberty Bharat Griha Raksha",
+      "category": "home",
+      "uin": "IRDAN150RP0010V01202021",
+      "indicative_annual_premium_per_lakh_inr": 58,
+      "contents_auto_cover_pct": 20,
+      "waiver_of_underinsurance": true,
+      "key_pros": [
+        "Backed by Liberty Mutual (1.81x solvency) with full Waiver of Underinsurance",
+        "Clean digital issuance for owners and tenants with flood/quake protection"
+      ],
+      "key_watchouts": [
+        "Add burglary & rent for alternative accommodation explicitly",
+        "Keep itemized bills for contents above Rs. 1L"
+      ],
+      "cis_clause_ref": "IRDAI Bharat Griha Raksha CIS Sec 1 (Waiver of Underinsurance)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Insure structure at current Rebuilding Cost (carpet area x construction rate), NOT land value",
+        "Verify Waiver of Underinsurance (IRDAI Bharat Griha Raksha mandate) & Earthquake/Flood cover",
+        "Add Burglary & Alternative Accommodation rent extension if needed"
+      ]
+    },
+    {
+      "plan_id": "zuno_bharat_griha_raksha",
+      "insurer_id": "zuno_general",
+      "plan_name": "Zuno Bharat Griha Raksha",
+      "category": "home",
+      "uin": "IRDAN159RP0008V01202021",
+      "indicative_annual_premium_per_lakh_inr": 56,
+      "contents_auto_cover_pct": 20,
+      "waiver_of_underinsurance": true,
+      "key_pros": [
+        "Fast digital Bharat Griha Raksha with IRDAI Waiver of Underinsurance & 20% auto contents",
+        "Simple online policy issuance for homeowners & tenants"
+      ],
+      "key_watchouts": [
+        "Insurer solvency ratio (1.58x) sits near 1.50x IRDAI floor",
+        "Verify burglary & valuable contents add-ons explicitly"
+      ],
+      "cis_clause_ref": "IRDAI Bharat Griha Raksha CIS Sec 1 (Standardized Home Cover)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Insure structure at current Rebuilding Cost (carpet area x construction rate), NOT land value",
+        "Verify Waiver of Underinsurance (IRDAI Bharat Griha Raksha mandate) & Earthquake/Flood cover",
+        "Add Burglary & Alternative Accommodation rent extension if needed"
+      ]
+    },
+    {
+      "plan_id": "kshema_bharat_griha_raksha",
+      "insurer_id": "kshema_general",
+      "plan_name": "Kshema Bharat Griha Raksha & Climate Home",
+      "category": "home",
+      "uin": "IRDAN162RP0004V01202324",
+      "indicative_annual_premium_per_lakh_inr": 55,
+      "contents_auto_cover_pct": 20,
+      "waiver_of_underinsurance": true,
+      "key_pros": [
+        "2.45x solvency & climate-peril focus (flood, cyclone, storm) with Waiver of Underinsurance",
+        "Tech-enabled assessment ideal for flood/cyclone-prone residential areas"
+      ],
+      "key_watchouts": [
+        "Newer 2023 insurer — shorter multi-year retail home claims history",
+        "Add burglary/valuables explicitly if needed"
+      ],
+      "cis_clause_ref": "IRDAI Bharat Griha Raksha CIS Sec 1 (Climate & Fire Perils)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Insure structure at current Rebuilding Cost (carpet area x construction rate), NOT land value",
+        "Verify Waiver of Underinsurance (IRDAI Bharat Griha Raksha mandate) & Earthquake/Flood cover",
+        "Add Burglary & Alternative Accommodation rent extension if needed"
+      ]
+    },
+    {
+      "plan_id": "national_all_risk_jewellery",
+      "insurer_id": "national_insurance",
+      "plan_name": "National Householder All-Risk Jewellery Cover",
+      "category": "jewellery",
+      "uin": "IRDAN058RP0019V01202122",
+      "indicative_annual_rate_pct_value": 0.95,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 200000,
+      "key_pros": [
+        "Economical PSU All-Risk jewellery cover for ornaments worn outside home across India",
+        "Covers accidental loss, fire & burglary when explicitly scheduled"
+      ],
+      "key_watchouts": [
+        "Worldwide travel extension typically requires separate endorsement",
+        "Mandatory jeweller valuation certificate above Rs. 2L; negative PSU solvency"
+      ],
+      "cis_clause_ref": "Householder CIS Sec 3 (All-Risk Jewellery & Valuables)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
+        "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
+        "Keep purchase invoices, hallmark proof & close-up photos stored separately"
+      ]
+    },
+    {
+      "plan_id": "oriental_all_risk_jewellery",
+      "insurer_id": "oriental_insurance",
+      "plan_name": "Oriental Householder Jewellery All-Risk",
+      "category": "jewellery",
+      "uin": "IRDAN556RP0021V01202122",
+      "indicative_annual_rate_pct_value": 0.98,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 200000,
+      "key_pros": [
+        "Affordable PSU All-Risk gold/diamond coverage inside home & while worn in India",
+        "Backed by pan-India public branch network"
+      ],
+      "key_watchouts": [
+        "Requires itemized ornament schedule + valuation for high-value pieces",
+        "Mysterious disappearance without police FIR is excluded; negative PSU solvency"
+      ],
+      "cis_clause_ref": "Householder CIS Sec 3 (Scheduled Jewellery All-Risk)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
+        "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
+        "Keep purchase invoices, hallmark proof & close-up photos stored separately"
+      ]
+    },
+    {
+      "plan_id": "united_india_all_risk_jewellery",
+      "insurer_id": "united_india",
+      "plan_name": "United India All-Risk Jewellery & Valuables",
+      "category": "jewellery",
+      "uin": "IRDAN545RP0018V01202122",
+      "indicative_annual_rate_pct_value": 0.96,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 200000,
+      "key_pros": [
+        "Low-rate PSU All-Risk endorsement covering gold & diamond ornaments across India",
+        "Covers fire, theft, snatching & accidental damage on scheduled items"
+      ],
+      "key_watchouts": [
+        "Worldwide extension not automatic — check before international weddings/travel",
+        "Keep purchase bills & hallmark certificates ready; negative PSU solvency"
+      ],
+      "cis_clause_ref": "Householder CIS Sec 3 (All-Risk Ornaments Schedule)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
+        "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
+        "Keep purchase invoices, hallmark proof & close-up photos stored separately"
+      ]
+    },
+    {
+      "plan_id": "chola_ms_jewellery_all_risk",
+      "insurer_id": "chola_ms",
+      "plan_name": "Chola MS Home Valuables & All-Risk Jewellery",
+      "category": "jewellery",
+      "uin": "IRDAN123RP0024V01202223",
+      "indicative_annual_rate_pct_value": 1.05,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 300000,
+      "key_pros": [
+        "Strong 2.18x solvency with outside-home & optional worldwide jewellery coverage",
+        "Higher Rs. 3L valuation waiver limit with clean itemized schedule"
+      ],
+      "key_watchouts": [
+        "Must explicitly select Worldwide extension for overseas trips",
+        "Unattended baggage loss in public transit is excluded"
+      ],
+      "cis_clause_ref": "Home Valuables CIS Sec 4 (All-Risk & Worldwide Extension)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
+        "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
+        "Keep purchase invoices, hallmark proof & close-up photos stored separately"
+      ]
+    },
+    {
+      "plan_id": "iffco_tokio_jewellery_all_risk",
+      "insurer_id": "iffco_tokio",
+      "plan_name": "IFFCO-Tokio Home Suvidha Jewellery All-Risk",
+      "category": "jewellery",
+      "uin": "IRDAN106RP0022V01202223",
+      "indicative_annual_rate_pct_value": 1.02,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 250000,
+      "key_pros": [
+        "1.85x solvency & Home Suvidha All-Risk cover for jewellery worn outside home in India",
+        "Covers fire, burglary, snatching & accidental loss on scheduled pieces"
+      ],
+      "key_watchouts": [
+        "Worldwide travel requires special endorsement",
+        "Maintain invoices & photos for all scheduled ornaments"
+      ],
+      "cis_clause_ref": "Home Suvidha CIS Sec 4 (Jewellery & Valuables All-Risk)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
+        "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
+        "Keep purchase invoices, hallmark proof & close-up photos stored separately"
+      ]
+    },
+    {
+      "plan_id": "future_generali_jewellery_all_risk",
+      "insurer_id": "future_generali_general",
+      "plan_name": "Future Generali (Generali Central) Home Valuables All-Risk",
+      "category": "jewellery",
+      "uin": "IRDAN132RP0023V01202223",
+      "indicative_annual_rate_pct_value": 1.08,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 350000,
+      "key_pros": [
+        "1.96x solvency with All-Risk outside-home + Worldwide travel jewellery extension",
+        "Generous Rs. 3.5L valuation waiver & clean digital documentation"
+      ],
+      "key_watchouts": [
+        "Single-item sub-limit applies unless itemized with valuation report",
+        "Brand transitioning to Generali Central"
+      ],
+      "cis_clause_ref": "Home Valuables CIS Sec 3 (Worldwide All-Risk Jewellery)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
+        "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
+        "Keep purchase invoices, hallmark proof & close-up photos stored separately"
+      ]
+    },
+    {
+      "plan_id": "universal_sompo_jewellery_all_risk",
+      "insurer_id": "universal_sompo",
+      "plan_name": "Universal Sompo Home & Jewellery All-Risk",
+      "category": "jewellery",
+      "uin": "IRDAN134RP0020V01202223",
+      "indicative_annual_rate_pct_value": 1.04,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 250000,
+      "key_pros": [
+        "1.98x solvency with All-Risk protection for scheduled jewellery in India",
+        "Easy bundling alongside Bharat Griha Raksha home cover"
+      ],
+      "key_watchouts": [
+        "International transit not covered by default",
+        "Mandatory police FIR required for theft/snatching claims"
+      ],
+      "cis_clause_ref": "Home Package CIS Sec 4 (Scheduled Valuables All-Risk)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
+        "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
+        "Keep purchase invoices, hallmark proof & close-up photos stored separately"
+      ]
+    },
+    {
+      "plan_id": "liberty_jewellery_all_risk",
+      "insurer_id": "liberty_general",
+      "plan_name": "Liberty Home Valuables & All-Risk Jewellery",
+      "category": "jewellery",
+      "uin": "IRDAN150RP0019V01202223",
+      "indicative_annual_rate_pct_value": 1.06,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 300000,
+      "key_pros": [
+        "1.81x solvency with outside-home & Worldwide All-Risk jewellery endorsement",
+        "Covers theft, snatching, fire & accidental loss for scheduled ornaments"
+      ],
+      "key_watchouts": [
+        "Check single-article cap & valuation certificate requirement above Rs. 3L",
+        "Excludes unexplained loss without supporting incident proof"
+      ],
+      "cis_clause_ref": "Home Valuables CIS Sec 3 (All-Risk & Worldwide Cover)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
+        "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
+        "Keep purchase invoices, hallmark proof & close-up photos stored separately"
       ]
     }
   ]

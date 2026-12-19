@@ -1727,7 +1727,8 @@ export default function RecommendPage() {
             >
               <option value={5}>{lang === "hi" ? "शीर्ष 5 विकल्प" : "Top 5 Options"}</option>
               <option value={10}>{lang === "hi" ? "शीर्ष 10 विकल्प" : "Top 10 Options"}</option>
-              <option value={20}>{lang === "hi" ? "सभी उपलब्ध विकल्प" : "All Available Options"}</option>
+              <option value={15}>{lang === "hi" ? "शीर्ष 15 विकल्प" : "Top 15 Options"}</option>
+              <option value={35}>{lang === "hi" ? "सभी उपलब्ध विकल्प" : "All Available Options"}</option>
             </select>
           </div>
         </div>

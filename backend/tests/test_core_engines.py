@@ -245,8 +245,28 @@ class TestRecommenderAndInsurerAnalytics(unittest.TestCase):
         assert star is not None
         self.assertIn("Warning", star["derived_analytics"]["csr_gap_interpretation"])
 
-        # Verify all 26 insurers exist cleanly
-        self.assertEqual(len(get_lakehouse_repo().list_insurers()), 26)
+        # Verify all 58 active retail IRDAI-licensed insurers exist cleanly (25 General + 8 SAHI + 25 Life)
+        repo = get_lakehouse_repo()
+        all_insurers = repo.list_insurers()
+        self.assertEqual(len(all_insurers), 58)
+        self.assertEqual(len(repo.list_insurers(segment="general")), 25)
+        self.assertEqual(len(repo.list_insurers(segment="standalone_health")), 8)
+        self.assertEqual(len(repo.list_insurers(segment="life")), 25)
+
+        # Verify negative PSU solvency & brand-new SAHI / Life entrants compute clean side-views
+        nat = get_insurer_analytics_sideview("national_insurance")
+        assert nat is not None
+        self.assertFalse(nat["derived_analytics"]["irdai_solvency_compliant"])
+
+        pru = get_insurer_analytics_sideview("prudential_hcl_health")
+        assert pru is not None
+        self.assertTrue(pru["derived_analytics"]["irdai_solvency_compliant"])
+
+        # Verify Policy X-Ray alias lookup matches newly added & rebranded Indian insurers
+        self.assertEqual(repo.match_insurer_by_text("United India Family Medicare")["insurer_id"], "united_india")
+        self.assertEqual(repo.match_insurer_by_text("Galaxy Health Promise")["insurer_id"], "galaxy_health")
+        self.assertEqual(repo.match_insurer_by_text("Aegon Life iTerm Policy")["insurer_id"], "bandhan_life")
+        self.assertEqual(repo.match_insurer_by_text("IndusInd General Motor")["insurer_id"], "reliance_general")
 
 
 class TestCorporateGovtAndMarketPulse(unittest.TestCase):

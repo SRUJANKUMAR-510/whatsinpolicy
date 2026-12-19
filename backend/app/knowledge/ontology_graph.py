@@ -6,8 +6,8 @@ every machine and scales cleanly to Neo4j / Databricks GraphFrames in production
 
 Formal Ontology Schema:
   Entities (Nodes):
-    - Insurer         (26+ IRDAI-licensed insurers with NL-37 metrics)
-    - Plan            (64+ public CIS plans with clause attributes)
+    - Insurer         (58 active retail IRDAI-licensed insurers with NL-37/L-39 metrics)
+    - Plan            (138+ public CIS plans across all 6 categories)
     - ClauseTrap      (Canonical Indian claim traps: PED_NON_DISCLOSURE, ROOM_RENT_CUT,
                        CONSUMABLES_DENIAL, DELAYED_INTIMATION, HYDROSTATIC_LOCK,
                        UNDERINSURANCE, HOSPITAL_OVERSTAY, SECTION_45_CONTEST, etc.)

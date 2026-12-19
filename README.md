@@ -48,7 +48,7 @@
 6. **Home Rebuilding (BGR)** — Compares IRDAI *Bharat Griha Raksha*'s mandatory Waiver of Under-Insurance against legacy fire-policy average-clause deductions.
 
 ### 4. Indian Insurers Track Record (`/tools/insurers`)
-- Benchmarks **26+ IRDAI-licensed General, Standalone Health, and Life insurers** from public **IRDAI Annual Reports (NL-37 & L-39)**.
+- Benchmarks **58 active retail IRDAI-licensed General (25), Standalone Health (8), and Life (25) insurers** — covering ~100% of India's active retail insurance providers — from public **IRDAI Annual Reports (NL-37 & L-39)**.
 - Look past headline Count CSR: inspect **Amount Paid Ratio**, **Denial/Repudiation Rate**, **Complaints per 10,000 Claims**, **Solvency Ratio**, and **3-year trends**, and compare up to 3 insurers side by side.
 
 ### 5. Public & Govt Insurance Schemes (`/tools/schemes`)
@@ -175,7 +175,7 @@ whatsinpolicy/
 │   └── tests/                  # 34 automated unit, boundary, Zero-PII & HTTP contract tests
 ├── data/
 │   ├── irdai_metrics/          # Public IRDAI NL-37/L-39 insurer metrics, 20+ rulings, 34+ schemes, pulse & playbooks
-│   └── policies/               # 64+ public Indian Customer Information Sheet (CIS) plans
+│   └── policies/               # 138+ public Indian Customer Information Sheet (CIS) plans across all 58 retail insurers
 ├── databricks/                 # Lakehouse pipelines & MLflow Golden Indian Insurance Agent Eval suite
 ├── pipelines/                  # Polars data quality pipeline & Apache Airflow Medallion DAG
 ├── frontend/

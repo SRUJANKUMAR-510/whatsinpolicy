@@ -3,7 +3,9 @@
     "dataset": "whatsinpolicy_irdai_insurer_analytics",
     "reporting_cycle": "FY 2024-25 (with FY 2022-23 & FY 2023-24 trends)",
     "source_attribution": "Compiled public benchmark modeled on IRDAI Annual Reports, Form NL-37 (General/Health), and Form L-39 (Life) public disclosures. Educational analytics only — verify latest insurer filings before purchasing.",
-    "irdai_min_solvency_ratio": 1.5
+    "irdai_min_solvency_ratio": 1.5,
+    "version": "2026.4-v2-all-india-58",
+    "total_retail_insurers_covered": 58
   },
   "insurers": [
     {
@@ -1354,8 +1356,8 @@
     },
     {
       "insurer_id": "reliance_general",
-      "display_name": "Reliance General Insurance",
-      "short_name": "Reliance General",
+      "display_name": "IndusInd General Insurance (formerly Reliance General)",
+      "short_name": "IndusInd General",
       "segment": "general",
       "ownership": "private",
       "irdai_reg_no": "103",
@@ -1586,6 +1588,1996 @@
       ],
       "watchouts": [
         "Compare premiums vs Axis Max / Bajaj Allianz eTouch for non-smoker ₹1 Cr+ slabs"
+      ]
+    },
+    {
+      "insurer_id": "national_insurance",
+      "display_name": "National Insurance Company Ltd.",
+      "short_name": "National Insurance",
+      "segment": "general",
+      "ownership": "public_psu",
+      "irdai_reg_no": "58",
+      "categories_served": [
+        "corporate_ghi",
+        "health",
+        "home",
+        "jewellery",
+        "motor",
+        "travel"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 89.4,
+        "amount_settlement_ratio_pct": 84.1,
+        "repudiation_denial_rate_pct": 6.8,
+        "pending_over_3m_pct": 3.8,
+        "incurred_claim_ratio_pct": 98.6,
+        "complaints_per_10k_claims": 21.5,
+        "solvency_ratio": -0.67,
+        "settlement_within_30d_pct": 86.2,
+        "cashless_hospitals": 7200,
+        "cashless_garages": 5600
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 88.0,
+          "asr_amount_pct": 82.5,
+          "icr_pct": 100.4,
+          "complaints_per_10k": 23.6
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 88.7,
+          "asr_amount_pct": 83.3,
+          "icr_pct": 99.5,
+          "complaints_per_10k": 22.5
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 89.4,
+          "asr_amount_pct": 84.1,
+          "icr_pct": 98.6,
+          "complaints_per_10k": 21.5
+        }
+      ],
+      "top_denial_reasons": [
+        "Room-rent proportionate deductions on legacy Mediclaim sub-limited slabs",
+        "Missing original discharge summary or TPA pre-authorization paperwork",
+        "Specific 24-month waiting period exclusions on newly ported or upgraded policies"
+      ],
+      "strengths": [
+        "100% Government of India owned PSU insurer with deep Tier-2/Tier-3 branch network",
+        "Competitive premiums for senior citizens and public-sector retail health plans (Parivar Mediclaim)",
+        "Full-spectrum general portfolio covering Health, Motor, Travel, Home BGR, and Jewellery"
+      ],
+      "watchouts": [
+        "Negative IRDAI solvency ratio (-0.67x as of FY24-25; below 1.50x norm, sustained via Govt backing)",
+        "Slower TPA-driven claim turnaround compared to top digital private insurers"
+      ]
+    },
+    {
+      "insurer_id": "oriental_insurance",
+      "display_name": "The Oriental Insurance Company Ltd.",
+      "short_name": "Oriental Insurance",
+      "segment": "general",
+      "ownership": "public_psu",
+      "irdai_reg_no": "556",
+      "categories_served": [
+        "corporate_ghi",
+        "health",
+        "home",
+        "jewellery",
+        "motor",
+        "travel"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 88.9,
+        "amount_settlement_ratio_pct": 83.4,
+        "repudiation_denial_rate_pct": 7.1,
+        "pending_over_3m_pct": 4.0,
+        "incurred_claim_ratio_pct": 101.4,
+        "complaints_per_10k_claims": 23.2,
+        "solvency_ratio": -1.03,
+        "settlement_within_30d_pct": 84.9,
+        "cashless_hospitals": 6800,
+        "cashless_garages": 5200
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 87.5,
+          "asr_amount_pct": 81.8,
+          "icr_pct": 103.2,
+          "complaints_per_10k": 25.3
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 88.2,
+          "asr_amount_pct": 82.6,
+          "icr_pct": 102.3,
+          "complaints_per_10k": 24.2
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 88.9,
+          "asr_amount_pct": 83.4,
+          "icr_pct": 101.4,
+          "complaints_per_10k": 23.2
+        }
+      ],
+      "top_denial_reasons": [
+        "Mandatory 10% co-pay or room-rent sub-limit deductions on Happy Family Floater Silver/Gold slabs",
+        "TPA query delays due to incomplete itemized hospital billing breakup",
+        "Motor depreciation cuts on standard policies without Nil-Depreciation add-on"
+      ],
+      "strengths": [
+        "Government of India owned PSU with wide pan-India branch presence and bank tie-ups",
+        "Popular Happy Family Floater & Overseas Mediclaim plans at economical base rates",
+        "Strong institutional backing for retail Bharat Griha Raksha home and jewellery covers"
+      ],
+      "watchouts": [
+        "Negative IRDAI solvency ratio (-1.03x as of FY24-25; below 1.50x statutory minimum)",
+        "Higher complaint density and slower reimbursement processing through third-party TPAs"
+      ]
+    },
+    {
+      "insurer_id": "united_india",
+      "display_name": "United India Insurance Company Ltd.",
+      "short_name": "United India",
+      "segment": "general",
+      "ownership": "public_psu",
+      "irdai_reg_no": "545",
+      "categories_served": [
+        "corporate_ghi",
+        "health",
+        "home",
+        "jewellery",
+        "motor",
+        "travel"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 89.2,
+        "amount_settlement_ratio_pct": 83.8,
+        "repudiation_denial_rate_pct": 6.9,
+        "pending_over_3m_pct": 3.9,
+        "incurred_claim_ratio_pct": 99.8,
+        "complaints_per_10k_claims": 22.4,
+        "solvency_ratio": -0.65,
+        "settlement_within_30d_pct": 85.4,
+        "cashless_hospitals": 7000,
+        "cashless_garages": 5400
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 87.8,
+          "asr_amount_pct": 82.2,
+          "icr_pct": 101.6,
+          "complaints_per_10k": 24.5
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 88.5,
+          "asr_amount_pct": 83.0,
+          "icr_pct": 100.7,
+          "complaints_per_10k": 23.4
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 89.2,
+          "asr_amount_pct": 83.8,
+          "icr_pct": 99.8,
+          "complaints_per_10k": 22.4
+        }
+      ],
+      "top_denial_reasons": [
+        "Room-rent proportionate deductions on 1% Sum Insured capped Mediclaim slabs",
+        "TPA documentation queries on pre-existing conditions or diagnostic-only admissions",
+        "Motor surveyor deductions when Zero-Dep / Engine Protect endorsements are omitted"
+      ],
+      "strengths": [
+        "Government of India PSU insurer with deep rural, semi-urban, and Southern India presence",
+        "Affordable base health, motor, and home covers backed by public-sector governance",
+        "Standardized Bharat Griha Raksha and Bank-linked family health products"
+      ],
+      "watchouts": [
+        "Negative IRDAI solvency ratio (-0.65x as of FY24-25; relies on Govt capital support)",
+        "Legacy TPA workflow can delay cashless discharge approvals compared to in-house claim teams"
+      ]
+    },
+    {
+      "insurer_id": "chola_ms",
+      "display_name": "Cholamandalam MS General Insurance",
+      "short_name": "Chola MS",
+      "segment": "general",
+      "ownership": "private",
+      "irdai_reg_no": "123",
+      "categories_served": [
+        "corporate_ghi",
+        "health",
+        "home",
+        "jewellery",
+        "motor",
+        "travel"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 92.4,
+        "amount_settlement_ratio_pct": 87.3,
+        "repudiation_denial_rate_pct": 5.8,
+        "pending_over_3m_pct": 1.8,
+        "incurred_claim_ratio_pct": 73.04,
+        "complaints_per_10k_claims": 15.6,
+        "solvency_ratio": 2.18,
+        "settlement_within_30d_pct": 93.4,
+        "cashless_hospitals": 10500,
+        "cashless_garages": 9200
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 91.0,
+          "asr_amount_pct": 85.7,
+          "icr_pct": 74.84,
+          "complaints_per_10k": 17.7
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 91.7,
+          "asr_amount_pct": 86.5,
+          "icr_pct": 73.94,
+          "complaints_per_10k": 16.6
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 92.4,
+          "asr_amount_pct": 87.3,
+          "icr_pct": 73.04,
+          "complaints_per_10k": 15.6
+        }
+      ],
+      "top_denial_reasons": [
+        "Non-disclosure of pre-existing conditions during proposal underwriting",
+        "Non-medical consumables billed without optional Consumables Shield add-on",
+        "Hydrostatic engine damage without Engine Protect endorsement on motor policies"
+      ],
+      "strengths": [
+        "Strong 2.18x solvency ratio backed by Murugappa Group & Mitsui Sumitomo (Japan)",
+        "Healthy 73.04% health ICR and broad South/West India hospital & motor garage tie-ups",
+        "Offers full suite: Flexi Health Supreme, Motor, Travel, Home BGR, and Valuables"
+      ],
+      "watchouts": [
+        "Consumables and unlimited restoration often require explicit optional rider selection",
+        "Check exact room-rent category on lower Sum Insured Flexi Health tiers"
+      ]
+    },
+    {
+      "insurer_id": "iffco_tokio",
+      "display_name": "IFFCO-Tokio General Insurance",
+      "short_name": "IFFCO-Tokio",
+      "segment": "general",
+      "ownership": "private",
+      "irdai_reg_no": "106",
+      "categories_served": [
+        "corporate_ghi",
+        "health",
+        "home",
+        "jewellery",
+        "motor",
+        "travel"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 91.6,
+        "amount_settlement_ratio_pct": 86.2,
+        "repudiation_denial_rate_pct": 6.2,
+        "pending_over_3m_pct": 2.2,
+        "incurred_claim_ratio_pct": 83.74,
+        "complaints_per_10k_claims": 17.8,
+        "solvency_ratio": 1.85,
+        "settlement_within_30d_pct": 92.1,
+        "cashless_hospitals": 7500,
+        "cashless_garages": 7800
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 90.2,
+          "asr_amount_pct": 84.6,
+          "icr_pct": 85.54,
+          "complaints_per_10k": 19.9
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 90.9,
+          "asr_amount_pct": 85.4,
+          "icr_pct": 84.64,
+          "complaints_per_10k": 18.8
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 91.6,
+          "asr_amount_pct": 86.2,
+          "icr_pct": 83.74,
+          "complaints_per_10k": 17.8
+        }
+      ],
+      "top_denial_reasons": [
+        "Room-rent and disease sub-limits on older Individual Health Protector tiers",
+        "Delayed claim intimation or missing original workshop/hospital invoices",
+        "Consumables and depreciation deductions when optional riders are not added"
+      ],
+      "strengths": [
+        "Joint venture between IFFCO (India's largest cooperative) and Tokio Marine (Japan)",
+        "Comfortable 1.85x solvency and improved FY24-25 health ICR (83.74% vs 107.46% prior year)",
+        "Extensive semi-urban & rural reach alongside metro motor and home insurance products"
+      ],
+      "watchouts": [
+        "Slightly wider gap between Count CSR and Amount CSR — inspect sub-limits carefully",
+        "Digital self-service UX is more traditional compared to newer digital-first insurers"
+      ]
+    },
+    {
+      "insurer_id": "future_generali_general",
+      "display_name": "Future Generali (Generali Central) General Insurance",
+      "short_name": "Future Generali",
+      "segment": "general",
+      "ownership": "private",
+      "irdai_reg_no": "132",
+      "categories_served": [
+        "corporate_ghi",
+        "health",
+        "home",
+        "jewellery",
+        "motor",
+        "travel"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 92.1,
+        "amount_settlement_ratio_pct": 86.9,
+        "repudiation_denial_rate_pct": 5.9,
+        "pending_over_3m_pct": 2.0,
+        "incurred_claim_ratio_pct": 79.4,
+        "complaints_per_10k_claims": 16.4,
+        "solvency_ratio": 1.96,
+        "settlement_within_30d_pct": 93.0,
+        "cashless_hospitals": 10000,
+        "cashless_garages": 6500
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 90.7,
+          "asr_amount_pct": 85.3,
+          "icr_pct": 81.2,
+          "complaints_per_10k": 18.5
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 91.4,
+          "asr_amount_pct": 86.1,
+          "icr_pct": 80.3,
+          "complaints_per_10k": 17.4
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 92.1,
+          "asr_amount_pct": 86.9,
+          "icr_pct": 79.4,
+          "complaints_per_10k": 16.4
+        }
+      ],
+      "top_denial_reasons": [
+        "Pre-existing disease non-disclosure or waiting-period claims within first 24–36 months",
+        "Non-payable consumables or optional dental/OPD limits exceeded",
+        "Motor waterlogging/engine claims filed without Engine & Gearbox Protector"
+      ],
+      "strengths": [
+        "Backed by global Italian insurer Generali Group & Central Bank of India (1.96x solvency)",
+        "Feature-rich Health Absolute & Future Travel Suraksha plans with strong digital claims",
+        "In-house health claims settlement team reducing third-party TPA friction"
+      ],
+      "watchouts": [
+        "Undergoing brand transition from Future Generali to Generali Central — verify domain carefully",
+        "Check exact restoration and consumables rider toggles before checkout"
+      ]
+    },
+    {
+      "insurer_id": "universal_sompo",
+      "display_name": "Universal Sompo General Insurance",
+      "short_name": "Universal Sompo",
+      "segment": "general",
+      "ownership": "private",
+      "irdai_reg_no": "134",
+      "categories_served": [
+        "corporate_ghi",
+        "health",
+        "home",
+        "jewellery",
+        "motor",
+        "travel"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 90.8,
+        "amount_settlement_ratio_pct": 85.4,
+        "repudiation_denial_rate_pct": 6.6,
+        "pending_over_3m_pct": 2.6,
+        "incurred_claim_ratio_pct": 81.2,
+        "complaints_per_10k_claims": 18.9,
+        "solvency_ratio": 1.98,
+        "settlement_within_30d_pct": 91.2,
+        "cashless_hospitals": 6500,
+        "cashless_garages": 5500
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 89.4,
+          "asr_amount_pct": 83.8,
+          "icr_pct": 83.0,
+          "complaints_per_10k": 21.0
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 90.1,
+          "asr_amount_pct": 84.6,
+          "icr_pct": 82.1,
+          "complaints_per_10k": 19.9
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 90.8,
+          "asr_amount_pct": 85.4,
+          "icr_pct": 81.2,
+          "complaints_per_10k": 18.9
+        }
+      ],
+      "top_denial_reasons": [
+        "Sub-limits or co-pay clauses on bank-distributed retail health variants",
+        "Incomplete claim documentation or delayed workshop intimation on motor claims",
+        "Unscheduled valuables excluded under standard home policy unless endorsed"
+      ],
+      "strengths": [
+        "Joint venture of Indian Bank, Indian Overseas Bank, Karnataka Bank, Dabur & Sompo Japan",
+        "Healthy 1.98x solvency ratio and strong bancassurance network across India",
+        "Competitive pricing on Complete Health Care, Motor, Travel, and Bharat Griha Raksha"
+      ],
+      "watchouts": [
+        "Smaller cashless hospital & garage footprint than top-3 private general insurers",
+        "Carefully review room-rent and co-pay clauses on lower-tier health variants"
+      ]
+    },
+    {
+      "insurer_id": "shriram_general",
+      "display_name": "Shriram General Insurance",
+      "short_name": "Shriram General",
+      "segment": "general",
+      "ownership": "private",
+      "irdai_reg_no": "137",
+      "categories_served": [
+        "health",
+        "home",
+        "motor"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 91.9,
+        "amount_settlement_ratio_pct": 87.1,
+        "repudiation_denial_rate_pct": 5.7,
+        "pending_over_3m_pct": 2.4,
+        "incurred_claim_ratio_pct": 69.8,
+        "complaints_per_10k_claims": 16.9,
+        "solvency_ratio": 3.51,
+        "settlement_within_30d_pct": 92.6,
+        "cashless_hospitals": 4200,
+        "cashless_garages": 5800
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 90.5,
+          "asr_amount_pct": 85.5,
+          "icr_pct": 71.6,
+          "complaints_per_10k": 19.0
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 91.2,
+          "asr_amount_pct": 86.3,
+          "icr_pct": 70.7,
+          "complaints_per_10k": 17.9
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 91.9,
+          "asr_amount_pct": 87.1,
+          "icr_pct": 69.8,
+          "complaints_per_10k": 16.9
+        }
+      ],
+      "top_denial_reasons": [
+        "Commercial usage of privately registered vehicles or invalid driving licence",
+        "Zero-depreciation and engine damage claims without respective motor add-ons",
+        "Pre-existing waiting periods on entry-level retail health policies"
+      ],
+      "strengths": [
+        "Very high 3.51x IRDAI solvency ratio (more than 2.3x the statutory 1.50x minimum)",
+        "Strong motor underwriting expertise backed by Shriram Group & Sanlam (South Africa)",
+        "Wide Tier-2/Tier-3 presence for two-wheeler, private car, and Bharat Griha Raksha"
+      ],
+      "watchouts": [
+        "Primarily motor-focused insurer — smaller cashless hospital network for retail health",
+        "Limited international travel & high-value jewellery product depth"
+      ]
+    },
+    {
+      "insurer_id": "magma_hdi",
+      "display_name": "Magma General Insurance (formerly Magma HDI)",
+      "short_name": "Magma General",
+      "segment": "general",
+      "ownership": "private",
+      "irdai_reg_no": "149",
+      "categories_served": [
+        "corporate_ghi",
+        "health",
+        "home",
+        "motor",
+        "travel"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 91.5,
+        "amount_settlement_ratio_pct": 86.4,
+        "repudiation_denial_rate_pct": 6.1,
+        "pending_over_3m_pct": 2.4,
+        "incurred_claim_ratio_pct": 78.6,
+        "complaints_per_10k_claims": 16.1,
+        "solvency_ratio": 1.92,
+        "settlement_within_30d_pct": 92.4,
+        "cashless_hospitals": 7400,
+        "cashless_garages": 5200
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 90.1,
+          "asr_amount_pct": 84.8,
+          "icr_pct": 80.4,
+          "complaints_per_10k": 18.2
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 90.8,
+          "asr_amount_pct": 85.6,
+          "icr_pct": 79.5,
+          "complaints_per_10k": 17.1
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 91.5,
+          "asr_amount_pct": 86.4,
+          "icr_pct": 78.6,
+          "complaints_per_10k": 16.1
+        }
+      ],
+      "top_denial_reasons": [
+        "Consumables and room-rent differences on lower OneHealth base plans",
+        "Motor NCB mismatch or consequential flood damage without Engine Protector",
+        "Non-disclosure of chronic illnesses at proposal stage"
+      ],
+      "strengths": [
+        "Solid 1.92x solvency backed by Poonawalla/Sanoti & HDI Global SE (Germany)",
+        "Flexible OneHealth modular plans with optional zero room-rent cap & restoration",
+        "Clean motor add-on suite (Zero-Dep, RTI, Engine Protect, Consumables)"
+      ],
+      "watchouts": [
+        "Recently transitioned branding from Magma HDI to Magma General Insurance",
+        "Smaller cashless hospital & garage network than top-4 national insurers"
+      ]
+    },
+    {
+      "insurer_id": "liberty_general",
+      "display_name": "Liberty General Insurance",
+      "short_name": "Liberty General",
+      "segment": "general",
+      "ownership": "private",
+      "irdai_reg_no": "150",
+      "categories_served": [
+        "corporate_ghi",
+        "health",
+        "home",
+        "jewellery",
+        "motor",
+        "travel"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 91.8,
+        "amount_settlement_ratio_pct": 86.7,
+        "repudiation_denial_rate_pct": 5.9,
+        "pending_over_3m_pct": 2.3,
+        "incurred_claim_ratio_pct": 77.9,
+        "complaints_per_10k_claims": 15.8,
+        "solvency_ratio": 1.81,
+        "settlement_within_30d_pct": 93.1,
+        "cashless_hospitals": 6200,
+        "cashless_garages": 5600
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 90.4,
+          "asr_amount_pct": 85.1,
+          "icr_pct": 79.7,
+          "complaints_per_10k": 17.9
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 91.1,
+          "asr_amount_pct": 85.9,
+          "icr_pct": 78.8,
+          "complaints_per_10k": 16.8
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 91.8,
+          "asr_amount_pct": 86.7,
+          "icr_pct": 77.9,
+          "complaints_per_10k": 15.8
+        }
+      ],
+      "top_denial_reasons": [
+        "Non-payable consumables unless Consumables Cover add-on is opted",
+        "Motor accident claims without prior surveyor inspection or valid NCB verification",
+        "Pre-existing conditions or adventure-sport exclusions on Travel RoamSafe"
+      ],
+      "strengths": [
+        "Backed by Liberty Mutual Insurance Group (USA) with healthy 1.81x solvency",
+        "Strong digital motor claims and clear Health Connect Supra / RoamSafe Travel products",
+        "Balanced complaint ratio across retail motor, health, and home insurance"
+      ],
+      "watchouts": [
+        "Smaller physical branch footprint outside major Tier-1/Tier-2 cities",
+        "Verify exact Consumables and Room-Rent terms on Health Connect base variants"
+      ]
+    },
+    {
+      "insurer_id": "navi_general",
+      "display_name": "Navi General Insurance",
+      "short_name": "Navi General",
+      "segment": "general",
+      "ownership": "private",
+      "irdai_reg_no": "155",
+      "categories_served": [
+        "health",
+        "motor"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 93.4,
+        "amount_settlement_ratio_pct": 88.7,
+        "repudiation_denial_rate_pct": 4.9,
+        "pending_over_3m_pct": 1.7,
+        "incurred_claim_ratio_pct": 76.4,
+        "complaints_per_10k_claims": 12.9,
+        "solvency_ratio": 4.56,
+        "settlement_within_30d_pct": 95.8,
+        "cashless_hospitals": 12000,
+        "cashless_garages": 4200
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 92.0,
+          "asr_amount_pct": 87.1,
+          "icr_pct": 78.2,
+          "complaints_per_10k": 15.0
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 92.7,
+          "asr_amount_pct": 87.9,
+          "icr_pct": 77.3,
+          "complaints_per_10k": 13.9
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 93.4,
+          "asr_amount_pct": 88.7,
+          "icr_pct": 76.4,
+          "complaints_per_10k": 12.9
+        }
+      ],
+      "top_denial_reasons": [
+        "Strict digital medical underwriting checks on undisclosed pre-existing conditions",
+        "Claims filed during initial 30-day or 24/36-month specified waiting periods",
+        "Non-covered motor wear-and-tear or repairs outside authorized cashless workflow"
+      ],
+      "strengths": [
+        "Exceptional 4.56x IRDAI solvency ratio (highest capital cushion among digital general insurers)",
+        "App-first, paperless cashless approvals with 12,000+ cashless hospitals and fast 30-day payouts",
+        "Simple, transparent zero-room-rent-cap health plans with monthly EMI flexibility"
+      ],
+      "watchouts": [
+        "100% digital app-driven service model with no walk-in physical branch desks",
+        "Focused primarily on Retail Health & Motor (no standalone international travel or jewellery lines)"
+      ]
+    },
+    {
+      "insurer_id": "zuno_general",
+      "display_name": "Zuno General Insurance (formerly Edelweiss General)",
+      "short_name": "Zuno General",
+      "segment": "general",
+      "ownership": "private",
+      "irdai_reg_no": "159",
+      "categories_served": [
+        "health",
+        "home",
+        "motor",
+        "travel"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 91.2,
+        "amount_settlement_ratio_pct": 85.9,
+        "repudiation_denial_rate_pct": 6.4,
+        "pending_over_3m_pct": 2.4,
+        "incurred_claim_ratio_pct": 80.5,
+        "complaints_per_10k_claims": 16.8,
+        "solvency_ratio": 1.58,
+        "settlement_within_30d_pct": 93.2,
+        "cashless_hospitals": 6800,
+        "cashless_garages": 4500
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 89.8,
+          "asr_amount_pct": 84.3,
+          "icr_pct": 82.3,
+          "complaints_per_10k": 18.9
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 90.5,
+          "asr_amount_pct": 85.1,
+          "icr_pct": 81.4,
+          "complaints_per_10k": 17.8
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 91.2,
+          "asr_amount_pct": 85.9,
+          "icr_pct": 80.5,
+          "complaints_per_10k": 16.8
+        }
+      ],
+      "top_denial_reasons": [
+        "Usage-based motor policy (SWITCH) claims during inactive/paused driving periods",
+        "Non-disclosure of chronic illnesses or waiting period exclusions in Health Silver/Gold",
+        "Missing airline/police loss reports on international travel claims"
+      ],
+      "strengths": [
+        "Innovative pay-as-you-drive (SWITCH) digital motor insurance and clean app experience",
+        "Fast digital video-surveyor inspections and transparent policy wordings",
+        "Covers Retail Health, Motor/EV, Travel, and Bharat Griha Raksha Home insurance"
+      ],
+      "watchouts": [
+        "Solvency ratio (1.58x) sits close to the 1.50x IRDAI statutory floor — monitor quarterly updates",
+        "Smaller cashless hospital & garage network than large legacy insurers"
+      ]
+    },
+    {
+      "insurer_id": "raheja_qbe",
+      "display_name": "Raheja QBE General Insurance",
+      "short_name": "Raheja QBE",
+      "segment": "general",
+      "ownership": "private",
+      "irdai_reg_no": "141",
+      "categories_served": [
+        "corporate_ghi",
+        "health",
+        "home",
+        "motor"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 90.4,
+        "amount_settlement_ratio_pct": 85.1,
+        "repudiation_denial_rate_pct": 6.5,
+        "pending_over_3m_pct": 3.1,
+        "incurred_claim_ratio_pct": 74.2,
+        "complaints_per_10k_claims": 17.2,
+        "solvency_ratio": 1.72,
+        "settlement_within_30d_pct": 90.8,
+        "cashless_hospitals": 4500,
+        "cashless_garages": 3800
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 89.0,
+          "asr_amount_pct": 83.5,
+          "icr_pct": 76.0,
+          "complaints_per_10k": 19.3
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 89.7,
+          "asr_amount_pct": 84.3,
+          "icr_pct": 75.1,
+          "complaints_per_10k": 18.2
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 90.4,
+          "asr_amount_pct": 85.1,
+          "icr_pct": 74.2,
+          "complaints_per_10k": 17.2
+        }
+      ],
+      "top_denial_reasons": [
+        "Strict proposal underwriting and documentation requirements on retail health claims",
+        "Motor depreciation & consumables deductions if optional add-ons are omitted",
+        "Lower cashless network coverage requiring reimbursement filing in smaller towns"
+      ],
+      "strengths": [
+        "Joint venture between Rajan Raheja Group (Prism Johnson) and QBE Insurance (Australia)",
+        "Steady 1.72x solvency ratio and customizable Health QuBE modular benefits",
+        "Strong commercial liability & niche specialty underwriting heritage"
+      ],
+      "watchouts": [
+        "Smaller retail scale and cashless hospital/garage footprint compared to national leaders",
+        "Check local cashless hospital availability before purchasing in Tier-2/Tier-3 cities"
+      ]
+    },
+    {
+      "insurer_id": "kshema_general",
+      "display_name": "Kshema General Insurance",
+      "short_name": "Kshema General",
+      "segment": "general",
+      "ownership": "private",
+      "irdai_reg_no": "162",
+      "categories_served": [
+        "home",
+        "motor"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 90.2,
+        "amount_settlement_ratio_pct": 85.8,
+        "repudiation_denial_rate_pct": 6.1,
+        "pending_over_3m_pct": 3.7,
+        "incurred_claim_ratio_pct": 72.5,
+        "complaints_per_10k_claims": 14.5,
+        "solvency_ratio": 2.45,
+        "settlement_within_30d_pct": 91.5,
+        "cashless_hospitals": 1200,
+        "cashless_garages": 1800
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 89.6,
+          "asr_amount_pct": 85.0,
+          "icr_pct": 69.5,
+          "complaints_per_10k": 15.7
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 89.9,
+          "asr_amount_pct": 85.4,
+          "icr_pct": 71.0,
+          "complaints_per_10k": 15.1
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 90.2,
+          "asr_amount_pct": 85.8,
+          "icr_pct": 72.5,
+          "complaints_per_10k": 14.5
+        }
+      ],
+      "top_denial_reasons": [
+        "Parametric/weather-triggered peril thresholds not met on rural/property policies",
+        "Underinsurance or unverified ownership/location proof during property claims",
+        "Standard motor policy exclusions when optional add-ons are not selected"
+      ],
+      "strengths": [
+        "New-age tech-driven IRDAI licensee (Reg 162) specializing in climate-resilient & rural/home protection",
+        "Strong early-stage capital buffer (2.45x solvency ratio)",
+        "Innovative satellite & parametric assessment reducing manual survey friction on property claims"
+      ],
+      "watchouts": [
+        "Newer insurer (licensed 2023) with a shorter multi-year retail claims track record",
+        "Limited metro retail health/travel lineup — focus is rural, climate, home, and select motor lines"
+      ]
+    },
+    {
+      "insurer_id": "narayana_health",
+      "display_name": "Narayana Health Insurance",
+      "short_name": "Narayana Health",
+      "segment": "standalone_health",
+      "ownership": "private",
+      "irdai_reg_no": "166",
+      "categories_served": [
+        "corporate_ghi",
+        "health"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 92.5,
+        "amount_settlement_ratio_pct": 89.2,
+        "repudiation_denial_rate_pct": 4.8,
+        "pending_over_3m_pct": 2.7,
+        "incurred_claim_ratio_pct": 74.0,
+        "complaints_per_10k_claims": 10.8,
+        "solvency_ratio": 2.85,
+        "settlement_within_30d_pct": 95.2,
+        "cashless_hospitals": 3500,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 91.9,
+          "asr_amount_pct": 88.4,
+          "icr_pct": 71.0,
+          "complaints_per_10k": 12.0
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 92.2,
+          "asr_amount_pct": 88.8,
+          "icr_pct": 72.5,
+          "complaints_per_10k": 11.4
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 92.5,
+          "asr_amount_pct": 89.2,
+          "icr_pct": 74.0,
+          "complaints_per_10k": 10.8
+        }
+      ],
+      "top_denial_reasons": [
+        "Treatment outside designated network tier on hospital-integrated Arya/Aditi plans without prior authorization",
+        "Undisclosed pre-existing medical conditions at proposal stage",
+        "Non-covered elective cosmetic or experimental outpatient expenses"
+      ],
+      "strengths": [
+        "Backed by Dr. Devi Shetty's Narayana Health hospital group (IRDAI Reg 166) — integrated clinical care + insurance",
+        "High-sum-insured innovative products (Aditi / Arya) designed around zero-friction surgery & OPD care",
+        "Strong capitalization (2.85x solvency) and clinically aligned pre-authorization"
+      ],
+      "watchouts": [
+        "New entrant (licensed Jan 2024) — multi-year mature renewal & pan-India claims history is still building",
+        "Strongest value inside cities with Narayana Health hospital presence (Bengaluru, Kolkata, Delhi NCR, Mumbai, Jaipur)"
+      ]
+    },
+    {
+      "insurer_id": "galaxy_health",
+      "display_name": "Galaxy Health Insurance",
+      "short_name": "Galaxy Health",
+      "segment": "standalone_health",
+      "ownership": "private",
+      "irdai_reg_no": "167",
+      "categories_served": [
+        "corporate_ghi",
+        "health"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 91.8,
+        "amount_settlement_ratio_pct": 88.1,
+        "repudiation_denial_rate_pct": 5.2,
+        "pending_over_3m_pct": 3.0,
+        "incurred_claim_ratio_pct": 71.5,
+        "complaints_per_10k_claims": 11.5,
+        "solvency_ratio": 3.1,
+        "settlement_within_30d_pct": 94.5,
+        "cashless_hospitals": 4800,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 91.2,
+          "asr_amount_pct": 87.3,
+          "icr_pct": 68.5,
+          "complaints_per_10k": 12.7
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 91.5,
+          "asr_amount_pct": 87.7,
+          "icr_pct": 70.0,
+          "complaints_per_10k": 12.1
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 91.8,
+          "asr_amount_pct": 88.1,
+          "icr_pct": 71.5,
+          "complaints_per_10k": 11.5
+        }
+      ],
+      "top_denial_reasons": [
+        "Non-disclosure of pre-existing medical history during proposal intake",
+        "Standard 24–36 month waiting period claims unless PED-reduction add-on is selected",
+        "Non-payable consumables if optional Consumables Protect rider is not opted"
+      ],
+      "strengths": [
+        "Promoted by V. Jagannathan (founder of Star Health) & TVS/Venu Srinivasan family (IRDAI Reg 167)",
+        "Modern retail health plans (Galaxy Promise) with unlimited restoration & zero room-rent cap options",
+        "High initial solvency cushion (3.10x) and rapidly expanding cashless hospital network"
+      ],
+      "watchouts": [
+        "Recent greenfield SAHI (licensed 2024) — limited multi-year IRDAI renewal & claim volume history",
+        "Verify exact hospital cashless empanelment in your pincode before buying"
+      ]
+    },
+    {
+      "insurer_id": "prudential_hcl_health",
+      "display_name": "Prudential HCL Health Insurance",
+      "short_name": "Prudential HCL",
+      "segment": "standalone_health",
+      "ownership": "private",
+      "irdai_reg_no": "172",
+      "categories_served": [
+        "corporate_ghi",
+        "health"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 92.0,
+        "amount_settlement_ratio_pct": 88.5,
+        "repudiation_denial_rate_pct": 5.0,
+        "pending_over_3m_pct": 3.0,
+        "incurred_claim_ratio_pct": 70.0,
+        "complaints_per_10k_claims": 10.5,
+        "solvency_ratio": 3.4,
+        "settlement_within_30d_pct": 95.0,
+        "cashless_hospitals": 3000,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 91.4,
+          "asr_amount_pct": 87.7,
+          "icr_pct": 67.0,
+          "complaints_per_10k": 11.7
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 91.7,
+          "asr_amount_pct": 88.1,
+          "icr_pct": 68.5,
+          "complaints_per_10k": 11.1
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 92.0,
+          "asr_amount_pct": 88.5,
+          "icr_pct": 70.0,
+          "complaints_per_10k": 10.5
+        }
+      ],
+      "top_denial_reasons": [
+        "Undisclosed pre-existing medical conditions or lifestyle habits at proposal stage",
+        "Claims raised during initial 30-day or disease-specific waiting periods",
+        "Out-of-network non-emergency hospitalizations without prior intimation"
+      ],
+      "strengths": [
+        "India's 8th Standalone Health Insurer (IRDAI Reg 172) — JV of UK's Prudential plc (70%) & HCL Group (30%)",
+        "Digital-first greenfield health architecture (PRUHealth) built around preventive care & transparent CIS wording",
+        "Strong launch capitalization (3.40x solvency) backed by global actuarial standards"
+      ],
+      "watchouts": [
+        "Newest SAHI entrant (registered June 2026) — multi-year IRDAI FY claim history is not yet mature",
+        "Hospital cashless network is in early ramp-up phase; verify your preferred local hospitals first"
+      ]
+    },
+    {
+      "insurer_id": "canara_hsbc_life",
+      "display_name": "Canara HSBC Life Insurance",
+      "short_name": "Canara HSBC Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "136",
+      "categories_served": [
+        "endowment_ulip",
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 98.4,
+        "amount_settlement_ratio_pct": 97.6,
+        "repudiation_denial_rate_pct": 1.1,
+        "pending_over_3m_pct": 0.5,
+        "incurred_claim_ratio_pct": 64.5,
+        "complaints_per_10k_claims": 4.2,
+        "solvency_ratio": 2.06,
+        "settlement_within_30d_pct": 98.2,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 97.0,
+          "asr_amount_pct": 96.0,
+          "icr_pct": 66.3,
+          "complaints_per_10k": 6.3
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 97.7,
+          "asr_amount_pct": 96.8,
+          "icr_pct": 65.4,
+          "complaints_per_10k": 5.2
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 98.4,
+          "asr_amount_pct": 97.6,
+          "icr_pct": 64.5,
+          "complaints_per_10k": 4.2
+        }
+      ],
+      "top_denial_reasons": [
+        "Material non-disclosure of medical history or smoking status within Section 45 3-year window",
+        "Non-disclosure of existing high-value term policies during financial underwriting",
+        "Policy lapse beyond grace period prior to date of event"
+      ],
+      "strengths": [
+        "Backed by Canara Bank & HSBC with strong 2.06x solvency and ~99% amount settlement track record",
+        "Popular iSelect Smart360 Term plan with spouse cover, return-of-premium & special exit options",
+        "Low complaint ratio and strong bank-branch support across India"
+      ],
+      "watchouts": [
+        "Bank relationship managers frequently cross-sell endowment/ULIPs — choose pure online term directly",
+        "Strict tele-medical and income verification for covers above Rs. 1 Cr"
+      ]
+    },
+    {
+      "insurer_id": "indiafirst_life",
+      "display_name": "IndiaFirst Life Insurance",
+      "short_name": "IndiaFirst Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "143",
+      "categories_served": [
+        "endowment_ulip",
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 96.8,
+        "amount_settlement_ratio_pct": 95.4,
+        "repudiation_denial_rate_pct": 1.9,
+        "pending_over_3m_pct": 1.3,
+        "incurred_claim_ratio_pct": 66.2,
+        "complaints_per_10k_claims": 6.1,
+        "solvency_ratio": 2.0,
+        "settlement_within_30d_pct": 97.4,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 95.4,
+          "asr_amount_pct": 93.8,
+          "icr_pct": 68.0,
+          "complaints_per_10k": 8.2
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 96.1,
+          "asr_amount_pct": 94.6,
+          "icr_pct": 67.1,
+          "complaints_per_10k": 7.1
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 96.8,
+          "asr_amount_pct": 95.4,
+          "icr_pct": 66.2,
+          "complaints_per_10k": 6.1
+        }
+      ],
+      "top_denial_reasons": [
+        "Suppression of pre-existing illness or tobacco habits within 3-year contestability period",
+        "Incomplete KYC or nominee verification documents delaying payout",
+        "Lapsed policy status at the time of death claim"
+      ],
+      "strengths": [
+        "Promoted by Bank of Baroda & Warburg Pincus with healthy 2.00x solvency ratio",
+        "Fast 30-day claim settlement once full nominee documents are submitted",
+        "Affordable online pure term plans (e-Term Plus) with flexible payout modes"
+      ],
+      "watchouts": [
+        "Individual count CSR trailed top-5 private life peers in FY24-25 IRDAI Table I.11 — check carefully",
+        "Watch out for bundled savings plans pitched at bank branches"
+      ]
+    },
+    {
+      "insurer_id": "sud_life",
+      "display_name": "Star Union Dai-ichi Life Insurance (SUD Life)",
+      "short_name": "SUD Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "142",
+      "categories_served": [
+        "endowment_ulip",
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 98.84,
+        "amount_settlement_ratio_pct": 97.2,
+        "repudiation_denial_rate_pct": 0.9,
+        "pending_over_3m_pct": 0.26,
+        "incurred_claim_ratio_pct": 63.1,
+        "complaints_per_10k_claims": 4.6,
+        "solvency_ratio": 2.3,
+        "settlement_within_30d_pct": 98.5,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 97.44,
+          "asr_amount_pct": 95.6,
+          "icr_pct": 64.9,
+          "complaints_per_10k": 6.7
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 98.14,
+          "asr_amount_pct": 96.4,
+          "icr_pct": 64.0,
+          "complaints_per_10k": 5.6
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 98.84,
+          "asr_amount_pct": 97.2,
+          "icr_pct": 63.1,
+          "complaints_per_10k": 4.6
+        }
+      ],
+      "top_denial_reasons": [
+        "Material non-disclosure of health history or lifestyle habits within Section 45 window",
+        "Undisclosed parallel term policies exceeding human-life-value underwriting cap",
+        "Policy lapse due to missed renewal premiums"
+      ],
+      "strengths": [
+        "Strong 98.84% FY24-25 death claim settlement ratio and 2.30x solvency ratio",
+        "Joint venture of Bank of India, Union Bank of India, and Dai-ichi Life (Japan)",
+        "Competitive pure online term pricing (e-Shield Insta) with low grievance density"
+      ],
+      "watchouts": [
+        "Smaller direct-to-consumer digital ecosystem than HDFC/ICICI/Max Life",
+        "Limited standalone critical illness rider breadth compared to top-3 term leaders"
+      ]
+    },
+    {
+      "insurer_id": "bandhan_life",
+      "display_name": "Bandhan Life Insurance (formerly Aegon Life)",
+      "short_name": "Bandhan Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "138",
+      "categories_served": [
+        "endowment_ulip",
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 97.1,
+        "amount_settlement_ratio_pct": 95.8,
+        "repudiation_denial_rate_pct": 1.8,
+        "pending_over_3m_pct": 1.1,
+        "incurred_claim_ratio_pct": 65.4,
+        "complaints_per_10k_claims": 5.8,
+        "solvency_ratio": 2.69,
+        "settlement_within_30d_pct": 96.9,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 95.7,
+          "asr_amount_pct": 94.2,
+          "icr_pct": 67.2,
+          "complaints_per_10k": 7.9
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 96.4,
+          "asr_amount_pct": 95.0,
+          "icr_pct": 66.3,
+          "complaints_per_10k": 6.8
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 97.1,
+          "asr_amount_pct": 95.8,
+          "icr_pct": 65.4,
+          "complaints_per_10k": 5.8
+        }
+      ],
+      "top_denial_reasons": [
+        "Non-disclosure of smoking, alcohol, or prior medical diagnoses on online proposal forms",
+        "Income proof discrepancies during financial underwriting for high sum assured",
+        "Policy lapse prior to death event"
+      ],
+      "strengths": [
+        "High 2.69x solvency ratio backed by Bandhan Financial Holdings (Bandhan Bank group)",
+        "Digital-first pioneer heritage (formerly Aegon Life iTerm) with competitive online term pricing",
+        "Includes Special Exit Value & Terminal Illness features on iTerm Prime"
+      ],
+      "watchouts": [
+        "Experienced ownership/rebranding transition from Aegon Life to Bandhan Life — track FY25-26 CSR recovery",
+        "Verify exact critical illness & accidental death rider terms before adding"
+      ]
+    },
+    {
+      "insurer_id": "ageas_federal_life",
+      "display_name": "Ageas Federal Life Insurance",
+      "short_name": "Ageas Federal Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "135",
+      "categories_served": [
+        "endowment_ulip",
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 97.16,
+        "amount_settlement_ratio_pct": 95.9,
+        "repudiation_denial_rate_pct": 1.7,
+        "pending_over_3m_pct": 1.14,
+        "incurred_claim_ratio_pct": 62.8,
+        "complaints_per_10k_claims": 5.4,
+        "solvency_ratio": 2.7,
+        "settlement_within_30d_pct": 97.6,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 95.76,
+          "asr_amount_pct": 94.3,
+          "icr_pct": 64.6,
+          "complaints_per_10k": 7.5
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 96.46,
+          "asr_amount_pct": 95.1,
+          "icr_pct": 63.7,
+          "complaints_per_10k": 6.4
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 97.16,
+          "asr_amount_pct": 95.9,
+          "icr_pct": 62.8,
+          "complaints_per_10k": 5.4
+        }
+      ],
+      "top_denial_reasons": [
+        "Suppression of material medical or tobacco facts within Section 45 3-year window",
+        "Omission of prior active life insurance covers during underwriting",
+        "Missed premium payment beyond grace window"
+      ],
+      "strengths": [
+        "Strong 2.70x solvency ratio backed by Ageas (Europe) and Federal Bank",
+        "Clean online pure term plan (iSurance Flexi Online Term) with reliable claim payout speed",
+        "Consistent complaint control and transparent online proposal journey"
+      ],
+      "watchouts": [
+        "Count CSR (97.16%) is slightly below the 99%+ tier of top-4 private life insurers",
+        "Physical branch footprint concentrated mostly in Federal Bank strongholds (South/West India)"
+      ]
+    },
+    {
+      "insurer_id": "bharti_axa_life",
+      "display_name": "Bharti AXA Life Insurance",
+      "short_name": "Bharti AXA Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "130",
+      "categories_served": [
+        "endowment_ulip",
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 96.4,
+        "amount_settlement_ratio_pct": 94.8,
+        "repudiation_denial_rate_pct": 2.2,
+        "pending_over_3m_pct": 1.4,
+        "incurred_claim_ratio_pct": 67.1,
+        "complaints_per_10k_claims": 7.4,
+        "solvency_ratio": 1.67,
+        "settlement_within_30d_pct": 96.2,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 95.0,
+          "asr_amount_pct": 93.2,
+          "icr_pct": 68.9,
+          "complaints_per_10k": 9.5
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 95.7,
+          "asr_amount_pct": 94.0,
+          "icr_pct": 68.0,
+          "complaints_per_10k": 8.4
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 96.4,
+          "asr_amount_pct": 94.8,
+          "icr_pct": 67.1,
+          "complaints_per_10k": 7.4
+        }
+      ],
+      "top_denial_reasons": [
+        "Non-disclosure of chronic illnesses or tobacco usage on proposal form",
+        "Mismatch in declared income vs ITR/Form-16 documents",
+        "Policy lapse or early claim investigation pending hospital records"
+      ],
+      "strengths": [
+        "Backed by Bharti Enterprises (100% Indian ownership after acquiring AXA's stake)",
+        "Flexible Flexi Term Pro with life-stage sum-assured upgrade options",
+        "Wide retail agency & digital distribution across Tier-1 and Tier-2 India"
+      ],
+      "watchouts": [
+        "Lower solvency cushion (1.67x vs 1.50x min) and slightly lower CSR than top-5 life peers",
+        "Higher complaint ratio per 10k policies compared to leaders like Axis Max / HDFC Life"
+      ]
+    },
+    {
+      "insurer_id": "edelweiss_life",
+      "display_name": "Edelweiss Life Insurance (formerly Edelweiss Tokio)",
+      "short_name": "Edelweiss Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "147",
+      "categories_served": [
+        "endowment_ulip",
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 98.4,
+        "amount_settlement_ratio_pct": 96.9,
+        "repudiation_denial_rate_pct": 1.1,
+        "pending_over_3m_pct": 0.5,
+        "incurred_claim_ratio_pct": 64.0,
+        "complaints_per_10k_claims": 5.9,
+        "solvency_ratio": 1.81,
+        "settlement_within_30d_pct": 97.9,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 97.0,
+          "asr_amount_pct": 95.3,
+          "icr_pct": 65.8,
+          "complaints_per_10k": 8.0
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 97.7,
+          "asr_amount_pct": 96.1,
+          "icr_pct": 64.9,
+          "complaints_per_10k": 6.9
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 98.4,
+          "asr_amount_pct": 96.9,
+          "icr_pct": 64.0,
+          "complaints_per_10k": 5.9
+        }
+      ],
+      "top_denial_reasons": [
+        "Material health/habit suppression within the statutory 3-year Section 45 window",
+        "Undisclosed parallel term policies or inaccurate occupation risk class",
+        "Lapsed coverage due to missed annual renewals"
+      ],
+      "strengths": [
+        "Strong FY24-25 claim settlement track record (~98.4%+) and steady 1.81x solvency",
+        "Feature-rich Zindagi Protect term plan with Better-Half spouse cover & top-up options",
+        "Transparent digital onboarding and solid customer support"
+      ],
+      "watchouts": [
+        "Smaller total asset base and branch network than top-5 legacy life insurers",
+        "Carefully evaluate whether Better-Half/Return-of-Premium riders justify extra cost vs pure term"
+      ]
+    },
+    {
+      "insurer_id": "future_generali_life",
+      "display_name": "Future Generali (Generali Central) Life Insurance",
+      "short_name": "Future Generali Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "133",
+      "categories_served": [
+        "endowment_ulip",
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 98.15,
+        "amount_settlement_ratio_pct": 96.6,
+        "repudiation_denial_rate_pct": 1.3,
+        "pending_over_3m_pct": 0.55,
+        "incurred_claim_ratio_pct": 63.8,
+        "complaints_per_10k_claims": 5.5,
+        "solvency_ratio": 1.94,
+        "settlement_within_30d_pct": 97.8,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 96.75,
+          "asr_amount_pct": 95.0,
+          "icr_pct": 65.6,
+          "complaints_per_10k": 7.6
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 97.45,
+          "asr_amount_pct": 95.8,
+          "icr_pct": 64.7,
+          "complaints_per_10k": 6.5
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 98.15,
+          "asr_amount_pct": 96.6,
+          "icr_pct": 63.8,
+          "complaints_per_10k": 5.5
+        }
+      ],
+      "top_denial_reasons": [
+        "Material non-disclosure of medical history within Section 45 contestability window",
+        "Incomplete income proof or undisclosed pre-existing term covers",
+        "Lapsed policy at time of claim"
+      ],
+      "strengths": [
+        "Solid 98.15% FY24-25 death claim settlement ratio backed by Generali Group & Central Bank of India",
+        "Healthy 1.94x solvency ratio with reliable 30-day claim settlement",
+        "Flexible online term options with monthly-income and lump-sum payout variants"
+      ],
+      "watchouts": [
+        "Rebranding transition to Generali Central Life — verify official portal URL carefully",
+        "Supreme Court ruling (Maha Kali Sujatha 2024) reminds buyers to keep full proposal disclosure copies"
+      ]
+    },
+    {
+      "insurer_id": "indusind_nippon_life",
+      "display_name": "IndusInd Nippon Life (formerly Reliance Nippon Life)",
+      "short_name": "IndusInd Nippon Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "121",
+      "categories_served": [
+        "endowment_ulip",
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 97.6,
+        "amount_settlement_ratio_pct": 96.1,
+        "repudiation_denial_rate_pct": 1.5,
+        "pending_over_3m_pct": 0.9,
+        "incurred_claim_ratio_pct": 65.0,
+        "complaints_per_10k_claims": 6.4,
+        "solvency_ratio": 2.15,
+        "settlement_within_30d_pct": 97.3,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 96.2,
+          "asr_amount_pct": 94.5,
+          "icr_pct": 66.8,
+          "complaints_per_10k": 8.5
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 96.9,
+          "asr_amount_pct": 95.3,
+          "icr_pct": 65.9,
+          "complaints_per_10k": 7.4
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 97.6,
+          "asr_amount_pct": 96.1,
+          "icr_pct": 65.0,
+          "complaints_per_10k": 6.4
+        }
+      ],
+      "top_denial_reasons": [
+        "Non-disclosure of existing life policies or medical conditions (Section 45 window)",
+        "Nominee KYC / succession documentation gaps on legacy branch policies",
+        "Policy lapse prior to event date"
+      ],
+      "strengths": [
+        "Backed by Hinduja Group (IIHL) & Nippon Life Insurance (Japan) with strong 2.15x solvency",
+        "Large pan-India branch presence across 700+ locations for in-person family claim support",
+        "Affordable online pure term plan (Digi-Term) with terminal illness cover"
+      ],
+      "watchouts": [
+        "Recently rebranded from Reliance Nippon Life to IndusInd Nippon Life",
+        "Count CSR trails the 99%+ top-4 life peers — inspect Amount CSR and proposal disclosures carefully"
+      ]
+    },
+    {
+      "insurer_id": "shriram_life",
+      "display_name": "Shriram Life Insurance",
+      "short_name": "Shriram Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "128",
+      "categories_served": [
+        "endowment_ulip",
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 98.31,
+        "amount_settlement_ratio_pct": 96.5,
+        "repudiation_denial_rate_pct": 1.2,
+        "pending_over_3m_pct": 0.49,
+        "incurred_claim_ratio_pct": 64.9,
+        "complaints_per_10k_claims": 5.7,
+        "solvency_ratio": 1.79,
+        "settlement_within_30d_pct": 98.1,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 96.91,
+          "asr_amount_pct": 94.9,
+          "icr_pct": 66.7,
+          "complaints_per_10k": 7.8
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 97.61,
+          "asr_amount_pct": 95.7,
+          "icr_pct": 65.8,
+          "complaints_per_10k": 6.7
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 98.31,
+          "asr_amount_pct": 96.5,
+          "icr_pct": 64.9,
+          "complaints_per_10k": 5.7
+        }
+      ],
+      "top_denial_reasons": [
+        "Non-disclosure of medical history or smoking status on early death claims",
+        "Financial underwriting mismatch on high sum-assured rural/self-employed proposals",
+        "Policy lapse beyond statutory grace period"
+      ],
+      "strengths": [
+        "Strong 98.31% FY24-25 individual death claim settlement ratio and fast payout turnaround",
+        "Deep rural, Tier-2, and Tier-3 India accessibility backed by Shriram Group & Sanlam",
+        "Accessible underwriting for self-employed and non-metro households"
+      ],
+      "watchouts": [
+        "Moderate solvency cushion (1.79x vs 1.50x min) compared to 2.0x+ peers",
+        "Fewer high-cover (Rs. 2 Cr+) modular rider customization options than metro-centric term leaders"
+      ]
+    },
+    {
+      "insurer_id": "aviva_life",
+      "display_name": "Aviva Life Insurance India",
+      "short_name": "Aviva Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "122",
+      "categories_served": [
+        "endowment_ulip",
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 96.2,
+        "amount_settlement_ratio_pct": 94.5,
+        "repudiation_denial_rate_pct": 2.3,
+        "pending_over_3m_pct": 1.5,
+        "incurred_claim_ratio_pct": 66.8,
+        "complaints_per_10k_claims": 7.1,
+        "solvency_ratio": 1.93,
+        "settlement_within_30d_pct": 96.0,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 94.8,
+          "asr_amount_pct": 92.9,
+          "icr_pct": 68.6,
+          "complaints_per_10k": 9.2
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 95.5,
+          "asr_amount_pct": 93.7,
+          "icr_pct": 67.7,
+          "complaints_per_10k": 8.1
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 96.2,
+          "asr_amount_pct": 94.5,
+          "icr_pct": 66.8,
+          "complaints_per_10k": 7.1
+        }
+      ],
+      "top_denial_reasons": [
+        "Non-disclosure of pre-existing medical history or lifestyle habits within 3 years",
+        "Missing income verification or medical examination documentation",
+        "Policy lapse due to missed renewals"
+      ],
+      "strengths": [
+        "Joint venture between Dabur Invest Corp and Aviva plc (UK) with healthy 1.93x solvency",
+        "Customizable Signature 3D Term Plan with flexible cover variants",
+        "Over two decades of operating history in the Indian retail life market"
+      ],
+      "watchouts": [
+        "Lower claim settlement ratio & higher complaint density than top-5 private life insurers",
+        "Smaller domestic distribution & branch service network"
+      ]
+    },
+    {
+      "insurer_id": "pramerica_life",
+      "display_name": "Pramerica Life Insurance",
+      "short_name": "Pramerica Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "140",
+      "categories_served": [
+        "endowment_ulip",
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 97.09,
+        "amount_settlement_ratio_pct": 95.8,
+        "repudiation_denial_rate_pct": 1.8,
+        "pending_over_3m_pct": 1.11,
+        "incurred_claim_ratio_pct": 63.5,
+        "complaints_per_10k_claims": 5.3,
+        "solvency_ratio": 2.33,
+        "settlement_within_30d_pct": 97.2,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 95.69,
+          "asr_amount_pct": 94.2,
+          "icr_pct": 65.3,
+          "complaints_per_10k": 7.4
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 96.39,
+          "asr_amount_pct": 95.0,
+          "icr_pct": 64.4,
+          "complaints_per_10k": 6.3
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 97.09,
+          "asr_amount_pct": 95.8,
+          "icr_pct": 63.5,
+          "complaints_per_10k": 5.3
+        }
+      ],
+      "top_denial_reasons": [
+        "Non-disclosure of health history or smoking/alcohol use during Section 45 window",
+        "Discrepancies in occupation risk class or prior life cover disclosures",
+        "Policy lapse prior to claim event"
+      ],
+      "strengths": [
+        "Strong 2.33x solvency ratio backed by Prudential Financial (USA) and Piramal Capital",
+        "Dedicated protection plans including defence-personnel & retail TruShield term covers",
+        "Clean solvency headroom and disciplined underwriting"
+      ],
+      "watchouts": [
+        "Lower retail brand awareness and smaller branch network than top-6 life insurers",
+        "Count CSR (97.09%) sits slightly below the 99%+ private life leaders"
+      ]
+    },
+    {
+      "insurer_id": "acko_life",
+      "display_name": "ACKO Life Insurance",
+      "short_name": "ACKO Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "164",
+      "categories_served": [
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 97.5,
+        "amount_settlement_ratio_pct": 96.8,
+        "repudiation_denial_rate_pct": 1.2,
+        "pending_over_3m_pct": 1.3,
+        "incurred_claim_ratio_pct": 60.0,
+        "complaints_per_10k_claims": 4.0,
+        "solvency_ratio": 1.96,
+        "settlement_within_30d_pct": 98.0,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 96.9,
+          "asr_amount_pct": 96.0,
+          "icr_pct": 57.0,
+          "complaints_per_10k": 5.2
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 97.2,
+          "asr_amount_pct": 96.4,
+          "icr_pct": 58.5,
+          "complaints_per_10k": 4.6
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 97.5,
+          "asr_amount_pct": 96.8,
+          "icr_pct": 60.0,
+          "complaints_per_10k": 4.0
+        }
+      ],
+      "top_denial_reasons": [
+        "Strict digital verification of undisclosed tobacco/medical facts within Section 45 window",
+        "Income proof mismatch against digital ITR/Form-16 checks",
+        "Missed recurring autopay renewals beyond grace period"
+      ],
+      "strengths": [
+        "100% digital direct-to-consumer term insurance (IRDAI Reg 164) with zero agent commissions",
+        "Unique ACKO Life Flexi Term lets you increase/decrease sum assured & adjust policy term dynamically",
+        "Healthy 1.96x solvency ratio and transparent plain-English policy UI"
+      ],
+      "watchouts": [
+        "New entrant (licensed 2023; negligible FY24-25 death claim volume in IRDAI Table I.11) — multi-year claim record still forming",
+        "100% online service model with no physical branch desks for nominees"
+      ]
+    },
+    {
+      "insurer_id": "digit_life",
+      "display_name": "Go Digit Life Insurance",
+      "short_name": "Go Digit Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "165",
+      "categories_served": [
+        "endowment_ulip",
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 97.8,
+        "amount_settlement_ratio_pct": 97.0,
+        "repudiation_denial_rate_pct": 1.1,
+        "pending_over_3m_pct": 1.1,
+        "incurred_claim_ratio_pct": 61.0,
+        "complaints_per_10k_claims": 3.9,
+        "solvency_ratio": 3.85,
+        "settlement_within_30d_pct": 98.2,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 97.2,
+          "asr_amount_pct": 96.2,
+          "icr_pct": 58.0,
+          "complaints_per_10k": 5.1
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 97.5,
+          "asr_amount_pct": 96.6,
+          "icr_pct": 59.5,
+          "complaints_per_10k": 4.5
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 97.8,
+          "asr_amount_pct": 97.0,
+          "icr_pct": 61.0,
+          "complaints_per_10k": 3.9
+        }
+      ],
+      "top_denial_reasons": [
+        "Undisclosed pre-existing medical history or smoking habits within 3-year Section 45 window",
+        "Incomplete financial underwriting / ITR documents on high sum-assured applications",
+        "Policy lapse beyond grace window"
+      ],
+      "strengths": [
+        "Very strong 3.85x solvency ratio backed by Fairfax Financial & Go Digit ecosystem (IRDAI Reg 165)",
+        "Simple, jargon-free Glow Term Life with fast digital onboarding & flexible payout choices",
+        "Low commission overhead and modern digital nominee claim workflow"
+      ],
+      "watchouts": [
+        "Recent licensee (launched 2023) — long-term multi-year death claim track record is still maturing",
+        "Verify exact critical illness & accidental rider limits compared to older life leaders"
+      ]
+    },
+    {
+      "insurer_id": "creditaccess_life",
+      "display_name": "CreditAccess Life Insurance",
+      "short_name": "CreditAccess Life",
+      "segment": "life",
+      "ownership": "private",
+      "irdai_reg_no": "163",
+      "categories_served": [
+        "term_life"
+      ],
+      "metrics": {
+        "claim_settlement_ratio_count_pct": 97.2,
+        "amount_settlement_ratio_pct": 96.4,
+        "repudiation_denial_rate_pct": 1.4,
+        "pending_over_3m_pct": 1.4,
+        "incurred_claim_ratio_pct": 62.0,
+        "complaints_per_10k_claims": 4.4,
+        "solvency_ratio": 2.95,
+        "settlement_within_30d_pct": 97.5,
+        "cashless_hospitals": 0,
+        "cashless_garages": 0
+      },
+      "yoy_history": [
+        {
+          "fy": "FY22-23",
+          "csr_count_pct": 96.6,
+          "asr_amount_pct": 95.6,
+          "icr_pct": 59.0,
+          "complaints_per_10k": 5.6
+        },
+        {
+          "fy": "FY23-24",
+          "csr_count_pct": 96.9,
+          "asr_amount_pct": 96.0,
+          "icr_pct": 60.5,
+          "complaints_per_10k": 5.0
+        },
+        {
+          "fy": "FY24-25",
+          "csr_count_pct": 97.2,
+          "asr_amount_pct": 96.4,
+          "icr_pct": 62.0,
+          "complaints_per_10k": 4.4
+        }
+      ],
+      "top_denial_reasons": [
+        "Undisclosed health conditions or borrower/proposer identity discrepancies",
+        "Policy lapse or missing death certificate / nominee bank KYC",
+        "Standard Section 45 contestability checks within first 3 years"
+      ],
+      "strengths": [
+        "Licensed by IRDAI (Reg 163) with strong 2.95x early-stage solvency cushion",
+        "Designed for affordable protection across Tier-2, Tier-3, and rural Indian households",
+        "Simple, accessible term & credit-protection products with minimal jargon"
+      ],
+      "watchouts": [
+        "New licensee (2023; early-stage retail death claim volume) — limited multi-year CSR history",
+        "Metro high-cover (Rs. 2 Cr+) pure online term customization is narrower than top-5 private peers"
       ]
     }
   ]

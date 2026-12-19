@@ -49,7 +49,7 @@ const STEPS = [
     shortHi: "3. असली भुगतान देखें",
     route: "whatsinpolicy / insurers",
     href: "/tools/insurers",
-    cta: "Compare 26+ Insurers",
+    cta: "Compare 58 Insurers",
     ctaHi: "बीमा कंपनियाँ देखें",
     title: "See who actually pays full claims.",
     titleHi: "जानें कौन सी कंपनी सच में पूरा क्लेम देती है।",
