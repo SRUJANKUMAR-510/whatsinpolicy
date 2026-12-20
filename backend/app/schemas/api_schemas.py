@@ -176,41 +176,54 @@ class JewelleryNeedsRequest(ZeroPIIModel):
     asset_types: list[Literal["gold", "diamond", "luxury_watches", "silver_art"]] = Field(
         default_factory=lambda: ["gold"]
     )
-    # 1. Jewellery & Watches
+    # 1. Jewellery, Silverware & Luxury Watches
+    jewellery_composition: Literal["gold_diamond", "luxury_watches", "silverware", "mixed"] = "gold_diamond"
+    single_highest_item_inr: float | None = Field(None, gt=0, le=500000000.0)
     storage_mode: Literal["home_safe", "bank_locker", "frequent_wear"] = "frequent_wear"
     has_valuation_certificate: bool = False
     worn_outside_home: bool = True
     international_travel_needed: bool = False
-    # 2. Art, Paintings & Antiques
+    # 2. Fine Art, Paintings, Antiques & Collectibles
     art_type: Literal["paintings", "antiques", "sculptures", "silverware"] = "paintings"
+    itemized_pieces_count: int = Field(1, ge=1, le=500)
+    premises_occupancy: Literal["primary_occupied", "unoccupied_30d", "private_gallery"] = "primary_occupied"
     security_level: Literal["standard_lock", "cctv_alarm", "vault_guarded"] = "cctv_alarm"
     wants_transit_exhibition: bool = False
     wants_burglary_accidental: bool = True
-    # 3. Portable Electronics & Camera Gear
+    # 3. Portable Electronics & Gadgets
     device_type: Literal["laptop", "smartphone_tablet", "camera_lenses", "drone_creator", "multi_gadget"] = "laptop"
     device_age_months: Literal["0_6", "6_12", "12_24", "24_plus"] = "0_6"
+    gadget_usage_mode: Literal["personal_only", "commercial_freelance"] = "personal_only"
     has_gst_invoice: bool = True
     wants_liquid_accidental: bool = True
     wants_theft_outside: bool = True
-    # 4. Personal Cyber & UPI Fraud
+    wants_post_warranty_breakdown: bool = False
+    # 4. Personal Cyber & Digital Fraud
     cyber_scope: Literal["individual", "family"] = "individual"
     cyber_risk_focus: Literal["upi_banking", "all_in_one", "cards_investments"] = "all_in_one"
+    linked_accounts_band: Literal["1_3", "4_6", "7_plus"] = "1_3"
     wants_upi_phishing: bool = True
     wants_identity_legal: bool = True
     wants_social_extortion: bool = False
     wants_malware_bricking: bool = False
+    wants_cyber_bullying_counseling: bool = False
+    wants_ecommerce_fraud: bool = False
     # 5. Household Pets (Dogs & Cats)
     pet_species: Literal["dog", "cat"] = "dog"
     pet_age_years: float = Field(2.0, ge=0.2, le=15.0)
     pet_breed_size: Literal["small", "medium", "large"] = "medium"
+    pet_medical_history: Literal["healthy_none", "prior_condition_surgery"] = "healthy_none"
+    pet_ownership_use: Literal["domestic_pet", "breeding_working"] = "domestic_pet"
     pet_vaccinated: bool = True
     pet_microchipped: bool = False
     wants_pet_opd: bool = False
     wants_pet_liability: bool = True
     wants_pet_mortality: bool = True
-    # 6. Bicycles, E-Bikes, Musical & Sports Gear
+    # 6. High-Value Bicycles, E-Bikes, Musical & Sports Gear
     hobby_type: Literal["bicycle", "ebike", "musical_instrument", "sports_gear"] = "bicycle"
     asset_age_band: Literal["under_1y", "1_3y", "3_plus"] = "under_1y"
+    hobby_usage_mode: Literal["personal_amateur", "racing_commercial"] = "personal_amateur"
+    hobby_storage_security: Literal["locked_indoors", "gated_approved_lock", "open_public_rack"] = "locked_indoors"
     wants_rider_liability: bool = True
     # Budget & Result Cap
     annual_budget_inr: float = Field(7000.0, gt=0, le=100000000.0)

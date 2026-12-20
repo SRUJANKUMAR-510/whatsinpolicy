@@ -268,12 +268,12 @@ export const CATEGORY_GUARDRAILS: Record<string, string[]> = {
 };
 
 export const SUBASSET_LABELS: Record<string, string> = {
-  jewellery_watches: "Jewellery, Silverware & Watches",
-  art_antiques: "Fine Art, Paintings & Antiques",
-  gadgets_electronics: "Laptops, Phones & Camera Gear",
-  personal_cyber: "Personal Cyber & UPI Fraud",
-  pet: "Pet Insurance (Dog / Cat)",
-  bicycle_hobby: "Bicycles, Musical & Sports Gear",
+  jewellery_watches: "Jewellery, Silverware & Luxury Watches",
+  art_antiques: "Fine Art, Paintings, Antiques & Collectibles",
+  gadgets_electronics: "Portable Electronics & Gadgets",
+  personal_cyber: "Personal Cyber & Digital Fraud",
+  pet: "Household Pets (Dogs & Cats)",
+  bicycle_hobby: "High-Value Bicycles, E-Bikes, Musical & Sports Gear",
 };
 
 export const SUBASSET_DENIAL_TRIGGERS: Record<string, string[]> = {

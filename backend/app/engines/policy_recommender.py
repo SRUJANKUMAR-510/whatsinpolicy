@@ -277,11 +277,16 @@ def _estimate_valuables_misc_premium(
         si_ratio = max(0.2, declared_value / 500000.0)
         si_mult = si_ratio**0.62
         scope_mult = 1.32 if payload.get("cyber_scope") == "family" else 1.0
+        acct_mult = {"1_3": 1.0, "4_6": 1.06, "7_plus": 1.14}.get(
+            str(payload.get("linked_accounts_band", "1_3")), 1.0
+        )
         addon_mult = (
             (1.10 if payload.get("wants_social_extortion") else 1.0)
             * (1.08 if payload.get("wants_malware_bricking") else 1.0)
+            * (1.05 if payload.get("wants_cyber_bullying_counseling") else 1.0)
+            * (1.04 if payload.get("wants_ecommerce_fraud") else 1.0)
         )
-        est = base_5l * si_mult * scope_mult * addon_mult
+        est = base_5l * si_mult * scope_mult * acct_mult * addon_mult
         low = int(round((est * 0.90) / 50.0) * 50)
         high = int(round((est * 1.15) / 50.0) * 50)
         return max(450, low), max(650, high)
@@ -296,13 +301,14 @@ def _estimate_valuables_misc_premium(
             str(payload.get("pet_breed_size", "medium")), 1.0
         )
         species_mult = 0.88 if payload.get("pet_species") == "cat" else 1.0
+        med_mult = 1.15 if payload.get("pet_medical_history") == "prior_condition_surgery" else 1.0
         addon_mult = (
             (1.22 if payload.get("wants_pet_opd") else 1.0)
             * (1.10 if payload.get("wants_pet_liability") else 1.0)
             * (1.12 if payload.get("wants_pet_mortality") else 1.0)
             * (0.95 if payload.get("pet_microchipped") else 1.0)
         )
-        est = base_1l * si_mult * age_mult * breed_mult * species_mult * addon_mult
+        est = base_1l * si_mult * age_mult * breed_mult * species_mult * med_mult * addon_mult
         low = int(round((est * 0.90) / 100.0) * 100)
         high = int(round((est * 1.15) / 100.0) * 100)
         return max(1500, low), max(2100, high)
@@ -319,12 +325,14 @@ def _estimate_valuables_misc_premium(
         age_dep_mult = {"0_6": 1.0, "6_12": 0.94, "12_24": 0.86, "24_plus": 0.78}.get(
             str(payload.get("device_age_months", "0_6")), 1.0
         )
+        usage_mult = 1.28 if payload.get("gadget_usage_mode") == "commercial_freelance" else 1.0
         scope_mult = (
             (1.12 if payload.get("wants_liquid_accidental", True) else 0.88)
             * (1.14 if payload.get("wants_theft_outside", True) else 0.86)
+            * (1.10 if payload.get("wants_post_warranty_breakdown") else 1.0)
             * (1.18 if payload.get("international_travel_needed", False) else 1.0)
         )
-        est = declared_value * (rate_pct / 100.0) * dev_mult * age_dep_mult * scope_mult * 1.18
+        est = declared_value * (rate_pct / 100.0) * dev_mult * age_dep_mult * usage_mult * scope_mult * 1.18
         low = int(round((est * 0.90) / 100.0) * 100)
         high = int(round((est * 1.15) / 100.0) * 100)
         return max(600, low), max(900, high)
@@ -340,11 +348,15 @@ def _estimate_valuables_misc_premium(
         age_mult = {"under_1y": 1.0, "1_3y": 0.92, "3_plus": 0.84}.get(
             str(payload.get("asset_age_band", "under_1y")), 1.0
         )
+        sec_mult = {"locked_indoors": 0.94, "gated_approved_lock": 1.0, "open_public_rack": 1.18}.get(
+            str(payload.get("hobby_storage_security", "locked_indoors")), 1.0
+        )
         scope_mult = (
             (1.10 if payload.get("worn_outside_home", True) else 0.82)
             * (1.12 if payload.get("wants_rider_liability", True) else 1.0)
+            * (1.16 if payload.get("international_travel_needed", False) else 1.0)
         )
-        est = declared_value * (rate_pct / 100.0) * hobby_mult * age_mult * scope_mult * 1.18
+        est = declared_value * (rate_pct / 100.0) * hobby_mult * age_mult * sec_mult * scope_mult * 1.18
         low = int(round((est * 0.90) / 100.0) * 100)
         high = int(round((est * 1.15) / 100.0) * 100)
         return max(500, low), max(750, high)
@@ -354,9 +366,12 @@ def _estimate_valuables_misc_premium(
         sec_mult = {"standard_lock": 1.12, "cctv_alarm": 0.96, "vault_guarded": 0.84}.get(
             str(payload.get("security_level", "cctv_alarm")), 1.0
         )
+        occ_mult = {"primary_occupied": 1.0, "unoccupied_30d": 1.22, "private_gallery": 1.14}.get(
+            str(payload.get("premises_occupancy", "primary_occupied")), 1.0
+        )
         transit_mult = 1.25 if payload.get("wants_transit_exhibition") else 0.88
         burglary_mult = 1.10 if payload.get("wants_burglary_accidental", True) else 0.92
-        est = declared_value * (rate_pct / 100.0) * sec_mult * transit_mult * burglary_mult * 1.18
+        est = declared_value * (rate_pct / 100.0) * sec_mult * occ_mult * transit_mult * burglary_mult * 1.18
         low = int(round((est * 0.90) / 100.0) * 100)
         high = int(round((est * 1.15) / 100.0) * 100)
         return max(900, low), max(1200, high)
@@ -366,6 +381,9 @@ def _estimate_valuables_misc_premium(
     worn_outside_home = bool(payload.get("worn_outside_home", True))
     storage_mode = str(payload.get("storage_mode", "frequent_wear"))
     international_travel_needed = bool(payload.get("international_travel_needed", False))
+    comp_mult = {"gold_diamond": 1.0, "luxury_watches": 1.08, "silverware": 0.90, "mixed": 1.04}.get(
+        str(payload.get("jewellery_composition", "gold_diamond")), 1.0
+    )
     scope_mult = 1.0 if worn_outside_home else 0.72
     if storage_mode == "bank_locker":
         scope_mult *= 0.80
@@ -373,7 +391,7 @@ def _estimate_valuables_misc_premium(
         scope_mult *= 1.08
     if international_travel_needed:
         scope_mult *= 1.22
-    est = declared_value * (rate_pct / 100.0) * scope_mult * 1.18
+    est = declared_value * (rate_pct / 100.0) * comp_mult * scope_mult * 1.18
     low = int(round((est * 0.90) / 100.0) * 100)
     high = int(round((est * 1.15) / 100.0) * 100)
     return max(800, low), max(1100, high)
@@ -527,19 +545,36 @@ def recommend_policies(
         val_inr = int(payload.get("jewellery_value_inr", 500000))
         if asset_subtype == "jewellery_watches":
             actuarial_guidance.append(
-                "Agreed Value Rule: Standard Home (BGR) covers gold ONLY inside home premises. For wedding/daily wear or luxury watches, pick an All-Risk Valuables endorsement."
+                "IRDAI Agreed Value Rule: Standard Home (BGR) covers gold/silverware ONLY inside home premises. For wedding/daily wear or luxury watches, select an All-Risk Valuables endorsement."
             )
+            single_max = float(payload.get("single_highest_item_inr") or 0)
+            if single_max >= 100000:
+                underwriting_flags.append(
+                    f"Single-Article Sub-Limit Alert: Your highest individual piece (₹{int(single_max):,}) exceeds ₹1L — insurers mandate explicit itemized scheduling & valuation/GST proof per piece above ₹1L–₹2L."
+                )
             if not payload.get("has_valuation_certificate") and val_inr > 300000:
                 underwriting_flags.append(
-                    "Valuation Certificate Alert: For gold/watches above ₹3L–₹5L (or ₹1L per piece), Indian insurers require a certified jeweller valuation report or GST hallmark bills before claim settlement."
+                    "Valuation Certificate Alert: For jewellery/watches above ₹3L–₹5L total, Indian insurers require a certified jeweller valuation report or GST hallmark bills before claim settlement."
+                )
+            if payload.get("jewellery_composition") == "luxury_watches":
+                actuarial_guidance.append(
+                    "Luxury Watch Clause Check: Record exact brand, model reference, and case serial number on the policy schedule (mechanical servicing wear is excluded)."
                 )
         elif asset_subtype == "art_antiques":
             actuarial_guidance.append(
-                "IRDAI BGR Valuable Contents Rule: Fine art, paintings, antiques & silverware are insured strictly on an Agreed Value Basis — total loss pays the full agreed sum insured with zero depreciation."
+                "IRDAI BGR Optional Valuable Contents: Fine art, paintings, antiques & collectibles are insured strictly on an Agreed Value Basis — total loss pays full agreed sum insured with zero depreciation."
             )
             if not payload.get("has_valuation_certificate"):
                 underwriting_flags.append(
                     "Mandatory Appraisal Warning: Insurers will NOT honor Agreed Value for art/antiques without a qualified valuer's Appraisal Certificate reviewed and accepted BEFORE policy issuance."
+                )
+            if payload.get("premises_occupancy") == "unoccupied_30d":
+                underwriting_flags.append(
+                    "Unoccupied Premises Exclusion: Standard Indian home & valuables covers suspend burglary/theft protection if the residence remains unoccupied for more than 30 consecutive days — request an explicit Unoccupancy Endorsement."
+                )
+            if int(payload.get("itemized_pieces_count", 1)) > 1:
+                actuarial_guidance.append(
+                    f"Itemized Schedule Required: Declare all {int(payload.get('itemized_pieces_count', 1))} pieces individually with distinct agreed values rather than a single lump sum."
                 )
             if payload.get("wants_transit_exhibition"):
                 actuarial_guidance.append(
@@ -547,8 +582,12 @@ def recommend_policies(
                 )
         elif asset_subtype == "gadgets_electronics":
             actuarial_guidance.append(
-                "Indemnity & Depreciation Basis: Portable electronics policies apply age-based depreciation + a 5%–10% compulsory deductible. Personal use only (commercial shoots require commercial equipment cover)."
+                "Indemnity & Depreciation Basis: Portable electronics policies apply age-based depreciation + a 5%–10% compulsory deductible."
             )
+            if payload.get("gadget_usage_mode") == "commercial_freelance":
+                underwriting_flags.append(
+                    "Commercial / Freelance Usage Exclusion: Retail Portable Equipment policies strictly cover PERSONAL use only. Wedding photography, commercial shoots, or rental gear requires a Commercial All-Risk Equipment policy."
+                )
             if not payload.get("has_gst_invoice"):
                 underwriting_flags.append(
                     "GST Invoice Required: Indian insurers require the original GST purchase invoice with exact IMEI/Serial Number to establish ownership and sum insured."
@@ -563,15 +602,27 @@ def recommend_policies(
                 )
         elif asset_subtype == "personal_cyber":
             actuarial_guidance.append(
-                "IRDAI Individual Cyber Model: Covers unauthorized UPI/bank/card fraud, phishing, identity theft, and cyber-extortion. Check per-section sub-limits (often 25%–50% of Sum Insured for fund transfers)."
+                "IRDAI Individual Cyber Model: Covers unauthorized UPI/bank/card fraud, phishing, identity theft, cyber-bullying counseling, and cyber-extortion. Check per-section sub-limits (often 25%–50% of Sum Insured for fund transfers)."
             )
+            if payload.get("linked_accounts_band") == "7_plus":
+                actuarial_guidance.append(
+                    "High Digital Footprint Tip: With 7+ linked bank/card/UPI accounts, verify that your per-event Unauthorized Fund Transfer sub-limit covers your highest daily transfer limit."
+                )
             underwriting_flags.append(
                 "Strict 24–72 Hour Reporting Window: To protect claim validity, immediately freeze your bank/card, raise a bank dispute ticket, and file on cybercrime.gov.in (1930 helpline) within 24–72 hours."
             )
         elif asset_subtype == "pet":
             actuarial_guidance.append(
-                "IRDAI Retail Pet Underwriting: Covers vet hospitalization, surgery, optional OPD & third-party bite liability. Routine vaccinations, grooming, and pre-existing illnesses are excluded."
+                "IRDAI Retail Pet Underwriting: Covers vet hospitalization, surgery, optional OPD & third-party bite liability. Routine vaccinations, grooming, neutering, and pre-existing illnesses are excluded."
             )
+            if payload.get("pet_ownership_use") == "breeding_working":
+                underwriting_flags.append(
+                    "Non-Commercial Domestic Pet Rule: Retail Indian pet policies strictly exclude commercial breeding, guard, racing, or working animals."
+                )
+            if payload.get("pet_medical_history") == "prior_condition_surgery":
+                underwriting_flags.append(
+                    "Pre-Existing Condition Exclusion: Prior illnesses, chronic disorders, and congenital breed defects must be disclosed upfront and are excluded under standard retail pet plans."
+                )
             if not payload.get("pet_vaccinated"):
                 underwriting_flags.append(
                     "Vaccination Mandate: Insurers deny claims for preventable viral diseases (Parvo, Distemper, Rabies) if an up-to-date registered vet vaccination card is missing."
@@ -586,8 +637,16 @@ def recommend_policies(
                 )
         elif asset_subtype == "bicycle_hobby":
             actuarial_guidance.append(
-                "Hobby, Cycle & Musical All-Risk: Covers accidental breakage, fire, and theft (when locked in public spaces). Professional racing, commercial rental, and normal wear-and-tear are excluded."
+                "Hobby, Cycle & Musical All-Risk: Covers accidental breakage, fire, and theft (when secured with an approved lock). Normal wear-and-tear is excluded."
             )
+            if payload.get("hobby_usage_mode") == "racing_commercial":
+                underwriting_flags.append(
+                    "Racing & Commercial Rental Exclusion: Standard retail Pedal Cycle & Hobby Equipment policies exclude competitive racing events and commercial rental usage."
+                )
+            if payload.get("hobby_storage_security") == "open_public_rack":
+                underwriting_flags.append(
+                    "Approved Lock Mandate: Theft of cycles left unlocked or unattended on open public racks is a top rejection trigger — always use an approved lock and file a police FIR immediately."
+                )
             if payload.get("hobby_type") == "ebike":
                 underwriting_flags.append(
                     "E-Bike Regulatory Boundary: Low-speed e-bikes (<=250W, <=25 km/h) qualify under Pedal Cycle insurance; higher-powered electric two-wheelers require mandatory Motor Third-Party insurance under the MV Act."
@@ -870,8 +929,14 @@ def recommend_policies(
                 if payload.get("wants_rider_liability") and plan.get("rider_pa_and_liability"):
                     clause_score += 8
                     match_reasons.append("Third-Party Liability & Rider PA")
-                if plan.get("worldwide_travel_extension"):
-                    clause_score += 5
+                if payload.get("international_travel_needed"):
+                    if plan.get("worldwide_travel_extension"):
+                        clause_score += 8
+                        match_reasons.append("Worldwide Transit Cover")
+                    else:
+                        clause_score -= 10
+                elif plan.get("worldwide_travel_extension"):
+                    clause_score += 4
                     match_reasons.append("Worldwide Transit Cover")
 
         clause_score = max(30.0, min(100.0, clause_score))

@@ -340,10 +340,17 @@ export async function recommendPlansAPI(
         if (category === "jewellery") {
           if (assetSubtype === "personal_cyber") {
             const b5 = Number(plan.indicative_annual_premium_5l_cyber || 2100);
+            const acctMult =
+              payload.linked_accounts_band === "7_plus"
+                ? 1.14
+                : payload.linked_accounts_band === "4_6"
+                ? 1.06
+                : 1.0;
             basePrem =
               b5 *
               Math.pow(Math.max(0.2, declaredVal / 500000), 0.62) *
-              (payload.cyber_scope === "family" ? 1.32 : 1.0);
+              (payload.cyber_scope === "family" ? 1.32 : 1.0) *
+              acctMult;
             if (payload.cyber_scope === "family" && !plan.family_floater_available) clauseScore -= 14;
             if (payload.wants_malware_bricking && plan.malware_bricking_covered) clauseScore += 8;
           } else if (assetSubtype === "pet") {
@@ -358,6 +365,7 @@ export async function recommendPlansAPI(
               ageMult *
               breedMult *
               (payload.pet_species === "cat" ? 0.88 : 1.0) *
+              (payload.pet_medical_history === "prior_condition_surgery" ? 1.15 : 1.0) *
               (payload.wants_pet_opd ? 1.22 : 1.0);
             if (payload.pet_species === "cat") clauseScore += plan.cats_covered ? 14 : -26;
             if (payload.wants_pet_opd && !plan.pet_opd_available) clauseScore -= 10;
@@ -371,12 +379,25 @@ export async function recommendPlansAPI(
                 : payload.device_type === "smartphone_tablet"
                 ? 1.22
                 : 1.0) *
+              (payload.gadget_usage_mode === "commercial_freelance" ? 1.28 : 1.0) *
+              (payload.wants_post_warranty_breakdown ? 1.1 : 1.0) *
               1.18;
             if (payload.international_travel_needed && !plan.worldwide_travel_extension) clauseScore -= 12;
           } else if (assetSubtype === "bicycle_hobby") {
             const rate = Number(plan.indicative_annual_rate_pct_value || 2.9);
+            const secMult =
+              payload.hobby_storage_security === "open_public_rack"
+                ? 1.18
+                : payload.hobby_storage_security === "locked_indoors"
+                ? 0.94
+                : 1.0;
             basePrem =
-              declaredVal * (rate / 100) * (payload.hobby_type === "ebike" ? 1.22 : 1.0) * 1.18;
+              declaredVal *
+              (rate / 100) *
+              (payload.hobby_type === "ebike" ? 1.22 : 1.0) *
+              secMult *
+              (payload.international_travel_needed ? 1.16 : 1.0) *
+              1.18;
             if (payload.hobby_type === "ebike" && !plan.ebike_supported) clauseScore -= 18;
             if (
               (payload.hobby_type === "musical_instrument" || payload.hobby_type === "sports_gear") &&
@@ -386,9 +407,12 @@ export async function recommendPlansAPI(
             }
           } else {
             const rate = Number(plan.indicative_annual_rate_pct_value || 0.98);
+            const occMult =
+              assetSubtype === "art_antiques" && payload.premises_occupancy === "unoccupied_30d" ? 1.22 : 1.0;
             basePrem =
               declaredVal *
               (rate / 100) *
+              occMult *
               (payload.international_travel_needed || payload.wants_transit_exhibition ? 1.2 : 1.0) *
               1.18;
           }

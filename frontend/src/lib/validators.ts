@@ -110,8 +110,8 @@ export function validateCompareInputs(
     const val = Number(fields.jewelleryValue);
     if (!Number.isFinite(val) || val <= 0) {
       const labelMap: Record<string, string> = {
-        jewellery_watches: "Declared jewellery / watch value",
-        art_antiques: "Declared art / antique appraisal value",
+        jewellery_watches: "Total declared jewellery, silverware & watch value",
+        art_antiques: "Total declared art, antique & collectibles appraisal value",
         gadgets_electronics: "Original GST device invoice value",
         personal_cyber: "Target cyber cover sum insured",
         pet: "Target annual vet cover amount",
@@ -121,6 +121,24 @@ export function validateCompareInputs(
         valid: false,
         error: `${labelMap[sub] || "Declared value"} must be greater than ₹0.`,
       };
+    }
+    if (sub === "jewellery_watches" && fields.singleHighestItemInr?.trim()) {
+      const singleMax = Number(fields.singleHighestItemInr);
+      if (!Number.isFinite(singleMax) || singleMax <= 0) {
+        return { valid: false, error: "Single highest-value item must be greater than ₹0." };
+      }
+      if (singleMax > val) {
+        return {
+          valid: false,
+          error: "Single highest-value item cannot exceed Total Declared Value.",
+        };
+      }
+    }
+    if (sub === "art_antiques" && fields.itemizedPiecesCount?.trim()) {
+      const pieces = Number(fields.itemizedPiecesCount);
+      if (!Number.isInteger(pieces) || pieces < 1 || pieces > 500) {
+        return { valid: false, error: "Number of itemized pieces must be a whole number between 1 and 500." };
+      }
     }
     if (sub === "pet") {
       const petAge = Number(fields.petAgeYears);

@@ -100,7 +100,57 @@ test("Compare & Buy Input Validator enforces positive bounds & decimal Lakhs acr
     false
   );
   assert.equal(
-    validateCompareInputs("jewellery", { jewelleryValue: "600000", budgetMax: "8000" }).valid,
+    validateCompareInputs("jewellery", {
+      assetSubtype: "jewellery_watches",
+      jewelleryValue: "600000",
+      singleHighestItemInr: "700000",
+      budgetMax: "8000",
+    }).valid,
+    false
+  );
+  assert.equal(
+    validateCompareInputs("jewellery", {
+      assetSubtype: "jewellery_watches",
+      jewelleryValue: "600000",
+      singleHighestItemInr: "250000",
+      budgetMax: "8000",
+    }).valid,
+    true
+  );
+  assert.equal(
+    validateCompareInputs("jewellery", {
+      assetSubtype: "art_antiques",
+      jewelleryValue: "500000",
+      itemizedPiecesCount: "0",
+      budgetMax: "9000",
+    }).valid,
+    false
+  );
+  assert.equal(
+    validateCompareInputs("jewellery", {
+      assetSubtype: "art_antiques",
+      jewelleryValue: "500000",
+      itemizedPiecesCount: "4",
+      budgetMax: "9000",
+    }).valid,
+    true
+  );
+  assert.equal(
+    validateCompareInputs("jewellery", {
+      assetSubtype: "pet",
+      jewelleryValue: "100000",
+      petAgeYears: "20",
+      budgetMax: "8000",
+    }).valid,
+    false
+  );
+  assert.equal(
+    validateCompareInputs("jewellery", {
+      assetSubtype: "pet",
+      jewelleryValue: "100000",
+      petAgeYears: "0.5",
+      budgetMax: "8000",
+    }).valid,
     true
   );
 });

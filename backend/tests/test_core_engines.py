@@ -447,7 +447,7 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
         self.assertTrue(any("vaccination" in d.lower() for d in pet_p3["documents_to_keep_ready"]))
         self.assertFalse(any("hallmark" in d.lower() for d in pet_p3["documents_to_keep_ready"]))
 
-        # 3. Gadgets & Electronics
+        # 3. Gadgets & Electronics (Commercial Shoot exclusion + GST Invoice check)
         gadgets = recommend_policies(
             {
                 "category": "jewellery",
@@ -455,6 +455,7 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
                 "jewellery_value_inr": 120000,
                 "device_type": "camera_lenses",
                 "device_age_months": "24_plus",
+                "gadget_usage_mode": "commercial_freelance",
                 "has_gst_invoice": False,
                 "annual_budget_inr": 8000,
                 "top_n": 35,
@@ -462,13 +463,16 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
         )
         self.assertEqual(gadgets["total_distinct_insurers_ranked"], 8)
         self.assertTrue(any("gst invoice" in f.lower() for f in gadgets["underwriting_flags"]))
+        self.assertTrue(any("commercial" in f.lower() for f in gadgets["underwriting_flags"]))
 
-        # 4. Art & Antiques + 5. Bicycles / Hobby
+        # 4. Art & Antiques (Unoccupied >30d + Appraisal) + 5. Jewellery Single-Article Sub-Limit + 6. Bicycles / Hobby
         art = recommend_policies(
             {
                 "category": "jewellery",
                 "asset_subtype": "art_antiques",
                 "jewellery_value_inr": 800000,
+                "itemized_pieces_count": 5,
+                "premises_occupancy": "unoccupied_30d",
                 "has_valuation_certificate": False,
                 "annual_budget_inr": 15000,
                 "top_n": 35,
@@ -476,6 +480,21 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
         )
         self.assertEqual(art["total_distinct_insurers_ranked"], 18)
         self.assertTrue(any("appraisal" in f.lower() for f in art["underwriting_flags"]))
+        self.assertTrue(any("unoccupied" in f.lower() for f in art["underwriting_flags"]))
+
+        jw = recommend_policies(
+            {
+                "category": "jewellery",
+                "asset_subtype": "jewellery_watches",
+                "jewellery_composition": "luxury_watches",
+                "jewellery_value_inr": 600000,
+                "single_highest_item_inr": 250000,
+                "annual_budget_inr": 10000,
+                "top_n": 35,
+            }
+        )
+        self.assertEqual(jw["total_distinct_insurers_ranked"], 18)
+        self.assertTrue(any("single-article" in f.lower() for f in jw["underwriting_flags"]))
 
         hobby = recommend_policies(
             {
@@ -483,12 +502,16 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
                 "asset_subtype": "bicycle_hobby",
                 "jewellery_value_inr": 85000,
                 "hobby_type": "ebike",
+                "hobby_usage_mode": "racing_commercial",
+                "hobby_storage_security": "open_public_rack",
                 "annual_budget_inr": 5000,
                 "top_n": 35,
             }
         )
         self.assertEqual(hobby["total_distinct_insurers_ranked"], 6)
         self.assertTrue(any("250w" in f.lower() for f in hobby["underwriting_flags"]))
+        self.assertTrue(any("racing" in f.lower() for f in hobby["underwriting_flags"]))
+        self.assertTrue(any("lock" in f.lower() for f in hobby["underwriting_flags"]))
 
 
 if __name__ == "__main__":
