@@ -13,6 +13,11 @@ import {
   CATEGORY_DOCUMENTS_READY,
   CATEGORY_GUARDRAILS,
   CATEGORY_PURCHASE_STEPS,
+  SUBASSET_DENIAL_TRIGGERS,
+  SUBASSET_DOCUMENTS_READY,
+  SUBASSET_GUARDRAILS,
+  SUBASSET_LABELS,
+  SUBASSET_PURCHASE_STEPS,
   filterCategoryDenialTriggers,
   selectCategoryRulings,
 } from "./categoryDecisionData";
@@ -54,7 +59,10 @@ function formatPdfINR(amount: number | undefined | null): string {
   return `Rs. ${Math.round(Number(amount)).toLocaleString("en-IN")}`;
 }
 
-function formatCategoryLabel(category: string | undefined): string {
+function formatCategoryLabel(category: string | undefined, assetSubtype?: string | null): string {
+  if (assetSubtype && SUBASSET_LABELS[assetSubtype]) {
+    return SUBASSET_LABELS[assetSubtype];
+  }
   const map: Record<string, string> = {
     health: "Health & Medical",
     term_life: "Life & Pure Term",
@@ -62,7 +70,7 @@ function formatCategoryLabel(category: string | undefined): string {
     motor: "Motor & EV",
     travel: "Travel Insurance",
     home: "Home (BGR)",
-    jewellery: "Jewellery & Valuables",
+    jewellery: "Valuables, Gadgets & Misc",
   };
   const key = String(category || "insurance").toLowerCase();
   return map[key] || key.replace(/_/g, " ").toUpperCase();
@@ -555,6 +563,7 @@ export function buildDecisionDossierPdfDocument(dossier: any): EditorialPdfBuild
   const ins = p2.insurer_analytics || {};
   const m = ins.current_metrics_fy24_25 || {};
   const category = String(p1.category || "health").toLowerCase();
+  const assetSubtype = p1.asset_subtype ? String(p1.asset_subtype) : null;
 
   const pdf = new EditorialPdfBuilder();
 
@@ -578,7 +587,7 @@ export function buildDecisionDossierPdfDocument(dossier: any): EditorialPdfBuild
   const summaryGrid: Array<{ label: string; value: string }> = [
     { label: "Selected Plan", value: p1.confirmed_plan_name || "Selected Insurance Plan" },
     { label: "Insurer", value: ins.display_name || p1.insurer_name || "IRDAI-Licensed Insurer" },
-    { label: "Category", value: formatCategoryLabel(category) },
+    { label: "Category", value: formatCategoryLabel(category, assetSubtype) },
     {
       label: premRange?.low ? "Indicative Premium Range" : "Target Annual Budget",
       value: premiumDisplay,
@@ -701,6 +710,8 @@ export function buildDecisionDossierPdfDocument(dossier: any): EditorialPdfBuild
   const categoryTriggers: string[] =
     Array.isArray(p2.category_denial_triggers) && p2.category_denial_triggers.length > 0
       ? p2.category_denial_triggers
+      : assetSubtype && SUBASSET_DENIAL_TRIGGERS[assetSubtype]
+      ? SUBASSET_DENIAL_TRIGGERS[assetSubtype]
       : filterCategoryDenialTriggers(category, ins.top_denial_reasons);
   pdf.addSectionHeading("6. Common Denial Triggers to Watch");
   pdf.addBullets(categoryTriggers, { marker: "!", markerColor: RGB_AMBER });
@@ -720,14 +731,18 @@ export function buildDecisionDossierPdfDocument(dossier: any): EditorialPdfBuild
   const docsReady: string[] =
     Array.isArray(p3.documents_to_keep_ready) && p3.documents_to_keep_ready.length > 0
       ? p3.documents_to_keep_ready
-      : CATEGORY_DOCUMENTS_READY[category] || CATEGORY_DOCUMENTS_READY.health;
+      : (assetSubtype && SUBASSET_DOCUMENTS_READY[assetSubtype]) ||
+        CATEGORY_DOCUMENTS_READY[category] ||
+        CATEGORY_DOCUMENTS_READY.health;
   pdf.addSubHeading("Documents to Keep Ready Before Applying");
   pdf.addBullets(docsReady, { marker: "[ ]", markerColor: RGB_SAGE });
 
   const purchaseSteps: string[] =
     Array.isArray(p3.direct_purchase_steps) && p3.direct_purchase_steps.length > 0
       ? p3.direct_purchase_steps
-      : CATEGORY_PURCHASE_STEPS[category] || CATEGORY_PURCHASE_STEPS.health;
+      : (assetSubtype && SUBASSET_PURCHASE_STEPS[assetSubtype]) ||
+        CATEGORY_PURCHASE_STEPS[category] ||
+        CATEGORY_PURCHASE_STEPS.health;
   pdf.addSubHeading("Step-by-Step Direct Purchase Guide (No Telemarketing / Broker Traps)");
   pdf.addNumberedSteps(purchaseSteps);
 
@@ -746,7 +761,9 @@ export function buildDecisionDossierPdfDocument(dossier: any): EditorialPdfBuild
         (category !== "health" && /IRDAI Portability/i.test(g))
     )
       ? p3.proposal_disclosure_guardrails
-      : CATEGORY_GUARDRAILS[category] || CATEGORY_GUARDRAILS.health;
+      : (assetSubtype && SUBASSET_GUARDRAILS[assetSubtype]) ||
+        CATEGORY_GUARDRAILS[category] ||
+        CATEGORY_GUARDRAILS.health;
   pdf.addSubHeading("Key Proposal & Disclosure Rules");
   pdf.addBullets(guardrails, { marker: "-", markerColor: RGB_MUTED });
 

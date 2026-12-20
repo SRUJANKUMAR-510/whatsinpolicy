@@ -32,13 +32,13 @@ from app.security.official_urls import (  # noqa: E402
 
 
 class TestSecurityAndOfficialRedirects(unittest.TestCase):
-    def test_all_138_plans_and_58_insurers_have_zero_tracking_official_url(self) -> None:
+    def test_all_170_plans_and_58_insurers_have_zero_tracking_official_url(self) -> None:
         repo = get_lakehouse_repo()
         insurers = {i["insurer_id"] for i in repo.list_insurers()}
         self.assertEqual(len(insurers), 58)
 
         plans = repo.list_plans()
-        self.assertEqual(len(plans), 138)
+        self.assertEqual(len(plans), 170)
 
         for ins_id in insurers:
             self.assertIn(ins_id, OFFICIAL_INSURER_DOMAINS)

@@ -263,15 +263,109 @@ def _estimate_travel_premium(
     return max(350, low), max(500, high)
 
 
-def _estimate_jewellery_premium(
+def _estimate_valuables_misc_premium(
     plan: dict[str, Any],
     *,
-    jewellery_value_inr: int,
-    worn_outside_home: bool,
-    storage_mode: str,
-    international_travel_needed: bool,
+    asset_subtype: str,
+    payload: dict[str, Any],
 ) -> tuple[int, int]:
+    """Deterministic IRDAI actuarial estimator across all 6 Valuables, Gadgets & Misc sub-assets."""
+    declared_value = max(1000.0, float(payload.get("jewellery_value_inr", 500000)))
+
+    if asset_subtype == "personal_cyber":
+        base_5l = float(plan.get("indicative_annual_premium_5l_cyber", 2100))
+        si_ratio = max(0.2, declared_value / 500000.0)
+        si_mult = si_ratio**0.62
+        scope_mult = 1.32 if payload.get("cyber_scope") == "family" else 1.0
+        addon_mult = (
+            (1.10 if payload.get("wants_social_extortion") else 1.0)
+            * (1.08 if payload.get("wants_malware_bricking") else 1.0)
+        )
+        est = base_5l * si_mult * scope_mult * addon_mult
+        low = int(round((est * 0.90) / 50.0) * 50)
+        high = int(round((est * 1.15) / 50.0) * 50)
+        return max(450, low), max(650, high)
+
+    if asset_subtype == "pet":
+        base_1l = float(plan.get("indicative_annual_premium_1l_pet", 5800))
+        si_ratio = max(0.3, declared_value / 100000.0)
+        si_mult = si_ratio**0.72
+        age = float(payload.get("pet_age_years", 2.0))
+        age_mult = 0.92 if age < 2 else (1.0 if age <= 5 else (1.28 if age <= 7 else 1.55))
+        breed_mult = {"small": 0.90, "medium": 1.0, "large": 1.24}.get(
+            str(payload.get("pet_breed_size", "medium")), 1.0
+        )
+        species_mult = 0.88 if payload.get("pet_species") == "cat" else 1.0
+        addon_mult = (
+            (1.22 if payload.get("wants_pet_opd") else 1.0)
+            * (1.10 if payload.get("wants_pet_liability") else 1.0)
+            * (1.12 if payload.get("wants_pet_mortality") else 1.0)
+            * (0.95 if payload.get("pet_microchipped") else 1.0)
+        )
+        est = base_1l * si_mult * age_mult * breed_mult * species_mult * addon_mult
+        low = int(round((est * 0.90) / 100.0) * 100)
+        high = int(round((est * 1.15) / 100.0) * 100)
+        return max(1500, low), max(2100, high)
+
+    if asset_subtype == "gadgets_electronics":
+        rate_pct = float(plan.get("indicative_annual_rate_pct_value", 3.6))
+        dev_mult = {
+            "laptop": 1.0,
+            "smartphone_tablet": 1.22,
+            "camera_lenses": 1.08,
+            "drone_creator": 1.45,
+            "multi_gadget": 0.95,
+        }.get(str(payload.get("device_type", "laptop")), 1.0)
+        age_dep_mult = {"0_6": 1.0, "6_12": 0.94, "12_24": 0.86, "24_plus": 0.78}.get(
+            str(payload.get("device_age_months", "0_6")), 1.0
+        )
+        scope_mult = (
+            (1.12 if payload.get("wants_liquid_accidental", True) else 0.88)
+            * (1.14 if payload.get("wants_theft_outside", True) else 0.86)
+            * (1.18 if payload.get("international_travel_needed", False) else 1.0)
+        )
+        est = declared_value * (rate_pct / 100.0) * dev_mult * age_dep_mult * scope_mult * 1.18
+        low = int(round((est * 0.90) / 100.0) * 100)
+        high = int(round((est * 1.15) / 100.0) * 100)
+        return max(600, low), max(900, high)
+
+    if asset_subtype == "bicycle_hobby":
+        rate_pct = float(plan.get("indicative_annual_rate_pct_value", 2.9))
+        hobby_mult = {
+            "bicycle": 1.0,
+            "ebike": 1.22,
+            "musical_instrument": 0.95,
+            "sports_gear": 1.05,
+        }.get(str(payload.get("hobby_type", "bicycle")), 1.0)
+        age_mult = {"under_1y": 1.0, "1_3y": 0.92, "3_plus": 0.84}.get(
+            str(payload.get("asset_age_band", "under_1y")), 1.0
+        )
+        scope_mult = (
+            (1.10 if payload.get("worn_outside_home", True) else 0.82)
+            * (1.12 if payload.get("wants_rider_liability", True) else 1.0)
+        )
+        est = declared_value * (rate_pct / 100.0) * hobby_mult * age_mult * scope_mult * 1.18
+        low = int(round((est * 0.90) / 100.0) * 100)
+        high = int(round((est * 1.15) / 100.0) * 100)
+        return max(500, low), max(750, high)
+
+    if asset_subtype == "art_antiques":
+        rate_pct = float(plan.get("indicative_annual_rate_pct_value", 1.05))
+        sec_mult = {"standard_lock": 1.12, "cctv_alarm": 0.96, "vault_guarded": 0.84}.get(
+            str(payload.get("security_level", "cctv_alarm")), 1.0
+        )
+        transit_mult = 1.25 if payload.get("wants_transit_exhibition") else 0.88
+        burglary_mult = 1.10 if payload.get("wants_burglary_accidental", True) else 0.92
+        est = declared_value * (rate_pct / 100.0) * sec_mult * transit_mult * burglary_mult * 1.18
+        low = int(round((est * 0.90) / 100.0) * 100)
+        high = int(round((est * 1.15) / 100.0) * 100)
+        return max(900, low), max(1200, high)
+
+    # Default: jewellery_watches (Agreed Value)
     rate_pct = float(plan.get("indicative_annual_rate_pct_value", 0.95))
+    worn_outside_home = bool(payload.get("worn_outside_home", True))
+    storage_mode = str(payload.get("storage_mode", "frequent_wear"))
+    international_travel_needed = bool(payload.get("international_travel_needed", False))
     scope_mult = 1.0 if worn_outside_home else 0.72
     if storage_mode == "bank_locker":
         scope_mult *= 0.80
@@ -279,7 +373,7 @@ def _estimate_jewellery_premium(
         scope_mult *= 1.08
     if international_travel_needed:
         scope_mult *= 1.22
-    est = jewellery_value_inr * (rate_pct / 100.0) * scope_mult * 1.18
+    est = declared_value * (rate_pct / 100.0) * scope_mult * 1.18
     low = int(round((est * 0.90) / 100.0) * 100)
     high = int(round((est * 1.15) / 100.0) * 100)
     return max(800, low), max(1100, high)
@@ -301,6 +395,13 @@ def recommend_policies(
         budget_min, budget_max = budget_max, budget_min
 
     plans = repo.list_plans(category=category)
+    asset_subtype = str(payload.get("asset_subtype") or "jewellery_watches")
+    if category == "jewellery":
+        plans = [
+            p
+            for p in plans
+            if asset_subtype in (p.get("asset_subtypes") or ["jewellery_watches"])
+        ]
     scored_results: list[dict[str, Any]] = []
     seen_insurers: set[str] = set()
 
@@ -423,13 +524,78 @@ def recommend_policies(
                 "US/Canada Healthcare Alert: Select $250K–$500K medical cover — a single US emergency surgery can exceed $50,000."
             )
     elif category == "jewellery":
-        actuarial_guidance.append(
-            "Critical Distinction: Standard Home (BGR) policies cover gold ONLY inside home premises. For wedding/travel wear, pick an All-Risk Valuables policy."
-        )
-        if not payload.get("has_valuation_certificate") and int(payload.get("jewellery_value_inr", 0)) > 500000:
-            underwriting_flags.append(
-                "Valuation Certificate Needed: Above ₹5 Lakh total value (or >₹1 Lakh per single item), insurers normally require a government-approved jeweller's valuation certificate."
+        val_inr = int(payload.get("jewellery_value_inr", 500000))
+        if asset_subtype == "jewellery_watches":
+            actuarial_guidance.append(
+                "Agreed Value Rule: Standard Home (BGR) covers gold ONLY inside home premises. For wedding/daily wear or luxury watches, pick an All-Risk Valuables endorsement."
             )
+            if not payload.get("has_valuation_certificate") and val_inr > 300000:
+                underwriting_flags.append(
+                    "Valuation Certificate Alert: For gold/watches above ₹3L–₹5L (or ₹1L per piece), Indian insurers require a certified jeweller valuation report or GST hallmark bills before claim settlement."
+                )
+        elif asset_subtype == "art_antiques":
+            actuarial_guidance.append(
+                "IRDAI BGR Valuable Contents Rule: Fine art, paintings, antiques & silverware are insured strictly on an Agreed Value Basis — total loss pays the full agreed sum insured with zero depreciation."
+            )
+            if not payload.get("has_valuation_certificate"):
+                underwriting_flags.append(
+                    "Mandatory Appraisal Warning: Insurers will NOT honor Agreed Value for art/antiques without a qualified valuer's Appraisal Certificate reviewed and accepted BEFORE policy issuance."
+                )
+            if payload.get("wants_transit_exhibition"):
+                actuarial_guidance.append(
+                    "Transit / Exhibition Endorsement: Standard home covers exclude movement outside insured premises — explicitly add Nail-to-Nail Transit / Exhibition cover."
+                )
+        elif asset_subtype == "gadgets_electronics":
+            actuarial_guidance.append(
+                "Indemnity & Depreciation Basis: Portable electronics policies apply age-based depreciation + a 5%–10% compulsory deductible. Personal use only (commercial shoots require commercial equipment cover)."
+            )
+            if not payload.get("has_gst_invoice"):
+                underwriting_flags.append(
+                    "GST Invoice Required: Indian insurers require the original GST purchase invoice with exact IMEI/Serial Number to establish ownership and sum insured."
+                )
+            if payload.get("device_age_months") == "24_plus":
+                underwriting_flags.append(
+                    "24+ Month Device Warning: Devices older than 24 months face 40%–50% depreciation + compulsory deductible, and several insurers cap eligibility at 12–24 months from purchase."
+                )
+            if payload.get("device_type") == "drone_creator":
+                underwriting_flags.append(
+                    "Drone Compliance Note: Drones must hold valid DGCA UIN registration; mid-air crash/fly-away requires an explicit aviation/drone endorsement beyond standard theft/ground damage."
+                )
+        elif asset_subtype == "personal_cyber":
+            actuarial_guidance.append(
+                "IRDAI Individual Cyber Model: Covers unauthorized UPI/bank/card fraud, phishing, identity theft, and cyber-extortion. Check per-section sub-limits (often 25%–50% of Sum Insured for fund transfers)."
+            )
+            underwriting_flags.append(
+                "Strict 24–72 Hour Reporting Window: To protect claim validity, immediately freeze your bank/card, raise a bank dispute ticket, and file on cybercrime.gov.in (1930 helpline) within 24–72 hours."
+            )
+        elif asset_subtype == "pet":
+            actuarial_guidance.append(
+                "IRDAI Retail Pet Underwriting: Covers vet hospitalization, surgery, optional OPD & third-party bite liability. Routine vaccinations, grooming, and pre-existing illnesses are excluded."
+            )
+            if not payload.get("pet_vaccinated"):
+                underwriting_flags.append(
+                    "Vaccination Mandate: Insurers deny claims for preventable viral diseases (Parvo, Distemper, Rabies) if an up-to-date registered vet vaccination card is missing."
+                )
+            if float(payload.get("pet_age_years", 2.0)) > 7.0:
+                underwriting_flags.append(
+                    "Senior Pet Entry Limit: Most Indian pet insurers cap fresh entry at 7–8 years and apply a 10%–20% mandatory co-pay on senior pets."
+                )
+            if payload.get("pet_species") == "cat":
+                actuarial_guidance.append(
+                    "Cat Coverage Filter: Several Indian pet plans cover dogs only — plans supporting both Dogs & Cats are ranked first."
+                )
+        elif asset_subtype == "bicycle_hobby":
+            actuarial_guidance.append(
+                "Hobby, Cycle & Musical All-Risk: Covers accidental breakage, fire, and theft (when locked in public spaces). Professional racing, commercial rental, and normal wear-and-tear are excluded."
+            )
+            if payload.get("hobby_type") == "ebike":
+                underwriting_flags.append(
+                    "E-Bike Regulatory Boundary: Low-speed e-bikes (<=250W, <=25 km/h) qualify under Pedal Cycle insurance; higher-powered electric two-wheelers require mandatory Motor Third-Party insurance under the MV Act."
+                )
+            if not payload.get("has_gst_invoice"):
+                underwriting_flags.append(
+                    "Ownership Proof Needed: Keep original purchase bill or certified valuation (for vintage musical instruments) ready to avoid claim valuation disputes."
+                )
 
     for plan in plans:
         ins_id = plan["insurer_id"]
@@ -593,24 +759,120 @@ def recommend_policies(
             if payload.get("wants_adventure_sports") and plan.get("adventure_sports_addon"):
                 clause_score += 6
                 match_reasons.append("Adventure Sports Covered")
-        else:  # jewellery
-            est_low, est_high = _estimate_jewellery_premium(
+        else:  # jewellery / valuables_gadgets_misc (6 IRDAI sub-assets)
+            est_low, est_high = _estimate_valuables_misc_premium(
                 plan,
-                jewellery_value_inr=int(payload.get("jewellery_value_inr", 500000)),
-                worn_outside_home=bool(payload.get("worn_outside_home", True)),
-                storage_mode=str(payload.get("storage_mode", "frequent_wear")),
-                international_travel_needed=bool(payload.get("international_travel_needed", False)),
+                asset_subtype=asset_subtype,
+                payload=payload,
             )
-            if payload.get("worn_outside_home") and plan.get("all_risk_outside_home"):
-                clause_score += 14
-                match_reasons.append("All-Risk Worn Outside Home")
-            elif payload.get("worn_outside_home") and not plan.get("all_risk_outside_home"):
-                clause_score -= 18
-            if payload.get("international_travel_needed") and plan.get("worldwide_travel_extension"):
-                clause_score += 8
-                match_reasons.append("Worldwide Travel Extension")
-            elif payload.get("international_travel_needed") and not plan.get("worldwide_travel_extension"):
-                clause_score -= 10
+            if asset_subtype == "jewellery_watches":
+                if payload.get("worn_outside_home") and plan.get("all_risk_outside_home"):
+                    clause_score += 14
+                    match_reasons.append("All-Risk Worn Outside Home")
+                elif payload.get("worn_outside_home") and not plan.get("all_risk_outside_home"):
+                    clause_score -= 18
+                if payload.get("international_travel_needed") and plan.get("worldwide_travel_extension"):
+                    clause_score += 8
+                    match_reasons.append("Worldwide Travel Extension")
+                elif payload.get("international_travel_needed") and not plan.get("worldwide_travel_extension"):
+                    clause_score -= 10
+            elif asset_subtype == "art_antiques":
+                if plan.get("agreed_value_basis", True):
+                    clause_score += 12
+                    match_reasons.append("Agreed Value Basis (Zero Depreciation)")
+                if payload.get("wants_transit_exhibition") and plan.get("worldwide_travel_extension"):
+                    clause_score += 10
+                    match_reasons.append("Transit & Exhibition Extension")
+                elif payload.get("wants_transit_exhibition") and not plan.get("worldwide_travel_extension"):
+                    clause_score -= 12
+                if int(payload.get("jewellery_value_inr", 0)) <= int(plan.get("valuation_waiver_limit_inr", 200000)):
+                    clause_score += 6
+                    match_reasons.append("Within Valuation Waiver Cap")
+            elif asset_subtype == "gadgets_electronics":
+                if payload.get("wants_liquid_accidental", True) and plan.get("liquid_accidental_covered"):
+                    clause_score += 12
+                    match_reasons.append("Accidental & Liquid Damage Covered")
+                if payload.get("wants_theft_outside", True) and plan.get("all_risk_outside_home"):
+                    clause_score += 10
+                    match_reasons.append("Outside-Home Snatching / Theft")
+                if payload.get("international_travel_needed") and plan.get("worldwide_travel_extension"):
+                    clause_score += 8
+                    match_reasons.append("Worldwide Transit Cover")
+                elif payload.get("international_travel_needed") and not plan.get("worldwide_travel_extension"):
+                    clause_score -= 12
+                age_map = {"0_6": 6, "6_12": 12, "12_24": 24, "24_plus": 30}
+                dev_m = age_map.get(str(payload.get("device_age_months", "0_6")), 6)
+                if dev_m > int(plan.get("max_device_age_months", 24)):
+                    clause_score -= 16
+                else:
+                    match_reasons.append(f"Eligible up to {plan.get('max_device_age_months', 24)}m device age")
+                if int(plan.get("compulsory_deductible_pct", 5)) <= 5:
+                    clause_score += 4
+            elif asset_subtype == "personal_cyber":
+                if payload.get("wants_upi_phishing", True) and plan.get("upi_phishing_covered"):
+                    clause_score += 12
+                    match_reasons.append("UPI / Bank / Card Phishing Covered")
+                if payload.get("cyber_scope") == "family":
+                    if plan.get("family_floater_available"):
+                        clause_score += 12
+                        match_reasons.append("Family Floater Available")
+                    else:
+                        clause_score -= 16
+                if payload.get("wants_social_extortion") and plan.get("social_extortion_covered"):
+                    clause_score += 6
+                    match_reasons.append("Cyber-Extortion & Social Spoofing")
+                if payload.get("wants_malware_bricking") and plan.get("malware_bricking_covered"):
+                    clause_score += 8
+                    match_reasons.append("Malware & Device Bricking Recovery")
+                elif payload.get("wants_malware_bricking") and not plan.get("malware_bricking_covered"):
+                    clause_score -= 8
+                if int(plan.get("reporting_window_hours", 72)) >= 72:
+                    clause_score += 4
+                    match_reasons.append("72-Hr Reporting Window")
+            elif asset_subtype == "pet":
+                if payload.get("pet_species") == "cat":
+                    if plan.get("cats_covered"):
+                        clause_score += 16
+                        match_reasons.append("Covers Both Dogs & Cats")
+                    else:
+                        clause_score -= 28
+                else:
+                    clause_score += 6
+                    match_reasons.append("Dog Vet Hospitalization & Surgery")
+                if payload.get("wants_pet_opd"):
+                    if plan.get("pet_opd_available"):
+                        clause_score += 10
+                        match_reasons.append("OPD Consultations Included")
+                    else:
+                        clause_score -= 10
+                if payload.get("wants_pet_liability") and plan.get("pet_third_party_liability"):
+                    clause_score += 8
+                    match_reasons.append("Third-Party Bite Liability")
+                if not payload.get("pet_microchipped") and not plan.get("microchip_required"):
+                    clause_score += 6
+                    match_reasons.append("No Mandatory Microchip Forced")
+                if float(payload.get("pet_age_years", 2.0)) > int(plan.get("max_entry_age_years", 7)):
+                    clause_score -= 15
+            elif asset_subtype == "bicycle_hobby":
+                hobby = str(payload.get("hobby_type", "bicycle"))
+                if hobby == "ebike":
+                    if plan.get("ebike_supported"):
+                        clause_score += 12
+                        match_reasons.append("E-Bike Frame & Battery Supported")
+                    else:
+                        clause_score -= 18
+                elif hobby in ("musical_instrument", "sports_gear"):
+                    if plan.get("musical_sports_supported"):
+                        clause_score += 14
+                        match_reasons.append("Musical & Sports Gear All-Risk")
+                    else:
+                        clause_score -= 22
+                if payload.get("wants_rider_liability") and plan.get("rider_pa_and_liability"):
+                    clause_score += 8
+                    match_reasons.append("Third-Party Liability & Rider PA")
+                if plan.get("worldwide_travel_extension"):
+                    clause_score += 5
+                    match_reasons.append("Worldwide Transit Cover")
 
         clause_score = max(30.0, min(100.0, clause_score))
 
@@ -681,6 +943,7 @@ def recommend_policies(
 
     return {
         "category": category,
+        "asset_subtype": asset_subtype if category == "jewellery" else None,
         "budget_range_evaluated_inr": {"min": budget_min, "max": budget_max},
         "zero_pii_guarantee": "No phone number, email, legal name, or login collected. Zero affiliate links or commissions.",
         "data_source": repo.backend_source,

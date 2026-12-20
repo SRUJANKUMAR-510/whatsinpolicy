@@ -106,9 +106,30 @@ export function validateCompareInputs(
   }
 
   if (category === "jewellery") {
+    const sub = fields.assetSubtype || "jewellery_watches";
     const val = Number(fields.jewelleryValue);
     if (!Number.isFinite(val) || val <= 0) {
-      return { valid: false, error: "Declared jewellery value must be greater than ₹0." };
+      const labelMap: Record<string, string> = {
+        jewellery_watches: "Declared jewellery / watch value",
+        art_antiques: "Declared art / antique appraisal value",
+        gadgets_electronics: "Original GST device invoice value",
+        personal_cyber: "Target cyber cover sum insured",
+        pet: "Target annual vet cover amount",
+        bicycle_hobby: "Asset purchase / declared value",
+      };
+      return {
+        valid: false,
+        error: `${labelMap[sub] || "Declared value"} must be greater than ₹0.`,
+      };
+    }
+    if (sub === "pet") {
+      const petAge = Number(fields.petAgeYears);
+      if (!Number.isFinite(petAge) || petAge < 0.2 || petAge > 15) {
+        return {
+          valid: false,
+          error: "Pet age must be between 0.2 and 15 years (e.g., 0.5 for 6 months).",
+        };
+      }
     }
     return { valid: true };
   }

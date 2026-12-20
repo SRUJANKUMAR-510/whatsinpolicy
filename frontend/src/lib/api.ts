@@ -17,6 +17,10 @@ import {
   CATEGORY_DOCUMENTS_READY,
   CATEGORY_GUARDRAILS,
   CATEGORY_PURCHASE_STEPS,
+  SUBASSET_DENIAL_TRIGGERS,
+  SUBASSET_DOCUMENTS_READY,
+  SUBASSET_GUARDRAILS,
+  SUBASSET_PURCHASE_STEPS,
   filterCategoryDenialTriggers,
   selectCategoryRulings,
 } from "./categoryDecisionData";
@@ -313,8 +317,17 @@ export async function recommendPlansAPI(
       const insurers = getOfflineInsurers();
       const insMap = new Map(insurers.map((i) => [i.insurer_id, i]));
       const seen = new Set<string>();
-      const candidates = plansBundle.plans.filter((p: any) => p.category === category);
+      const assetSubtype = String(payload.asset_subtype || "jewellery_watches");
+      const candidates = plansBundle.plans.filter((p: any) => {
+        if (p.category !== category) return false;
+        if (category === "jewellery") {
+          const subs: string[] = p.asset_subtypes || ["jewellery_watches"];
+          return subs.includes(assetSubtype);
+        }
+        return true;
+      });
       const ranked: any[] = [];
+      const declaredVal = Math.max(1000, Number(payload.jewellery_value_inr || 500000));
 
       for (const plan of candidates as any[]) {
         if (seen.has(plan.insurer_id)) continue;
@@ -322,17 +335,76 @@ export async function recommendPlansAPI(
         if (!ins) continue;
         seen.add(plan.insurer_id);
 
-        const basePrem =
-          plan.indicative_annual_premium_10l_age30_metro ||
-          plan.indicative_annual_premium_1cr_age30_nonsmoker ||
-          plan.indicative_7day_premium_usd100k_age30 ||
-          (plan.indicative_annual_premium_per_lakh_inr || 58) * 60 ||
-          ((plan.indicative_annual_rate_pct_value || 0.95) / 100) *
-            Number(payload.jewellery_value_inr || 500000) ||
-          14000;
+        let basePrem = 14000;
+        let clauseScore = 82;
+        if (category === "jewellery") {
+          if (assetSubtype === "personal_cyber") {
+            const b5 = Number(plan.indicative_annual_premium_5l_cyber || 2100);
+            basePrem =
+              b5 *
+              Math.pow(Math.max(0.2, declaredVal / 500000), 0.62) *
+              (payload.cyber_scope === "family" ? 1.32 : 1.0);
+            if (payload.cyber_scope === "family" && !plan.family_floater_available) clauseScore -= 14;
+            if (payload.wants_malware_bricking && plan.malware_bricking_covered) clauseScore += 8;
+          } else if (assetSubtype === "pet") {
+            const b1 = Number(plan.indicative_annual_premium_1l_pet || 5800);
+            const age = Number(payload.pet_age_years || 2);
+            const ageMult = age < 2 ? 0.92 : age <= 5 ? 1.0 : age <= 7 ? 1.28 : 1.55;
+            const breedMult =
+              payload.pet_breed_size === "large" ? 1.24 : payload.pet_breed_size === "small" ? 0.9 : 1.0;
+            basePrem =
+              b1 *
+              Math.pow(Math.max(0.3, declaredVal / 100000), 0.72) *
+              ageMult *
+              breedMult *
+              (payload.pet_species === "cat" ? 0.88 : 1.0) *
+              (payload.wants_pet_opd ? 1.22 : 1.0);
+            if (payload.pet_species === "cat") clauseScore += plan.cats_covered ? 14 : -26;
+            if (payload.wants_pet_opd && !plan.pet_opd_available) clauseScore -= 10;
+          } else if (assetSubtype === "gadgets_electronics") {
+            const rate = Number(plan.indicative_annual_rate_pct_value || 3.6);
+            basePrem =
+              declaredVal *
+              (rate / 100) *
+              (payload.device_type === "drone_creator"
+                ? 1.45
+                : payload.device_type === "smartphone_tablet"
+                ? 1.22
+                : 1.0) *
+              1.18;
+            if (payload.international_travel_needed && !plan.worldwide_travel_extension) clauseScore -= 12;
+          } else if (assetSubtype === "bicycle_hobby") {
+            const rate = Number(plan.indicative_annual_rate_pct_value || 2.9);
+            basePrem =
+              declaredVal * (rate / 100) * (payload.hobby_type === "ebike" ? 1.22 : 1.0) * 1.18;
+            if (payload.hobby_type === "ebike" && !plan.ebike_supported) clauseScore -= 18;
+            if (
+              (payload.hobby_type === "musical_instrument" || payload.hobby_type === "sports_gear") &&
+              !plan.musical_sports_supported
+            ) {
+              clauseScore -= 20;
+            }
+          } else {
+            const rate = Number(plan.indicative_annual_rate_pct_value || 0.98);
+            basePrem =
+              declaredVal *
+              (rate / 100) *
+              (payload.international_travel_needed || payload.wants_transit_exhibition ? 1.2 : 1.0) *
+              1.18;
+          }
+          clauseScore = Math.max(40, Math.min(98, clauseScore));
+        } else {
+          basePrem =
+            plan.indicative_annual_premium_10l_age30_metro ||
+            plan.indicative_annual_premium_1cr_age30_nonsmoker ||
+            plan.indicative_7day_premium_usd100k_age30 ||
+            (plan.indicative_annual_premium_per_lakh_inr || 58) * 60 ||
+            14000;
+          clauseScore = 88;
+        }
 
-        const low = Math.round((basePrem * 0.92) / 100) * 100;
-        const high = Math.round((basePrem * 1.12) / 100) * 100;
+        const low = Math.max(450, Math.round((basePrem * 0.9) / 50) * 50);
+        const high = Math.max(650, Math.round((basePrem * 1.15) / 50) * 50);
         const mid = (low + high) / 2;
         const budgetStatus =
           mid >= budgetMin && mid <= budgetMax
@@ -350,7 +422,6 @@ export async function recommendPlansAPI(
             : budgetStatus === "SLIGHT_STRETCH"
             ? 78
             : 58;
-        const clauseScore = 88;
         const trustScore = ins.derived_analytics.composite_trust_score;
         const overall = +(clauseScore * 0.45 + trustScore * 0.35 + budgetScore * 0.2).toFixed(1);
 
@@ -410,7 +481,8 @@ export async function confirmDecisionAPI(
   confirmedPlanId: string,
   comparedIds: string[],
   budgetInr?: number,
-  offlineMode = false
+  offlineMode = false,
+  assetSubtype?: string
 ) {
   return fetchOrFallback(
     "/api/v1/decision/confirm",
@@ -420,6 +492,7 @@ export async function confirmDecisionAPI(
         confirmed_plan_id: confirmedPlanId,
         compared_plan_ids: comparedIds,
         estimated_budget_inr: budgetInr,
+        asset_subtype: assetSubtype,
       }),
     },
     offlineMode,
@@ -428,6 +501,11 @@ export async function confirmDecisionAPI(
         plansBundle.plans.find((p: any) => p.plan_id === confirmedPlanId) ||
         plansBundle.plans[0];
       const cat = String(plan.category || "health").toLowerCase();
+      const planSubs: string[] = plan.asset_subtypes || [];
+      const effectiveSubtype =
+        assetSubtype && (planSubs.length === 0 || planSubs.includes(assetSubtype))
+          ? assetSubtype
+          : planSubs[0] || undefined;
       const domain = OFFICIAL_DOMAINS[plan.insurer_id] || "www.irdai.gov.in";
       const sideview = getOfflineInsurerSideview(plan.insurer_id);
       const explicitAlts = (comparedIds || [])
@@ -438,7 +516,13 @@ export async function confirmDecisionAPI(
         explicitAlts.length > 0
           ? explicitAlts.slice(0, 4)
           : plansBundle.plans
-              .filter((p: any) => p.category === plan.category && p.insurer_id !== plan.insurer_id)
+              .filter(
+                (p: any) =>
+                  p.category === plan.category &&
+                  p.insurer_id !== plan.insurer_id &&
+                  (!effectiveSubtype ||
+                    (p.asset_subtypes || ["jewellery_watches"]).includes(effectiveSubtype))
+              )
               .slice(0, 2);
       const alts = altSource.map((a: any) => {
         const aIns = getOfflineInsurers().find((i) => i.insurer_id === a.insurer_id);
@@ -474,6 +558,7 @@ export async function confirmDecisionAPI(
             confirmed_plan_name: plan.plan_name,
             insurer_name: sideview?.display_name || plan.insurer_id,
             category: cat,
+            asset_subtype: effectiveSubtype,
             uin: plan.uin,
             cis_verified_date: plan.cis_verified_date || "2026-12-01",
             cis_clause_ref: plan.cis_clause_ref,
@@ -484,10 +569,9 @@ export async function confirmDecisionAPI(
           },
           page_2_insurer_analytics_and_legal_brief: {
             insurer_analytics: sideview,
-            category_denial_triggers: filterCategoryDenialTriggers(
-              cat,
-              sideview?.top_denial_reasons || []
-            ),
+            category_denial_triggers:
+              (effectiveSubtype && SUBASSET_DENIAL_TRIGGERS[effectiveSubtype]) ||
+              filterCategoryDenialTriggers(cat, sideview?.top_denial_reasons || []),
             relevant_supreme_court_rulings: selectCategoryRulings(cat, rulingsBundle.rulings),
           },
           page_3_safe_execution_checklist: {
@@ -495,11 +579,17 @@ export async function confirmDecisionAPI(
             verified_domain: domain,
             riders_to_verify_at_checkout: plan.riders_to_verify_at_checkout || [],
             documents_to_keep_ready:
-              CATEGORY_DOCUMENTS_READY[cat] || CATEGORY_DOCUMENTS_READY.health,
+              (effectiveSubtype && SUBASSET_DOCUMENTS_READY[effectiveSubtype]) ||
+              CATEGORY_DOCUMENTS_READY[cat] ||
+              CATEGORY_DOCUMENTS_READY.health,
             direct_purchase_steps:
-              CATEGORY_PURCHASE_STEPS[cat] || CATEGORY_PURCHASE_STEPS.health,
+              (effectiveSubtype && SUBASSET_PURCHASE_STEPS[effectiveSubtype]) ||
+              CATEGORY_PURCHASE_STEPS[cat] ||
+              CATEGORY_PURCHASE_STEPS.health,
             proposal_disclosure_guardrails:
-              CATEGORY_GUARDRAILS[cat] || CATEGORY_GUARDRAILS.health,
+              (effectiveSubtype && SUBASSET_GUARDRAILS[effectiveSubtype]) ||
+              CATEGORY_GUARDRAILS[cat] ||
+              CATEGORY_GUARDRAILS.health,
           },
         },
       };

@@ -237,7 +237,7 @@ export const DICT: Record<Lang, UIStrings> = {
       catMotor: "Car, Bike & EV",
       catTravel: "Travel",
       catHome: "Home",
-      catJewellery: "Jewellery",
+      catJewellery: "Valuables & Misc",
     },
     hero: {
       securityCapsule: "No Login · No Phone Number · 0 Spam Calls",
@@ -448,7 +448,7 @@ export const DICT: Record<Lang, UIStrings> = {
       catMotor: "कार, बाइक व EV",
       catTravel: "ट्रैवल",
       catHome: "होम",
-      catJewellery: "ज्वेलरी",
+      catJewellery: "कीमती सामान व अन्य",
     },
     hero: {
       securityCapsule: "कोई लॉगिन नहीं · कोई फ़ोन नंबर नहीं · 0 स्पैम कॉल",

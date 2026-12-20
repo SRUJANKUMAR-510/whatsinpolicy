@@ -267,6 +267,137 @@ export const CATEGORY_GUARDRAILS: Record<string, string[]> = {
   ],
 };
 
+export const SUBASSET_LABELS: Record<string, string> = {
+  jewellery_watches: "Jewellery, Silverware & Watches",
+  art_antiques: "Fine Art, Paintings & Antiques",
+  gadgets_electronics: "Laptops, Phones & Camera Gear",
+  personal_cyber: "Personal Cyber & UPI Fraud",
+  pet: "Pet Insurance (Dog / Cat)",
+  bicycle_hobby: "Bicycles, Musical & Sports Gear",
+};
+
+export const SUBASSET_DENIAL_TRIGGERS: Record<string, string[]> = {
+  art_antiques: [
+    "Missing certified valuer/art appraisal certificate reviewed & accepted by the insurer BEFORE policy issuance.",
+    "Damage during transit or exhibition when Nail-to-Nail Transit endorsement was not added.",
+    "Gradual deterioration, restoration/cleaning damage, or mysterious disappearance without police FIR.",
+  ],
+  gadgets_electronics: [
+    "Missing original GST purchase invoice or mismatched Serial / IMEI number on the policy schedule.",
+    "Theft of devices left unattended in parked vehicles or public transport without forced-entry proof.",
+    "Commercial/rental shoot usage on a personal policy, software failures, or normal battery wear-and-tear.",
+  ],
+  personal_cyber: [
+    "Delayed reporting beyond the policy's mandatory 24-72 hour bank dispute & cybercrime.gov.in window.",
+    "Voluntarily sharing PIN/OTP without demonstrable phishing/social-engineering coercion or excluded crypto wallets.",
+    "Section-wise payout sub-limits capping unauthorized fund transfers to 25%-50% of overall Sum Insured.",
+  ],
+  pet: [
+    "Missing up-to-date registered vet vaccination card for preventable viral illnesses (Parvo, Distemper, Rabies).",
+    "Claims during initial 30-day illness waiting period, pre-existing conditions, or excluded routine grooming/neutering.",
+    "Mandatory 10%-20% co-pay triggered when RFID microchip / required pet ID is absent or pet is senior.",
+  ],
+  bicycle_hobby: [
+    "Theft of a bicycle/e-bike left unlocked in a public area or missing police FIR copy.",
+    "Commercial rental use, professional competitive racing, or e-bikes exceeding 250W / 25 km/h MV Act threshold.",
+    "Cosmetic scratches, normal tyre/string wear-and-tear, or missing purchase bill/valuation for instruments.",
+  ],
+};
+
+export const SUBASSET_DOCUMENTS_READY: Record<string, string[]> = {
+  art_antiques: [
+    "PAN & Aadhaar of the policyholder for digital e-KYC.",
+    "Certified Appraisal / Valuation Certificate from a recognized art/antique valuer (mandatory for Agreed Value).",
+    "Itemized schedule with artist/provenance notes, dimensions, and high-resolution photographs.",
+    "Details of home security setup (CCTV, alarm, vault) if total portfolio value is high.",
+  ],
+  gadgets_electronics: [
+    "Original GST purchase invoice showing buyer name, date of purchase, and invoice value.",
+    "Exact IMEI number (phones/tablets) or Serial Number (laptops, cameras, lenses, DGCA UIN for drones).",
+    "PAN & Aadhaar for proposer e-KYC.",
+    "Clear photos/short video of working device condition (for devices older than 30 days).",
+  ],
+  personal_cyber: [
+    "PAN & Aadhaar of proposer (and family members' dates of birth if choosing Family Floater).",
+    "Summary of primary bank accounts, cards, and UPI-linked mobile security hygiene (never share passwords or PINs).",
+    "Bookmark India's National Cybercrime Helpline (1930) & cybercrime.gov.in for rapid incident reporting.",
+    "Existing cyber or home policy details (if checking for overlapping cover).",
+  ],
+  pet: [
+    "Up-to-date registered veterinarian Vaccination Card & recent health/fitness certificate.",
+    "Clear front-face & full-body photos of your pet (plus RFID microchip number if already microchipped).",
+    "Breed, exact age/date of birth, and honest disclosure of any past surgeries or chronic conditions.",
+    "PAN & Aadhaar of the pet parent for digital e-KYC.",
+  ],
+  bicycle_hobby: [
+    "Original GST purchase invoice (or certified appraisal for vintage musical instruments).",
+    "Frame Serial Number (for bicycles/e-bikes) or Manufacturer Serial Number (musical/sports gear) + clear photos.",
+    "Battery/motor wattage spec sheet for E-Bikes (confirming <=250W / <=25 km/h non-MV-Act category).",
+    "PAN & Aadhaar for proposer e-KYC.",
+  ],
+};
+
+export const SUBASSET_PURCHASE_STEPS: Record<string, string[]> = {
+  art_antiques: [
+    "Open the verified official insurer link above directly (avoid broker lead traps).",
+    "Navigate to 'Home / Bharat Griha Raksha - Optional Valuable Contents' or 'Fine Art All-Risk' and match Section 1.",
+    "Upload your Certified Valuer Appraisal upfront so the insurer formally accepts Agreed Value (zero depreciation).",
+    "Complete e-KYC, pay directly, and verify every itemized artwork/antique & transit endorsement on the final PDF.",
+  ],
+  gadgets_electronics: [
+    "Open the verified official insurer link above directly.",
+    "Select 'Portable Electronic Equipment / Gadget Protection' and match the Plan Name & UIN from Section 1.",
+    "Enter exact GST invoice value, purchase date & Serial/IMEI number; toggle Accidental + Liquid + Theft cover.",
+    "Complete e-KYC, pay directly, and verify compulsory deductible %, depreciation slab & IMEI on the delivered PDF.",
+  ],
+  personal_cyber: [
+    "Open the verified official insurer link above directly (never share bank passwords/OTPs on any portal).",
+    "Select 'Personal / Individual Cyber Insurance' and match the Plan Name & UIN from Section 1.",
+    "Pick Individual or Family Floater, check unauthorized UPI/card sub-limits, and confirm the 72-hour reporting rule.",
+    "Complete e-KYC, pay directly, and save the insurer's 24x7 cyber-claim emergency number alongside helpline 1930.",
+  ],
+  pet: [
+    "Open the verified official insurer link above directly.",
+    "Select 'Pet Insurance' and match the Plan Name & UIN from Section 1 (confirm Dog/Cat eligibility).",
+    "Enter pet age, breed, vaccination details & toggle desired add-ons (OPD, Third-Party Bite Liability, Mortality).",
+    "Upload pet photos/vaccination card, complete e-KYC, pay directly, and verify waiting periods & co-pay on the PDF.",
+  ],
+  bicycle_hobby: [
+    "Open the verified official insurer link above directly.",
+    "Select 'Pedal Cycle / All-Risk Personal Equipment' and match the Plan Name & UIN from Section 1.",
+    "Enter invoice value, frame/item serial number & toggle Accidental Damage, Theft & Third-Party/Rider PA cover.",
+    "Complete e-KYC, pay directly, and verify territorial scope & lock/security clauses on your policy schedule.",
+  ],
+};
+
+export const SUBASSET_GUARDRAILS: Record<string, string[]> = {
+  art_antiques: [
+    "Agreed Value is only binding if the insurer accepts your qualified valuer's Appraisal Certificate before loss.",
+    "Confirm whether transit/exhibition movement outside your insured address is explicitly endorsed.",
+    "Store appraisal certificates and high-res photos in cloud storage separate from the insured premises.",
+  ],
+  gadgets_electronics: [
+    "Verify exact IMEI/Serial Number on the schedule - mismatched identifiers are a top claim denial cause.",
+    "Understand age-based depreciation + compulsory deductible (5%-10%) before insuring gadgets older than 24 months.",
+    "Never leave insured laptops/cameras unattended in parked cars; file a police FIR immediately for theft/snatching.",
+  ],
+  personal_cyber: [
+    "In case of UPI/card fraud, freeze accounts immediately and file on cybercrime.gov.in (1930) within 24-72 hours.",
+    "Check per-section sub-limits (unauthorized fund transfer vs identity theft vs legal fees) in the CIS.",
+    "Keep transaction alerts, bank dispute reference numbers, and phishing screenshots preserved as claim evidence.",
+  ],
+  pet: [
+    "Keep annual vaccinations strictly on schedule - lapses invalidate viral illness claims.",
+    "Declare all prior vet visits/surgeries honestly and note the 30-day illness waiting period before coverage starts.",
+    "Check whether RFID microchipping waives co-pay or increases surgery payout limits on your chosen plan.",
+  ],
+  bicycle_hobby: [
+    "Always use an approved lock when parking bicycles/e-bikes in public - unlocked theft is excluded.",
+    "Keep purchase bills, serial numbers, and photos stored digitally; verify personal/non-racing use wording.",
+    "For electric bicycles exceeding 250W or 25 km/h, purchase a standard Motor EV two-wheeler policy instead.",
+  ],
+};
+
 export function selectCategoryRulings(category: string, allRulings: any[]): any[] {
   const cat = (category || "health").toLowerCase();
   const byId = new Map<string, any>();

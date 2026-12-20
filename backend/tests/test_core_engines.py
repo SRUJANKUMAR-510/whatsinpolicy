@@ -407,6 +407,89 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
         self.assertIn("jacob_punnen_2021", {r["ruling_id"] for r in hp2["relevant_supreme_court_rulings"]})
         self.assertTrue(any("porting" in g.lower() for g in hp3["proposal_disclosure_guardrails"]))
 
+    def test_valuables_gadgets_misc_all_6_subassets_and_decision_dossiers(self) -> None:
+        from app.engines.decision_engine import build_final_decision_dossier
+
+        # 1. Personal Cyber & UPI Fraud
+        cyber = recommend_policies(
+            {
+                "category": "jewellery",
+                "asset_subtype": "personal_cyber",
+                "jewellery_value_inr": 500000,
+                "cyber_scope": "family",
+                "wants_upi_phishing": True,
+                "wants_malware_bricking": True,
+                "annual_budget_inr": 4000,
+                "top_n": 35,
+            }
+        )
+        self.assertEqual(cyber["total_distinct_insurers_ranked"], 10)
+        self.assertTrue(any("cybercrime.gov.in" in f.lower() for f in cyber["underwriting_flags"]))
+
+        # 2. Pet Insurance (Cat filter + Pet Decision PDF)
+        pet = recommend_policies(
+            {
+                "category": "jewellery",
+                "asset_subtype": "pet",
+                "jewellery_value_inr": 100000,
+                "pet_species": "cat",
+                "pet_age_years": 2.5,
+                "pet_vaccinated": False,
+                "wants_pet_opd": True,
+                "annual_budget_inr": 10000,
+                "top_n": 35,
+            }
+        )
+        self.assertEqual(pet["total_distinct_insurers_ranked"], 8)
+        self.assertTrue(any("vaccination" in f.lower() for f in pet["underwriting_flags"]))
+        pet_dossier = build_final_decision_dossier(confirmed_plan_id="hdfc_ergo_paws_claws_pet")
+        pet_p3 = pet_dossier["decision_sheet_pdf_3page"]["page_3_safe_execution_checklist"]
+        self.assertTrue(any("vaccination" in d.lower() for d in pet_p3["documents_to_keep_ready"]))
+        self.assertFalse(any("hallmark" in d.lower() for d in pet_p3["documents_to_keep_ready"]))
+
+        # 3. Gadgets & Electronics
+        gadgets = recommend_policies(
+            {
+                "category": "jewellery",
+                "asset_subtype": "gadgets_electronics",
+                "jewellery_value_inr": 120000,
+                "device_type": "camera_lenses",
+                "device_age_months": "24_plus",
+                "has_gst_invoice": False,
+                "annual_budget_inr": 8000,
+                "top_n": 35,
+            }
+        )
+        self.assertEqual(gadgets["total_distinct_insurers_ranked"], 8)
+        self.assertTrue(any("gst invoice" in f.lower() for f in gadgets["underwriting_flags"]))
+
+        # 4. Art & Antiques + 5. Bicycles / Hobby
+        art = recommend_policies(
+            {
+                "category": "jewellery",
+                "asset_subtype": "art_antiques",
+                "jewellery_value_inr": 800000,
+                "has_valuation_certificate": False,
+                "annual_budget_inr": 15000,
+                "top_n": 35,
+            }
+        )
+        self.assertEqual(art["total_distinct_insurers_ranked"], 18)
+        self.assertTrue(any("appraisal" in f.lower() for f in art["underwriting_flags"]))
+
+        hobby = recommend_policies(
+            {
+                "category": "jewellery",
+                "asset_subtype": "bicycle_hobby",
+                "jewellery_value_inr": 85000,
+                "hobby_type": "ebike",
+                "annual_budget_inr": 5000,
+                "top_n": 35,
+            }
+        )
+        self.assertEqual(hobby["total_distinct_insurers_ranked"], 6)
+        self.assertTrue(any("250w" in f.lower() for f in hobby["underwriting_flags"]))
+
 
 if __name__ == "__main__":
     unittest.main()

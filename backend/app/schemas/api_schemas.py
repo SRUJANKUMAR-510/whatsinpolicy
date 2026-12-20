@@ -156,15 +156,63 @@ class TravelNeedsRequest(ZeroPIIModel):
 
 
 class JewelleryNeedsRequest(ZeroPIIModel):
+    """Valuables, Gadgets & Misc IRDAI Underwriting Request (6 Sub-Assets).
+
+    Backward-compatible with existing `category="jewellery"` clients: defaults to
+    `asset_subtype="jewellery_watches"`.
+    """
+
     category: Literal["jewellery"] = "jewellery"
+    asset_subtype: Literal[
+        "jewellery_watches",
+        "art_antiques",
+        "gadgets_electronics",
+        "personal_cyber",
+        "pet",
+        "bicycle_hobby",
+    ] = "jewellery_watches"
+    # Shared declared / cover value (jewellery_value_inr kept for 100% backward compatibility)
     jewellery_value_inr: float = Field(500000.0, gt=0, le=500000000.0)
     asset_types: list[Literal["gold", "diamond", "luxury_watches", "silver_art"]] = Field(
         default_factory=lambda: ["gold"]
     )
+    # 1. Jewellery & Watches
     storage_mode: Literal["home_safe", "bank_locker", "frequent_wear"] = "frequent_wear"
     has_valuation_certificate: bool = False
     worn_outside_home: bool = True
     international_travel_needed: bool = False
+    # 2. Art, Paintings & Antiques
+    art_type: Literal["paintings", "antiques", "sculptures", "silverware"] = "paintings"
+    security_level: Literal["standard_lock", "cctv_alarm", "vault_guarded"] = "cctv_alarm"
+    wants_transit_exhibition: bool = False
+    wants_burglary_accidental: bool = True
+    # 3. Portable Electronics & Camera Gear
+    device_type: Literal["laptop", "smartphone_tablet", "camera_lenses", "drone_creator", "multi_gadget"] = "laptop"
+    device_age_months: Literal["0_6", "6_12", "12_24", "24_plus"] = "0_6"
+    has_gst_invoice: bool = True
+    wants_liquid_accidental: bool = True
+    wants_theft_outside: bool = True
+    # 4. Personal Cyber & UPI Fraud
+    cyber_scope: Literal["individual", "family"] = "individual"
+    cyber_risk_focus: Literal["upi_banking", "all_in_one", "cards_investments"] = "all_in_one"
+    wants_upi_phishing: bool = True
+    wants_identity_legal: bool = True
+    wants_social_extortion: bool = False
+    wants_malware_bricking: bool = False
+    # 5. Household Pets (Dogs & Cats)
+    pet_species: Literal["dog", "cat"] = "dog"
+    pet_age_years: float = Field(2.0, ge=0.2, le=15.0)
+    pet_breed_size: Literal["small", "medium", "large"] = "medium"
+    pet_vaccinated: bool = True
+    pet_microchipped: bool = False
+    wants_pet_opd: bool = False
+    wants_pet_liability: bool = True
+    wants_pet_mortality: bool = True
+    # 6. Bicycles, E-Bikes, Musical & Sports Gear
+    hobby_type: Literal["bicycle", "ebike", "musical_instrument", "sports_gear"] = "bicycle"
+    asset_age_band: Literal["under_1y", "1_3y", "3_plus"] = "under_1y"
+    wants_rider_liability: bool = True
+    # Budget & Result Cap
     annual_budget_inr: float = Field(7000.0, gt=0, le=100000000.0)
     budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
     budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
@@ -176,6 +224,7 @@ class DecisionConfirmRequest(ZeroPIIModel):
     compared_plan_ids: list[str] = Field(default_factory=list, max_length=5)
     anonymous_goal_summary: str | None = Field(None, max_length=240)
     estimated_budget_inr: float | None = Field(None, gt=0, le=100000000.0)
+    asset_subtype: str | None = Field(None, max_length=40)
 
 
 class CommunityReviewRequest(ZeroPIIModel):

@@ -138,6 +138,7 @@ def confirm_final_plan_choice(req: DecisionConfirmRequest, request: Request) -> 
             compared_plan_ids=req.compared_plan_ids,
             anonymous_goal_summary=req.anonymous_goal_summary,
             estimated_budget_inr=req.estimated_budget_inr,
+            asset_subtype=req.asset_subtype,
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc

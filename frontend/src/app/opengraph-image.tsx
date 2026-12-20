@@ -77,7 +77,7 @@ export default function OpenGraphImage() {
         <div style={{ display: "flex", gap: "20px" }}>
           {[
             "58 IRDAI Insurers",
-            "138+ Public CIS Plans",
+            "170+ Public CIS Plans",
             "34+ Public Schemes",
             "20+ Court Rulings",
           ].map((stat) => (

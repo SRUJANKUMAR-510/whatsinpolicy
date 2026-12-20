@@ -275,12 +275,136 @@ def filter_category_denial_triggers(category: str, insurer_reasons: list[str] | 
     return cleaned[:3]
 
 
+SUBASSET_DENIAL_TRIGGERS: dict[str, list[str]] = {
+    "art_antiques": [
+        "Missing certified valuer/art appraisal certificate reviewed & accepted by the insurer BEFORE policy issuance.",
+        "Damage during transit or exhibition when Nail-to-Nail Transit endorsement was not added.",
+        "Gradual deterioration, restoration/cleaning damage, or mysterious disappearance without police FIR.",
+    ],
+    "gadgets_electronics": [
+        "Missing original GST purchase invoice or mismatched Serial / IMEI number on the policy schedule.",
+        "Theft of devices left unattended in parked vehicles or public transport without forced-entry proof.",
+        "Commercial/rental shoot usage on a personal policy, software failures, or normal battery wear-and-tear.",
+    ],
+    "personal_cyber": [
+        "Delayed reporting beyond the policy's mandatory 24–72 hour bank dispute & cybercrime.gov.in window.",
+        "Voluntarily sharing PIN/OTP without demonstrable phishing/social-engineering coercion or excluded crypto wallets.",
+        "Section-wise payout sub-limits capping unauthorized fund transfers to 25%–50% of overall Sum Insured.",
+    ],
+    "pet": [
+        "Missing up-to-date registered vet vaccination card for preventable viral illnesses (Parvo, Distemper, Rabies).",
+        "Claims during initial 30-day illness waiting period, pre-existing conditions, or excluded routine grooming/neutering.",
+        "Mandatory 10%–20% co-pay triggered when RFID microchip / required pet ID is absent or pet is senior.",
+    ],
+    "bicycle_hobby": [
+        "Theft of a bicycle/e-bike left unlocked in a public area or missing police FIR copy.",
+        "Commercial rental use, professional competitive racing, or e-bikes exceeding 250W / 25 km/h MV Act threshold.",
+        "Cosmetic scratches, normal tyre/string wear-and-tear, or missing purchase bill/valuation for instruments.",
+    ],
+}
+
+SUBASSET_DOCUMENTS_READY: dict[str, list[str]] = {
+    "art_antiques": [
+        "PAN & Aadhaar of the policyholder for digital e-KYC.",
+        "Certified Appraisal / Valuation Certificate from a recognized art/antique valuer (mandatory for Agreed Value).",
+        "Itemized schedule with artist/provenance notes, dimensions, and high-resolution photographs.",
+        "Details of home security setup (CCTV, alarm, vault) if total portfolio value is high.",
+    ],
+    "gadgets_electronics": [
+        "Original GST purchase invoice showing buyer name, date of purchase, and invoice value.",
+        "Exact IMEI number (phones/tablets) or Serial Number (laptops, cameras, lenses, DGCA UIN for drones).",
+        "PAN & Aadhaar for proposer e-KYC.",
+        "Clear photos/short video of working device condition (for devices older than 30 days).",
+    ],
+    "personal_cyber": [
+        "PAN & Aadhaar of proposer (and family members' dates of birth if choosing Family Floater).",
+        "Summary of primary bank accounts, cards, and UPI-linked mobile security hygiene (no passwords or PINs ever shared!).",
+        "Bookmark India's National Cybercrime Helpline (1930) & cybercrime.gov.in for rapid incident reporting.",
+        "Existing cyber or home policy details (if checking for overlapping cover).",
+    ],
+    "pet": [
+        "Up-to-date registered veterinarian Vaccination Card & recent health/fitness certificate.",
+        "Clear front-face & full-body photos of your pet (plus RFID microchip number if already microchipped).",
+        "Breed, exact age/date of birth, and honest disclosure of any past surgeries or chronic conditions.",
+        "PAN & Aadhaar of the pet parent for digital e-KYC.",
+    ],
+    "bicycle_hobby": [
+        "Original GST purchase invoice (or certified appraisal for vintage musical instruments).",
+        "Frame Serial Number (for bicycles/e-bikes) or Manufacturer Serial Number (musical/sports gear) + clear photos.",
+        "Battery/motor wattage spec sheet for E-Bikes (confirming <=250W / <=25 km/h non-MV-Act category).",
+        "PAN & Aadhaar for proposer e-KYC.",
+    ],
+}
+
+SUBASSET_PURCHASE_STEPS: dict[str, list[str]] = {
+    "art_antiques": [
+        "Open the verified official insurer link above directly (avoid broker lead traps).",
+        "Navigate to 'Home / Bharat Griha Raksha — Optional Valuable Contents' or 'Fine Art All-Risk' and match Section 1.",
+        "Upload your Certified Valuer Appraisal upfront so the insurer formally accepts Agreed Value (zero depreciation).",
+        "Complete e-KYC, pay directly, and verify every itemized artwork/antique & transit endorsement on the final PDF.",
+    ],
+    "gadgets_electronics": [
+        "Open the verified official insurer link above directly.",
+        "Select 'Portable Electronic Equipment / Gadget Protection' and match the Plan Name & UIN from Section 1.",
+        "Enter exact GST invoice value, purchase date & Serial/IMEI number; toggle Accidental + Liquid + Theft cover.",
+        "Complete e-KYC, pay directly, and verify compulsory deductible %, depreciation slab & IMEI on the delivered PDF.",
+    ],
+    "personal_cyber": [
+        "Open the verified official insurer link above directly (never share bank passwords/OTPs on any portal).",
+        "Select 'Personal / Individual Cyber Insurance' and match the Plan Name & UIN from Section 1.",
+        "Pick Individual or Family Floater, check unauthorized UPI/card sub-limits, and confirm the 72-hour reporting rule.",
+        "Complete e-KYC, pay directly, and save the insurer's 24x7 cyber-claim emergency number alongside helpline 1930.",
+    ],
+    "pet": [
+        "Open the verified official insurer link above directly.",
+        "Select 'Pet Insurance' and match the Plan Name & UIN from Section 1 (confirm Dog/Cat eligibility).",
+        "Enter pet age, breed, vaccination details & toggle desired add-ons (OPD, Third-Party Bite Liability, Mortality).",
+        "Upload pet photos/vaccination card, complete e-KYC, pay directly, and verify waiting periods & co-pay on the PDF.",
+    ],
+    "bicycle_hobby": [
+        "Open the verified official insurer link above directly.",
+        "Select 'Pedal Cycle / All-Risk Personal Equipment' and match the Plan Name & UIN from Section 1.",
+        "Enter invoice value, frame/item serial number & toggle Accidental Damage, Theft & Third-Party/Rider PA cover.",
+        "Complete e-KYC, pay directly, and verify territorial scope & lock/security clauses on your policy schedule.",
+    ],
+}
+
+SUBASSET_GUARDRAILS: dict[str, list[str]] = {
+    "art_antiques": [
+        "Agreed Value is only binding if the insurer accepts your qualified valuer's Appraisal Certificate before loss.",
+        "Confirm whether transit/exhibition movement outside your insured address is explicitly endorsed.",
+        "Store appraisal certificates and high-res photos in cloud storage separate from the insured premises.",
+    ],
+    "gadgets_electronics": [
+        "Verify exact IMEI/Serial Number on the schedule — mismatched identifiers are a top claim denial cause.",
+        "Understand age-based depreciation + compulsory deductible (5%–10%) before insuring gadgets older than 24 months.",
+        "Never leave insured laptops/cameras unattended in parked cars; file a police FIR immediately for theft/snatching.",
+    ],
+    "personal_cyber": [
+        "In case of UPI/card fraud, freeze accounts immediately and file on cybercrime.gov.in (1930) within 24–72 hours.",
+        "Check per-section sub-limits (unauthorized fund transfer vs identity theft vs legal fees) in the CIS.",
+        "Keep transaction alerts, bank dispute reference numbers, and phishing screenshots preserved as claim evidence.",
+    ],
+    "pet": [
+        "Keep annual vaccinations strictly on schedule — lapses invalidate viral illness claims.",
+        "Declare all prior vet visits/surgeries honestly and note the 30-day illness waiting period before coverage starts.",
+        "Check whether RFID microchipping waives co-pay or increases surgery payout limits on your chosen plan.",
+    ],
+    "bicycle_hobby": [
+        "Always use an approved lock when parking bicycles/e-bikes in public — unlocked theft is excluded.",
+        "Keep purchase bills, serial numbers, and photos stored digitally; verify personal/non-racing use wording.",
+        "For electric bicycles exceeding 250W or 25 km/h, purchase a standard Motor EV two-wheeler policy instead.",
+    ],
+}
+
+
 def build_final_decision_dossier(
     *,
     confirmed_plan_id: str,
     compared_plan_ids: list[str] | None = None,
     anonymous_goal_summary: str | None = None,
     estimated_budget_inr: int | None = None,
+    asset_subtype: str | None = None,
     repo: LakehouseRepository | None = None,
 ) -> dict[str, Any]:
     """Build the Personal Decision PDF payload + Verified Zero-Data Insurer Handoff."""
@@ -290,16 +414,25 @@ def build_final_decision_dossier(
         raise KeyError(f"Unknown plan_id '{confirmed_plan_id}'.")
 
     cat = str(plan["category"]).lower()
+    plan_subtypes = plan.get("asset_subtypes") or []
+    effective_subtype = (
+        asset_subtype
+        if asset_subtype and (not plan_subtypes or asset_subtype in plan_subtypes)
+        else (plan_subtypes[0] if plan_subtypes else None)
+    )
     insurer_sideview = get_insurer_analytics_sideview(plan["insurer_id"], repo=repo)
     official_handoff = get_verified_official_url(plan["insurer_id"], cat)
     all_rulings = repo.list_court_rulings()
     rulings = select_category_rulings(cat, all_rulings)
     guides = repo.list_process_guides(category=cat)
 
-    denial_triggers = filter_category_denial_triggers(
-        cat,
-        (insurer_sideview or {}).get("top_denial_reasons", []),
-    )
+    if effective_subtype and effective_subtype in SUBASSET_DENIAL_TRIGGERS:
+        denial_triggers = SUBASSET_DENIAL_TRIGGERS[effective_subtype]
+    else:
+        denial_triggers = filter_category_denial_triggers(
+            cat,
+            (insurer_sideview or {}).get("top_denial_reasons", []),
+        )
 
     # Alternative plans compared side-by-side
     alternatives: list[dict[str, Any]] = []
@@ -327,12 +460,16 @@ def build_final_decision_dossier(
             }
         )
 
-    # If user didn't pass explicit runner-ups, auto-attach top 2 diverse alternatives in same category
+    # If user didn't pass explicit runner-ups, auto-attach top 2 diverse alternatives in same category + sub-asset
     if not alternatives:
         same_cat = [
             p
             for p in repo.list_plans(category=cat)
             if p["insurer_id"] != plan["insurer_id"]
+            and (
+                not effective_subtype
+                or effective_subtype in (p.get("asset_subtypes") or ["jewellery_watches"])
+            )
         ]
         for alt_plan in same_cat[:2]:
             alt_ins = repo.get_insurer(alt_plan["insurer_id"])
@@ -353,6 +490,22 @@ def build_final_decision_dossier(
                 }
             )
 
+    docs_ready = (
+        SUBASSET_DOCUMENTS_READY[effective_subtype]
+        if effective_subtype and effective_subtype in SUBASSET_DOCUMENTS_READY
+        else CATEGORY_DOCUMENTS_READY.get(cat, CATEGORY_DOCUMENTS_READY["health"])
+    )
+    purchase_steps = (
+        SUBASSET_PURCHASE_STEPS[effective_subtype]
+        if effective_subtype and effective_subtype in SUBASSET_PURCHASE_STEPS
+        else CATEGORY_PURCHASE_STEPS.get(cat, CATEGORY_PURCHASE_STEPS["health"])
+    )
+    guardrails = (
+        SUBASSET_GUARDRAILS[effective_subtype]
+        if effective_subtype and effective_subtype in SUBASSET_GUARDRAILS
+        else CATEGORY_GUARDRAILS.get(cat, CATEGORY_GUARDRAILS["health"])
+    )
+
     return {
         "confirmation_status": "USER_CONFIRMED_READY_FOR_SAFE_HANDOFF",
         "generated_at_utc": datetime.now(UTC).isoformat(),
@@ -370,6 +523,7 @@ def build_final_decision_dossier(
                 "confirmed_plan_name": plan["plan_name"],
                 "insurer_name": (insurer_sideview or {}).get("display_name", plan["insurer_id"]),
                 "category": cat,
+                "asset_subtype": effective_subtype,
                 "uin": plan["uin"],
                 "cis_verified_date": plan.get("cis_verified_date", "2026-12-01"),
                 "cis_clause_ref": plan.get("cis_clause_ref", ""),
@@ -388,15 +542,9 @@ def build_final_decision_dossier(
                 "verified_official_url": official_handoff["official_url"],
                 "verified_domain": official_handoff["verified_domain"],
                 "riders_to_verify_at_checkout": plan.get("riders_to_verify_at_checkout", []),
-                "documents_to_keep_ready": CATEGORY_DOCUMENTS_READY.get(
-                    cat, CATEGORY_DOCUMENTS_READY["health"]
-                ),
-                "direct_purchase_steps": CATEGORY_PURCHASE_STEPS.get(
-                    cat, CATEGORY_PURCHASE_STEPS["health"]
-                ),
-                "proposal_disclosure_guardrails": CATEGORY_GUARDRAILS.get(
-                    cat, CATEGORY_GUARDRAILS["health"]
-                ),
+                "documents_to_keep_ready": docs_ready,
+                "direct_purchase_steps": purchase_steps,
+                "proposal_disclosure_guardrails": guardrails,
                 "step_by_step_process_guides": [
                     {"slug": g["slug"], "title": g["title"], "steps": g["steps"]}
                     for g in guides[:2]

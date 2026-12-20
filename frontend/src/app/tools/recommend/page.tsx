@@ -19,6 +19,11 @@ import {
   Search,
   RotateCcw,
   Info,
+  Palette,
+  Laptop,
+  ShieldAlert,
+  PawPrint,
+  Bike,
 } from "lucide-react";
 import { useAppShell } from "@/components/shell/AppContext";
 import {
@@ -42,6 +47,72 @@ const PED_OPTIONS = [
 ];
 
 const CATEGORY_KEYS = ["health", "term_life", "motor", "travel", "home", "jewellery"] as const;
+
+type MiscAssetSubtype =
+  | "jewellery_watches"
+  | "art_antiques"
+  | "gadgets_electronics"
+  | "personal_cyber"
+  | "pet"
+  | "bicycle_hobby";
+
+const MISC_ASSET_SUBTYPES: Array<{
+  key: MiscAssetSubtype;
+  label: string;
+  labelHi: string;
+  basis: string;
+  basisHi: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  {
+    key: "jewellery_watches",
+    label: "Jewellery, Silverware & Watches",
+    labelHi: "आभूषण, चांदी व लक्ज़री घड़ियाँ",
+    basis: "Agreed Value · All-Risk",
+    basisHi: "स्वीकृत मूल्य · ऑल-रिस्क",
+    icon: Gem,
+  },
+  {
+    key: "art_antiques",
+    label: "Art, Paintings & Antiques",
+    labelHi: "कलाकृतियाँ, पेंटिंग्स व एंटीक",
+    basis: "Agreed Value · Appraisal Required",
+    basisHi: "स्वीकृत मूल्य · मूल्यांकन आवश्यक",
+    icon: Palette,
+  },
+  {
+    key: "gadgets_electronics",
+    label: "Laptops, Phones & Camera Gear",
+    labelHi: "लैपटॉप, फ़ोन व कैमरा गियर",
+    basis: "Indemnity · GST Invoice & IMEI",
+    basisHi: "मूल्यह्रास · GST बिल व IMEI",
+    icon: Laptop,
+  },
+  {
+    key: "personal_cyber",
+    label: "Personal Cyber & UPI Fraud",
+    labelHi: "पर्सनल साइबर व UPI फ्रॉड",
+    basis: "IRDAI Retail Cyber Model",
+    basisHi: "IRDAI रिटेल साइबर मॉडल",
+    icon: ShieldAlert,
+  },
+  {
+    key: "pet",
+    label: "Pet (Dog / Cat)",
+    labelHi: "पालतू पशु (कुत्ता / बिल्ली)",
+    basis: "Vet Care + Bite Liability",
+    basisHi: "पशु चिकित्सा + थर्ड-पार्टी कवर",
+    icon: PawPrint,
+  },
+  {
+    key: "bicycle_hobby",
+    label: "Bicycles, Musical & Sports Gear",
+    labelHi: "साइकिल, संगीत वाद्य व खेल उपकरण",
+    basis: "All-Risk · Cycle / E-Bike / Hobby",
+    basisHi: "ऑल-रिस्क · साइकिल / वाद्य / खेल",
+    icon: Bike,
+  },
+];
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default function RecommendPage() {
@@ -150,12 +221,44 @@ export default function RecommendPage() {
   const [wantsBurglary, setWantsBurglary] = useState(true);
   const [wantsAltStay, setWantsAltStay] = useState(false);
 
-  // Jewellery Intake
+  // Valuables, Gadgets & Misc Intake (6 IRDAI Sub-Assets)
+  const [assetSubtype, setAssetSubtype] = useState<MiscAssetSubtype>("jewellery_watches");
   const [jewelleryValue, setJewelleryValue] = useState("");
   const [storageMode, setStorageMode] = useState("frequent_wear");
   const [hasValuationCert, setHasValuationCert] = useState(false);
   const [wornOutside, setWornOutside] = useState(true);
   const [intlTravelJewel, setIntlTravelJewel] = useState(false);
+  // Art & Antiques
+  const [artType, setArtType] = useState("paintings");
+  const [securityLevel, setSecurityLevel] = useState("cctv_alarm");
+  const [wantsTransitExhibition, setWantsTransitExhibition] = useState(false);
+  const [wantsBurglaryAccidental, setWantsBurglaryAccidental] = useState(true);
+  // Gadgets & Electronics
+  const [deviceType, setDeviceType] = useState("laptop");
+  const [deviceAgeMonths, setDeviceAgeMonths] = useState("0_6");
+  const [hasGstInvoice, setHasGstInvoice] = useState(true);
+  const [wantsLiquidAccidental, setWantsLiquidAccidental] = useState(true);
+  const [wantsTheftOutside, setWantsTheftOutside] = useState(true);
+  // Personal Cyber
+  const [cyberScope, setCyberScope] = useState("individual");
+  const [cyberRiskFocus, setCyberRiskFocus] = useState("all_in_one");
+  const [wantsUpiPhishing, setWantsUpiPhishing] = useState(true);
+  const [wantsIdentityLegal, setWantsIdentityLegal] = useState(true);
+  const [wantsSocialExtortion, setWantsSocialExtortion] = useState(false);
+  const [wantsMalwareBricking, setWantsMalwareBricking] = useState(false);
+  // Pet (Dog / Cat)
+  const [petSpecies, setPetSpecies] = useState("dog");
+  const [petAgeYears, setPetAgeYears] = useState("");
+  const [petBreedSize, setPetBreedSize] = useState("medium");
+  const [petVaccinated, setPetVaccinated] = useState(true);
+  const [petMicrochipped, setPetMicrochipped] = useState(false);
+  const [wantsPetOpd, setWantsPetOpd] = useState(false);
+  const [wantsPetLiability, setWantsPetLiability] = useState(true);
+  const [wantsPetMortality, setWantsPetMortality] = useState(true);
+  // Bicycles, Musical & Sports Gear
+  const [hobbyType, setHobbyType] = useState("bicycle");
+  const [assetAgeBand, setAssetAgeBand] = useState("under_1y");
+  const [wantsRiderLiability, setWantsRiderLiability] = useState(true);
 
   // Engine Output + Post-Match Filter Rail
   const [result, setResult] = useState<any>(null);
@@ -230,6 +333,7 @@ export default function RecommendPage() {
     setRebuildValue("");
     setContentsValue("");
     setJewelleryValue("");
+    setPetAgeYears("");
     setResult(null);
     setShortlist([]);
     setFormError("");
@@ -273,7 +377,7 @@ export default function RecommendPage() {
       annual_budget_inr: Math.round(parsedMaxBudget),
       budget_max_inr: Math.round(parsedMaxBudget),
       ...(parsedMinBudget ? { budget_min_inr: Math.round(parsedMinBudget) } : {}),
-      top_n: resultsLimit,
+      top_n: 35,
     };
 
     if (category === "health") {
@@ -525,20 +629,81 @@ export default function RecommendPage() {
     } else if (category === "jewellery") {
       const jVal = Number(jewelleryValue);
       if (!Number.isFinite(jVal) || jVal <= 0) {
-        setFormError(
-          lang === "hi"
-            ? "कृपया आभूषण / कीमती सामान का घोषित मूल्य ₹0 से अधिक भरें।"
-            : "Please enter a positive Declared Jewellery / Asset Value (greater than ₹0)."
-        );
+        const errLabels: Record<MiscAssetSubtype, { en: string; hi: string }> = {
+          jewellery_watches: {
+            en: "Please enter a positive Declared Jewellery / Watch Value (greater than ₹0).",
+            hi: "कृपया आभूषण / घड़ी का घोषित मूल्य ₹0 से अधिक भरें।",
+          },
+          art_antiques: {
+            en: "Please enter a positive Declared Art / Antique Appraisal Value (greater than ₹0).",
+            hi: "कृपया कलाकृति / एंटीक का घोषित मूल्य ₹0 से अधिक भरें।",
+          },
+          gadgets_electronics: {
+            en: "Please enter a positive Original GST Invoice Value (greater than ₹0).",
+            hi: "कृपया उपकरण का मूल GST बिल मूल्य ₹0 से अधिक भरें।",
+          },
+          personal_cyber: {
+            en: "Please enter a positive Target Cyber Sum Insured (greater than ₹0, e.g. 500000).",
+            hi: "कृपया लक्ष्य साइबर कवर राशि ₹0 से अधिक भरें (जैसे 500000)।",
+          },
+          pet: {
+            en: "Please enter a positive Target Annual Vet Cover (greater than ₹0, e.g. 100000).",
+            hi: "कृपया वार्षिक पशु चिकित्सा कवर राशि ₹0 से अधिक भरें (जैसे 100000)।",
+          },
+          bicycle_hobby: {
+            en: "Please enter a positive Asset Purchase / Declared Value (greater than ₹0).",
+            hi: "कृपया साइकिल / उपकरण का खरीद मूल्य ₹0 से अधिक भरें।",
+          },
+        };
+        setFormError(lang === "hi" ? errLabels[assetSubtype].hi : errLabels[assetSubtype].en);
         return;
+      }
+      let parsedPetAge = 2.0;
+      if (assetSubtype === "pet") {
+        parsedPetAge = Number(petAgeYears);
+        if (!Number.isFinite(parsedPetAge) || parsedPetAge < 0.2 || parsedPetAge > 15) {
+          setFormError(
+            lang === "hi"
+              ? "कृपया पालतू पशु की उम्र 0.2 से 15 वर्ष के बीच भरें (जैसे 6 माह के लिए 0.5)।"
+              : "Please enter Pet Age between 0.2 and 15 years (e.g. 0.5 for 6 months)."
+          );
+          return;
+        }
       }
       payload = {
         ...payload,
+        asset_subtype: assetSubtype,
         jewellery_value_inr: Math.round(jVal),
         storage_mode: storageMode,
         has_valuation_certificate: hasValuationCert,
         worn_outside_home: wornOutside,
         international_travel_needed: intlTravelJewel,
+        art_type: artType,
+        security_level: securityLevel,
+        wants_transit_exhibition: wantsTransitExhibition,
+        wants_burglary_accidental: wantsBurglaryAccidental,
+        device_type: deviceType,
+        device_age_months: deviceAgeMonths,
+        has_gst_invoice: hasGstInvoice,
+        wants_liquid_accidental: wantsLiquidAccidental,
+        wants_theft_outside: wantsTheftOutside,
+        cyber_scope: cyberScope,
+        cyber_risk_focus: cyberRiskFocus,
+        wants_upi_phishing: wantsUpiPhishing,
+        wants_identity_legal: wantsIdentityLegal,
+        wants_social_extortion: wantsSocialExtortion,
+        wants_malware_bricking: wantsMalwareBricking,
+        pet_species: petSpecies,
+        pet_age_years: parsedPetAge,
+        pet_breed_size: petBreedSize,
+        pet_vaccinated: petVaccinated,
+        pet_microchipped: petMicrochipped,
+        wants_pet_opd: wantsPetOpd,
+        wants_pet_liability: wantsPetLiability,
+        wants_pet_mortality: wantsPetMortality,
+        hobby_type: hobbyType,
+        asset_age_band: assetAgeBand,
+        wants_rider_liability: wantsRiderLiability,
       };
     }
 
@@ -592,8 +757,8 @@ export default function RecommendPage() {
           (a.insurer_analytics_snapshot?.amount_settlement_ratio_pct || 0)
       );
     }
-    return list;
-  }, [result, feedSearch, onlyWithinBudget, onlyHighAsr, onlyLowComplaints, sortBy]);
+    return list.slice(0, resultsLimit);
+  }, [result, feedSearch, onlyWithinBudget, onlyHighAsr, onlyLowComplaints, sortBy, resultsLimit]);
 
   const openInsurerSheet = (insurerId: string) => {
     setSideInsurer(getOfflineInsurerSideview(insurerId));
@@ -626,8 +791,22 @@ export default function RecommendPage() {
       if (rebuildValue) parts.push(`Rebuild Rs. ${rebuildValue}L`);
       if (contentsValue) parts.push(`Contents Rs. ${contentsValue}L`);
     } else if (category === "jewellery") {
-      if (jewelleryValue) parts.push(`Value Rs. ${Number(jewelleryValue).toLocaleString("en-IN")}`);
-      parts.push(wornOutside ? "Worn outside home" : "Home / locker only");
+      const subMeta = MISC_ASSET_SUBTYPES.find((s) => s.key === assetSubtype);
+      if (subMeta) parts.push(subMeta.label);
+      if (jewelleryValue) parts.push(`Cover/Value Rs. ${Number(jewelleryValue).toLocaleString("en-IN")}`);
+      if (assetSubtype === "jewellery_watches") {
+        parts.push(wornOutside ? "Worn outside home (All-Risk)" : "Home / bank locker only");
+      } else if (assetSubtype === "art_antiques") {
+        parts.push(`${artType} | ${securityLevel.replace(/_/g, " ")}`);
+      } else if (assetSubtype === "gadgets_electronics") {
+        parts.push(`${deviceType.replace(/_/g, " ")} | Age ${deviceAgeMonths.replace("_", "-")}m`);
+      } else if (assetSubtype === "personal_cyber") {
+        parts.push(`${cyberScope} | ${cyberRiskFocus.replace(/_/g, " ")}`);
+      } else if (assetSubtype === "pet") {
+        parts.push(`${petSpecies.toUpperCase()} | ${petAgeYears || "?"} yrs | ${petBreedSize} breed`);
+      } else if (assetSubtype === "bicycle_hobby") {
+        parts.push(`${hobbyType.replace(/_/g, " ")} | ${assetAgeBand.replace(/_/g, " ")}`);
+      }
     }
     if (budgetMin || budgetMax) {
       parts.push(
@@ -644,7 +823,8 @@ export default function RecommendPage() {
       planId,
       shortlist,
       Number(budgetMax || 0) || undefined,
-      airGappedMode
+      airGappedMode,
+      category === "jewellery" ? assetSubtype : undefined
     );
     const p1 = (data as any)?.decision_sheet_pdf_3page?.page_1_confirmed_choice_and_alternatives;
     const matchedPlan = (result?.recommendations || []).find((r: any) => r.plan_id === planId);
@@ -734,6 +914,67 @@ export default function RecommendPage() {
             <RotateCcw className="h-3 w-3" /> {t.compare.clearForm}
           </button>
         </div>
+
+        {/* 6th Engine: Top Sub-Asset Selector (Placed Right Above Your Details) */}
+        {category === "jewellery" && (
+          <div className="mb-5 rounded-2xl border border-hairline bg-elevated/60 p-3.5 sm:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="editorial-eyebrow text-sage">
+                {lang === "hi"
+                  ? "आप किस वस्तु / सुरक्षा का बीमा करवाना चाहते हैं? *"
+                  : "Which Item or Protection Are You Looking For? *"}
+              </span>
+              <span className="font-mono text-[10.5px] text-subtle">
+                {lang === "hi"
+                  ? "IRDAI मानकों के अनुसार 6 श्रेणियाँ"
+                  : "6 IRDAI Personal Asset Categories"}
+              </span>
+            </div>
+            <div className="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {MISC_ASSET_SUBTYPES.map((sub) => {
+                const SubIcon = sub.icon;
+                const active = assetSubtype === sub.key;
+                return (
+                  <button
+                    key={sub.key}
+                    type="button"
+                    onClick={() => {
+                      setAssetSubtype(sub.key);
+                      setJewelleryValue("");
+                      setPetAgeYears("");
+                      setResult(null);
+                      setShortlist([]);
+                      setFormError("");
+                    }}
+                    className={`flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition ${
+                      active
+                        ? "border-sage bg-sage text-[rgb(var(--accent-sage-ink))] shadow-sm"
+                        : "border-hairline bg-surface text-ink hover:border-sage/50 hover:bg-sage/[0.05]"
+                    }`}
+                  >
+                    <SubIcon
+                      className={`mt-0.5 h-4 w-4 shrink-0 ${
+                        active ? "text-[rgb(var(--accent-sage-ink))]" : "text-sage"
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold leading-snug">
+                        {lang === "hi" ? sub.labelHi : sub.label}
+                      </div>
+                      <div
+                        className={`mt-0.5 text-[10.5px] leading-tight ${
+                          active ? "text-[rgb(var(--accent-sage-ink))]/80" : "text-muted"
+                        }`}
+                      >
+                        {lang === "hi" ? sub.basisHi : sub.basis}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {/* Optional Local-Only Label for PDF Header */}
@@ -1640,17 +1881,17 @@ export default function RecommendPage() {
           )}
 
           {/* JEWELLERY FIELDS */}
-          {category === "jewellery" && (
+          {category === "jewellery" && assetSubtype === "jewellery_watches" && (
             <>
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "घोषित कुल मूल्य (₹) *" : "Total Declared Value (₹) *"}
                   <InfoTip
-                    label={lang === "hi" ? "आभूषण मूल्य कैसे तय करें" : "How to Declare Jewellery Value"}
+                    label={lang === "hi" ? "आभूषण / घड़ी मूल्य कैसे तय करें" : "How to Declare Jewellery & Watch Value"}
                     body={
                       lang === "hi"
-                        ? "वर्तमान 22K/24K सोने व हीरे के बाज़ार मूल्य का योग भरें। ₹5 लाख से अधिक (या ₹1 लाख प्रति आइटम) पर सरकारी मूल्यांकन प्रमाणपत्र ज़रूरी होता है।"
-                        : "Enter today's replacement value of gold/diamonds (not old purchase price). Above ₹5L total (or ₹1L per piece), insurers require a certified jeweller valuation."
+                        ? "वर्तमान 22K/24K सोने, हीरे या लक्ज़री घड़ी के आज के बाज़ार मूल्य का योग भरें। ₹3–5 लाख से अधिक पर प्रमाणित मूल्यांकन रिपोर्ट ज़रूरी होती है।"
+                        : "Enter today's replacement value of gold, diamonds, silverware, or luxury watches (not old purchase price). Above ₹3L–₹5L total (or ₹1L per piece), insurers require a certified valuation."
                     }
                   />
                 </label>
@@ -1666,7 +1907,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "उपयोग व भंडारण तरीका" : "Primary Storage Pattern"}
+                  {lang === "hi" ? "उपयोग व भंडारण तरीका" : "Primary Storage / Wear Pattern"}
                 </label>
                 <select
                   value={storageMode}
@@ -1682,6 +1923,329 @@ export default function RecommendPage() {
                   <option value="bank_locker">
                     {lang === "hi" ? "अधिकतर बैंक लॉकर में" : "Bank Locker Mostly"}
                   </option>
+                </select>
+              </div>
+            </>
+          )}
+
+          {category === "jewellery" && assetSubtype === "art_antiques" && (
+            <>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "घोषित मूल्यांकन मूल्य (₹) *" : "Declared Appraisal Value (₹) *"}
+                  <InfoTip
+                    label={lang === "hi" ? "स्वीकृत मूल्य नियम" : "IRDAI Agreed Value Basis"}
+                    body={
+                      lang === "hi"
+                        ? "कलाकृतियों और एंटीक पर मूल्यह्रास नहीं होता, लेकिन बीमा कंपनी को पॉलिसी जारी करने से पहले प्रमाणित मूल्यांकन रिपोर्ट की पुष्टि करनी होती है।"
+                        : "Under IRDAI BGR Valuable Contents, art & antiques are insured on an Agreed Value Basis (zero depreciation on total loss), provided a certified valuer's appraisal is accepted before issuance."
+                    }
+                  />
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  step="any"
+                  value={jewelleryValue}
+                  onChange={(e) => setJewelleryValue(e.target.value)}
+                  placeholder="e.g. 500000"
+                  className="field-input font-mono"
+                />
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "कलाकृति / संग्रह प्रकार" : "Valuable Item Type"}
+                </label>
+                <select
+                  value={artType}
+                  onChange={(e) => setArtType(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="paintings">
+                    {lang === "hi" ? "फ़ाइन आर्ट / पेंटिंग्स" : "Fine Art / Paintings"}
+                  </option>
+                  <option value="antiques">
+                    {lang === "hi" ? "एंटीक व पारिवारिक धरोहर" : "Antiques & Heirlooms"}
+                  </option>
+                  <option value="sculptures">
+                    {lang === "hi" ? "मूर्तियाँ व कलेक्टिबल्स" : "Sculptures & Collectibles"}
+                  </option>
+                  <option value="silverware">
+                    {lang === "hi" ? "चांदी के बर्तन व सजावट" : "Fine Silverware Collection"}
+                  </option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "घर की सुरक्षा स्तर" : "Home Security Level"}
+                </label>
+                <select
+                  value={securityLevel}
+                  onChange={(e) => setSecurityLevel(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="cctv_alarm">
+                    {lang === "hi" ? "गेटेड सोसाइटी / CCTV व अलार्म" : "Gated Society / CCTV & Alarm"}
+                  </option>
+                  <option value="standard_lock">
+                    {lang === "hi" ? "सामान्य घरेलू ताला" : "Standard Residential Lock"}
+                  </option>
+                  <option value="vault_guarded">
+                    {lang === "hi" ? "सुरक्षित वॉल्ट / 24x7 गार्ड" : "Dedicated Vault / 24x7 Guarded"}
+                  </option>
+                </select>
+              </div>
+            </>
+          )}
+
+          {category === "jewellery" && assetSubtype === "gadgets_electronics" && (
+            <>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "उपकरण श्रेणी" : "Device Category"}
+                </label>
+                <select
+                  value={deviceType}
+                  onChange={(e) => setDeviceType(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="laptop">{lang === "hi" ? "लैपटॉप / मैकबुक" : "Laptop / MacBook"}</option>
+                  <option value="smartphone_tablet">
+                    {lang === "hi" ? "स्मार्टफ़ोन / टैबलेट" : "Flagship Smartphone / Tablet"}
+                  </option>
+                  <option value="camera_lenses">
+                    {lang === "hi" ? "DSLR / मिररलेस कैमरा व लेंस" : "DSLR / Mirrorless Camera & Lenses"}
+                  </option>
+                  <option value="drone_creator">
+                    {lang === "hi" ? "ड्रोन / क्रिएटर किट" : "Drone / Pro Creator Kit"}
+                  </option>
+                  <option value="multi_gadget">
+                    {lang === "hi" ? "मल्टी-गैजेट बंडल" : "Multi-Gadget Household Bundle"}
+                  </option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "मूल GST बिल मूल्य (₹) *" : "Original GST Invoice Value (₹) *"}
+                  <InfoTip
+                    label={lang === "hi" ? "गैजेट मूल्यह्रास नियम" : "Depreciation & Deductible Rule"}
+                    body={
+                      lang === "hi"
+                        ? "उपकरण बीमा GST बिल मूल्य पर तय होता है। क्लेम के समय उम्र के अनुसार मूल्यह्रास और 5%–10% अनिवार्य कटौती लागू होती है।"
+                        : "Insured value is anchored to your original GST invoice. Claims apply age-based depreciation plus a 5%–10% compulsory deductible. Personal use only."
+                    }
+                  />
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  step="any"
+                  value={jewelleryValue}
+                  onChange={(e) => setJewelleryValue(e.target.value)}
+                  placeholder="e.g. 125000"
+                  className="field-input font-mono"
+                />
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "उपकरण की उम्र" : "Device Age Since Purchase"}
+                </label>
+                <select
+                  value={deviceAgeMonths}
+                  onChange={(e) => setDeviceAgeMonths(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="0_6">{lang === "hi" ? "0–6 माह (नया)" : "0–6 Months (New)"}</option>
+                  <option value="6_12">{lang === "hi" ? "6–12 माह" : "6–12 Months"}</option>
+                  <option value="12_24">{lang === "hi" ? "12–24 माह" : "12–24 Months"}</option>
+                  <option value="24_plus">{lang === "hi" ? "24+ माह" : "24+ Months"}</option>
+                </select>
+              </div>
+            </>
+          )}
+
+          {category === "jewellery" && assetSubtype === "personal_cyber" && (
+            <>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "लक्ष्य साइबर कवर राशि (₹) *" : "Target Cyber Sum Insured (₹) *"}
+                  <InfoTip
+                    label={lang === "hi" ? "साइबर कवर कितना लें" : "Choosing Cyber Sum Insured"}
+                    body={
+                      lang === "hi"
+                        ? "UPI, नेटबैंकिंग व कार्ड लिमिट के अनुसार ₹5L–₹25L सामान्य है। कई पॉलिसी अनधिकृत ट्रांसफर को कुल कवर के 25%–50% तक सीमित रखती हैं।"
+                        : "₹5L–₹25L is typical for Indian households. Many policies cap single unauthorized UPI/bank transfer payouts at 25%–50% of Sum Insured."
+                    }
+                  />
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  step="any"
+                  value={jewelleryValue}
+                  onChange={(e) => setJewelleryValue(e.target.value)}
+                  placeholder="e.g. 500000"
+                  className="field-input font-mono"
+                />
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "कवरेज दायरा" : "Coverage Scope"}
+                </label>
+                <select
+                  value={cyberScope}
+                  onChange={(e) => setCyberScope(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="individual">{lang === "hi" ? "केवल व्यक्तिगत" : "Individual Only"}</option>
+                  <option value="family">
+                    {lang === "hi" ? "फैमिली फ्लोटर (परिवार सहित)" : "Family Floater (Spouse + Parents/Kids)"}
+                  </option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "मुख्य डिजिटल जोखिम" : "Primary Digital Risk Focus"}
+                </label>
+                <select
+                  value={cyberRiskFocus}
+                  onChange={(e) => setCyberRiskFocus(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="all_in_one">
+                    {lang === "hi" ? "ऑल-इन-वन (फ्रॉड + पहचान + साइबरबुलिंग)" : "All-in-One (Fraud + Identity + Harassment)"}
+                  </option>
+                  <option value="upi_banking">
+                    {lang === "hi" ? "UPI, नेटबैंकिंग व कार्ड फ़्रॉड" : "UPI, Netbanking & Card Fraud"}
+                  </option>
+                  <option value="cards_investments">
+                    {lang === "hi" ? "हाई-लिमिट कार्ड व निवेश खाते" : "High-Limit Cards & Investment Accounts"}
+                  </option>
+                </select>
+              </div>
+            </>
+          )}
+
+          {category === "jewellery" && assetSubtype === "pet" && (
+            <>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "पालतू पशु प्रकार" : "Pet Type"}
+                </label>
+                <select
+                  value={petSpecies}
+                  onChange={(e) => setPetSpecies(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="dog">{lang === "hi" ? "कुत्ता (Dog)" : "Dog"}</option>
+                  <option value="cat">{lang === "hi" ? "बिल्ली (Cat)" : "Cat"}</option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "पालतू की उम्र (वर्ष) *" : "Pet Age (Years) *"}
+                  <InfoTip
+                    label={lang === "hi" ? "उम्र सीमा" : "IRDAI Pet Entry Age"}
+                    body={
+                      lang === "hi"
+                        ? "6 माह के पपी/बिल्ली के लिए 0.5 भरें। अधिकांश भारतीय प्लान 3 माह से 7–8 वर्ष तक नया प्रवेश देते हैं।"
+                        : "Enter decimals for puppies/kittens (e.g. 0.5 for 6 months). Most Indian insurers accept fresh entry from 3 months up to 7–8 years."
+                    }
+                  />
+                </label>
+                <input
+                  type="number"
+                  min={0.2}
+                  max={15}
+                  step="any"
+                  value={petAgeYears}
+                  onChange={(e) => setPetAgeYears(e.target.value)}
+                  placeholder="e.g. 2.5"
+                  className="field-input font-mono"
+                />
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "नस्ल का आकार" : "Breed Size"}
+                </label>
+                <select
+                  value={petBreedSize}
+                  onChange={(e) => setPetBreedSize(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="small">{lang === "hi" ? "छोटी नस्ल (Small)" : "Small Breed"}</option>
+                  <option value="medium">{lang === "hi" ? "मध्यम नस्ल (Medium)" : "Medium Breed"}</option>
+                  <option value="large">{lang === "hi" ? "बड़ी नस्ल (Large / Giant)" : "Large / Giant Breed"}</option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "वार्षिक पशु चिकित्सा कवर (₹) *" : "Target Annual Vet Cover (₹) *"}
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  step="any"
+                  value={jewelleryValue}
+                  onChange={(e) => setJewelleryValue(e.target.value)}
+                  placeholder="e.g. 100000"
+                  className="field-input font-mono"
+                />
+              </div>
+            </>
+          )}
+
+          {category === "jewellery" && assetSubtype === "bicycle_hobby" && (
+            <>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "उपकरण / साइकिल प्रकार" : "Asset Type"}
+                </label>
+                <select
+                  value={hobbyType}
+                  onChange={(e) => setHobbyType(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="bicycle">
+                    {lang === "hi" ? "रोड / माउंटेन साइकिल" : "Road / Mountain Bicycle"}
+                  </option>
+                  <option value="ebike">
+                    {lang === "hi" ? "इलेक्ट्रिक साइकिल (E-Bike <=250W)" : "Electric Bicycle (E-Bike <=250W)"}
+                  </option>
+                  <option value="musical_instrument">
+                    {lang === "hi" ? "संगीत वाद्य (गिटार, वायलिन, पियानो)" : "Musical Instrument (Guitar, Violin, Piano)"}
+                  </option>
+                  <option value="sports_gear">
+                    {lang === "hi" ? "खेल / गोल्फ / हॉबी गियर" : "Sports / Golf / Hobby Gear"}
+                  </option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "खरीद / घोषित मूल्य (₹) *" : "Purchase / Declared Value (₹) *"}
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  step="any"
+                  value={jewelleryValue}
+                  onChange={(e) => setJewelleryValue(e.target.value)}
+                  placeholder="e.g. 85000"
+                  className="field-input font-mono"
+                />
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "उपकरण की उम्र" : "Asset Age"}
+                </label>
+                <select
+                  value={assetAgeBand}
+                  onChange={(e) => setAssetAgeBand(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="under_1y">{lang === "hi" ? "1 वर्ष से कम (नया)" : "Under 1 Year (New)"}</option>
+                  <option value="1_3y">{lang === "hi" ? "1–3 वर्ष" : "1–3 Years"}</option>
+                  <option value="3_plus">{lang === "hi" ? "3+ वर्ष" : "3+ Years"}</option>
                 </select>
               </div>
             </>
@@ -1715,21 +2279,6 @@ export default function RecommendPage() {
               placeholder={lang === "hi" ? "कोई भी सकारात्मक राशि (जैसे 25000)" : "Any amount > ₹0 (e.g. 25000)"}
               className="field-input font-mono"
             />
-          </div>
-
-          {/* USER CHOOSES HOW MANY OPTIONS TO COMPARE */}
-          <div className="form-field">
-            <label className="editorial-eyebrow">{t.compare.showOptionsLabel}</label>
-            <select
-              value={resultsLimit}
-              onChange={(e) => setResultsLimit(Number(e.target.value))}
-              className="field-input"
-            >
-              <option value={5}>{lang === "hi" ? "शीर्ष 5 विकल्प" : "Top 5 Options"}</option>
-              <option value={10}>{lang === "hi" ? "शीर्ष 10 विकल्प" : "Top 10 Options"}</option>
-              <option value={15}>{lang === "hi" ? "शीर्ष 15 विकल्प" : "Top 15 Options"}</option>
-              <option value={35}>{lang === "hi" ? "सभी उपलब्ध विकल्प" : "All Available Options"}</option>
-            </select>
           </div>
         </div>
 
@@ -2035,7 +2584,7 @@ export default function RecommendPage() {
             </div>
           )}
 
-          {category === "jewellery" && (
+          {category === "jewellery" && assetSubtype === "jewellery_watches" && (
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink">
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -2053,7 +2602,7 @@ export default function RecommendPage() {
                   onChange={(e) => setHasValuationCert(e.target.checked)}
                   className="accent-sage"
                 />
-                Have Govt-Approved Valuation Certificate
+                Have Govt-Approved Valuation Certificate / GST Bills
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -2063,6 +2612,202 @@ export default function RecommendPage() {
                   className="accent-sage"
                 />
                 Worldwide International Travel Cover
+              </label>
+            </div>
+          )}
+
+          {category === "jewellery" && assetSubtype === "art_antiques" && (
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink">
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={hasValuationCert}
+                  onChange={(e) => setHasValuationCert(e.target.checked)}
+                  className="accent-sage"
+                />
+                Have Certified Valuer / Art Appraisal Certificate (Agreed Value)
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsBurglaryAccidental}
+                  onChange={(e) => setWantsBurglaryAccidental(e.target.checked)}
+                  className="accent-sage"
+                />
+                Burglary + Accidental Damage Cover Needed
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsTransitExhibition}
+                  onChange={(e) => setWantsTransitExhibition(e.target.checked)}
+                  className="accent-sage"
+                />
+                Transit or Exhibition Movement Cover Needed
+              </label>
+            </div>
+          )}
+
+          {category === "jewellery" && assetSubtype === "gadgets_electronics" && (
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink">
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={hasGstInvoice}
+                  onChange={(e) => setHasGstInvoice(e.target.checked)}
+                  className="accent-sage"
+                />
+                Have Original GST Invoice + Serial / IMEI Number
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsLiquidAccidental}
+                  onChange={(e) => setWantsLiquidAccidental(e.target.checked)}
+                  className="accent-sage"
+                />
+                Accidental Drops &amp; Liquid Spill Damage
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsTheftOutside}
+                  onChange={(e) => setWantsTheftOutside(e.target.checked)}
+                  className="accent-sage"
+                />
+                Theft / Snatching Outside Home
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={intlTravelJewel}
+                  onChange={(e) => setIntlTravelJewel(e.target.checked)}
+                  className="accent-sage"
+                />
+                Worldwide Travel Transit Cover
+              </label>
+            </div>
+          )}
+
+          {category === "jewellery" && assetSubtype === "personal_cyber" && (
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink">
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsUpiPhishing}
+                  onChange={(e) => setWantsUpiPhishing(e.target.checked)}
+                  className="accent-sage"
+                />
+                Unauthorized UPI / Bank / Card Phishing Cover
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsIdentityLegal}
+                  onChange={(e) => setWantsIdentityLegal(e.target.checked)}
+                  className="accent-sage"
+                />
+                Identity Theft &amp; Legal Restoration Expenses
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsSocialExtortion}
+                  onChange={(e) => setWantsSocialExtortion(e.target.checked)}
+                  className="accent-sage"
+                />
+                Social Media Spoofing &amp; Cyber-Extortion
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsMalwareBricking}
+                  onChange={(e) => setWantsMalwareBricking(e.target.checked)}
+                  className="accent-sage"
+                />
+                Malware / Device Bricking &amp; Data Recovery
+              </label>
+            </div>
+          )}
+
+          {category === "jewellery" && assetSubtype === "pet" && (
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink">
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={petVaccinated}
+                  onChange={(e) => setPetVaccinated(e.target.checked)}
+                  className="accent-sage"
+                />
+                Up-to-Date Vet Vaccination Card Available
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={petMicrochipped}
+                  onChange={(e) => setPetMicrochipped(e.target.checked)}
+                  className="accent-sage"
+                />
+                RFID Microchipped (or Willing for Discount)
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsPetOpd}
+                  onChange={(e) => setWantsPetOpd(e.target.checked)}
+                  className="accent-sage"
+                />
+                OPD Consultations &amp; Diagnostics
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsPetLiability}
+                  onChange={(e) => setWantsPetLiability(e.target.checked)}
+                  className="accent-sage"
+                />
+                Third-Party Bite / Property Liability
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsPetMortality}
+                  onChange={(e) => setWantsPetMortality(e.target.checked)}
+                  className="accent-sage"
+                />
+                Theft / Lost Pet &amp; Mortality Benefit
+              </label>
+            </div>
+          )}
+
+          {category === "jewellery" && assetSubtype === "bicycle_hobby" && (
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink">
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={hasGstInvoice}
+                  onChange={(e) => setHasGstInvoice(e.target.checked)}
+                  className="accent-sage"
+                />
+                Have Purchase Invoice / Ownership Proof
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wornOutside}
+                  onChange={(e) => setWornOutside(e.target.checked)}
+                  className="accent-sage"
+                />
+                Used Outdoors / Carried in Transit (All-Risk)
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsRiderLiability}
+                  onChange={(e) => setWantsRiderLiability(e.target.checked)}
+                  className="accent-sage"
+                />
+                Third-Party Liability &amp; Rider Personal Accident
               </label>
             </div>
           )}
@@ -2194,6 +2939,20 @@ export default function RecommendPage() {
                     <option value="highest_asr">
                       {lang === "hi" ? "उच्चतम अमाउंट पेमेंट %" : "Highest Amount Paid %"}
                     </option>
+                  </select>
+                </div>
+
+                <div className="form-field">
+                  <label className="editorial-eyebrow">{t.compare.showOptionsLabel}</label>
+                  <select
+                    value={resultsLimit}
+                    onChange={(e) => setResultsLimit(Number(e.target.value))}
+                    className="field-input text-xs"
+                  >
+                    <option value={5}>{lang === "hi" ? "शीर्ष 5 विकल्प" : "Top 5 Options"}</option>
+                    <option value={10}>{lang === "hi" ? "शीर्ष 10 विकल्प" : "Top 10 Options"}</option>
+                    <option value={15}>{lang === "hi" ? "शीर्ष 15 विकल्प" : "Top 15 Options"}</option>
+                    <option value={35}>{lang === "hi" ? "सभी उपलब्ध विकल्प" : "All Available Options"}</option>
                   </select>
                 </div>
 

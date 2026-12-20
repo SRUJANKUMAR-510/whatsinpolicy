@@ -27,7 +27,7 @@
 ## What You Can Do on WhatsInPolicy (6 Core Workspaces)
 
 ### 1. Compare & Buy (`/tools/recommend`)
-- **6 Indian Insurance Categories:** Health & Medical, Life & Pure Term, Motor & EV, Travel, Home (*Bharat Griha Raksha*), and Jewellery & Valuables.
+- **6 Indian Insurance Categories:** Health & Medical, Life & Pure Term, Motor & EV, Travel, Home (*Bharat Griha Raksha*), and **Valuables, Gadgets & Misc** (6 IRDAI sub-assets: Jewellery/Watches, Art/Antiques, Laptops/Phones/Cameras, Personal Cyber/UPI Fraud, Pets, and Bicycles/Musical/Sports Gear).
 - **Authentic Indian IRDAI Underwriting Intake:**
   - Real **IRDAI Health Pricing Zones** (Zone 1: Delhi NCR / Mumbai MMR / Gujarat Metros · Zone 2: Bengaluru / Hyderabad / Chennai / Pune / Kolkata · Zone 3: Rest of India).
   - Supports **decimal Lakhs** (`7.5`, `3.5`, etc.) for target cover, office GHI, and personal cover, plus **Alcohol Use**, **BMI Category**, and **Medical Implants / Stents / Plates / Prosthetics** disclosures.
@@ -175,7 +175,7 @@ whatsinpolicy/
 │   └── tests/                  # 34 automated unit, boundary, Zero-PII & HTTP contract tests
 ├── data/
 │   ├── irdai_metrics/          # Public IRDAI NL-37/L-39 insurer metrics, 20+ rulings, 34+ schemes, pulse & playbooks
-│   └── policies/               # 138+ public Indian Customer Information Sheet (CIS) plans across all 58 retail insurers
+│   └── policies/               # 170+ public Indian Customer Information Sheet (CIS) plans across all 58 retail insurers
 ├── databricks/                 # Lakehouse pipelines & MLflow Golden Indian Insurance Agent Eval suite
 ├── pipelines/                  # Polars data quality pipeline & Apache Airflow Medallion DAG
 ├── frontend/

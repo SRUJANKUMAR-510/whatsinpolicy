@@ -34,7 +34,7 @@ export function SpotlightModal() {
         sub:
           lang === "hi"
             ? "हेल्थ, टर्म लाइफ, मोटर व ईवी, ट्रैवल, होम (BGR) और ज्वेलरी"
-            : "Health, Term Life, Motor & EV, Travel, Home (BGR) & Jewellery",
+            : "Health, Term Life, Motor & EV, Travel, Home & Valuables/Gadgets/Cyber/Pet",
         href: "/tools/recommend?category=health",
         icon: ShieldCheck,
       },

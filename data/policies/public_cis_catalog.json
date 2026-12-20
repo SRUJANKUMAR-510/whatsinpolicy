@@ -1,7 +1,7 @@
 {
   "metadata": {
     "dataset": "whatsinpolicy_public_cis_catalog",
-    "version": "2026.4-v2-all-india-138",
+    "version": "2026.5-v2-valuables-gadgets-misc-170",
     "disclaimer": "Educational benchmark built from publicly mandated Customer Information Sheets (CIS) and indicative age/sum-insured brochure rate bands. Zero commissions, zero affiliate links, not a binding insurer quote."
   },
   "plans": [
@@ -1652,7 +1652,12 @@
         "Confirm Agreed-Value basis + whether coverage is Home-Only (BGR) vs Worn/All-Risk Anywhere in India",
         "Itemize every piece > ₹1 Lakh with purchase invoices, photos, or registered valuer certificate",
         "Verify Bank Locker vs Home vs Transit split percentages before paying"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "hdfc_ergo_jewellery_valuables",
@@ -1677,7 +1682,12 @@
         "Confirm Agreed-Value basis + whether coverage is Home-Only (BGR) vs Worn/All-Risk Anywhere in India",
         "Itemize every piece > ₹1 Lakh with purchase invoices, photos, or registered valuer certificate",
         "Verify Bank Locker vs Home vs Transit split percentages before paying"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "icici_lombard_jewellery_allrisk",
@@ -1702,7 +1712,12 @@
         "Confirm Agreed-Value basis + whether coverage is Home-Only (BGR) vs Worn/All-Risk Anywhere in India",
         "Itemize every piece > ₹1 Lakh with purchase invoices, photos, or registered valuer certificate",
         "Verify Bank Locker vs Home vs Transit split percentages before paying"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "bajaj_allianz_jewellery_protect",
@@ -1727,7 +1742,12 @@
         "Confirm Agreed-Value basis + whether coverage is Home-Only (BGR) vs Worn/All-Risk Anywhere in India",
         "Itemize every piece > ₹1 Lakh with purchase invoices, photos, or registered valuer certificate",
         "Verify Bank Locker vs Home vs Transit split percentages before paying"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "royal_sundaram_jewellery_allrisk",
@@ -1752,7 +1772,12 @@
         "Confirm Agreed-Value basis + whether coverage is Home-Only (BGR) vs Worn/All-Risk Anywhere in India",
         "Itemize every piece > ₹1 Lakh with purchase invoices, photos, or registered valuer certificate",
         "Verify Bank Locker vs Home vs Transit split percentages before paying"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "digit_valuables_bgr",
@@ -1777,7 +1802,12 @@
         "Confirm Agreed-Value basis + whether coverage is Home-Only (BGR) vs Worn/All-Risk Anywhere in India",
         "Itemize every piece > ₹1 Lakh with purchase invoices, photos, or registered valuer certificate",
         "Verify Bank Locker vs Home vs Transit split percentages before paying"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "sbi_general_jewellery_valuables",
@@ -1802,7 +1832,12 @@
         "Confirm Agreed-Value basis + whether coverage is Home-Only (BGR) vs Worn/All-Risk Anywhere in India",
         "Itemize every piece > ₹1 Lakh with purchase invoices, photos, or registered valuer certificate",
         "Verify Bank Locker vs Home vs Transit split percentages before paying"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "zurich_kotak_valuables_cover",
@@ -1827,7 +1862,12 @@
         "Confirm Agreed-Value basis + whether coverage is Home-Only (BGR) vs Worn/All-Risk Anywhere in India",
         "Itemize every piece > ₹1 Lakh with purchase invoices, photos, or registered valuer certificate",
         "Verify Bank Locker vs Home vs Transit split percentages before paying"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "reliance_jewellery_allrisk",
@@ -1852,7 +1892,12 @@
         "Confirm Agreed-Value basis + whether coverage is Home-Only (BGR) vs Worn/All-Risk Anywhere in India",
         "Itemize every piece > ₹1 Lakh with purchase invoices, photos, or registered valuer certificate",
         "Verify Bank Locker vs Home vs Transit split percentages before paying"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "new_india_jewellery_allrisk",
@@ -1877,7 +1922,12 @@
         "Confirm Agreed-Value basis + whether coverage is Home-Only (BGR) vs Worn/All-Risk Anywhere in India",
         "Itemize every piece > ₹1 Lakh with purchase invoices, photos, or registered valuer certificate",
         "Verify Bank Locker vs Home vs Transit split percentages before paying"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "national_parivar_mediclaim_plus",
@@ -3883,7 +3933,12 @@
         "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
         "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
         "Keep purchase invoices, hallmark proof & close-up photos stored separately"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "oriental_all_risk_jewellery",
@@ -3909,7 +3964,12 @@
         "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
         "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
         "Keep purchase invoices, hallmark proof & close-up photos stored separately"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "united_india_all_risk_jewellery",
@@ -3935,7 +3995,12 @@
         "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
         "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
         "Keep purchase invoices, hallmark proof & close-up photos stored separately"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "chola_ms_jewellery_all_risk",
@@ -3961,7 +4026,12 @@
         "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
         "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
         "Keep purchase invoices, hallmark proof & close-up photos stored separately"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "iffco_tokio_jewellery_all_risk",
@@ -3987,7 +4057,12 @@
         "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
         "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
         "Keep purchase invoices, hallmark proof & close-up photos stored separately"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "future_generali_jewellery_all_risk",
@@ -4013,7 +4088,12 @@
         "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
         "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
         "Keep purchase invoices, hallmark proof & close-up photos stored separately"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "universal_sompo_jewellery_all_risk",
@@ -4039,7 +4119,12 @@
         "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
         "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
         "Keep purchase invoices, hallmark proof & close-up photos stored separately"
-      ]
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
     },
     {
       "plan_id": "liberty_jewellery_all_risk",
@@ -4065,6 +4150,1097 @@
         "Confirm Worldwide / Outside-Home All-Risk endorsement (not locked-safe burglary only)",
         "Verify single-item sub-limit & whether jeweller valuation certificate is needed",
         "Keep purchase invoices, hallmark proof & close-up photos stored separately"
+      ],
+      "asset_subtypes": [
+        "jewellery_watches",
+        "art_antiques"
+      ],
+      "agreed_value_basis": true
+    },
+    {
+      "plan_id": "bajaj_allianz_individual_cyber_safe",
+      "insurer_id": "bajaj_allianz_general",
+      "plan_name": "Bajaj Allianz Individual Cyber Safe",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "personal_cyber"
+      ],
+      "uin": "IRDAN113RP0006V01201819",
+      "indicative_annual_premium_5l_cyber": 2150,
+      "upi_phishing_covered": true,
+      "family_floater_available": true,
+      "social_extortion_covered": true,
+      "malware_bricking_covered": true,
+      "reporting_window_hours": 72,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 500000,
+      "indicative_annual_rate_pct_value": 0.35,
+      "key_pros": [
+        "India's benchmark retail cyber policy covering UPI/bank phishing, identity theft & cyber-extortion",
+        "Includes IT forensic restoration, legal defense & social-media reputation counseling"
+      ],
+      "key_watchouts": [
+        "Strict 72-hour notification to bank & cybercrime.gov.in required",
+        "Sub-limits apply per cover section (e.g., unauthorized fund transfer cap)"
+      ],
+      "cis_clause_ref": "Individual Cyber Safe CIS Sec 1 (Phishing & Identity Theft), Sec 4 (72h Reporting)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm mandatory cyber-incident reporting window (72 hours to bank & cybercrime.gov.in)",
+        "Check per-event sub-limits on Unauthorized UPI/Bank Transfers (often 25%-50% of Sum Insured)",
+        "Verify whether Family Floater covers spouse, dependent parents & children on one policy"
+      ]
+    },
+    {
+      "plan_id": "hdfc_ergo_personal_cyber_sachet",
+      "insurer_id": "hdfc_ergo",
+      "plan_name": "HDFC ERGO Personal Cyber Insurance",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "personal_cyber"
+      ],
+      "uin": "IRDAN146RP0018V01202122",
+      "indicative_annual_premium_5l_cyber": 2290,
+      "upi_phishing_covered": true,
+      "family_floater_available": true,
+      "social_extortion_covered": true,
+      "malware_bricking_covered": true,
+      "reporting_window_hours": 72,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 500000,
+      "indicative_annual_rate_pct_value": 0.35,
+      "key_pros": [
+        "Covers unauthorized UPI/card/netbanking transactions, phishing & online shopping fraud",
+        "Backed by HDFC ERGO's low complaint ratio (11.4/10k) & family floater option"
+      ],
+      "key_watchouts": [
+        "Check exact sub-limit on social-engineering/OTP-shared scams",
+        "Requires bank dispute reference + cybercrime portal acknowledgement"
+      ],
+      "cis_clause_ref": "Personal Cyber CIS Sec 2 (Unauthorized Digital Transactions), Sec 5 (Exclusions)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm mandatory cyber-incident reporting window (72 hours to bank & cybercrime.gov.in)",
+        "Check per-event sub-limits on Unauthorized UPI/Bank Transfers (often 25%-50% of Sum Insured)",
+        "Verify whether Family Floater covers spouse, dependent parents & children on one policy"
+      ]
+    },
+    {
+      "plan_id": "icici_lombard_retail_cyber",
+      "insurer_id": "icici_lombard",
+      "plan_name": "ICICI Lombard Retail Cyber Insurance",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "personal_cyber"
+      ],
+      "uin": "IRDAN115RP0022V01202122",
+      "indicative_annual_premium_5l_cyber": 2180,
+      "upi_phishing_covered": true,
+      "family_floater_available": true,
+      "social_extortion_covered": true,
+      "malware_bricking_covered": true,
+      "reporting_window_hours": 72,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 500000,
+      "indicative_annual_rate_pct_value": 0.35,
+      "key_pros": [
+        "Covers fund theft, identity restoration, cyber-bullying counseling & malware data recovery",
+        "Strong 2.62x solvency & streamlined digital claim portal"
+      ],
+      "key_watchouts": [
+        "Pre-existing cyber incidents or crypto exchange insolvency are excluded",
+        "Check compulsory deductible per claim (typically 5% or Rs. 1,000)"
+      ],
+      "cis_clause_ref": "Retail Cyber CIS Sec 1 (Fund Theft & Malware), Sec 3 (Deductible)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm mandatory cyber-incident reporting window (72 hours to bank & cybercrime.gov.in)",
+        "Check per-event sub-limits on Unauthorized UPI/Bank Transfers (often 25%-50% of Sum Insured)",
+        "Verify whether Family Floater covers spouse, dependent parents & children on one policy"
+      ]
+    },
+    {
+      "plan_id": "tata_aig_individual_cyber",
+      "insurer_id": "tata_aig",
+      "plan_name": "Tata AIG Individual Cyber Protection",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "personal_cyber"
+      ],
+      "uin": "IRDAN108RP0019V01202122",
+      "indicative_annual_premium_5l_cyber": 2240,
+      "upi_phishing_covered": true,
+      "family_floater_available": true,
+      "social_extortion_covered": true,
+      "malware_bricking_covered": true,
+      "reporting_window_hours": 72,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 500000,
+      "indicative_annual_rate_pct_value": 0.35,
+      "key_pros": [
+        "Comprehensive personal cyber shield: phishing, SIM-jacking, cyber-extortion & legal expenses",
+        "Available in high Sum Insured slabs up to Rs. 1 Cr for family protection"
+      ],
+      "key_watchouts": [
+        "Verify exact sub-limits on card skimming vs UPI phishing",
+        "Prompt bank blocking within 24 hours strongly recommended"
+      ],
+      "cis_clause_ref": "Individual Cyber CIS Sec 1 (Unauthorized Transfers & Extortion), Sec 4 (Claims)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm mandatory cyber-incident reporting window (72 hours to bank & cybercrime.gov.in)",
+        "Check per-event sub-limits on Unauthorized UPI/Bank Transfers (often 25%-50% of Sum Insured)",
+        "Verify whether Family Floater covers spouse, dependent parents & children on one policy"
+      ]
+    },
+    {
+      "plan_id": "sbi_general_cyber_vaultedge",
+      "insurer_id": "sbi_general",
+      "plan_name": "SBI General Cyber VaultEdge (Individual)",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "personal_cyber"
+      ],
+      "uin": "IRDAN144RP0015V01202223",
+      "indicative_annual_premium_5l_cyber": 1950,
+      "upi_phishing_covered": true,
+      "family_floater_available": true,
+      "social_extortion_covered": true,
+      "malware_bricking_covered": false,
+      "reporting_window_hours": 72,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 500000,
+      "indicative_annual_rate_pct_value": 0.35,
+      "key_pros": [
+        "Economical retail cyber policy covering unauthorized e-transactions, phishing & identity theft",
+        "Strong 2.26x solvency & simple sum-insured tiers from Rs. 1L to Rs. 50L"
+      ],
+      "key_watchouts": [
+        "Hardware bricking / malware restoration may require higher tier",
+        "Strict adherence to cybercrime portal complaint timeline required"
+      ],
+      "cis_clause_ref": "Cyber VaultEdge CIS Sec 1 (E-Transaction & Identity), Sec 3 (Reporting)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm mandatory cyber-incident reporting window (72 hours to bank & cybercrime.gov.in)",
+        "Check per-event sub-limits on Unauthorized UPI/Bank Transfers (often 25%-50% of Sum Insured)",
+        "Verify whether Family Floater covers spouse, dependent parents & children on one policy"
+      ]
+    },
+    {
+      "plan_id": "digit_personal_cyber",
+      "insurer_id": "digit_general",
+      "plan_name": "Go Digit Personal Cyber Insurance",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "personal_cyber"
+      ],
+      "uin": "IRDAN158RP0012V01202223",
+      "indicative_annual_premium_5l_cyber": 1890,
+      "upi_phishing_covered": true,
+      "family_floater_available": true,
+      "social_extortion_covered": true,
+      "malware_bricking_covered": true,
+      "reporting_window_hours": 72,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 500000,
+      "indicative_annual_rate_pct_value": 0.35,
+      "key_pros": [
+        "Simple plain-English digital cyber cover for UPI/card fraud, phishing & malware recovery",
+        "Fast paperless e-complaint claim intake without heavy paperwork"
+      ],
+      "key_watchouts": [
+        "Check exact per-claim sub-limit on unauthorized online fund transfer",
+        "Voluntarily sharing PIN/OTP without phishing coercion can trigger scrutiny"
+      ],
+      "cis_clause_ref": "Personal Cyber CIS Sec 1 (Digital Fraud & Malware), Sec 2 (Exclusions)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm mandatory cyber-incident reporting window (72 hours to bank & cybercrime.gov.in)",
+        "Check per-event sub-limits on Unauthorized UPI/Bank Transfers (often 25%-50% of Sum Insured)",
+        "Verify whether Family Floater covers spouse, dependent parents & children on one policy"
+      ]
+    },
+    {
+      "plan_id": "chola_ms_retail_cyber",
+      "insurer_id": "chola_ms",
+      "plan_name": "Chola MS Individual Cyber Shield",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "personal_cyber"
+      ],
+      "uin": "IRDAN123RP0029V01202223",
+      "indicative_annual_premium_5l_cyber": 2050,
+      "upi_phishing_covered": true,
+      "family_floater_available": false,
+      "social_extortion_covered": true,
+      "malware_bricking_covered": false,
+      "reporting_window_hours": 48,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 500000,
+      "indicative_annual_rate_pct_value": 0.35,
+      "key_pros": [
+        "Affordable individual cover for banking fraud, phishing, identity theft & cyber-bullying",
+        "Backed by strong 2.18x solvency"
+      ],
+      "key_watchouts": [
+        "Stricter 48-hour reporting window; individual coverage only (no family floater)",
+        "Hardware bricking excluded on base plan"
+      ],
+      "cis_clause_ref": "Cyber Shield CIS Sec 1 (Banking Fraud), Sec 4 (48h Reporting Rule)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm mandatory cyber-incident reporting window (48 hours to bank & cybercrime.gov.in)",
+        "Check per-event sub-limits on Unauthorized UPI/Bank Transfers (often 25%-50% of Sum Insured)",
+        "Verify whether Family Floater covers spouse, dependent parents & children on one policy"
+      ]
+    },
+    {
+      "plan_id": "future_generali_cyber_protect",
+      "insurer_id": "future_generali_general",
+      "plan_name": "Future Generali (Generali Central) Cyber Protect",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "personal_cyber"
+      ],
+      "uin": "IRDAN132RP0027V01202223",
+      "indicative_annual_premium_5l_cyber": 2100,
+      "upi_phishing_covered": true,
+      "family_floater_available": true,
+      "social_extortion_covered": true,
+      "malware_bricking_covered": true,
+      "reporting_window_hours": 72,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 500000,
+      "indicative_annual_rate_pct_value": 0.35,
+      "key_pros": [
+        "Family-wide protection against phishing, identity theft, social-media spoofing & data recovery",
+        "Healthy 1.96x solvency & Generali global cyber underwriting standards"
+      ],
+      "key_watchouts": [
+        "Check section-wise sub-limits for e-commerce/shopping disputes",
+        "Requires police/cybercrime portal complaint copy"
+      ],
+      "cis_clause_ref": "Cyber Protect CIS Sec 1 (Family Cyber & Extortion), Sec 3 (Sub-Limits)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm mandatory cyber-incident reporting window (72 hours to bank & cybercrime.gov.in)",
+        "Check per-event sub-limits on Unauthorized UPI/Bank Transfers (often 25%-50% of Sum Insured)",
+        "Verify whether Family Floater covers spouse, dependent parents & children on one policy"
+      ]
+    },
+    {
+      "plan_id": "reliance_general_cyber_shield",
+      "insurer_id": "reliance_general",
+      "plan_name": "IndusInd General (formerly Reliance) Retail Cyber Shield",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "personal_cyber"
+      ],
+      "uin": "IRDAN103RP0024V01202223",
+      "indicative_annual_premium_5l_cyber": 1980,
+      "upi_phishing_covered": true,
+      "family_floater_available": true,
+      "social_extortion_covered": true,
+      "malware_bricking_covered": false,
+      "reporting_window_hours": 72,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 500000,
+      "indicative_annual_rate_pct_value": 0.35,
+      "key_pros": [
+        "Covers unauthorized digital payments, email spoofing, identity restoration & legal costs",
+        "Competitive premiums for Rs. 5L-Rs. 25L individual/family slabs"
+      ],
+      "key_watchouts": [
+        "Hardware bricking not included on base tier",
+        "Verify exact deductible & reporting window before checkout"
+      ],
+      "cis_clause_ref": "Retail Cyber Shield CIS Sec 1 (Digital Payments & Identity), Sec 3 (Claims)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm mandatory cyber-incident reporting window (72 hours to bank & cybercrime.gov.in)",
+        "Check per-event sub-limits on Unauthorized UPI/Bank Transfers (often 25%-50% of Sum Insured)",
+        "Verify whether Family Floater covers spouse, dependent parents & children on one policy"
+      ]
+    },
+    {
+      "plan_id": "new_india_retail_cyber",
+      "insurer_id": "new_india_assurance",
+      "plan_name": "New India Retail Cyber Insurance",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "personal_cyber"
+      ],
+      "uin": "IRDAN190RP0021V01202122",
+      "indicative_annual_premium_5l_cyber": 1850,
+      "upi_phishing_covered": true,
+      "family_floater_available": false,
+      "social_extortion_covered": true,
+      "malware_bricking_covered": false,
+      "reporting_window_hours": 72,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 500000,
+      "indicative_annual_rate_pct_value": 0.35,
+      "key_pros": [
+        "PSU-backed economical individual cyber cover (1.91x solvency) for financial & identity fraud",
+        "Covers phishing, unauthorized fund transfer, cyber-stalking & legal defense"
+      ],
+      "key_watchouts": [
+        "Individual cover only on standard retail variant; manual claim documentation",
+        "Does not cover crypto/unregulated digital wallets"
+      ],
+      "cis_clause_ref": "New India Cyber CIS Sec 1 (Financial & Identity Fraud), Sec 4 (Exclusions)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm mandatory cyber-incident reporting window (72 hours to bank & cybercrime.gov.in)",
+        "Check per-event sub-limits on Unauthorized UPI/Bank Transfers (often 25%-50% of Sum Insured)",
+        "Verify whether Family Floater covers spouse, dependent parents & children on one policy"
+      ]
+    },
+    {
+      "plan_id": "bajaj_allianz_pet_dog_insurance",
+      "insurer_id": "bajaj_allianz_general",
+      "plan_name": "Bajaj Allianz Pet Dog Insurance",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "pet"
+      ],
+      "uin": "IRDAN113RP0011V01202021",
+      "indicative_annual_premium_1l_pet": 6200,
+      "cats_covered": false,
+      "pet_opd_available": true,
+      "pet_third_party_liability": true,
+      "pet_theft_mortality": true,
+      "microchip_required": true,
+      "max_entry_age_years": 7,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 100000,
+      "indicative_annual_rate_pct_value": 4.2,
+      "key_pros": [
+        "India's most comprehensive modular pet cover: surgery, hospitalization, OPD, theft & third-party liability",
+        "Strong 3.49x solvency & optional long-term care + mortality benefit"
+      ],
+      "key_watchouts": [
+        "Dogs only (cats not covered); RFID microchip gives discount/waives co-pay",
+        "30-day illness waiting period & 10%-20% co-pay without microchip"
+      ],
+      "cis_clause_ref": "Pet Dog CIS Sec 1 (Surgery & Hospitalization), Sec 3 (RFID & Co-Pay)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm 30-day illness waiting period & specific surgery sub-limits on schedule",
+        "Verify whether RFID Microchip or nose-print biometric ID is mandatory before claims",
+        "Toggle ON Third-Party Bite Liability & OPD add-ons if required"
+      ]
+    },
+    {
+      "plan_id": "hdfc_ergo_paws_claws_pet",
+      "insurer_id": "hdfc_ergo",
+      "plan_name": "HDFC ERGO Paws & Claws Pet Insurance",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "pet"
+      ],
+      "uin": "IRDAN146RP0025V01202223",
+      "indicative_annual_premium_1l_pet": 6800,
+      "cats_covered": true,
+      "pet_opd_available": true,
+      "pet_third_party_liability": true,
+      "pet_theft_mortality": true,
+      "microchip_required": false,
+      "max_entry_age_years": 8,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 100000,
+      "indicative_annual_rate_pct_value": 4.2,
+      "key_pros": [
+        "Covers BOTH Dogs & Cats (entry up to age 8) with surgery, OPD & third-party bite liability",
+        "Backed by HDFC ERGO's low complaint density (11.4/10k) & flexible nose-print/photo ID"
+      ],
+      "key_watchouts": [
+        "Specific illness waiting periods & per-surgery sub-limits apply",
+        "Routine vaccinations, grooming & neutering are excluded"
+      ],
+      "cis_clause_ref": "Paws & Claws CIS Sec 1 (Dogs & Cats Vet Care), Sec 4 (Waiting Periods)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm 30-day illness waiting period & specific surgery sub-limits on schedule",
+        "Verify whether RFID Microchip or nose-print biometric ID is mandatory before claims",
+        "Toggle ON Third-Party Bite Liability & OPD add-ons if required"
+      ]
+    },
+    {
+      "plan_id": "future_generali_fg_dog_health",
+      "insurer_id": "future_generali_general",
+      "plan_name": "Future Generali (Generali Central) FG Dog Health Cover",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "pet"
+      ],
+      "uin": "IRDAN132RP0029V01202122",
+      "indicative_annual_premium_1l_pet": 5900,
+      "cats_covered": false,
+      "pet_opd_available": true,
+      "pet_third_party_liability": true,
+      "pet_theft_mortality": true,
+      "microchip_required": false,
+      "max_entry_age_years": 7,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 100000,
+      "indicative_annual_rate_pct_value": 4.2,
+      "key_pros": [
+        "Covers terminal illness, surgery, hospitalization, OPD & third-party liability without mandatory microchip",
+        "Healthy 1.96x solvency & clear breed-wise transparent pricing"
+      ],
+      "key_watchouts": [
+        "Dogs only; mandatory vaccination record required before claim",
+        "Check co-pay clause for senior dogs above age 6"
+      ],
+      "cis_clause_ref": "FG Dog Health CIS Sec 1 (Hospitalization & Surgery), Sec 3 (Exclusions)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm 30-day illness waiting period & specific surgery sub-limits on schedule",
+        "Verify whether RFID Microchip or nose-print biometric ID is mandatory before claims",
+        "Toggle ON Third-Party Bite Liability & OPD add-ons if required"
+      ]
+    },
+    {
+      "plan_id": "new_india_pet_dog_insurance",
+      "insurer_id": "new_india_assurance",
+      "plan_name": "New India Pet Dog Insurance",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "pet"
+      ],
+      "uin": "IRDAN190RP0026V01202021",
+      "indicative_annual_premium_1l_pet": 4800,
+      "cats_covered": false,
+      "pet_opd_available": false,
+      "pet_third_party_liability": true,
+      "pet_theft_mortality": true,
+      "microchip_required": false,
+      "max_entry_age_years": 8,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 100000,
+      "indicative_annual_rate_pct_value": 4.2,
+      "key_pros": [
+        "Economical PSU pet cover (1.91x solvency) covering accidental death, disease mortality & theft",
+        "Optional third-party bite liability & vet hospitalization rider"
+      ],
+      "key_watchouts": [
+        "Dogs only; OPD consultations excluded; requires registered vet health certificate",
+        "Reimbursement-based claims with manual vet invoice verification"
+      ],
+      "cis_clause_ref": "New India Dog Insurance CIS Sec 1 (Mortality & Accident), Sec 2 (Vet Rider)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm 30-day illness waiting period & specific surgery sub-limits on schedule",
+        "Verify whether RFID Microchip or nose-print biometric ID is mandatory before claims",
+        "Toggle ON Third-Party Bite Liability & OPD add-ons if required"
+      ]
+    },
+    {
+      "plan_id": "oriental_pet_dog_insurance",
+      "insurer_id": "oriental_insurance",
+      "plan_name": "Oriental Pet Dog Insurance",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "pet"
+      ],
+      "uin": "IRDAN556RP0024V01202021",
+      "indicative_annual_premium_1l_pet": 4600,
+      "cats_covered": false,
+      "pet_opd_available": false,
+      "pet_third_party_liability": true,
+      "pet_theft_mortality": true,
+      "microchip_required": false,
+      "max_entry_age_years": 8,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 100000,
+      "indicative_annual_rate_pct_value": 4.2,
+      "key_pros": [
+        "Budget PSU policy for accidental/disease mortality, theft & third-party liability",
+        "Simple annual renewal across pan-India PSU branches"
+      ],
+      "key_watchouts": [
+        "Dogs only; limited vet hospitalization/OPD depth; negative PSU solvency (-1.03x)",
+        "Requires vet fitness certificate & vaccination history at proposal"
+      ],
+      "cis_clause_ref": "Oriental Dog CIS Sec 1 (Death/Theft), Sec 2 (Third-Party Liability)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm 30-day illness waiting period & specific surgery sub-limits on schedule",
+        "Verify whether RFID Microchip or nose-print biometric ID is mandatory before claims",
+        "Toggle ON Third-Party Bite Liability & OPD add-ons if required"
+      ]
+    },
+    {
+      "plan_id": "digit_pet_insurance",
+      "insurer_id": "digit_general",
+      "plan_name": "Go Digit Pet Health & Liability Insurance",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "pet"
+      ],
+      "uin": "IRDAN158RP0018V01202324",
+      "indicative_annual_premium_1l_pet": 5700,
+      "cats_covered": true,
+      "pet_opd_available": true,
+      "pet_third_party_liability": true,
+      "pet_theft_mortality": true,
+      "microchip_required": false,
+      "max_entry_age_years": 8,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 100000,
+      "indicative_annual_rate_pct_value": 4.2,
+      "key_pros": [
+        "Covers Dogs & Cats with digital photo/nose-print KYC (no painful microchip forced)",
+        "Modular OPD, surgery, third-party bite liability & lost/stolen pet cover"
+      ],
+      "key_watchouts": [
+        "30-day illness waiting period & 10% co-pay on senior pets",
+        "Check per-condition sub-limits for chronic skin/orthopedic treatments"
+      ],
+      "cis_clause_ref": "Digit Pet CIS Sec 1 (Dogs & Cats Care), Sec 3 (Waiting & Co-Pay)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm 30-day illness waiting period & specific surgery sub-limits on schedule",
+        "Verify whether RFID Microchip or nose-print biometric ID is mandatory before claims",
+        "Toggle ON Third-Party Bite Liability & OPD add-ons if required"
+      ]
+    },
+    {
+      "plan_id": "reliance_general_pet_care",
+      "insurer_id": "reliance_general",
+      "plan_name": "IndusInd General Pet Care Insurance",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "pet"
+      ],
+      "uin": "IRDAN103RP0028V01202223",
+      "indicative_annual_premium_1l_pet": 6100,
+      "cats_covered": true,
+      "pet_opd_available": true,
+      "pet_third_party_liability": true,
+      "pet_theft_mortality": true,
+      "microchip_required": false,
+      "max_entry_age_years": 7,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 100000,
+      "indicative_annual_rate_pct_value": 4.2,
+      "key_pros": [
+        "Covers both Dogs & Cats with surgery, diagnostic imaging, OPD & third-party liability",
+        "Includes mortality & theft/straying benefit add-ons"
+      ],
+      "key_watchouts": [
+        "Verify exact waiting period for congenital/breed-specific hip & heart conditions",
+        "Vaccination certificate mandatory at claim time"
+      ],
+      "cis_clause_ref": "Pet Care CIS Sec 1 (Vet Surgery & OPD), Sec 4 (Breed Exclusions)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm 30-day illness waiting period & specific surgery sub-limits on schedule",
+        "Verify whether RFID Microchip or nose-print biometric ID is mandatory before claims",
+        "Toggle ON Third-Party Bite Liability & OPD add-ons if required"
+      ]
+    },
+    {
+      "plan_id": "sbi_general_pet_insurance",
+      "insurer_id": "sbi_general",
+      "plan_name": "SBI General Pet Health Cover",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "pet"
+      ],
+      "uin": "IRDAN144RP0022V01202223",
+      "indicative_annual_premium_1l_pet": 5800,
+      "cats_covered": true,
+      "pet_opd_available": false,
+      "pet_third_party_liability": true,
+      "pet_theft_mortality": true,
+      "microchip_required": false,
+      "max_entry_age_years": 7,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 100000,
+      "indicative_annual_rate_pct_value": 4.2,
+      "key_pros": [
+        "Strong 2.26x solvency covering Dogs & Cats for hospitalization, surgery, mortality & liability",
+        "Clear exclusions and reliable reimbursement settlement"
+      ],
+      "key_watchouts": [
+        "OPD wellness/routine visits excluded on base tier",
+        "Pre-existing diseases & unvaccinated viral infections (parvo/distemper) excluded"
+      ],
+      "cis_clause_ref": "SBI Pet CIS Sec 1 (Surgery & Liability), Sec 3 (Vaccination Mandate)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm 30-day illness waiting period & specific surgery sub-limits on schedule",
+        "Verify whether RFID Microchip or nose-print biometric ID is mandatory before claims",
+        "Toggle ON Third-Party Bite Liability & OPD add-ons if required"
+      ]
+    },
+    {
+      "plan_id": "hdfc_ergo_portable_gadgets_all_risk",
+      "insurer_id": "hdfc_ergo",
+      "plan_name": "HDFC ERGO Portable Electronic Equipment All-Risk",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "gadgets_electronics"
+      ],
+      "uin": "IRDAN146RP0021V01202122",
+      "indicative_annual_rate_pct_value": 3.6,
+      "liquid_accidental_covered": true,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "max_device_age_months": 24,
+      "compulsory_deductible_pct": 5,
+      "valuation_waiver_limit_inr": 150000,
+      "key_pros": [
+        "Covers laptops, cameras, lenses & phones against accidental drops, liquid spills & outside-home theft",
+        "Worldwide transit extension + low 5% compulsory deductible & low complaint ratio"
+      ],
+      "key_watchouts": [
+        "Mandatory original GST invoice + Serial/IMEI number; age depreciation applies",
+        "Items left unattended in unlocked cars/public transport are excluded"
+      ],
+      "cis_clause_ref": "Portable Equipment CIS Sec 1 (All-Risk Accidental & Liquid), Sec 3 (Depreciation)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify compulsory deductible (5% of claim) & age-based depreciation slab",
+        "Confirm Accidental + Liquid/Water Spill damage & outside-home snatching are endorsed",
+        "Ensure exact Serial/IMEI number & GST invoice date are recorded on the policy schedule"
+      ]
+    },
+    {
+      "plan_id": "icici_lombard_portable_gadget_shield",
+      "insurer_id": "icici_lombard",
+      "plan_name": "ICICI Lombard Portable Gadget & Camera Shield",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "gadgets_electronics"
+      ],
+      "uin": "IRDAN115RP0025V01202122",
+      "indicative_annual_rate_pct_value": 3.8,
+      "liquid_accidental_covered": true,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "max_device_age_months": 24,
+      "compulsory_deductible_pct": 5,
+      "valuation_waiver_limit_inr": 150000,
+      "key_pros": [
+        "Strong 2.62x solvency covering accidental screen/liquid damage, burglary & snatching",
+        "Supports high-value DSLR/mirrorless cameras, MacBooks & pro creator kits"
+      ],
+      "key_watchouts": [
+        "Commercial/rental shoot usage requires commercial endorsement",
+        "Depreciation rises sharply beyond 18-24 months of purchase date"
+      ],
+      "cis_clause_ref": "Portable Gadget CIS Sec 1 (Accidental/Liquid/Theft), Sec 4 (Personal Use Only)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify compulsory deductible (5% of claim) & age-based depreciation slab",
+        "Confirm Accidental + Liquid/Water Spill damage & outside-home snatching are endorsed",
+        "Ensure exact Serial/IMEI number & GST invoice date are recorded on the policy schedule"
+      ]
+    },
+    {
+      "plan_id": "bajaj_allianz_all_risk_electronics",
+      "insurer_id": "bajaj_allianz_general",
+      "plan_name": "Bajaj Allianz All-Risk Electronic Equipment Cover",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "gadgets_electronics"
+      ],
+      "uin": "IRDAN113RP0016V01202021",
+      "indicative_annual_rate_pct_value": 3.5,
+      "liquid_accidental_covered": true,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "max_device_age_months": 24,
+      "compulsory_deductible_pct": 5,
+      "valuation_waiver_limit_inr": 150000,
+      "key_pros": [
+        "3.49x solvency covering accidental physical damage, liquid spill, fire & transit theft",
+        "Flexible India + Worldwide cover for laptops, phones, tablets & cameras"
+      ],
+      "key_watchouts": [
+        "Requires GST invoice & police FIR for theft/snatching claims",
+        "Battery degradation & software glitches are excluded"
+      ],
+      "cis_clause_ref": "All-Risk Electronics CIS Sec 1 (Accidental & Transit), Sec 3 (Deductible)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify compulsory deductible (5% of claim) & age-based depreciation slab",
+        "Confirm Accidental + Liquid/Water Spill damage & outside-home snatching are endorsed",
+        "Ensure exact Serial/IMEI number & GST invoice date are recorded on the policy schedule"
+      ]
+    },
+    {
+      "plan_id": "tata_aig_portable_equipment_protect",
+      "insurer_id": "tata_aig",
+      "plan_name": "Tata AIG Portable Equipment & Creator Gear Cover",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "gadgets_electronics"
+      ],
+      "uin": "IRDAN108RP0023V01202122",
+      "indicative_annual_rate_pct_value": 3.9,
+      "liquid_accidental_covered": true,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "max_device_age_months": 36,
+      "compulsory_deductible_pct": 5,
+      "valuation_waiver_limit_inr": 150000,
+      "key_pros": [
+        "Accepts well-maintained cameras, lenses & laptops up to 36 months old with GST invoice",
+        "Covers accidental impact, liquid spill, theft & optional worldwide travel"
+      ],
+      "key_watchouts": [
+        "Drones require valid DGCA UIN registration & exclude mid-air crash unless endorsed",
+        "5% compulsory deductible (min Rs. 1,000) applies per claim"
+      ],
+      "cis_clause_ref": "Portable Equipment CIS Sec 1 (Cameras/Laptops/Drones), Sec 4 (Depreciation)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify compulsory deductible (5% of claim) & age-based depreciation slab",
+        "Confirm Accidental + Liquid/Water Spill damage & outside-home snatching are endorsed",
+        "Ensure exact Serial/IMEI number & GST invoice date are recorded on the policy schedule"
+      ]
+    },
+    {
+      "plan_id": "acko_electronics_device_protect",
+      "insurer_id": "acko_general",
+      "plan_name": "ACKO Electronics & Device Protection",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "gadgets_electronics"
+      ],
+      "uin": "IRDAN157RP0014V01202223",
+      "indicative_annual_rate_pct_value": 3.2,
+      "liquid_accidental_covered": true,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "max_device_age_months": 12,
+      "compulsory_deductible_pct": 5,
+      "valuation_waiver_limit_inr": 150000,
+      "key_pros": [
+        "Paperless digital claim experience with doorstep pickup/repair for phones & laptops",
+        "Zero commission direct pricing & fast claim approvals"
+      ],
+      "key_watchouts": [
+        "Strict purchase-age eligibility (typically within 6-12 months of GST invoice)",
+        "India-only coverage (no worldwide travel extension)"
+      ],
+      "cis_clause_ref": "Device Protect CIS Sec 1 (Screen/Liquid/Theft), Sec 2 (Eligibility Window)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify compulsory deductible (5% of claim) & age-based depreciation slab",
+        "Confirm Accidental + Liquid/Water Spill damage & outside-home snatching are endorsed",
+        "Ensure exact Serial/IMEI number & GST invoice date are recorded on the policy schedule"
+      ]
+    },
+    {
+      "plan_id": "digit_gadget_all_risk",
+      "insurer_id": "digit_general",
+      "plan_name": "Go Digit Portable Gadget & Laptop All-Risk",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "gadgets_electronics"
+      ],
+      "uin": "IRDAN158RP0015V01202223",
+      "indicative_annual_rate_pct_value": 3.4,
+      "liquid_accidental_covered": true,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "max_device_age_months": 24,
+      "compulsory_deductible_pct": 5,
+      "valuation_waiver_limit_inr": 150000,
+      "key_pros": [
+        "Clean digital policy covering accidental drops, liquid spills, fire & outside-home snatching",
+        "Simple photo/video self-inspection during onboarding"
+      ],
+      "key_watchouts": [
+        "Compulsory 5%-10% deductible & standard age-based depreciation schedule",
+        "Unattended public-place theft without forced entry/FIR is excluded"
+      ],
+      "cis_clause_ref": "Gadget All-Risk CIS Sec 1 (Accidental & Liquid), Sec 3 (Depreciation)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify compulsory deductible (5% of claim) & age-based depreciation slab",
+        "Confirm Accidental + Liquid/Water Spill damage & outside-home snatching are endorsed",
+        "Ensure exact Serial/IMEI number & GST invoice date are recorded on the policy schedule"
+      ]
+    },
+    {
+      "plan_id": "sbi_general_portable_equipment",
+      "insurer_id": "sbi_general",
+      "plan_name": "SBI General Portable Electronic Equipment Cover",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "gadgets_electronics"
+      ],
+      "uin": "IRDAN144RP0019V01202122",
+      "indicative_annual_rate_pct_value": 3.5,
+      "liquid_accidental_covered": true,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "max_device_age_months": 24,
+      "compulsory_deductible_pct": 10,
+      "valuation_waiver_limit_inr": 150000,
+      "key_pros": [
+        "2.26x solvency covering laptops, cameras & portable medical/electronic devices across India",
+        "Covers fire, burglary, accidental damage & electrical breakdown"
+      ],
+      "key_watchouts": [
+        "Higher 10% compulsory deductible & India-only territorial limit",
+        "Requires authorized service-centre repair estimate for claims"
+      ],
+      "cis_clause_ref": "SBI Portable Equipment CIS Sec 1 (All-Risk India), Sec 4 (10% Excess)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify compulsory deductible (10% of claim) & age-based depreciation slab",
+        "Confirm Accidental + Liquid/Water Spill damage & outside-home snatching are endorsed",
+        "Ensure exact Serial/IMEI number & GST invoice date are recorded on the policy schedule"
+      ]
+    },
+    {
+      "plan_id": "chola_ms_all_risk_electronics",
+      "insurer_id": "chola_ms",
+      "plan_name": "Chola MS All-Risk Personal Electronics Cover",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "gadgets_electronics"
+      ],
+      "uin": "IRDAN123RP0027V01202122",
+      "indicative_annual_rate_pct_value": 3.6,
+      "liquid_accidental_covered": true,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "max_device_age_months": 24,
+      "compulsory_deductible_pct": 5,
+      "valuation_waiver_limit_inr": 150000,
+      "key_pros": [
+        "Strong 2.18x solvency with accidental damage, liquid spill & transit burglary cover",
+        "Works well for bundled household laptops, tablets & camera lenses"
+      ],
+      "key_watchouts": [
+        "Worldwide travel requires separate travel/all-risk endorsement",
+        "Original GST invoice & serial number mandatory"
+      ],
+      "cis_clause_ref": "All-Risk Electronics CIS Sec 1 (Accidental & Burglary), Sec 3 (Exclusions)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Verify compulsory deductible (5% of claim) & age-based depreciation slab",
+        "Confirm Accidental + Liquid/Water Spill damage & outside-home snatching are endorsed",
+        "Ensure exact Serial/IMEI number & GST invoice date are recorded on the policy schedule"
+      ]
+    },
+    {
+      "plan_id": "bajaj_allianz_pedal_cycle_all_risk",
+      "insurer_id": "bajaj_allianz_general",
+      "plan_name": "Bajaj Allianz Pedal Cycle & Hobby Equipment All-Risk",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "bicycle_hobby"
+      ],
+      "uin": "IRDAN113RP0019V01202122",
+      "indicative_annual_rate_pct_value": 2.9,
+      "ebike_supported": true,
+      "musical_sports_supported": true,
+      "rider_pa_and_liability": true,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 200000,
+      "key_pros": [
+        "3.49x solvency covering road/MTB cycles, e-bikes, musical instruments & sports gear",
+        "Includes accidental damage, theft (when locked), third-party liability & rider PA"
+      ],
+      "key_watchouts": [
+        "Excludes professional competitive racing, commercial rental & unlocked public theft",
+        "Check exact battery/motor sub-limit for electric bicycles"
+      ],
+      "cis_clause_ref": "Pedal Cycle & All-Risk CIS Sec 1 (Accident/Theft), Sec 3 (TP Liability & PA)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm accidental damage + theft (must be locked in public spaces) are covered",
+        "For Bicycles/E-Bikes, verify Third-Party Liability & Rider Personal Accident extension",
+        "Exclude professional racing/commercial rental — verify personal/amateur use clause"
+      ]
+    },
+    {
+      "plan_id": "hdfc_ergo_cycle_hobby_all_risk",
+      "insurer_id": "hdfc_ergo",
+      "plan_name": "HDFC ERGO All-Risk Bicycle, Musical & Sports Gear Cover",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "bicycle_hobby"
+      ],
+      "uin": "IRDAN146RP0028V01202122",
+      "indicative_annual_rate_pct_value": 3.1,
+      "ebike_supported": true,
+      "musical_sports_supported": true,
+      "rider_pa_and_liability": true,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 200000,
+      "key_pros": [
+        "Covers carbon road bikes, e-bikes, violins/guitars/pianos & golf/hobby equipment worldwide",
+        "Low complaint ratio (11.4/10k) with optional third-party liability & transit damage"
+      ],
+      "key_watchouts": [
+        "Requires purchase invoice or certified valuation for vintage musical instruments",
+        "Cosmetic scratches & normal tyre/string wear-and-tear are excluded"
+      ],
+      "cis_clause_ref": "All-Risk Hobby CIS Sec 1 (Cycles, Instruments & Gear), Sec 4 (Exclusions)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm accidental damage + theft (must be locked in public spaces) are covered",
+        "For Bicycles/E-Bikes, verify Third-Party Liability & Rider Personal Accident extension",
+        "Exclude professional racing/commercial rental — verify personal/amateur use clause"
+      ]
+    },
+    {
+      "plan_id": "icici_lombard_bicycle_equipment",
+      "insurer_id": "icici_lombard",
+      "plan_name": "ICICI Lombard Bicycle & Personal Equipment Protect",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "bicycle_hobby"
+      ],
+      "uin": "IRDAN115RP0028V01202122",
+      "indicative_annual_rate_pct_value": 3.0,
+      "ebike_supported": true,
+      "musical_sports_supported": true,
+      "rider_pa_and_liability": true,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 200000,
+      "key_pros": [
+        "2.62x solvency covering accidental crash damage, theft, fire & rider personal accident",
+        "Supports high-value e-bikes, sports kits & portable musical gear across India"
+      ],
+      "key_watchouts": [
+        "India-only territorial limit unless worldwide extension is added",
+        "Compulsory deductible (5% or Rs. 500) applies per claim"
+      ],
+      "cis_clause_ref": "Bicycle & Equipment CIS Sec 1 (Crash & Theft), Sec 2 (Rider PA)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm accidental damage + theft (must be locked in public spaces) are covered",
+        "For Bicycles/E-Bikes, verify Third-Party Liability & Rider Personal Accident extension",
+        "Exclude professional racing/commercial rental — verify personal/amateur use clause"
+      ]
+    },
+    {
+      "plan_id": "tata_aig_all_risk_hobby_gear",
+      "insurer_id": "tata_aig",
+      "plan_name": "Tata AIG All-Risk Sports, Musical & Cycle Cover",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "bicycle_hobby"
+      ],
+      "uin": "IRDAN108RP0026V01202122",
+      "indicative_annual_rate_pct_value": 3.2,
+      "ebike_supported": true,
+      "musical_sports_supported": true,
+      "rider_pa_and_liability": true,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": true,
+      "valuation_waiver_limit_inr": 200000,
+      "key_pros": [
+        "All-Risk India + Worldwide transit protection for bicycles, musical instruments & sports kits",
+        "Covers accidental breakage, fire, burglary & optional third-party liability"
+      ],
+      "key_watchouts": [
+        "Excludes unattended theft from unlocked racks/vehicles",
+        "Itemized purchase bill or appraisal required for items above Rs. 1L"
+      ],
+      "cis_clause_ref": "All-Risk Equipment CIS Sec 1 (Transit & Breakage), Sec 3 (Security Clause)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm accidental damage + theft (must be locked in public spaces) are covered",
+        "For Bicycles/E-Bikes, verify Third-Party Liability & Rider Personal Accident extension",
+        "Exclude professional racing/commercial rental — verify personal/amateur use clause"
+      ]
+    },
+    {
+      "plan_id": "digit_pedal_cycle_ebike",
+      "insurer_id": "digit_general",
+      "plan_name": "Go Digit Pedal Cycle & E-Bike Protect",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "bicycle_hobby"
+      ],
+      "uin": "IRDAN158RP0019V01202223",
+      "indicative_annual_rate_pct_value": 2.7,
+      "ebike_supported": true,
+      "musical_sports_supported": false,
+      "rider_pa_and_liability": true,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 200000,
+      "key_pros": [
+        "Affordable digital cover specifically built for premium bicycles & electric bicycles",
+        "Covers accidental frame/battery damage, theft (with lock) & third-party liability"
+      ],
+      "key_watchouts": [
+        "Focused on bicycles/e-bikes (not musical instruments); India-only cover",
+        "Police FIR mandatory for theft claims"
+      ],
+      "cis_clause_ref": "Pedal Cycle CIS Sec 1 (Frame/Battery & Theft), Sec 2 (TP Liability)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm accidental damage + theft (must be locked in public spaces) are covered",
+        "For Bicycles/E-Bikes, verify Third-Party Liability & Rider Personal Accident extension",
+        "Exclude professional racing/commercial rental — verify personal/amateur use clause"
+      ]
+    },
+    {
+      "plan_id": "new_india_pedal_cycle_musical",
+      "insurer_id": "new_india_assurance",
+      "plan_name": "New India Pedal Cycle & Musical Instrument All-Risk",
+      "category": "jewellery",
+      "asset_subtypes": [
+        "bicycle_hobby"
+      ],
+      "uin": "IRDAN190RP0029V01202021",
+      "indicative_annual_rate_pct_value": 2.5,
+      "ebike_supported": false,
+      "musical_sports_supported": true,
+      "rider_pa_and_liability": true,
+      "all_risk_outside_home": true,
+      "worldwide_travel_extension": false,
+      "valuation_waiver_limit_inr": 200000,
+      "key_pros": [
+        "Economical PSU cover (1.91x solvency) for pedal cycles, classical/modern musical instruments & sports gear",
+        "Covers fire, burglary, accidental damage & third-party cycle liability"
+      ],
+      "key_watchouts": [
+        "E-bikes above 250W/25kmph require standard EV two-wheeler motor policy instead",
+        "Manual survey & branch documentation for high-value claims"
+      ],
+      "cis_clause_ref": "New India All-Risk CIS Sec 1 (Pedal Cycle & Musical Gear), Sec 3 (Exclusions)",
+      "cis_verified_date": "2026-12-01",
+      "riders_to_verify_at_checkout": [
+        "Confirm accidental damage + theft (must be locked in public spaces) are covered",
+        "For Bicycles/E-Bikes, verify Third-Party Liability & Rider Personal Accident extension",
+        "Exclude professional racing/commercial rental — verify personal/amateur use clause"
       ]
     }
   ]
