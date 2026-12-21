@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { useAppShell } from "@/components/shell/AppContext";
 import { HowItWorksShowcase } from "@/components/landing/HowItWorksShowcase";
+import { TURNSTILE_SITE_KEY, TurnstileWidget } from "@/components/ui/TurnstileWidget";
 import {
   BUNDLED_DATA,
   fetchPublicStats,
@@ -205,6 +206,8 @@ export default function HomePage() {
   const [revComment, setRevComment] = useState("");
   const [revSubmitting, setRevSubmitting] = useState(false);
   const [revNotice, setRevNotice] = useState("");
+  const [revTurnstileToken, setRevTurnstileToken] = useState("");
+  const [revTurnstileReset, setRevTurnstileReset] = useState(0);
 
   const [sugAlias, setSugAlias] = useState("");
   const [sugType, setSugType] = useState("feature");
@@ -213,6 +216,8 @@ export default function HomePage() {
   const [sugDesc, setSugDesc] = useState("");
   const [sugSubmitting, setSugSubmitting] = useState(false);
   const [sugNotice, setSugNotice] = useState("");
+  const [sugTurnstileToken, setSugTurnstileToken] = useState("");
+  const [sugTurnstileReset, setSugTurnstileReset] = useState(0);
 
   useEffect(() => {
     fetchPublicStats(airGappedMode).then(({ data }) => {
@@ -255,24 +260,48 @@ export default function HomePage() {
       );
       return;
     }
+    const requireTurnstile =
+      Boolean(TURNSTILE_SITE_KEY) &&
+      !airGappedMode &&
+      (typeof navigator === "undefined" || navigator.onLine !== false);
+    if (requireTurnstile && !revTurnstileToken) {
+      setRevNotice(
+        lang === "hi"
+          ? "कृपया सबमिट करने से पहले Cloudflare मानव जांच पूरी करें।"
+          : "Please complete the Cloudflare human check before publishing."
+      );
+      return;
+    }
     setRevSubmitting(true);
     setRevNotice("");
-    const { data } = await submitReviewAPI(
+    const { data, error } = await submitReviewAPI(
       {
         display_alias: revAlias.trim(),
         role_label: revRole.trim() || (lang === "hi" ? "पॉलिसीधारक" : "Policyholder"),
         category: revCategory,
         rating: revRating,
         comment: revComment.trim(),
+        ...(revTurnstileToken ? { turnstile_token: revTurnstileToken } : {}),
       },
       airGappedMode
     );
+    setRevSubmitting(false);
+    setRevTurnstileToken("");
+    setRevTurnstileReset((k) => k + 1);
+    if (error || !data) {
+      setRevNotice(
+        error ||
+          (lang === "hi"
+            ? "सत्यापन विफल रहा। कृपया पुनः प्रयास करें।"
+            : "Verification failed. Please try again.")
+      );
+      return;
+    }
     setReviews((prev) => [data, ...prev]);
     setRevAlias("");
     setRevRole("");
     setRevComment("");
     setRevRating(5);
-    setRevSubmitting(false);
     setShowReviewForm(false);
     setRevNotice(
       lang === "hi"
@@ -291,23 +320,47 @@ export default function HomePage() {
       );
       return;
     }
+    const requireTurnstile =
+      Boolean(TURNSTILE_SITE_KEY) &&
+      !airGappedMode &&
+      (typeof navigator === "undefined" || navigator.onLine !== false);
+    if (requireTurnstile && !sugTurnstileToken) {
+      setSugNotice(
+        lang === "hi"
+          ? "कृपया सबमिट करने से पहले Cloudflare मानव जांच पूरी करें।"
+          : "Please complete the Cloudflare human check before submitting."
+      );
+      return;
+    }
     setSugSubmitting(true);
     setSugNotice("");
-    const { data } = await submitSuggestionAPI(
+    const { data, error } = await submitSuggestionAPI(
       {
         display_alias: sugAlias.trim(),
         suggestion_type: sugType,
         category: sugCategory,
         title: sugTitle.trim(),
         description: sugDesc.trim(),
+        ...(sugTurnstileToken ? { turnstile_token: sugTurnstileToken } : {}),
       },
       airGappedMode
     );
+    setSugSubmitting(false);
+    setSugTurnstileToken("");
+    setSugTurnstileReset((k) => k + 1);
+    if (error || !data) {
+      setSugNotice(
+        error ||
+          (lang === "hi"
+            ? "सत्यापन विफल रहा। कृपया पुनः प्रयास करें।"
+            : "Verification failed. Please try again.")
+      );
+      return;
+    }
     setSuggestions((prev) => [data, ...prev]);
     setSugAlias("");
     setSugTitle("");
     setSugDesc("");
-    setSugSubmitting(false);
     setShowSuggestionForm(false);
     setSugNotice(
       lang === "hi"
@@ -758,27 +811,38 @@ export default function HomePage() {
                 required
               />
             </div>
-            <div className="flex items-center justify-end gap-2 sm:col-span-2">
-              <button
-                type="button"
-                onClick={() => setShowReviewForm(false)}
-                className="rounded-full border border-hairline px-4 py-2 text-xs text-muted hover:text-ink"
-              >
-                {lang === "hi" ? "रद्द करें" : "Cancel"}
-              </button>
-              <button
-                type="submit"
-                disabled={revSubmitting}
-                className="rounded-full bg-ink px-5 py-2 text-xs font-semibold text-canvas"
-              >
-                {revSubmitting
-                  ? lang === "hi"
-                    ? "सहेजा जा रहा है..."
-                    : "Saving..."
-                  : lang === "hi"
-                  ? "रिव्यू प्रकाशित करें"
-                  : "Publish Review"}
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+              <TurnstileWidget
+                onVerify={setRevTurnstileToken}
+                onExpire={() => setRevTurnstileToken("")}
+                onError={() => setRevTurnstileToken("")}
+                resetKey={revTurnstileReset}
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowReviewForm(false);
+                    setRevTurnstileToken("");
+                  }}
+                  className="rounded-full border border-hairline px-4 py-2 text-xs text-muted hover:text-ink"
+                >
+                  {lang === "hi" ? "रद्द करें" : "Cancel"}
+                </button>
+                <button
+                  type="submit"
+                  disabled={revSubmitting}
+                  className="rounded-full bg-ink px-5 py-2 text-xs font-semibold text-canvas"
+                >
+                  {revSubmitting
+                    ? lang === "hi"
+                      ? "सहेजा जा रहा है..."
+                      : "Saving..."
+                    : lang === "hi"
+                    ? "रिव्यू प्रकाशित करें"
+                    : "Publish Review"}
+                </button>
+              </div>
             </div>
           </form>
         )}
@@ -871,27 +935,38 @@ export default function HomePage() {
                 required
               />
             </div>
-            <div className="flex items-center justify-end gap-2 sm:col-span-2">
-              <button
-                type="button"
-                onClick={() => setShowSuggestionForm(false)}
-                className="rounded-full border border-hairline px-4 py-2 text-xs text-muted hover:text-ink"
-              >
-                {lang === "hi" ? "रद्द करें" : "Cancel"}
-              </button>
-              <button
-                type="submit"
-                disabled={sugSubmitting}
-                className="rounded-full bg-ink px-5 py-2 text-xs font-semibold text-canvas"
-              >
-                {sugSubmitting
-                  ? lang === "hi"
-                    ? "सहेजा जा रहा है..."
-                    : "Saving..."
-                  : lang === "hi"
-                  ? "सुझाव सबमिट करें"
-                  : "Submit Suggestion"}
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+              <TurnstileWidget
+                onVerify={setSugTurnstileToken}
+                onExpire={() => setSugTurnstileToken("")}
+                onError={() => setSugTurnstileToken("")}
+                resetKey={sugTurnstileReset}
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSuggestionForm(false);
+                    setSugTurnstileToken("");
+                  }}
+                  className="rounded-full border border-hairline px-4 py-2 text-xs text-muted hover:text-ink"
+                >
+                  {lang === "hi" ? "रद्द करें" : "Cancel"}
+                </button>
+                <button
+                  type="submit"
+                  disabled={sugSubmitting}
+                  className="rounded-full bg-ink px-5 py-2 text-xs font-semibold text-canvas"
+                >
+                  {sugSubmitting
+                    ? lang === "hi"
+                      ? "सहेजा जा रहा है..."
+                      : "Saving..."
+                    : lang === "hi"
+                    ? "सुझाव सबमिट करें"
+                    : "Submit Suggestion"}
+                </button>
+              </div>
             </div>
           </form>
         )}

@@ -124,6 +124,7 @@ def create_app() -> FastAPI:
             ),
             "zero_pii_storage": True,
             "dpdp_2023_compliant": True,
+            "turnstile_bot_protection_enabled": settings.turnstile_enabled,
         }
 
     app.include_router(v1_router, prefix=settings.api_prefix)

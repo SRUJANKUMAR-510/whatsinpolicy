@@ -1180,15 +1180,52 @@ export async function submitReviewAPI(
     category: string;
     rating: number;
     comment: string;
+    turnstile_token?: string;
   },
   offlineMode = false
-) {
-  return fetchOrFallback(
-    "/api/v1/reviews",
-    { method: "POST", body: JSON.stringify(payload) },
-    offlineMode,
-    () => ({ id: Date.now(), ...payload, created_at_utc: new Date().toISOString() })
-  );
+): Promise<{ data: any; error?: string; source: "fastapi_live" | "browser_local" }> {
+  const { isOffline, timeoutMs } = getNetworkProfile();
+  if (offlineMode || isOffline) {
+    const clean = { ...payload };
+    delete clean.turnstile_token;
+    return {
+      data: { id: Date.now(), ...clean, created_at_utc: new Date().toISOString() },
+      source: "browser_local",
+    };
+  }
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Math.max(timeoutMs, 6000));
+    const resp = await fetch(`${API_BASE}/api/v1/reviews`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (resp.ok) {
+      return { data: await resp.json(), source: "fastapi_live" };
+    }
+    if (resp.status >= 400 && resp.status < 500) {
+      const errJson = await resp.json().catch(() => ({}));
+      return {
+        data: null,
+        error:
+          typeof errJson?.detail === "string"
+            ? errJson.detail
+            : "Please verify the human check and input fields.",
+        source: "fastapi_live",
+      };
+    }
+    throw new Error(`HTTP ${resp.status}`);
+  } catch {
+    const clean = { ...payload };
+    delete clean.turnstile_token;
+    return {
+      data: { id: Date.now(), ...clean, created_at_utc: new Date().toISOString() },
+      source: "browser_local",
+    };
+  }
 }
 
 export async function fetchSuggestionsAPI(offlineMode = false) {
@@ -1207,15 +1244,52 @@ export async function submitSuggestionAPI(
     category: string;
     title: string;
     description: string;
+    turnstile_token?: string;
   },
   offlineMode = false
-) {
-  return fetchOrFallback(
-    "/api/v1/suggestions",
-    { method: "POST", body: JSON.stringify(payload) },
-    offlineMode,
-    () => ({ id: Date.now(), ...payload, upvotes: 1, created_at_utc: new Date().toISOString() })
-  );
+): Promise<{ data: any; error?: string; source: "fastapi_live" | "browser_local" }> {
+  const { isOffline, timeoutMs } = getNetworkProfile();
+  if (offlineMode || isOffline) {
+    const clean = { ...payload };
+    delete clean.turnstile_token;
+    return {
+      data: { id: Date.now(), ...clean, upvotes: 1, created_at_utc: new Date().toISOString() },
+      source: "browser_local",
+    };
+  }
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Math.max(timeoutMs, 6000));
+    const resp = await fetch(`${API_BASE}/api/v1/suggestions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (resp.ok) {
+      return { data: await resp.json(), source: "fastapi_live" };
+    }
+    if (resp.status >= 400 && resp.status < 500) {
+      const errJson = await resp.json().catch(() => ({}));
+      return {
+        data: null,
+        error:
+          typeof errJson?.detail === "string"
+            ? errJson.detail
+            : "Please verify the human check and input fields.",
+        source: "fastapi_live",
+      };
+    }
+    throw new Error(`HTTP ${resp.status}`);
+  } catch {
+    const clean = { ...payload };
+    delete clean.turnstile_token;
+    return {
+      data: { id: Date.now(), ...clean, upvotes: 1, created_at_utc: new Date().toISOString() },
+      source: "browser_local",
+    };
+  }
 }
 
 export async function upvoteSuggestionAPI(id: number, offlineMode = false) {

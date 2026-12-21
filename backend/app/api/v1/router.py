@@ -56,6 +56,7 @@ from app.schemas.api_schemas import (
     TravelNeedsRequest,
 )
 from app.security.hardening import validate_pdf_upload
+from app.security.turnstile import verify_turnstile_token
 
 router = APIRouter()
 
@@ -535,15 +536,20 @@ def list_community_reviews(
 
 
 @router.post("/reviews", tags=["Trust, Reviews & Zero-PII Analytics"])
-def submit_community_review(req: CommunityReviewRequest) -> dict[str, Any]:
+def submit_community_review(req: CommunityReviewRequest, request: Request) -> dict[str, Any]:
     """Persist an anonymous community review in Supabase Postgres (if set) or local SQLite."""
+    ip, _ = _client_meta(request)
+    ok, reason = verify_turnstile_token(req.turnstile_token, remote_ip=ip)
+    if not ok:
+        raise HTTPException(status_code=400, detail=reason)
+    review_data = req.model_dump(exclude={"turnstile_token"})
     pg = get_postgres_store()
     if pg is not None:
         try:
-            return pg.add_review(**req.model_dump())
+            return pg.add_review(**review_data)
         except Exception:
             pass
-    return get_telemetry_store(settings.telemetry_db_path).add_review(**req.model_dump())
+    return get_telemetry_store(settings.telemetry_db_path).add_review(**review_data)
 
 
 @router.get("/suggestions", tags=["Trust, Reviews & Zero-PII Analytics"])
@@ -559,16 +565,21 @@ def list_feature_suggestions(limit: int = Query(30, ge=1, le=100)) -> dict[str, 
 
 
 @router.post("/suggestions", tags=["Trust, Reviews & Zero-PII Analytics"])
-def submit_feature_suggestion(req: FeatureSuggestionRequest) -> dict[str, Any]:
+def submit_feature_suggestion(req: FeatureSuggestionRequest, request: Request) -> dict[str, Any]:
     """Persist a user feature suggestion / change request in Supabase Postgres or local SQLite."""
+    ip, _ = _client_meta(request)
+    ok, reason = verify_turnstile_token(req.turnstile_token, remote_ip=ip)
+    if not ok:
+        raise HTTPException(status_code=400, detail=reason)
+    suggestion_data = req.model_dump(exclude={"turnstile_token"})
     pg = get_postgres_store()
     if pg is not None:
         try:
-            return pg.add_feature_suggestion(**req.model_dump())
+            return pg.add_feature_suggestion(**suggestion_data)
         except Exception:
             pass
     repo = get_lakehouse_repo()
-    return repo.db.add_feature_suggestion(**req.model_dump())
+    return repo.db.add_feature_suggestion(**suggestion_data)
 
 
 @router.post("/suggestions/{suggestion_id}/upvote", tags=["Trust, Reviews & Zero-PII Analytics"])

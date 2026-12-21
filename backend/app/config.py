@@ -95,6 +95,9 @@ class Settings:
     operator_api_key: str = field(
         default_factory=lambda: os.getenv("OPERATOR_API_KEY", "")
     )
+    turnstile_secret_key: str = field(
+        default_factory=lambda: os.getenv("TURNSTILE_SECRET_KEY", "").strip()
+    )
     data_dir: Path = field(default_factory=_default_data_dir)
 
     @property
@@ -112,6 +115,10 @@ class Settings:
     @property
     def gemini_enabled(self) -> bool:
         return bool(self.gemini_api_key)
+
+    @property
+    def turnstile_enabled(self) -> bool:
+        return bool(self.turnstile_secret_key)
 
 
 settings = Settings()

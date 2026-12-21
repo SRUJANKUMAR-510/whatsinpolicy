@@ -29,6 +29,7 @@ from app.security.official_urls import (  # noqa: E402
     assert_safe_official_url,
     get_verified_official_url,
 )
+from app.security.turnstile import verify_turnstile_token  # noqa: E402
 
 
 class TestSecurityAndOfficialRedirects(unittest.TestCase):
@@ -100,6 +101,46 @@ class TestSecurityAndOfficialRedirects(unittest.TestCase):
         self.assertNotIn("ABCDE1234F", rec.msg)
         self.assertNotIn("9845012345", rec.msg)
         self.assertNotIn("4521 8890 1234", rec.msg)
+
+    def test_cloudflare_turnstile_verifier_unconfigured_and_enforced_modes(self) -> None:
+        from unittest.mock import MagicMock, patch
+
+        # 1. Unconfigured secret -> gracefully passes (local dev / CI / pre-setup)
+        ok, reason = verify_turnstile_token(None, secret_key="")
+        self.assertTrue(ok)
+        self.assertEqual(reason, "turnstile_not_configured")
+
+        # 2. Enforced secret + missing token -> rejected cleanly
+        ok, reason = verify_turnstile_token("", secret_key="0x4AAAAAA_test_secret")
+        self.assertFalse(ok)
+        self.assertIn("Cloudflare", reason)
+
+        # 3. Enforced secret + Cloudflare siteverify returns success=True -> verified
+        fake_ok_resp = MagicMock()
+        fake_ok_resp.read.return_value = json.dumps({"success": True}).encode("utf-8")
+        fake_ok_resp.__enter__.return_value = fake_ok_resp
+        with patch("urllib.request.urlopen", return_value=fake_ok_resp):
+            ok, reason = verify_turnstile_token(
+                "valid_cf_token_123",
+                remote_ip="103.42.55.10",
+                secret_key="0x4AAAAAA_test_secret",
+            )
+            self.assertTrue(ok)
+            self.assertEqual(reason, "verified")
+
+        # 4. Enforced secret + Cloudflare siteverify returns success=False -> rejected
+        fake_bad_resp = MagicMock()
+        fake_bad_resp.read.return_value = json.dumps(
+            {"success": False, "error-codes": ["invalid-input-response"]}
+        ).encode("utf-8")
+        fake_bad_resp.__enter__.return_value = fake_bad_resp
+        with patch("urllib.request.urlopen", return_value=fake_bad_resp):
+            ok, reason = verify_turnstile_token(
+                "expired_or_bot_token",
+                secret_key="0x4AAAAAA_test_secret",
+            )
+            self.assertFalse(ok)
+            self.assertIn("failed", reason.lower())
 
 
 class TestTelemetryReviewsAndDecisionGate(unittest.TestCase):

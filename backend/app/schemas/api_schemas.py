@@ -318,6 +318,7 @@ class CommunityReviewRequest(ZeroPIIModel):
     category: Literal["health", "term_life", "motor", "travel", "home", "jewellery", "corporate_ghi", "general"] = "general"
     rating: int = Field(..., ge=1, le=5)
     comment: str = Field(..., min_length=12, max_length=800)
+    turnstile_token: str | None = Field(None, max_length=2048)
 
 
 class FeatureSuggestionRequest(ZeroPIIModel):
@@ -326,6 +327,7 @@ class FeatureSuggestionRequest(ZeroPIIModel):
     category: Literal["health", "term_life", "motor", "travel", "home", "jewellery", "legal", "bonds_safety_haven", "general"] = "general"
     title: str = Field(..., min_length=5, max_length=120)
     description: str = Field(..., min_length=12, max_length=1000)
+    turnstile_token: str | None = Field(None, max_length=2048)
 
 
 # ---------------------------------------------------------------------------
