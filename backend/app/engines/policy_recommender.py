@@ -121,29 +121,54 @@ def _estimate_motor_premium(
     wants_rti: bool,
     wants_rsa: bool,
     wants_consumables: bool,
+    engine_power_slab: str = "mid_1000_1500cc_350cc_65kw",
+    cng_kit_type: str = "none",
+    annual_mileage_band: str = "5000_15000km",
+    needs_cpa_owner_driver: bool = True,
+    wants_key_tyre_protect: bool = False,
+    wants_passenger_pa: bool = False,
 ) -> tuple[int, int]:
     rate_pct = float(plan.get("indicative_annual_premium_base_rate_pct_idv", 2.2))
+    # Authentic IRDAI statutory Third-Party tariff tiers by CC (ICE) or kW (EV)
     if vehicle_type == "two_wheeler":
         rate_pct *= 0.85
-        tp_statutory = 750
+        tp_statutory = {
+            "small_under_1000cc_150cc_30kw": 714,
+            "mid_1000_1500cc_350cc_65kw": 1366,
+            "large_above_1500cc_65kw": 2804,
+        }.get(engine_power_slab, 750)
     elif vehicle_type == "ev" or fuel_type == "ev":
         rate_pct *= 0.92
-        tp_statutory = 2900
+        tp_statutory = {
+            "small_under_1000cc_150cc_30kw": 1780,
+            "mid_1000_1500cc_350cc_65kw": 2904,
+            "large_above_1500cc_65kw": 6712,
+        }.get(engine_power_slab, 2904)
     else:
-        tp_statutory = 3416
+        tp_statutory = {
+            "small_under_1000cc_150cc_30kw": 2094,
+            "mid_1000_1500cc_350cc_65kw": 3416,
+            "large_above_1500cc_65kw": 7897,
+        }.get(engine_power_slab, 3416)
 
     if rto_zone == "zone_b_rest":
         rate_pct *= 0.92
+    if annual_mileage_band == "under_5000km":
+        rate_pct *= 0.88  # IRDAI Pay-As-You-Drive (PAYD) discount
 
+    cpa_fee = 375.0 if needs_cpa_owner_driver else 0.0
+    cng_tp_add = 60.0 if cng_kit_type != "none" or fuel_type == "cng" else 0.0
     effective_ncb = 0 if claim_made_last_year else min(50, max(0, ncb_pct))
 
     if policy_cover_type == "third_party_only":
-        subtotal = tp_statutory * 1.18
+        subtotal = (tp_statutory + cpa_fee + cng_tp_add) * 1.18
         low = int(round((subtotal * 0.95) / 50.0) * 50)
         high = int(round((subtotal * 1.05) / 50.0) * 50)
         return max(850, low), max(1000, high)
 
     od_base = idv_inr * (rate_pct / 100.0)
+    if cng_kit_type == "retrofitted":
+        od_base *= 1.06
     od_after_ncb = od_base * (1.0 - effective_ncb / 100.0)
     addons = 0.0
     if wants_zero_dep:
@@ -156,10 +181,14 @@ def _estimate_motor_premium(
         addons += idv_inr * 0.0025
     if wants_consumables:
         addons += idv_inr * 0.0012
+    if wants_key_tyre_protect:
+        addons += idv_inr * 0.0018
     if wants_rsa:
         addons += 450.0
+    if wants_passenger_pa:
+        addons += 350.0
 
-    tp_part = 0.0 if policy_cover_type == "own_damage_only" else tp_statutory
+    tp_part = 0.0 if policy_cover_type == "own_damage_only" else (tp_statutory + cpa_fee + cng_tp_add)
     subtotal = (od_after_ncb + addons + tp_part) * 1.18
     low = int(round((subtotal * 0.92) / 100.0) * 100)
     high = int(round((subtotal * 1.10) / 100.0) * 100)
@@ -178,12 +207,25 @@ def _estimate_term_premium(
     wants_ci_rider: bool,
     wants_adb_rider: bool,
     wants_waiver_of_premium: bool,
+    occupation_hazard: str = "standard_desk",
+    family_medical_history: str = "none",
+    premium_payment_term: str = "regular_pay",
 ) -> tuple[int, int]:
     base = float(plan.get("indicative_annual_premium_1cr_age30_nonsmoker", 12000))
     age_mult = max(0.75, 1.0 + (age - 30) * 0.055) if age >= 30 else max(0.70, 1.0 - (30 - age) * 0.025)
     gender_mult = 0.87 if gender == "female" else 1.0
     smoker_mult = 1.48 if is_smoker else 1.0
     health_mult = 1.15 if has_health_history else 1.0
+    if family_medical_history == "early_cardiac_cancer":
+        health_mult *= 1.08
+    elif family_medical_history == "lifestyle_diabetes_bp":
+        health_mult *= 1.03
+    hazard_mult = {
+        "standard_desk": 1.0,
+        "field_travel": 1.05,
+        "hazardous_high_risk": 1.22,
+    }.get(occupation_hazard, 1.0)
+    ppt_mult = 1.38 if premium_payment_term == "limited_pay_10_15yr" else 1.0
     term_years = max(15, cover_till_age - age)
     term_mult = 1.0 + max(0, term_years - 30) * 0.015
     cover_mult = max(0.35, cover_crores**0.92)
@@ -195,7 +237,18 @@ def _estimate_term_premium(
     if wants_waiver_of_premium:
         rider_mult += 0.06
 
-    est = base * age_mult * gender_mult * smoker_mult * health_mult * term_mult * cover_mult * rider_mult
+    est = (
+        base
+        * age_mult
+        * gender_mult
+        * smoker_mult
+        * health_mult
+        * hazard_mult
+        * ppt_mult
+        * term_mult
+        * cover_mult
+        * rider_mult
+    )
     low = int(round((est * 0.93) / 100.0) * 100)
     high = int(round((est * 1.10) / 100.0) * 100)
     return max(4200, low), max(5200, high)
@@ -211,18 +264,36 @@ def _estimate_home_premium(
     tenure_years: int,
     wants_burglary_cover: bool,
     wants_alternate_accommodation: bool,
+    construction_class: str = "class_a_rcc",
+    building_age_band: str = "5_15y",
+    wants_appliance_breakdown: bool = False,
+    wants_valuable_contents_addon: bool = False,
 ) -> tuple[int, int]:
     rate_per_lakh = float(plan.get("indicative_annual_premium_per_lakh_inr", 58))
     insured_lakhs = (
-        (rebuild_value_inr + contents_value_inr) / 100000.0
+        max(1.0, (rebuild_value_inr + contents_value_inr) / 100000.0)
         if ownership == "owner"
-        else contents_value_inr / 100000.0
+        else max(1.0, contents_value_inr / 100000.0)
+    )
+    const_mult = {
+        "class_a_rcc": 1.0,
+        "class_b_metal_brick": 1.24,
+        "class_c_wood_thatch": 1.55,
+    }.get(construction_class, 1.0)
+    age_mult = {"under_5y": 0.95, "5_15y": 1.0, "15_30y": 1.10, "above_30y": 1.25}.get(
+        building_age_band, 1.0
     )
     zone_mult = 1.12 if flood_or_quake_zone else 1.0
-    addon_mult = 1.0 + (0.08 if wants_burglary_cover else 0.0) + (0.06 if wants_alternate_accommodation else 0.0)
+    addon_mult = (
+        1.0
+        + (0.08 if wants_burglary_cover else 0.0)
+        + (0.06 if wants_alternate_accommodation else 0.0)
+        + (0.09 if wants_appliance_breakdown else 0.0)
+        + (0.14 if wants_valuable_contents_addon else 0.0)
+    )
     # Multi-year BGR discount (annualized)
     tenure_disc = 0.88 if tenure_years >= 5 else (0.94 if tenure_years >= 3 else 1.0)
-    est = insured_lakhs * rate_per_lakh * zone_mult * addon_mult * tenure_disc * 1.18
+    est = insured_lakhs * rate_per_lakh * const_mult * age_mult * zone_mult * addon_mult * tenure_disc * 1.18
     low = int(round((est * 0.90) / 50.0) * 50)
     high = int(round((est * 1.12) / 50.0) * 50)
     return max(600, low), max(900, high)
@@ -239,6 +310,12 @@ def _estimate_travel_premium(
     wants_ped_cover: bool,
     wants_adventure_sports: bool,
     wants_gadget_baggage_cover: bool,
+    traveller_profile: str = "individual",
+    youngest_traveller_age: int | None = None,
+    target_medical_cover_usd: str = "usd_100k",
+    wants_zero_deductible: bool = False,
+    wants_trip_cancellation: bool = True,
+    wants_home_burglary_cover: bool = False,
 ) -> tuple[int, int]:
     base_7d = float(plan.get("indicative_7day_premium_usd100k_age30", 1250))
     region_mult = {
@@ -248,16 +325,50 @@ def _estimate_travel_premium(
         "worldwide": 1.45,
         "domestic": 0.35,
     }.get(destination_region, 1.15)
+    cover_mult = {
+        "usd_50k_eur_30k": 0.84,
+        "usd_100k": 1.0,
+        "usd_250k": 1.24,
+        "usd_500k": 1.48,
+    }.get(target_medical_cover_usd, 1.0)
     duration_mult = max(0.65, (max(1, trip_days) / 7.0) ** 0.78)
     if trip_type == "business_multi_trip":
         duration_mult = max(duration_mult, 2.4)
-    age_mult = 1.0 if traveller_age <= 40 else (1.45 if traveller_age <= 60 else 2.40)
+    elif trip_type == "student_abroad":
+        duration_mult = max(duration_mult, 4.2)
+
+    def _age_factor(a: int) -> float:
+        if a <= 35:
+            return 1.0
+        if a <= 50:
+            return 1.25
+        if a <= 60:
+            return 1.65
+        if a <= 70:
+            return 2.45
+        return 3.30
+
+    count = 1 if traveller_profile == "individual" else max(1, travellers_count)
+    eldest_mult = _age_factor(traveller_age)
+    # Family floaters price on eldest age with modest multi-member discount;
+    # Group/friends policies can price per-person averaging eldest & youngest!
+    if traveller_profile in ("family_floater", "family") and count > 1:
+        member_weight = eldest_mult * (1.0 + (count - 1) * 0.62)
+    elif traveller_profile == "group_friends" and count > 1 and youngest_traveller_age:
+        avg_mult = (eldest_mult + _age_factor(youngest_traveller_age)) / 2.0
+        member_weight = avg_mult * count * 0.92
+    else:
+        member_weight = eldest_mult * count
+
     addon_mult = (
         (1.25 if wants_ped_cover else 1.0)
         * (1.15 if wants_adventure_sports else 1.0)
         * (1.10 if wants_gadget_baggage_cover else 1.0)
+        * (1.14 if wants_zero_deductible else 1.0)
+        * (1.06 if wants_trip_cancellation else 0.96)
+        * (1.04 if wants_home_burglary_cover else 1.0)
     )
-    est = base_7d * region_mult * duration_mult * age_mult * addon_mult * max(1, travellers_count)
+    est = base_7d * region_mult * cover_mult * duration_mult * member_weight * addon_mult
     low = int(round((est * 0.90) / 50.0) * 50)
     high = int(round((est * 1.14) / 50.0) * 50)
     return max(350, low), max(500, high)
@@ -431,11 +542,27 @@ def recommend_policies(
         buyer_profile = str(payload.get("buyer_profile", "self_individual"))
         existing_corp = float(payload.get("existing_corporate_cover_lakhs", 0.0))
         existing_ind = float(payload.get("existing_individual_cover_lakhs", 0.0))
+        if buyer_profile == "includes_siblings" or payload.get("includes_siblings"):
+            underwriting_flags.append(
+                "IRDAI Siblings Eligibility Rule: Standard Indian retail Family Floaters cover ONLY Self, legally wedded Spouse, and dependent unmarried children (up to age 25). Siblings are NOT eligible inside a standard nuclear floater — buy a separate Individual Policy for your sibling (or a multi-individual family discount policy) so claims are never rejected on relationship eligibility."
+            )
+        if buyer_profile == "family_with_parents":
+            underwriting_flags.append(
+                "Multi-Generation Floater Alert: Indian family floaters price the ENTIRE policy on the eldest member's age (60+ parents drastically raise young members' premiums and can exhaust the shared pool). Split into 2 policies: one Nuclear Family Floater + one dedicated Parents Policy (also unlocks a separate Section 80D deduction up to ₹50,000)."
+            )
         if buyer_profile in ("single_parent", "both_parents"):
             actuarial_guidance.append(
-                "Parent / Senior Buyer Guide: No personal income is required for Health Insurance — eligibility depends only on age, city zone, and truthful medical history. Buying a dedicated parent policy (separate from your own) prevents young-member premiums from jumping to senior slabs and unlocks a separate Section 80D deduction (up to ₹50,000 for 60+ parents)."
+                "Parent / Senior Buyer Guide: No personal income is required for Health Insurance — eligibility depends only on age, hospital pricing zone, and truthful medical history. A dedicated parent policy unlocks an independent Section 80D tax deduction (up to ₹50,000 for 60+ parents)."
             )
-        if payload.get("covers_seniors_60plus") and payload.get("age", 30) < 55 and buyer_profile not in ("single_parent", "both_parents"):
+        if buyer_profile in ("nuclear_family", "parent_with_child", "family_floater"):
+            actuarial_guidance.append(
+                "IRDAI Dependent Child Rule: Unmarried dependent children stay on your floater up to age 25 — and under IRDAI migration rules can seamlessly switch to an individual policy at age 25 without losing accumulated waiting-period credits."
+            )
+        if payload.get("wants_maternity_cover"):
+            actuarial_guidance.append(
+                "Maternity Waiting Period Note: Indian retail health plans carry a mandatory 24–48 month maternity waiting period; confirm Day-1 vs Day-91 newborn coverage and C-section sub-limits in the CIS."
+            )
+        if payload.get("covers_seniors_60plus") and payload.get("age", 30) < 55 and buyer_profile not in ("single_parent", "both_parents", "family_with_parents"):
             actuarial_guidance.append(
                 "Separate Senior Policy Tip: Keep 60+ parents on a separate policy rather than your young family floater — floater premiums price on the oldest member."
             )
@@ -488,8 +615,32 @@ def recommend_policies(
         net_need = max(2500000, gross_need - existing_life)
         recommended_crores = round(net_need / 10000000.0, 2)
         actuarial_guidance.append(
-            f"IRDAI Human Life Value Target: ~₹{recommended_crores:.2f} Cr net pure term cover (12× income + loans − existing cover). Avoid Return-of-Premium or Endowment mixes."
+            f"IRDAI Human Life Value Target: ~₹{recommended_crores:.2f} Cr net pure term cover (12× income + loans − existing cover). Under IRDAI rules, insurer-requested pre-policy medical test costs are borne 100% by the insurer."
         )
+        if payload.get("occupation_hazard") == "hazardous_high_risk":
+            underwriting_flags.append(
+                "Hazardous Occupation Underwriting: Mining, aviation crew, offshore/chemical, high-rise construction, or defence roles attract occupational loading or Accidental Death Benefit (ADB) rider restrictions — declare exact duties upfront."
+            )
+        if payload.get("family_medical_history") == "early_cardiac_cancer":
+            underwriting_flags.append(
+                "Hereditary Family History Disclosure: Early-onset heart attack, stroke, or cancer in parents/siblings (before age 55–60) triggers ECG/TMT/blood tests and modest medical loading — conceal nothing within Section 45's 3-year contestability window."
+            )
+        if payload.get("has_implants_or_stents"):
+            underwriting_flags.append(
+                "Medical Implants / Stents / Past Major Surgery: Declare exact operative summary, stent/implant details, and current medications upfront — non-disclosure is the #1 ground for term claim repudiation within the 3-year Section 45 window."
+            )
+        if payload.get("alcohol_use") == "regular":
+            underwriting_flags.append(
+                "Alcohol Use Disclosure: Regular alcohol consumption triggers LFT/GGT blood screening and medical underwriting loading — answer lifestyle questions truthfully so Section 45 cannot be invoked."
+            )
+        if payload.get("wants_mwp_act"):
+            actuarial_guidance.append(
+                "MWP Act Section 6 Shield: Married Women's Property Act endorsement creates an irrevocable trust for your wife/children protected from business/home-loan creditors — it MUST be ticked at initial proposal stage (cannot be added later)."
+            )
+        if payload.get("premium_payment_term") == "limited_pay_10_15yr":
+            actuarial_guidance.append(
+                "Limited Pay vs Regular Pay Note: Limited Pay (10–15 yrs) increases annual cash outflow by ~35%–45%. Regular Pay usually delivers superior inflation-adjusted value unless you plan early retirement."
+            )
         if payload.get("payout_mode") == "monthly_income":
             actuarial_guidance.append(
                 "Nominee Payout Mode Note: Monthly Income splits the claim over 10–15 years (good if dependents are unfamiliar with managing large lump sums); Combo pays 50% upfront for immediate loans + monthly income."
@@ -503,6 +654,30 @@ def recommend_policies(
                 "Zero Dependents Check: If nobody relies on your income and you have zero loans, prioritize comprehensive Health Insurance first."
             )
     elif category == "motor":
+        if payload.get("usage_mode") == "commercial_cab_delivery":
+            underwriting_flags.append(
+                "Commercial / Yellow-Board Exclusion: Private Car / Two-Wheeler policies strictly EXCLUDE cab, taxi, ride-share, or paid delivery usage — claims are rejected outright unless you buy a Commercial Vehicle (PCV/GCV) policy."
+            )
+        if payload.get("policy_cover_type") == "third_party_only":
+            actuarial_guidance.append(
+                "Third-Party Only Reminder: Statutory Third-Party covers ONLY damage/injury to third parties (zero payout for your own vehicle's theft, accident, or flood damage, and add-ons like Zero-Dep/Engine Protect cannot be attached)."
+            )
+        if payload.get("cng_kit_type") == "retrofitted":
+            underwriting_flags.append(
+                "Retrofitted CNG / LPG Kit Endorsement: IRDAI India Motor Tariff mandates endorsing external CNG/LPG kits on BOTH the RC book and your policy schedule (with statutory TP surcharge) — unendorsed kits void fire/accident claims."
+            )
+        if payload.get("annual_mileage_band") == "under_5000km":
+            actuarial_guidance.append(
+                "Pay-As-You-Drive (PAYD) Savings: Driving under 5,000 km/yr qualifies for 10%–25% IRDAI PAYD Own-Damage discounts (offered by Zuno SWITCH, Go Digit, HDFC ERGO, ICICI Lombard)."
+            )
+        if not payload.get("needs_cpa_owner_driver", True):
+            actuarial_guidance.append(
+                "CPA ₹15L Waiver Note: You may opt out of Compulsory Personal Accident (₹15L) ONLY if you already hold an active standalone ₹15L CPA policy covering all owned vehicles or have no valid driving licence."
+            )
+        if payload.get("has_bank_hypothecation"):
+            actuarial_guidance.append(
+                "Bank Loan Hypothecation: Declare your auto-loan lender name so the Bank Clause is endorsed cleanly on the policy schedule."
+            )
         if payload.get("is_new_vehicle") or float(payload.get("vehicle_age_years", 1)) == 0:
             actuarial_guidance.append(
                 "Brand-New Vehicle Tip: No-Claim Bonus (NCB) always starts at 0% on a new vehicle. Prioritize Return to Invoice (RTI) + Zero-Dep in Years 1–3 so theft/total loss pays full on-road invoice value."
@@ -521,25 +696,73 @@ def recommend_policies(
             )
         if payload.get("vehicle_type") == "ev" or payload.get("fuel_type") == "ev":
             actuarial_guidance.append(
-                "EV Specific: Confirm explicit EV Battery, Motor & Charger Protect endorsement (battery pack is ~40% of EV replacement cost)."
+                "EV Specific: Confirm explicit EV Battery, Motor & Charger Protect endorsement (battery pack is ~40%–50% of EV replacement cost) and verify kW TP tariff slab."
             )
     elif category == "home":
+        home_prof = str(payload.get("home_coverage_profile", "homeowner_full"))
         actuarial_guidance.append(
-            "IRDAI Bharat Griha Raksha (BGR): Carries a mandatory Waiver of Under-Insurance so partial fire/flood claims aren't slashed proportionately."
+            "IRDAI Bharat Griha Raksha (BGR): Standardized Waiver of Under-Insurance prevents proportionate cuts + automatic 10%/yr escalation on multi-year structure cover + built-in 20% general contents (up to ₹10L)."
         )
+        if payload.get("completion_status") == "under_construction":
+            underwriting_flags.append(
+                "Under-Construction Property Alert: Standard retail Bharat Griha Raksha applies ONLY to completed residential homes with a roof/possession. Active construction sites require a Contractor's All Risk (CAR) policy."
+            )
+        if home_prof == "tenant_contents" or payload.get("ownership") == "renter":
+            actuarial_guidance.append(
+                "Tenant BGR Rule: Tenants cannot insure the landlord's building structure — insure only your furniture, electronics, appliances & optional burglary/alternate-rent cover."
+            )
+        elif home_prof == "landlord_rented":
+            actuarial_guidance.append(
+                "Landlord BGR Rule: Ensure the tenant uses the home strictly for residential (not commercial) purposes, and toggle Loss of Rent cover in case fire/flood makes the flat uninhabitable."
+            )
+        if home_prof == "home_loan_property" or payload.get("has_home_loan_hypothecation"):
+            actuarial_guidance.append(
+                "Home Loan Bank Clause Tip: You are NOT legally forced to buy your bank's expensive bundled home insurance — you can buy any IRDAI insurer's Bharat Griha Raksha directly and add the Bank Hypothecation/Mortgagee Clause!"
+            )
+        if payload.get("building_age_band") == "above_30y":
+            underwriting_flags.append(
+                "30+ Year Building Age Note: Insurers may inspect older structures and exclude pre-existing cracks, seepage, or structural fatigue."
+            )
+        if payload.get("construction_class") in ("class_b_metal_brick", "class_c_wood_thatch"):
+            underwriting_flags.append(
+                "Non-RCC Construction Loading: Class B (steel/sheet) and Class C (wood/thatch) roofs attract higher IRDAI BGR fire/storm tariff rates than Class A RCC concrete buildings."
+            )
+        if payload.get("wants_valuable_contents_addon"):
+            actuarial_guidance.append(
+                "Optional Valuable Contents (Agreed Value): Covering gold, silverware, or fine art inside Home BGR requires a certified valuer's Appraisal Certificate accepted before policy issuance."
+            )
     elif category == "travel":
         region = str(payload.get("destination_region", "schengen_europe"))
-        if payload.get("traveller_profile") == "senior_parent" or int(payload.get("traveller_age", 30)) >= 60:
+        t_prof = str(payload.get("traveller_profile", "individual"))
+        t_age = int(payload.get("traveller_age", 30))
+        t_count = int(payload.get("travellers_count", 1))
+        if t_prof in ("family_floater", "family") and t_count > 1:
             actuarial_guidance.append(
-                "Senior Parent Abroad Tip: Choose plans with explicit Pre-Existing Disease (PED) life-threatening emergency cover, cashless hospitalization, and zero per-illness sub-limits."
+                f"Family Floater Eldest-Age Rule: Travel family floaters price on the eldest member's age ({t_age} yrs). If one parent is 60+ and others are under 35, buying a separate Senior policy for the parent often saves 25%–40%."
             )
-        if region == "schengen_europe":
+        elif t_prof == "group_friends" and t_count > 1:
             actuarial_guidance.append(
-                "Schengen Mandate: Minimum €30,000 (~$35K–$50K) medical + repatriation cover with zero sub-limit exceptions is mandatory for visa issuance."
+                "Group / Friends Multi-Traveller Tip: Instead of one eldest-age floater where a 60-year-old inflates a 24-year-old's rate, opt for individual per-traveller certificates under one booking so each person pays strictly for their own age band."
+            )
+        if t_prof == "senior_parent" or t_age >= 60:
+            underwriting_flags.append(
+                "Senior Traveller (60+) Underwriting: Check age-band medical sub-limits, mandatory co-pays, and pre-policy medical screening (especially 70+); insist on explicit life-threatening Pre-Existing Disease (PED) emergency stabilization."
+            )
+        if t_prof == "student_abroad" or payload.get("trip_type") == "student_abroad":
+            actuarial_guidance.append(
+                "Student Abroad Waiver Check: Verify your university's mandatory health waiver limits (Sponsor Protection, Study Interruption, Mental Health & zero per-illness caps) before paying."
+            )
+        if region == "schengen_europe" or payload.get("visa_purpose") == "schengen_mandatory":
+            actuarial_guidance.append(
+                "Schengen Embassy Mandate: Minimum €30,000 medical + emergency evacuation + repatriation cover with zero sub-limit exceptions is strictly required for visa approval."
             )
         elif region == "us_canada":
             actuarial_guidance.append(
-                "US/Canada Healthcare Alert: Select $250K–$500K medical cover — a single US emergency surgery can exceed $50,000."
+                "US/Canada Healthcare Alert: Select $250K–$500K medical cover — a single US emergency surgery can easily exceed $50,000."
+            )
+        if payload.get("wants_zero_deductible"):
+            actuarial_guidance.append(
+                "Deductible Alert: Base travel plans usually carry a $50–$100 per-claim medical deductible — verify the Zero-Deductible option on checkout."
             )
     elif category == "jewellery":
         val_inr = int(payload.get("jewellery_value_inr", 500000))
@@ -669,11 +892,12 @@ def recommend_policies(
         match_reasons: list[str] = []
 
         if category == "health":
+            rating_age = max(int(payload.get("age", 30)), int(payload.get("eldest_member_age") or 0))
             est_low, est_high = _estimate_health_premium(
                 plan,
-                age=int(payload.get("age", 30)),
+                age=rating_age,
                 family_size=int(payload.get("family_size", 1)),
-                covers_seniors_60plus=bool(payload.get("covers_seniors_60plus", False)),
+                covers_seniors_60plus=bool(payload.get("covers_seniors_60plus", False)) or rating_age >= 60,
                 city_tier=str(payload.get("city_tier", "zone_1")),
                 target_si_lakhs=float(payload.get("target_sum_insured_lakhs", 10.0)),
                 pre_existing_conditions=list(payload.get("pre_existing_conditions", ["none"])),
@@ -703,10 +927,10 @@ def recommend_policies(
             elif payload.get("wants_consumables_cover") and not plan.get("consumables_covered"):
                 clause_score -= 10
             if plan.get("ped_waiting_months", 36) <= 24:
-                is_parent_profile = payload.get("buyer_profile") in ("single_parent", "both_parents")
+                is_parent_profile = payload.get("buyer_profile") in ("single_parent", "both_parents", "family_with_parents")
                 clause_score += 9 if is_parent_profile else 5
                 match_reasons.append(f"Shorter {plan['ped_waiting_months']}m PED wait")
-            if (payload.get("covers_seniors_60plus") or payload.get("buyer_profile") in ("single_parent", "both_parents")) and not plan.get("senior_friendly", True):
+            if (payload.get("covers_seniors_60plus") or payload.get("buyer_profile") in ("single_parent", "both_parents", "family_with_parents")) and not plan.get("senior_friendly", True):
                 clause_score -= 15
         elif category == "motor":
             effective_ncb = 0 if payload.get("is_new_vehicle") else int(payload.get("ncb_pct", 20))
@@ -725,6 +949,12 @@ def recommend_policies(
                 wants_rti=bool(payload.get("wants_rti", False)),
                 wants_rsa=bool(payload.get("wants_rsa", False)),
                 wants_consumables=bool(payload.get("wants_consumables", True)),
+                engine_power_slab=str(payload.get("engine_power_slab", "mid_1000_1500cc_350cc_65kw")),
+                cng_kit_type=str(payload.get("cng_kit_type", "none")),
+                annual_mileage_band=str(payload.get("annual_mileage_band", "5000_15000km")),
+                needs_cpa_owner_driver=bool(payload.get("needs_cpa_owner_driver", True)),
+                wants_key_tyre_protect=bool(payload.get("wants_key_tyre_protect", False)),
+                wants_passenger_pa=bool(payload.get("wants_passenger_pa", False)),
             )
             if payload.get("wants_zero_dep") and plan.get("zero_dep_available"):
                 clause_score += 10
@@ -771,26 +1001,40 @@ def recommend_policies(
                 wants_ci_rider=bool(payload.get("wants_ci_rider", False)),
                 wants_adb_rider=bool(payload.get("wants_adb_rider", False)),
                 wants_waiver_of_premium=bool(payload.get("wants_waiver_of_premium", False)),
+                occupation_hazard=str(payload.get("occupation_hazard", "standard_desk")),
+                family_medical_history=str(payload.get("family_medical_history", "none")),
+                premium_payment_term=str(payload.get("premium_payment_term", "regular_pay")),
             )
             if plan.get("terminal_illness_built_in"):
                 clause_score += 8
                 match_reasons.append("Built-in Terminal Illness")
             if plan.get("special_exit_value"):
-                clause_score += 7
+                clause_score += 11 if payload.get("wants_special_exit_value") else 7
                 match_reasons.append("Zero-cost Special Exit Value")
+            elif payload.get("wants_special_exit_value"):
+                clause_score -= 8
             if payload.get("wants_ci_rider") and plan.get("critical_illness_rider"):
                 clause_score += 6
                 match_reasons.append("Critical Illness Rider")
         elif category == "home":
+            effective_owner = (
+                "renter"
+                if payload.get("home_coverage_profile") == "tenant_contents"
+                else str(payload.get("ownership", "owner"))
+            )
             est_low, est_high = _estimate_home_premium(
                 plan,
-                ownership=str(payload.get("ownership", "owner")),
+                ownership=effective_owner,
                 rebuild_value_inr=int(payload.get("rebuild_value_inr", 5000000)),
                 contents_value_inr=int(payload.get("contents_value_inr", 1000000)),
                 flood_or_quake_zone=bool(payload.get("flood_or_quake_zone", True)),
                 tenure_years=int(payload.get("tenure_years", 1)),
                 wants_burglary_cover=bool(payload.get("wants_burglary_cover", True)),
                 wants_alternate_accommodation=bool(payload.get("wants_alternate_accommodation", False)),
+                construction_class=str(payload.get("construction_class", "class_a_rcc")),
+                building_age_band=str(payload.get("building_age_band", "5_15y")),
+                wants_appliance_breakdown=bool(payload.get("wants_appliance_breakdown", False)),
+                wants_valuable_contents_addon=bool(payload.get("wants_valuable_contents_addon", False)),
             )
             if plan.get("waiver_of_underinsurance"):
                 clause_score += 16
@@ -806,6 +1050,12 @@ def recommend_policies(
                 wants_ped_cover=bool(payload.get("wants_ped_cover", False)),
                 wants_adventure_sports=bool(payload.get("wants_adventure_sports", False)),
                 wants_gadget_baggage_cover=bool(payload.get("wants_gadget_baggage_cover", False)),
+                traveller_profile=str(payload.get("traveller_profile", "individual")),
+                youngest_traveller_age=payload.get("youngest_traveller_age"),
+                target_medical_cover_usd=str(payload.get("target_medical_cover_usd", "usd_100k")),
+                wants_zero_deductible=bool(payload.get("wants_zero_deductible", False)),
+                wants_trip_cancellation=bool(payload.get("wants_trip_cancellation", True)),
+                wants_home_burglary_cover=bool(payload.get("wants_home_burglary_cover", False)),
             )
             if plan.get("schengen_compliant"):
                 clause_score += 8
@@ -818,6 +1068,9 @@ def recommend_policies(
             if payload.get("wants_adventure_sports") and plan.get("adventure_sports_addon"):
                 clause_score += 6
                 match_reasons.append("Adventure Sports Covered")
+            if payload.get("destination_region") == "us_canada" and plan.get("us_canada_high_cover"):
+                clause_score += 6
+                match_reasons.append("US/Canada High Medical Limit")
         else:  # jewellery / valuables_gadgets_misc (6 IRDAI sub-assets)
             est_low, est_high = _estimate_valuables_misc_premium(
                 plan,

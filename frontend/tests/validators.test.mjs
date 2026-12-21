@@ -46,6 +46,17 @@ test("Compare & Buy Input Validator enforces positive bounds & decimal Lakhs acr
   assert.equal(
     validateCompareInputs("health", {
       age: "32",
+      eldestMemberAge: "25",
+      sumInsuredLakhs: "10",
+      familySize: "2",
+      budgetMax: "20000",
+    }).valid,
+    false
+  );
+  assert.equal(
+    validateCompareInputs("health", {
+      age: "32",
+      eldestMemberAge: "62",
       sumInsuredLakhs: "7.5",
       existingCorpLakhs: "3.5",
       existingIndLakhs: "5.5",
@@ -56,13 +67,27 @@ test("Compare & Buy Input Validator enforces positive bounds & decimal Lakhs acr
     true
   );
 
-  // Term Life
+  // Term Life (including homemaker ₹0 personal income & optional target cover override)
   assert.equal(
     validateCompareInputs("term_life", { age: "30", annualIncome: "-50000", budgetMax: "15000" }).valid,
     false
   );
   assert.equal(
-    validateCompareInputs("term_life", { age: "30", annualIncome: "1500000", budgetMax: "20000" }).valid,
+    validateCompareInputs("term_life", {
+      age: "30",
+      occupationClass: "homemaker_or_other",
+      annualIncome: "0",
+      budgetMax: "15000",
+    }).valid,
+    true
+  );
+  assert.equal(
+    validateCompareInputs("term_life", {
+      age: "30",
+      annualIncome: "1500000",
+      targetCoverCrores: "2.5",
+      budgetMax: "20000",
+    }).valid,
     true
   );
 
@@ -76,20 +101,48 @@ test("Compare & Buy Input Validator enforces positive bounds & decimal Lakhs acr
     true
   );
 
-  // Travel
+  // Travel (eldest vs youngest age validation)
   assert.equal(
     validateCompareInputs("travel", { age: "28", tripDays: "0", budgetMax: "4000" }).valid,
     false
   );
   assert.equal(
-    validateCompareInputs("travel", { age: "28", tripDays: "14", budgetMax: "4000" }).valid,
+    validateCompareInputs("travel", { age: "30", youngestTravellerAge: "45", tripDays: "10", budgetMax: "4000" }).valid,
+    false
+  );
+  assert.equal(
+    validateCompareInputs("travel", {
+      age: "60",
+      youngestTravellerAge: "24",
+      travellersCount: "3",
+      tripDays: "14",
+      budgetMax: "10000",
+    }).valid,
     true
   );
 
-  // Home BGR & Jewellery
+  // Home BGR (including Tenant contents-only with empty rebuildValue) & Jewellery
   assert.equal(
     validateCompareInputs("home", { rebuildValue: "-100000", contentsValue: "0", budgetMax: "5000" }).valid,
     false
+  );
+  assert.equal(
+    validateCompareInputs("home", {
+      homeCoverageProfile: "tenant_contents",
+      rebuildValue: "",
+      contentsValue: "0",
+      budgetMax: "3000",
+    }).valid,
+    false
+  );
+  assert.equal(
+    validateCompareInputs("home", {
+      homeCoverageProfile: "tenant_contents",
+      rebuildValue: "",
+      contentsValue: "600000",
+      budgetMax: "3000",
+    }).valid,
+    true
   );
   assert.equal(
     validateCompareInputs("home", { rebuildValue: "5000000", contentsValue: "1000000", budgetMax: "5000" }).valid,

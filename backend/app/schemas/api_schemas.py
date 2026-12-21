@@ -22,10 +22,23 @@ class ZeroPIIModel(BaseModel):
 class HealthNeedsRequest(ZeroPIIModel):
     category: Literal["health"] = "health"
     buyer_profile: Literal[
-        "self_individual", "family_floater", "single_parent", "both_parents"
+        "self_individual",
+        "married_couple",
+        "nuclear_family",
+        "parent_with_child",
+        "family_floater",
+        "single_parent",
+        "both_parents",
+        "family_with_parents",
+        "includes_siblings",
     ] = "self_individual"
+    gender: Literal["male", "female", "other"] = "male"
     age: int = Field(..., ge=18, le=85, description="Primary applicant age (years)")
+    eldest_member_age: int | None = Field(
+        None, ge=18, le=90, description="Eldest covered member age (prices Indian family floaters)"
+    )
     family_size: int = Field(1, ge=1, le=8, description="Total members to cover")
+    includes_siblings: bool = False
     covers_seniors_60plus: bool = Field(
         False, description="Whether any covered member is aged 60+"
     )
@@ -54,11 +67,25 @@ class HealthNeedsRequest(ZeroPIIModel):
     existing_individual_cover_lakhs: float = Field(0.0, ge=0.0, le=500.0)
     top_n: int = Field(10, ge=1, le=35, description="Number of distinct insurers to rank")
 
+    @model_validator(mode="after")
+    def _validate_eldest_age(self) -> HealthNeedsRequest:
+        if self.eldest_member_age is not None and self.eldest_member_age < self.age:
+            raise ValueError("eldest_member_age cannot be less than primary applicant age")
+        return self
+
 
 class MotorNeedsRequest(ZeroPIIModel):
     category: Literal["motor"] = "motor"
     vehicle_type: Literal["car", "two_wheeler", "ev"] = "car"
     fuel_type: Literal["petrol", "diesel", "cng", "ev"] = "petrol"
+    engine_power_slab: Literal[
+        "small_under_1000cc_150cc_30kw",
+        "mid_1000_1500cc_350cc_65kw",
+        "large_above_1500cc_65kw",
+    ] = "mid_1000_1500cc_350cc_65kw"
+    cng_kit_type: Literal["none", "oem_factory", "retrofitted"] = "none"
+    usage_mode: Literal["private_personal", "commercial_cab_delivery"] = "private_personal"
+    annual_mileage_band: Literal["under_5000km", "5000_15000km", "above_15000km"] = "5000_15000km"
     vehicle_age_years: float = Field(2.0, ge=0.0, le=25.0)
     is_new_vehicle: bool = False
     idv_inr: float = Field(700000.0, gt=0, le=50000000.0)
@@ -69,6 +96,8 @@ class MotorNeedsRequest(ZeroPIIModel):
     flood_prone_city: bool = True
     ncb_pct: int = Field(20, ge=0, le=50)
     claim_made_last_year: bool = False
+    needs_cpa_owner_driver: bool = True
+    has_bank_hypothecation: bool = False
     annual_budget_inr: float = Field(22000.0, gt=0, le=100000000.0)
     budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
     budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
@@ -78,6 +107,8 @@ class MotorNeedsRequest(ZeroPIIModel):
     wants_rti: bool = False
     wants_rsa: bool = False
     wants_consumables: bool = True
+    wants_key_tyre_protect: bool = False
+    wants_passenger_pa: bool = False
     top_n: int = Field(10, ge=1, le=35)
 
 
@@ -90,16 +121,23 @@ class TermLifeNeedsRequest(ZeroPIIModel):
     occupation_class: Literal[
         "salaried", "self_employed", "professional", "homemaker_or_other", "retired_parent"
     ] = "salaried"
+    occupation_hazard: Literal["standard_desk", "field_travel", "hazardous_high_risk"] = "standard_desk"
     education_level: Literal["graduate_plus", "diploma_12th", "other"] = "graduate_plus"
     dependents_count: int = Field(2, ge=0, le=15)
     existing_loans_inr: float = Field(0.0, ge=0.0, le=500000000.0)
     existing_life_cover_inr: float = Field(0.0, ge=0.0, le=500000000.0)
     is_smoker: bool = False
     alcohol_use: Literal["none", "occasional", "regular"] = "none"
+    family_medical_history: Literal[
+        "none", "lifestyle_diabetes_bp", "early_cardiac_cancer"
+    ] = "none"
     has_health_history: bool = False
     has_implants_or_stents: bool = False
     cover_till_age: int = Field(65, ge=25, le=85)
+    premium_payment_term: Literal["regular_pay", "limited_pay_10_15yr"] = "regular_pay"
     payout_mode: Literal["lump_sum", "monthly_income", "combo"] = "lump_sum"
+    wants_mwp_act: bool = False
+    wants_special_exit_value: bool = False
     wants_ci_rider: bool = False
     wants_adb_rider: bool = False
     wants_waiver_of_premium: bool = False
@@ -120,19 +158,37 @@ class TermLifeNeedsRequest(ZeroPIIModel):
 
 class HomeNeedsRequest(ZeroPIIModel):
     category: Literal["home"] = "home"
+    home_coverage_profile: Literal[
+        "homeowner_full", "tenant_contents", "landlord_rented", "home_loan_property"
+    ] = "homeowner_full"
     ownership: Literal["owner", "renter"] = "owner"
     property_type: Literal["apartment", "independent_house", "villa"] = "apartment"
+    construction_class: Literal["class_a_rcc", "class_b_metal_brick", "class_c_wood_thatch"] = "class_a_rcc"
+    building_age_band: Literal["under_5y", "5_15y", "15_30y", "above_30y"] = "5_15y"
+    completion_status: Literal["completed_occupied", "under_construction"] = "completed_occupied"
     carpet_area_sqft: float = Field(1200.0, gt=0, le=100000.0)
-    rebuild_value_inr: float = Field(5000000.0, gt=0, le=500000000.0)
+    rebuild_value_inr: float = Field(5000000.0, ge=0, le=500000000.0)
     contents_value_inr: float = Field(1000000.0, ge=0, le=100000000.0)
     tenure_years: int = Field(1, ge=1, le=10)
     flood_or_quake_zone: bool = True
     wants_burglary_cover: bool = True
     wants_alternate_accommodation: bool = False
+    has_home_loan_hypothecation: bool = False
+    wants_appliance_breakdown: bool = False
+    wants_valuable_contents_addon: bool = False
     annual_budget_inr: float = Field(6000.0, gt=0, le=100000000.0)
     budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
     budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
     top_n: int = Field(10, ge=1, le=35)
+
+    @model_validator(mode="after")
+    def _validate_home_values(self) -> HomeNeedsRequest:
+        if self.home_coverage_profile == "tenant_contents" or self.ownership == "renter":
+            if self.contents_value_inr <= 0:
+                raise ValueError("contents_value_inr must be greater than 0 for Tenant / Contents-Only cover")
+        elif self.rebuild_value_inr <= 0 and self.contents_value_inr <= 0:
+            raise ValueError("Either rebuild_value_inr or contents_value_inr must be greater than 0")
+        return self
 
 
 class TravelNeedsRequest(ZeroPIIModel):
@@ -141,18 +197,34 @@ class TravelNeedsRequest(ZeroPIIModel):
         "schengen_europe", "us_canada", "asia_middle_east", "worldwide", "domestic"
     ] = "schengen_europe"
     trip_type: Literal["single_leisure", "business_multi_trip", "student_abroad"] = "single_leisure"
-    traveller_profile: Literal["individual", "family", "senior_parent"] = "individual"
+    traveller_profile: Literal[
+        "individual", "family_floater", "family", "group_friends", "senior_parent", "student_abroad"
+    ] = "individual"
+    visa_purpose: Literal[
+        "tourist_leisure", "schengen_mandatory", "business_work", "student_university", "family_visit"
+    ] = "tourist_leisure"
+    target_medical_cover_usd: Literal["usd_50k_eur_30k", "usd_100k", "usd_250k", "usd_500k"] = "usd_100k"
     trip_days: int = Field(10, ge=1, le=365)
     traveller_age: int = Field(30, ge=1, le=85)
+    youngest_traveller_age: int | None = Field(None, ge=1, le=85)
     travellers_count: int = Field(1, ge=1, le=15)
     wants_ped_cover: bool = False
     wants_adventure_sports: bool = False
     wants_flight_delay_cover: bool = True
     wants_gadget_baggage_cover: bool = False
+    wants_zero_deductible: bool = False
+    wants_trip_cancellation: bool = True
+    wants_home_burglary_cover: bool = False
     annual_budget_inr: float = Field(3500.0, gt=0, le=100000000.0)
     budget_min_inr: float | None = Field(None, gt=0, le=100000000.0)
     budget_max_inr: float | None = Field(None, gt=0, le=100000000.0)
     top_n: int = Field(10, ge=1, le=35)
+
+    @model_validator(mode="after")
+    def _validate_travel_ages(self) -> TravelNeedsRequest:
+        if self.youngest_traveller_age is not None and self.youngest_traveller_age > self.traveller_age:
+            raise ValueError("youngest_traveller_age cannot exceed eldest traveller_age")
+        return self
 
 
 class JewelleryNeedsRequest(ZeroPIIModel):

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   HeartPulse,
@@ -24,6 +24,9 @@ import {
   ShieldAlert,
   PawPrint,
   Bike,
+  KeyRound,
+  Building2,
+  Landmark,
 } from "lucide-react";
 import { useAppShell } from "@/components/shell/AppContext";
 import {
@@ -114,6 +117,54 @@ const MISC_ASSET_SUBTYPES: Array<{
   },
 ];
 
+type HomeCoverageProfile =
+  | "homeowner_full"
+  | "tenant_contents"
+  | "landlord_rented"
+  | "home_loan_property";
+
+const HOME_COVERAGE_PROFILES: Array<{
+  key: HomeCoverageProfile;
+  label: string;
+  labelHi: string;
+  basis: string;
+  basisHi: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  {
+    key: "homeowner_full",
+    label: "Homeowner — Structure + Contents",
+    labelHi: "मकान मालिक — ढांचा + सामान",
+    basis: "IRDAI Bharat Griha Raksha · Owner-Occupied",
+    basisHi: "IRDAI भारत गृह रक्षा · स्व-निवास",
+    icon: Home,
+  },
+  {
+    key: "tenant_contents",
+    label: "Tenant / Renter — Contents Only",
+    labelHi: "किरायेदार — केवल घरेलू सामान",
+    basis: "Household Contents + Burglary · No Structure",
+    basisHi: "फर्नीचर व इलेक्ट्रॉनिक्स + चोरी · ढांचा नहीं",
+    icon: KeyRound,
+  },
+  {
+    key: "landlord_rented",
+    label: "Landlord — Rented Home + Loss of Rent",
+    labelHi: "मकान मालिक — किराये पर दी गई संपत्ति",
+    basis: "Building Structure + Loss of Rent Cover",
+    basisHi: "भवन ढांचा + किराया हानि सुरक्षा",
+    icon: Building2,
+  },
+  {
+    key: "home_loan_property",
+    label: "Home Loan Borrower — Bank-Hypothecated",
+    labelHi: "होम लोन संपत्ति — बैंक हाइपोथेकेशन",
+    basis: "Direct BGR + Bank Mortgagee Clause",
+    basisHi: "डायरेक्ट BGR + बैंक मॉर्गेजी क्लॉज़",
+    icon: Landmark,
+  },
+];
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default function RecommendPage() {
   const searchParams = useSearchParams();
@@ -144,8 +195,11 @@ export default function RecommendPage() {
   const [budgetMin, setBudgetMin] = useState("");
   const [budgetMax, setBudgetMax] = useState("");
 
-  // Health IRDAI Underwriting Intake (True IRDAI Zones 1/2/3 + Decimal Lakhs + Alcohol + Implants + BMI + Buyer Profile)
+  // Health IRDAI Underwriting Intake (Gender + Full Family Profiles + Siblings + Eldest Age + IRDAI Zones 1/2/3 + Decimal Lakhs)
   const [buyerProfile, setBuyerProfile] = useState("self_individual");
+  const [healthGender, setHealthGender] = useState("male");
+  const [eldestMemberAge, setEldestMemberAge] = useState("");
+  const [includesSiblings, setIncludesSiblings] = useState(false);
   const [roomPreference, setRoomPreference] = useState("single_private");
   const [familySize, setFamilySize] = useState("");
   const [cityTier, setCityTier] = useState("zone_1");
@@ -170,13 +224,21 @@ export default function RecommendPage() {
   const [annualIncome, setAnnualIncome] = useState("");
   const [householdIncome, setHouseholdIncome] = useState("");
   const [occupationClass, setOccupationClass] = useState("salaried");
+  const [occupationHazard, setOccupationHazard] = useState("standard_desk");
   const [educationLevel, setEducationLevel] = useState("graduate_plus");
   const [dependents, setDependents] = useState("");
   const [existingLoans, setExistingLoans] = useState("");
   const [existingLifeCover, setExistingLifeCover] = useState("");
   const [coverTillAge, setCoverTillAge] = useState("");
+  const [targetCoverCrores, setTargetCoverCrores] = useState("");
+  const [premiumPaymentTerm, setPremiumPaymentTerm] = useState("regular_pay");
   const [payoutMode, setPayoutMode] = useState("lump_sum");
+  const [termAlcoholUse, setTermAlcoholUse] = useState("none");
+  const [familyMedicalHistory, setFamilyMedicalHistory] = useState("none");
   const [hasHealthHistory, setHasHealthHistory] = useState(false);
+  const [termHasImplants, setTermHasImplants] = useState(false);
+  const [wantsMwpAct, setWantsMwpAct] = useState(false);
+  const [wantsSpecialExitValue, setWantsSpecialExitValue] = useState(false);
   const [wantsCiRider, setWantsCiRider] = useState(false);
   const [wantsAdbRider, setWantsAdbRider] = useState(false);
   const [wantsWopRider, setWantsWopRider] = useState(false);
@@ -184,6 +246,10 @@ export default function RecommendPage() {
   // Motor & EV IRDAI Underwriting Intake
   const [vehicleType, setVehicleType] = useState("car");
   const [fuelType, setFuelType] = useState("petrol");
+  const [enginePowerSlab, setEnginePowerSlab] = useState("mid_1000_1500cc_350cc_65kw");
+  const [cngKitType, setCngKitType] = useState("none");
+  const [motorUsageMode, setMotorUsageMode] = useState("private_personal");
+  const [annualMileageBand, setAnnualMileageBand] = useState("5000_15000km");
   const [isNewVehicle, setIsNewVehicle] = useState(false);
   const [parkingType, setParkingType] = useState("covered");
   const [vehicleAge, setVehicleAge] = useState("");
@@ -193,26 +259,40 @@ export default function RecommendPage() {
   const [ncbPct, setNcbPct] = useState("");
   const [claimLastYear, setClaimLastYear] = useState(false);
   const [floodProne, setFloodProne] = useState(true);
+  const [needsCpaOwnerDriver, setNeedsCpaOwnerDriver] = useState(true);
+  const [hasBankHypothecation, setHasBankHypothecation] = useState(false);
   const [wantsZeroDep, setWantsZeroDep] = useState(true);
   const [wantsEngineProtect, setWantsEngineProtect] = useState(true);
   const [wantsEvBattery, setWantsEvBattery] = useState(false);
   const [wantsRti, setWantsRti] = useState(false);
   const [wantsRsa, setWantsRsa] = useState(false);
+  const [wantsMotorConsumables, setWantsMotorConsumables] = useState(true);
+  const [wantsKeyTyreProtect, setWantsKeyTyreProtect] = useState(false);
+  const [wantsPassengerPa, setWantsPassengerPa] = useState(false);
 
   // Travel IRDAI Underwriting Intake
   const [travelRegion, setTravelRegion] = useState("schengen_europe");
   const [tripType, setTripType] = useState("single_leisure");
   const [travellerProfile, setTravellerProfile] = useState("individual");
+  const [visaPurpose, setVisaPurpose] = useState("tourist_leisure");
+  const [targetMedicalCoverUsd, setTargetMedicalCoverUsd] = useState("usd_100k");
   const [tripDays, setTripDays] = useState("");
   const [travellersCount, setTravellersCount] = useState("");
+  const [youngestTravellerAge, setYoungestTravellerAge] = useState("");
   const [wantsPedTravel, setWantsPedTravel] = useState(false);
   const [wantsAdventure, setWantsAdventure] = useState(false);
   const [wantsFlightDelay, setWantsFlightDelay] = useState(true);
   const [wantsGadgetCover, setWantsGadgetCover] = useState(false);
+  const [wantsZeroDeductible, setWantsZeroDeductible] = useState(false);
+  const [wantsTripCancellation, setWantsTripCancellation] = useState(true);
+  const [wantsHomeBurglary, setWantsHomeBurglary] = useState(false);
 
-  // Home (BGR) Intake
-  const [ownership, setOwnership] = useState("owner");
+  // Home (IRDAI Bharat Griha Raksha) Intake
+  const [homeCoverageProfile, setHomeCoverageProfile] = useState<HomeCoverageProfile>("homeowner_full");
   const [propertyType, setPropertyType] = useState("apartment");
+  const [constructionClass, setConstructionClass] = useState("class_a_rcc");
+  const [buildingAgeBand, setBuildingAgeBand] = useState("5_15y");
+  const [completionStatus, setCompletionStatus] = useState("completed_occupied");
   const [carpetArea, setCarpetArea] = useState("");
   const [rebuildValue, setRebuildValue] = useState("");
   const [contentsValue, setContentsValue] = useState("");
@@ -220,6 +300,9 @@ export default function RecommendPage() {
   const [floodQuake, setFloodQuake] = useState(true);
   const [wantsBurglary, setWantsBurglary] = useState(true);
   const [wantsAltStay, setWantsAltStay] = useState(false);
+  const [hasHomeLoanHypothecation, setHasHomeLoanHypothecation] = useState(false);
+  const [wantsApplianceBreakdown, setWantsApplianceBreakdown] = useState(false);
+  const [wantsValuableContentsAddon, setWantsValuableContentsAddon] = useState(false);
 
   // Valuables, Gadgets & Misc Intake (6 IRDAI Sub-Assets)
   const [assetSubtype, setAssetSubtype] = useState<MiscAssetSubtype>("jewellery_watches");
@@ -289,13 +372,150 @@ export default function RecommendPage() {
   const [sortBy, setSortBy] = useState<"match" | "lowest_premium" | "highest_asr">("match");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
+  const prevCategoryRef = useRef<string>(category);
+
+  const resetAllFields = () => {
+    setLocalPdfLabel("");
+    setAge("");
+    setBudgetMin("");
+    setBudgetMax("");
+    // Health
+    setBuyerProfile("self_individual");
+    setHealthGender("male");
+    setEldestMemberAge("");
+    setIncludesSiblings(false);
+    setRoomPreference("single_private");
+    setFamilySize("");
+    setCityTier("zone_1");
+    setOccupationRisk("desk_salaried");
+    setSumInsuredLakhs("");
+    setPeds(["none"]);
+    setCoversSeniors(false);
+    setRecentSurgeries(false);
+    setHasImplantsOrStents(false);
+    setSmokerTobacco(false);
+    setAlcoholUse("none");
+    setBmiCategory("normal");
+    setExistingCorpLakhs("");
+    setExistingIndLakhs("");
+    setWantsConsumables(true);
+    setWantsZeroCopay(true);
+    setWantsOpd(false);
+    setWantsMaternity(false);
+    // Term Life
+    setGender("male");
+    setAnnualIncome("");
+    setHouseholdIncome("");
+    setOccupationClass("salaried");
+    setOccupationHazard("standard_desk");
+    setEducationLevel("graduate_plus");
+    setDependents("");
+    setExistingLoans("");
+    setExistingLifeCover("");
+    setCoverTillAge("");
+    setTargetCoverCrores("");
+    setPremiumPaymentTerm("regular_pay");
+    setPayoutMode("lump_sum");
+    setTermAlcoholUse("none");
+    setFamilyMedicalHistory("none");
+    setHasHealthHistory(false);
+    setTermHasImplants(false);
+    setWantsMwpAct(false);
+    setWantsSpecialExitValue(false);
+    setWantsCiRider(false);
+    setWantsAdbRider(false);
+    setWantsWopRider(false);
+    // Motor & EV
+    setVehicleType("car");
+    setFuelType("petrol");
+    setEnginePowerSlab("mid_1000_1500cc_350cc_65kw");
+    setCngKitType("none");
+    setMotorUsageMode("private_personal");
+    setAnnualMileageBand("5000_15000km");
+    setIsNewVehicle(false);
+    setParkingType("covered");
+    setVehicleAge("");
+    setIdvInr("");
+    setRtoZone("zone_a_metro");
+    setPolicyCoverType("comprehensive");
+    setNcbPct("");
+    setClaimLastYear(false);
+    setFloodProne(true);
+    setNeedsCpaOwnerDriver(true);
+    setHasBankHypothecation(false);
+    setWantsZeroDep(true);
+    setWantsEngineProtect(true);
+    setWantsEvBattery(false);
+    setWantsRti(false);
+    setWantsRsa(false);
+    setWantsMotorConsumables(true);
+    setWantsKeyTyreProtect(false);
+    setWantsPassengerPa(false);
+    // Travel
+    setTravelRegion("schengen_europe");
+    setTripType("single_leisure");
+    setTravellerProfile("individual");
+    setVisaPurpose("tourist_leisure");
+    setTargetMedicalCoverUsd("usd_100k");
+    setTripDays("");
+    setTravellersCount("");
+    setYoungestTravellerAge("");
+    setWantsPedTravel(false);
+    setWantsAdventure(false);
+    setWantsFlightDelay(true);
+    setWantsGadgetCover(false);
+    setWantsZeroDeductible(false);
+    setWantsTripCancellation(true);
+    setWantsHomeBurglary(false);
+    // Home (BGR)
+    setHomeCoverageProfile("homeowner_full");
+    setPropertyType("apartment");
+    setConstructionClass("class_a_rcc");
+    setBuildingAgeBand("5_15y");
+    setCompletionStatus("completed_occupied");
+    setCarpetArea("");
+    setRebuildValue("");
+    setContentsValue("");
+    setHomeTenure("1");
+    setFloodQuake(true);
+    setWantsBurglary(true);
+    setWantsAltStay(false);
+    setHasHomeLoanHypothecation(false);
+    setWantsApplianceBreakdown(false);
+    setWantsValuableContentsAddon(false);
+    // Valuables, Gadgets & Misc
+    setAssetSubtype("jewellery_watches");
+    setJewelleryValue("");
+    setSingleHighestItemInr("");
+    setItemizedPiecesCount("");
+    setPetAgeYears("");
+    // Feed & Results
+    setFeedSearch("");
+    setOnlyWithinBudget(false);
+    setOnlyHighAsr(false);
+    setOnlyLowComplaints(false);
+    setSortBy("match");
+    setResultsLimit(10);
+    setResult(null);
+    setShortlist([]);
+    setFormError("");
+  };
+
+  const switchCategory = (nextCat: string) => {
+    if (nextCat === prevCategoryRef.current) return;
+    prevCategoryRef.current = nextCat;
+    resetAllFields();
+    setCategory(nextCat);
+  };
+
   useEffect(() => {
     const qCat = searchParams?.get("category");
-    if (qCat && CATEGORY_KEYS.includes(qCat as any)) {
+    if (qCat && CATEGORY_KEYS.includes(qCat as any) && qCat !== prevCategoryRef.current) {
+      prevCategoryRef.current = qCat;
+      resetAllFields();
       setCategory(qCat);
-      setResult(null);
-      setFormError("");
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
   const togglePed = (key: string) => {
@@ -310,48 +530,6 @@ export default function RecommendPage() {
         : [...cleaned, key];
       return next.length ? next : ["none"];
     });
-  };
-
-  const resetAllFields = () => {
-    setLocalPdfLabel("");
-    setAge("");
-    setBudgetMin("");
-    setBudgetMax("");
-    setBuyerProfile("self_individual");
-    setRoomPreference("single_private");
-    setFamilySize("");
-    setSumInsuredLakhs("");
-    setExistingCorpLakhs("");
-    setExistingIndLakhs("");
-    setAlcoholUse("none");
-    setBmiCategory("normal");
-    setHasImplantsOrStents(false);
-    setRecentSurgeries(false);
-    setSmokerTobacco(false);
-    setAnnualIncome("");
-    setHouseholdIncome("");
-    setDependents("");
-    setExistingLoans("");
-    setExistingLifeCover("");
-    setCoverTillAge("");
-    setIsNewVehicle(false);
-    setParkingType("covered");
-    setVehicleAge("");
-    setIdvInr("");
-    setNcbPct("");
-    setTravellerProfile("individual");
-    setTripDays("");
-    setTravellersCount("");
-    setCarpetArea("");
-    setRebuildValue("");
-    setContentsValue("");
-    setJewelleryValue("");
-    setSingleHighestItemInr("");
-    setItemizedPiecesCount("");
-    setPetAgeYears("");
-    setResult(null);
-    setShortlist([]);
-    setFormError("");
   };
 
   const runMatch = async (e?: React.FormEvent) => {
@@ -401,6 +579,9 @@ export default function RecommendPage() {
       const famNum = familySize.trim() === "" ? 1 : Number(familySize);
       const corpLakhs = existingCorpLakhs.trim() === "" ? 0 : Number(existingCorpLakhs);
       const indLakhs = existingIndLakhs.trim() === "" ? 0 : Number(existingIndLakhs);
+      const showEldestInput = buyerProfile !== "self_individual" && buyerProfile !== "single_parent";
+      const parsedEldest =
+        showEldestInput && eldestMemberAge.trim() !== "" ? Number(eldestMemberAge) : undefined;
 
       if (!Number.isFinite(ageNum) || ageNum < 18 || ageNum > 85) {
         setFormError(
@@ -409,6 +590,24 @@ export default function RecommendPage() {
             : "Please enter Primary Applicant Age between 18 and 85 years."
         );
         return;
+      }
+      if (parsedEldest !== undefined) {
+        if (!Number.isFinite(parsedEldest) || parsedEldest < 18 || parsedEldest > 90) {
+          setFormError(
+            lang === "hi"
+              ? "सबसे बड़े कवर किए गए सदस्य की आयु 18 से 90 वर्ष के बीच होनी चाहिए।"
+              : "Eldest covered member age must be between 18 and 90 years."
+          );
+          return;
+        }
+        if (parsedEldest < ageNum) {
+          setFormError(
+            lang === "hi"
+              ? "सबसे बड़े सदस्य की आयु मुख्य आवेदक की आयु से कम नहीं हो सकती।"
+              : "Eldest covered member age cannot be younger than Primary Applicant Age."
+          );
+          return;
+        }
       }
       if (!Number.isFinite(famNum) || famNum < 1 || famNum > 8) {
         setFormError(
@@ -437,11 +636,18 @@ export default function RecommendPage() {
       payload = {
         ...payload,
         buyer_profile: buyerProfile,
+        gender: healthGender,
         room_preference: roomPreference,
         age: Math.round(ageNum),
+        ...(parsedEldest !== undefined ? { eldest_member_age: Math.round(parsedEldest) } : {}),
         family_size: Math.round(famNum),
+        includes_siblings: includesSiblings || buyerProfile === "includes_siblings",
         covers_seniors_60plus:
-          coversSeniors || buyerProfile === "single_parent" || buyerProfile === "both_parents",
+          coversSeniors ||
+          buyerProfile === "single_parent" ||
+          buyerProfile === "both_parents" ||
+          buyerProfile === "family_with_parents" ||
+          (parsedEldest !== undefined && parsedEldest >= 60),
         city_tier: cityTier,
         occupation_risk: occupationRisk,
         target_sum_insured_lakhs: siNum,
@@ -468,6 +674,7 @@ export default function RecommendPage() {
       const loansNum = existingLoans.trim() === "" ? 0 : Number(existingLoans);
       const existingLifeNum = existingLifeCover.trim() === "" ? 0 : Number(existingLifeCover);
       const tillAgeNum = coverTillAge.trim() === "" ? 65 : Number(coverTillAge);
+      const parsedTargetCr = targetCoverCrores.trim() !== "" ? Number(targetCoverCrores) : undefined;
 
       if (!Number.isFinite(ageNum) || ageNum < 18 || ageNum > 65) {
         setFormError(
@@ -509,6 +716,14 @@ export default function RecommendPage() {
         );
         return;
       }
+      if (parsedTargetCr !== undefined && (!Number.isFinite(parsedTargetCr) || parsedTargetCr <= 0 || parsedTargetCr > 50)) {
+        setFormError(
+          lang === "hi"
+            ? "वैकल्पिक लक्ष्य कवर राशि 0.1 से 50 ₹ करोड़ के बीच होनी चाहिए।"
+            : "Optional target cover override must be between 0.1 and 50 ₹ Crores."
+        );
+        return;
+      }
       payload = {
         ...payload,
         age: Math.round(ageNum),
@@ -516,17 +731,25 @@ export default function RecommendPage() {
         annual_income_inr: Math.round(incNum),
         household_income_inr: Math.round(hhIncNum),
         occupation_class: occupationClass,
+        occupation_hazard: occupationHazard,
         education_level: educationLevel,
         dependents_count: Math.round(depNum),
         existing_loans_inr: Math.round(loansNum),
         existing_life_cover_inr: Math.round(existingLifeNum),
         is_smoker: smokerTobacco,
+        alcohol_use: termAlcoholUse,
+        family_medical_history: familyMedicalHistory,
         has_health_history: hasHealthHistory,
+        has_implants_or_stents: termHasImplants,
         cover_till_age: Math.round(tillAgeNum),
+        premium_payment_term: premiumPaymentTerm,
         payout_mode: payoutMode,
+        wants_mwp_act: wantsMwpAct,
+        wants_special_exit_value: wantsSpecialExitValue,
         wants_ci_rider: wantsCiRider,
         wants_adb_rider: wantsAdbRider,
         wants_waiver_of_premium: wantsWopRider,
+        ...(parsedTargetCr !== undefined ? { target_cover_crores: parsedTargetCr } : {}),
       };
     } else if (category === "motor") {
       const idvNum = Number(idvInr);
@@ -560,6 +783,10 @@ export default function RecommendPage() {
         ...payload,
         vehicle_type: vehicleType,
         fuel_type: vehicleType === "ev" ? "ev" : fuelType,
+        engine_power_slab: enginePowerSlab,
+        cng_kit_type: vehicleType === "ev" ? "none" : cngKitType,
+        usage_mode: motorUsageMode,
+        annual_mileage_band: annualMileageBand,
         is_new_vehicle: isNewVehicle,
         parking_type: parkingType,
         vehicle_age_years: vAge,
@@ -568,25 +795,59 @@ export default function RecommendPage() {
         policy_cover_type: policyCoverType,
         ncb_pct: Math.round(ncbVal),
         claim_made_last_year: isNewVehicle ? false : claimLastYear,
+        needs_cpa_owner_driver: needsCpaOwnerDriver,
+        has_bank_hypothecation: hasBankHypothecation,
         flood_prone_city: floodProne,
         wants_zero_dep: wantsZeroDep,
         wants_engine_protect: wantsEngineProtect,
         wants_ev_battery_protect: wantsEvBattery || vehicleType === "ev",
         wants_rti: wantsRti,
         wants_rsa: wantsRsa,
-        wants_consumables: wantsConsumables,
+        wants_consumables: wantsMotorConsumables,
+        wants_key_tyre_protect: wantsKeyTyreProtect,
+        wants_passenger_pa: wantsPassengerPa,
       };
     } else if (category === "travel") {
       const ageNum = Number(age);
       const daysNum = Number(tripDays);
-      const countNum = travellersCount.trim() === "" ? 1 : Number(travellersCount);
+      const isSinglePersonTravel =
+        travellerProfile === "individual" || travellerProfile === "student_abroad";
+      const countNum = isSinglePersonTravel
+        ? 1
+        : travellersCount.trim() === ""
+        ? 2
+        : Number(travellersCount);
+      const parsedYoungest =
+        !isSinglePersonTravel && youngestTravellerAge.trim() !== ""
+          ? Number(youngestTravellerAge)
+          : undefined;
       if (!Number.isFinite(ageNum) || ageNum < 1 || ageNum > 85) {
         setFormError(
           lang === "hi"
             ? "यात्री की आयु 1 से 85 वर्ष के बीच होनी चाहिए।"
+            : isSinglePersonTravel
+            ? "Please enter Traveller Age between 1 and 85 years."
             : "Please enter Eldest Traveller Age between 1 and 85 years."
         );
         return;
+      }
+      if (parsedYoungest !== undefined) {
+        if (!Number.isFinite(parsedYoungest) || parsedYoungest < 1 || parsedYoungest > 85) {
+          setFormError(
+            lang === "hi"
+              ? "सबसे छोटे यात्री की आयु 1 से 85 वर्ष के बीच होनी चाहिए।"
+              : "Youngest traveller age must be between 1 and 85 years."
+          );
+          return;
+        }
+        if (parsedYoungest > ageNum) {
+          setFormError(
+            lang === "hi"
+              ? "सबसे छोटे यात्री की आयु सबसे बड़े यात्री की आयु से अधिक नहीं हो सकती।"
+              : "Youngest traveller age cannot exceed Eldest Traveller Age."
+          );
+          return;
+        }
       }
       if (!Number.isFinite(daysNum) || daysNum < 1 || daysNum > 365) {
         setFormError(
@@ -596,32 +857,48 @@ export default function RecommendPage() {
         );
         return;
       }
-      if (!Number.isFinite(countNum) || countNum < 1 || countNum > 10) {
+      if (!Number.isFinite(countNum) || countNum < 1 || countNum > 15) {
         setFormError(
           lang === "hi"
-            ? "यात्रियों की संख्या 1 से 10 के बीच होनी चाहिए।"
-            : "Number of travellers must be between 1 and 10."
+            ? "यात्रियों की संख्या 1 से 15 के बीच होनी चाहिए।"
+            : "Number of travellers must be between 1 and 15."
         );
         return;
       }
       payload = {
         ...payload,
         destination_region: travelRegion,
-        trip_type: tripType,
+        trip_type: travellerProfile === "student_abroad" ? "student_abroad" : tripType,
         traveller_profile: travellerProfile,
+        visa_purpose: visaPurpose,
+        target_medical_cover_usd: targetMedicalCoverUsd,
         trip_days: Math.round(daysNum),
         traveller_age: Math.round(ageNum),
+        ...(parsedYoungest !== undefined ? { youngest_traveller_age: Math.round(parsedYoungest) } : {}),
         travellers_count: Math.round(countNum),
         wants_ped_cover: wantsPedTravel || travellerProfile === "senior_parent",
         wants_adventure_sports: wantsAdventure,
         wants_flight_delay_cover: wantsFlightDelay,
         wants_gadget_baggage_cover: wantsGadgetCover,
+        wants_zero_deductible: wantsZeroDeductible,
+        wants_trip_cancellation: wantsTripCancellation,
+        wants_home_burglary_cover: wantsHomeBurglary,
       };
     } else if (category === "home") {
-      const rebNum = rebuildValue.trim() === "" ? 0 : Number(rebuildValue);
+      const isTenant = homeCoverageProfile === "tenant_contents";
+      const rebNum = isTenant ? 0 : rebuildValue.trim() === "" ? 0 : Number(rebuildValue);
       const contNum = contentsValue.trim() === "" ? 0 : Number(contentsValue);
       const areaNum = carpetArea.trim() === "" ? 1200 : Number(carpetArea);
-      if ((rebNum <= 0 && contNum <= 0) || rebNum < 0 || contNum < 0 || areaNum <= 0) {
+      if (isTenant) {
+        if (!Number.isFinite(contNum) || contNum <= 0 || areaNum <= 0) {
+          setFormError(
+            lang === "hi"
+              ? "किरायेदार (केवल सामान) कवर के लिए कृपया घरेलू सामान का मूल्य ₹0 से अधिक भरें।"
+              : "For Tenant / Contents-Only cover, please enter a positive Household Contents Value (greater than ₹0)."
+          );
+          return;
+        }
+      } else if ((rebNum <= 0 && contNum <= 0) || rebNum < 0 || contNum < 0 || areaNum <= 0) {
         setFormError(
           lang === "hi"
             ? "कृपया घर निर्माण मूल्य और/या सामान का मूल्य ₹0 से अधिक भरें (कोई ऋणात्मक संख्या नहीं)।"
@@ -631,15 +908,23 @@ export default function RecommendPage() {
       }
       payload = {
         ...payload,
-        ownership,
+        home_coverage_profile: homeCoverageProfile,
+        ownership: isTenant ? "renter" : "owner",
         property_type: propertyType,
+        construction_class: constructionClass,
+        building_age_band: buildingAgeBand,
+        completion_status: completionStatus,
         carpet_area_sqft: Math.round(areaNum),
-        rebuild_value_inr: Math.round(rebNum > 0 ? rebNum : 500000),
-        contents_value_inr: Math.round(contNum > 0 ? contNum : 100000),
+        rebuild_value_inr: isTenant ? 0 : Math.round(rebNum),
+        contents_value_inr: Math.round(contNum),
         tenure_years: Number(homeTenure || 1),
         flood_or_quake_zone: floodQuake,
         wants_burglary_cover: wantsBurglary,
         wants_alternate_accommodation: wantsAltStay,
+        has_home_loan_hypothecation:
+          hasHomeLoanHypothecation || homeCoverageProfile === "home_loan_property",
+        wants_appliance_breakdown: wantsApplianceBreakdown,
+        wants_valuable_contents_addon: wantsValuableContentsAddon,
       };
     } else if (category === "jewellery") {
       const jVal = Number(jewelleryValue);
@@ -828,28 +1113,46 @@ export default function RecommendPage() {
     const parts: string[] = [];
     if (age) parts.push(`Age ${age}`);
     if (category === "health") {
+      parts.push(`${healthGender} | ${buyerProfile.replace(/_/g, " ")}`);
+      if (eldestMemberAge) parts.push(`Eldest ${eldestMemberAge}y`);
       if (familySize) parts.push(`${familySize} member(s)`);
       parts.push(cityTier.replace("_", " ").toUpperCase());
       if (sumInsuredLakhs) parts.push(`Cover Rs. ${sumInsuredLakhs}L`);
       if (peds.length > 0 && !peds.includes("none")) parts.push(`PEDs: ${peds.join(", ")}`);
     } else if (category === "term_life") {
+      parts.push(`${gender} | ${occupationClass.replace(/_/g, " ")}`);
       if (annualIncome) parts.push(`Income Rs. ${Number(annualIncome).toLocaleString("en-IN")}/yr`);
       else if (householdIncome) parts.push(`Household Rs. ${Number(householdIncome).toLocaleString("en-IN")}/yr`);
+      if (targetCoverCrores) parts.push(`Target Rs. ${targetCoverCrores} Cr`);
       if (dependents) parts.push(`${dependents} dependent(s)`);
       if (coverTillAge) parts.push(`Cover till age ${coverTillAge}`);
+      if (premiumPaymentTerm === "limited_pay_10_15yr") parts.push("Limited Pay");
+      if (wantsMwpAct) parts.push("MWP Act Sec.6");
     } else if (category === "motor") {
       parts.push(`${vehicleType.toUpperCase()} (${fuelType.toUpperCase()})`);
       if (idvInr) parts.push(`IDV Rs. ${Number(idvInr).toLocaleString("en-IN")}`);
       parts.push(isNewVehicle ? "New vehicle (0% NCB)" : `NCB ${ncbPct || 0}%`);
+      if (annualMileageBand === "under_5000km") parts.push("PAYD <5k km/yr");
     } else if (category === "travel") {
       parts.push(travelRegion.replace(/_/g, " ").toUpperCase());
+      parts.push(travellerProfile.replace(/_/g, " "));
       if (tripDays) parts.push(`${tripDays} days`);
-      if (travellersCount) parts.push(`${travellersCount} traveller(s)`);
-      parts.push(tripType.replace(/_/g, " "));
+      if (travellerProfile === "individual" || travellerProfile === "student_abroad") {
+        parts.push("1 traveller (Solo)");
+      } else if (travellersCount) {
+        parts.push(
+          `${travellersCount} travellers${youngestTravellerAge ? ` (ages ${youngestTravellerAge}-${age})` : ""}`
+        );
+      }
+      parts.push(targetMedicalCoverUsd.replace(/_/g, " ").toUpperCase());
     } else if (category === "home") {
-      parts.push(`${ownership} · ${propertyType}`);
-      if (rebuildValue) parts.push(`Rebuild Rs. ${rebuildValue}L`);
-      if (contentsValue) parts.push(`Contents Rs. ${contentsValue}L`);
+      const hMeta = HOME_COVERAGE_PROFILES.find((h) => h.key === homeCoverageProfile);
+      if (hMeta) parts.push(hMeta.label);
+      parts.push(`${propertyType} | ${constructionClass.replace(/_/g, " ").toUpperCase()}`);
+      if (homeCoverageProfile !== "tenant_contents" && rebuildValue) {
+        parts.push(`Rebuild Rs. ${Number(rebuildValue).toLocaleString("en-IN")}`);
+      }
+      if (contentsValue) parts.push(`Contents Rs. ${Number(contentsValue).toLocaleString("en-IN")}`);
     } else if (category === "jewellery") {
       const subMeta = MISC_ASSET_SUBTYPES.find((s) => s.key === assetSubtype);
       if (subMeta) parts.push(subMeta.label);
@@ -935,12 +1238,7 @@ export default function RecommendPage() {
               <button
                 key={item.key}
                 type="button"
-                onClick={() => {
-                  setCategory(item.key);
-                  setResult(null);
-                  setShortlist([]);
-                  setFormError("");
-                }}
+                onClick={() => switchCategory(item.key)}
                 className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-2 text-xs font-semibold transition duration-150 sm:px-4 ${
                   active
                     ? "border-sage bg-sage text-[rgb(var(--accent-sage-ink))] shadow-sm"
@@ -974,6 +1272,76 @@ export default function RecommendPage() {
             <RotateCcw className="h-3 w-3" /> {t.compare.clearForm}
           </button>
         </div>
+
+        {/* Home (BGR): Top 4-Profile IRDAI Coverage Selector */}
+        {category === "home" && (
+          <div className="mb-5 rounded-2xl border border-hairline bg-elevated/60 p-3.5 sm:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="editorial-eyebrow text-sage">
+                {lang === "hi"
+                  ? "आप किस प्रकार का होम कवरेज चाहते हैं? *"
+                  : "Which Home Coverage Profile Applies to You? *"}
+              </span>
+              <span className="font-mono text-[10.5px] text-subtle">
+                {lang === "hi"
+                  ? "IRDAI भारत गृह रक्षा (BGR) 4 मानक श्रेणियाँ"
+                  : "4 IRDAI Bharat Griha Raksha Profiles"}
+              </span>
+            </div>
+            <div className="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {HOME_COVERAGE_PROFILES.map((prof) => {
+                const ProfIcon = prof.icon;
+                const active = homeCoverageProfile === prof.key;
+                return (
+                  <button
+                    key={prof.key}
+                    type="button"
+                    onClick={() => {
+                      setHomeCoverageProfile(prof.key);
+                      if (prof.key === "tenant_contents") {
+                        setRebuildValue("");
+                      }
+                      if (prof.key === "home_loan_property") {
+                        setHasHomeLoanHypothecation(true);
+                      } else {
+                        setHasHomeLoanHypothecation(false);
+                      }
+                      if (prof.key === "landlord_rented") {
+                        setWantsAltStay(true);
+                      }
+                      setResult(null);
+                      setShortlist([]);
+                      setFormError("");
+                    }}
+                    className={`flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition ${
+                      active
+                        ? "border-sage bg-sage text-[rgb(var(--accent-sage-ink))] shadow-sm"
+                        : "border-hairline bg-surface text-ink hover:border-sage/50 hover:bg-sage/[0.05]"
+                    }`}
+                  >
+                    <ProfIcon
+                      className={`mt-0.5 h-4 w-4 shrink-0 ${
+                        active ? "text-[rgb(var(--accent-sage-ink))]" : "text-sage"
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold leading-snug">
+                        {lang === "hi" ? prof.labelHi : prof.label}
+                      </div>
+                      <div
+                        className={`mt-0.5 text-[10.5px] leading-tight ${
+                          active ? "text-[rgb(var(--accent-sage-ink))]/80" : "text-muted"
+                        }`}
+                      >
+                        {lang === "hi" ? prof.basisHi : prof.basis}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* 6th Engine: Top Sub-Asset Selector (Placed Right Above Your Details) */}
         {category === "jewellery" && (
@@ -1039,16 +1407,20 @@ export default function RecommendPage() {
         )}
 
         <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {/* Optional Local-Only Label for PDF Header */}
+          {/* Optional Local-Only Full Name for PDF Header */}
           <div className="form-field">
             <label className="editorial-eyebrow">
-              {lang === "hi" ? "नाम / लेबल (केवल PDF हेतु)" : "Your Name / Label (Local PDF Only)"}
+              {lang === "hi" ? "आपका पूरा नाम (केवल लोकल PDF हेतु)" : "Your Full Name (Local PDF Only)"}
             </label>
             <input
               type="text"
               value={localPdfLabel}
               onChange={(e) => setLocalPdfLabel(e.target.value)}
-              placeholder={lang === "hi" ? "वैकल्पिक (ब्राउज़र में ही रहेगा)" : "Optional (never leaves browser)"}
+              placeholder={
+                lang === "hi"
+                  ? "जैसे राजेश शर्मा (वैकल्पिक — ब्राउज़र में ही रहेगा)"
+                  : "e.g. Rajesh Sharma (Optional — stays on device)"
+              }
               className="field-input"
             />
           </div>
@@ -1058,7 +1430,11 @@ export default function RecommendPage() {
             <div className="form-field">
               <label className="editorial-eyebrow">
                 {category === "travel"
-                  ? lang === "hi"
+                  ? travellerProfile === "individual" || travellerProfile === "student_abroad"
+                    ? lang === "hi"
+                      ? "यात्री की आयु *"
+                      : "Traveller Age *"
+                    : lang === "hi"
                     ? "सबसे बड़े यात्री की आयु *"
                     : "Eldest Traveller Age *"
                   : lang === "hi"
@@ -1067,8 +1443,8 @@ export default function RecommendPage() {
               </label>
               <input
                 type="number"
-                min={1}
-                max={85}
+                min={category === "travel" ? 1 : 18}
+                max={category === "term_life" ? 65 : 85}
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
                 placeholder="e.g. 32"
@@ -1077,23 +1453,45 @@ export default function RecommendPage() {
             </div>
           )}
 
-          {/* HEALTH FIELDS — Authentic IRDAI Zones + Buyer Profile + Decimal Lakhs + Alcohol + BMI */}
+          {/* HEALTH FIELDS — Authentic IRDAI Zones + Gender + Full Household Profiles + Eldest Age + Siblings */}
           {category === "health" && (
             <>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "यह पॉलिसी किसके लिए है?" : "Who Is This Plan For?"}
+                  {lang === "hi" ? "लिंग (IRDAI प्रकटीकरण)" : "Gender"}
                   <InfoTip
-                    label={lang === "hi" ? "अभिभावक / परिवार चयन" : "Buying for Parents vs Family"}
+                    label={lang === "hi" ? "हेल्थ बीमा में लिंग का नियम" : "Gender in Indian Health Plans"}
                     body={
                       lang === "hi"
-                        ? "माता-पिता के लिए स्वास्थ्य बीमा लेने हेतु किसी व्यक्तिगत आय (income) की ज़रूरत नहीं होती। माता-पिता की अलग पॉलिसी रखने से युवाओं का प्रीमियम नहीं बढ़ता।"
-                        : "Parents, homemakers, and retirees do NOT need any personal income for Health Insurance — only age, hospital zone, and medical history matter. Separate parent policies prevent young-family premiums from jumping to senior slabs."
+                        ? "IRDAI नियमों के अनुसार भारत में सामान्य हेल्थ प्रीमियम लिंग-तटस्थ (gender-neutral) होते हैं, लेकिन मातृत्व और महिला वेलनेस लाभों के लिए लिंग दर्ज किया जाता है।"
+                        : "Indian base health insurance premiums are gender-neutral under IRDAI norms, while gender helps tailor maternity, women's wellness, and preventive screening checks."
+                    }
+                  />
+                </label>
+                <select
+                  value={healthGender}
+                  onChange={(e) => setHealthGender(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="male">{lang === "hi" ? "पुरुष" : "Male"}</option>
+                  <option value="female">{lang === "hi" ? "महिला" : "Female"}</option>
+                  <option value="other">{lang === "hi" ? "अन्य" : "Other"}</option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "यह पॉलिसी किसके लिए है?" : "Who Is This Plan For?"}
+                  <InfoTip
+                    label={lang === "hi" ? "परिवार, माता-पिता व भाई-बहन नियम" : "Family, Parents & Siblings Rules"}
+                    body={
+                      lang === "hi"
+                        ? "फैमिली फ्लोटर में स्वयं, जीवनसाथी और 25 वर्ष तक के अविवाहित बच्चे आते हैं। 60+ माता-पिता के लिए अलग पॉलिसी सस्ती पड़ती है, और भाई-बहन के लिए अलग व्यक्तिगत पॉलिसी आवश्यक होती है।"
+                        : "Standard Indian family floaters cover Self, Spouse & dependent children (up to age 25). Keep 60+ parents on a separate policy to avoid senior pricing on young earners. Siblings are excluded from standard nuclear floaters and need an Individual policy."
                     }
                     example={
                       lang === "hi"
-                        ? "सुझाव: 55+ माता-पिता के लिए अलग पॉलिसी चुनें।"
-                        : "Tip: Always keep 55+ parents on a dedicated policy separate from young earners."
+                        ? "माता-पिता के लिए किसी व्यक्तिगत आय (income) की ज़रूरत नहीं होती।"
+                        : "Parents, homemakers & retirees need ₹0 personal income for Health Insurance."
                     }
                   />
                 </label>
@@ -1102,32 +1500,95 @@ export default function RecommendPage() {
                   onChange={(e) => {
                     const val = e.target.value;
                     setBuyerProfile(val);
-                    if (val === "single_parent") {
+                    if (val === "self_individual") {
+                      setFamilySize("1");
+                      setCoversSeniors(false);
+                      setIncludesSiblings(false);
+                      setEldestMemberAge("");
+                    } else if (val === "married_couple") {
+                      setFamilySize("2");
+                      setCoversSeniors(false);
+                      setIncludesSiblings(false);
+                    } else if (val === "nuclear_family") {
+                      if (!familySize || Number(familySize) < 3) setFamilySize("3");
+                      setCoversSeniors(false);
+                      setIncludesSiblings(false);
+                    } else if (val === "parent_with_child") {
+                      if (!familySize || Number(familySize) < 2) setFamilySize("2");
+                      setCoversSeniors(false);
+                      setIncludesSiblings(false);
+                    } else if (val === "single_parent") {
                       setCoversSeniors(true);
-                      if (!familySize) setFamilySize("1");
+                      setFamilySize("1");
+                      setEldestMemberAge("");
+                      setIncludesSiblings(false);
                       setOccupationRisk("homemaker_retired");
                     } else if (val === "both_parents") {
                       setCoversSeniors(true);
-                      if (!familySize || familySize === "1") setFamilySize("2");
+                      setFamilySize("2");
+                      setIncludesSiblings(false);
                       setOccupationRisk("homemaker_retired");
+                    } else if (val === "family_with_parents") {
+                      setCoversSeniors(true);
+                      if (!familySize || Number(familySize) < 4) setFamilySize("4");
+                      setIncludesSiblings(false);
+                    } else if (val === "includes_siblings") {
+                      if (!familySize || Number(familySize) < 2) setFamilySize("2");
+                      setIncludesSiblings(true);
                     }
                   }}
                   className="field-input"
                 >
                   <option value="self_individual">
-                    {lang === "hi" ? "स्वयं (व्यक्तिगत)" : "Self / Individual"}
+                    {lang === "hi" ? "अकेला व्यक्ति (केवल स्वयं)" : "Single Person (Self Only)"}
                   </option>
-                  <option value="family_floater">
-                    {lang === "hi" ? "स्वयं + जीवनसाथी / बच्चे (फैमिली फ्लोटर)" : "Self + Spouse / Kids (Family Floater)"}
+                  <option value="married_couple">
+                    {lang === "hi" ? "विवाहित दंपति (स्वयं + जीवनसाथी)" : "Married Couple (Self + Spouse)"}
+                  </option>
+                  <option value="nuclear_family">
+                    {lang === "hi" ? "पूरा परिवार (पति + पत्नी + बच्चे)" : "Full Family (Self + Spouse + Children)"}
+                  </option>
+                  <option value="parent_with_child">
+                    {lang === "hi" ? "सिंगल पैरेंट + बच्चे" : "Single Parent + Child(ren)"}
                   </option>
                   <option value="single_parent">
-                    {lang === "hi" ? "एक अभिभावक / वरिष्ठ नागरिक (कोई आय आवश्यक नहीं)" : "Single Parent / Senior (No Income Needed)"}
+                    {lang === "hi" ? "एक अभिभावक (माता या पिता — आय आवश्यक नहीं)" : "One Parent (Mother or Father)"}
                   </option>
                   <option value="both_parents">
-                    {lang === "hi" ? "दोनों माता-पिता (वरिष्ठ दंपति)" : "Both Parents (Senior Couple)"}
+                    {lang === "hi" ? "दोनों माता-पिता (माता व पिता)" : "Both Parents (Mother & Father)"}
+                  </option>
+                  <option value="family_with_parents">
+                    {lang === "hi" ? "संयुक्त परिवार (स्वयं + पत्नी/बच्चे + माता-पिता)" : "Multi-Gen (Self + Family + Parents)"}
+                  </option>
+                  <option value="includes_siblings">
+                    {lang === "hi" ? "स्वयं + आश्रित भाई-बहन (IRDAI नियम जांच)" : "Self + Dependent Sibling(s) (IRDAI Check)"}
                   </option>
                 </select>
               </div>
+              {buyerProfile !== "self_individual" && buyerProfile !== "single_parent" && (
+                <div className="form-field">
+                  <label className="editorial-eyebrow">
+                    {lang === "hi" ? "सबसे बड़े सदस्य की आयु" : "Eldest Covered Member Age"}
+                    <InfoTip
+                      label={lang === "hi" ? "फैमिली फ्लोटर प्रीमियम नियम" : "Why Eldest Age Drives Floater Cost"}
+                      body={
+                        lang === "hi"
+                          ? "भारतीय फैमिली फ्लोटर पॉलिसी में पूरे परिवार का प्रीमियम सबसे उम्रदराज़ सदस्य की आयु के आधार पर तय होता है।"
+                          : "Indian family floaters price the ENTIRE policy on the eldest insured member's age band. Leave blank if you are the eldest member."
+                      }
+                    />
+                  </label>
+                  <input
+                    type="number"
+                    min={18}
+                    max={90}
+                    value={eldestMemberAge}
+                    onChange={(e) => setEldestMemberAge(e.target.value)}
+                    placeholder={lang === "hi" ? "वैकल्पिक (जैसे 62)" : "Optional (e.g. 62)"}
+                    className="field-input font-mono"
+                  />
+                </div>
+              )}
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "कुल सदस्य *" : "Members to Cover *"}
@@ -1533,6 +1994,122 @@ export default function RecommendPage() {
                   </option>
                 </select>
               </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "कार्य जोखिम स्तर" : "Occupation Hazard Level"}
+                  <InfoTip
+                    label={lang === "hi" ? "कार्य जोखिम अंडरराइटिंग" : "Occupation Hazard Loading"}
+                    body={
+                      lang === "hi"
+                        ? "खनन, एविएशन, रसायन, ऑफशोर या उच्च-ऊँचाई निर्माण जैसे कार्यों में अलग अंडरराइटिंग लागू होती है। सही विवरण देने से क्लेम सुरक्षित रहता है।"
+                        : "Roles in mining, aviation crew, offshore/oil, chemical plants, high-rise construction, or defence attract specific occupational underwriting or ADB limits — declare accurately."
+                    }
+                  />
+                </label>
+                <select
+                  value={occupationHazard}
+                  onChange={(e) => setOccupationHazard(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="standard_desk">
+                    {lang === "hi" ? "सामान्य ऑफ़िस / कम जोखिम" : "Standard Desk / Low Risk"}
+                  </option>
+                  <option value="field_travel">
+                    {lang === "hi" ? "फ़ील्ड कार्य / नियमित यात्रा" : "Field Work / Frequent Travel"}
+                  </option>
+                  <option value="hazardous_high_risk">
+                    {lang === "hi" ? "उच्च जोखिम (खनन / एविएशन / ऑफशोर / रक्षा)" : "High-Risk (Mining / Aviation / Offshore / Defence)"}
+                  </option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "अल्कोहल सेवन (IRDAI प्रकटीकरण)" : "Alcohol Use (IRDAI Disclosure)"}
+                </label>
+                <select
+                  value={termAlcoholUse}
+                  onChange={(e) => setTermAlcoholUse(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="none">{lang === "hi" ? "नहीं" : "None"}</option>
+                  <option value="occasional">{lang === "hi" ? "कभी-कभार (सामाजिक)" : "Occasional / Social"}</option>
+                  <option value="regular">{lang === "hi" ? "नियमित" : "Regular"}</option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "पारिवारिक मेडिकल इतिहास" : "Family Medical History"}
+                  <InfoTip
+                    label={lang === "hi" ? "आनुवंशिक बीमारी प्रकटीकरण" : "Hereditary History Rule"}
+                    body={
+                      lang === "hi"
+                        ? "यदि माता-पिता या भाई-बहन को 55–60 की आयु से पहले हृदय रोग, स्ट्रोक या कैंसर हुआ है, तो प्रस्ताव फॉर्म में अवश्य बताएं।"
+                        : "Indian term underwriters ask if parents or siblings had heart attack, stroke, or cancer before age 55–60. Truthful disclosure prevents Section 45 claim disputes."
+                    }
+                  />
+                </label>
+                <select
+                  value={familyMedicalHistory}
+                  onChange={(e) => setFamilyMedicalHistory(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="none">{lang === "hi" ? "कोई गंभीर इतिहास नहीं" : "None / Healthy Parents & Siblings"}</option>
+                  <option value="lifestyle_diabetes_bp">
+                    {lang === "hi" ? "मधुमेह / उच्च रक्तचाप (BP)" : "Diabetes / Hypertension Only"}
+                  </option>
+                  <option value="early_cardiac_cancer">
+                    {lang === "hi" ? "हृदय रोग / स्ट्रोक / कैंसर (< 60 आयु)" : "Early Cardiac / Stroke / Cancer (< 60 yrs)"}
+                  </option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "प्रीमियम भुगतान अवधि (PPT)" : "Premium Payment Term (PPT)"}
+                  <InfoTip
+                    label={lang === "hi" ? "रेगुलर पे बनाम लिमिटेड पे" : "Regular Pay vs Limited Pay"}
+                    body={
+                      lang === "hi"
+                        ? "रेगुलर पे में हर वर्ष कम प्रीमियम जाता है और मुद्रास्फीति से लाभ मिलता है। लिमिटेड पे (10–15 वर्ष) में सालाना राशि 35–45% अधिक होती है।"
+                        : "Regular Pay spreads payments across the full policy term (lowest annual cost & inflation-smart). Limited Pay (10–15 yrs) finishes early but increases annual outflow by ~35%–45%."
+                    }
+                  />
+                </label>
+                <select
+                  value={premiumPaymentTerm}
+                  onChange={(e) => setPremiumPaymentTerm(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="regular_pay">
+                    {lang === "hi" ? "रेगुलर पे (पूरी अवधि — सबसे किफ़ायती)" : "Regular Pay (Full Term — Best Value)"}
+                  </option>
+                  <option value="limited_pay_10_15yr">
+                    {lang === "hi" ? "लिमिटेड पे (10–15 वर्ष में पूर्ण भुगतान)" : "Limited Pay (Finish in 10–15 Yrs)"}
+                  </option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "वैकल्पिक लक्ष्य कवर (₹ करोड़)" : "Target Cover Override (₹ Cr)"}
+                  <InfoTip
+                    label={lang === "hi" ? "लक्ष्य कवर कैसे तय होता है" : "Auto HLV vs Custom Cover"}
+                    body={
+                      lang === "hi"
+                        ? "खाली छोड़ने पर हम स्वतः 12× वार्षिक आय + लोन − मौजूदा कवर से कवर निकालते हैं। यदि आप कोई निश्चित राशि (जैसे 1.5 करोड़) चाहते हैं तो यहाँ भरें।"
+                        : "Leave blank to auto-calculate IRDAI Human Life Value (12× income + loans − existing cover), or enter a custom target like 1.5 for ₹1.5 Crores."
+                    }
+                  />
+                </label>
+                <input
+                  type="number"
+                  min={0.1}
+                  max={50}
+                  step="any"
+                  value={targetCoverCrores}
+                  onChange={(e) => setTargetCoverCrores(e.target.value)}
+                  placeholder={lang === "hi" ? "वैकल्पिक (जैसे 1.5)" : "Auto (or e.g. 1.5)"}
+                  className="field-input font-mono"
+                />
+              </div>
             </>
           )}
 
@@ -1579,7 +2156,15 @@ export default function RecommendPage() {
                 </label>
                 <select
                   value={vehicleType}
-                  onChange={(e) => setVehicleType(e.target.value)}
+                  onChange={(e) => {
+                    const nextV = e.target.value;
+                    setVehicleType(nextV);
+                    if (nextV === "ev") {
+                      setFuelType("ev");
+                      setCngKitType("none");
+                      setWantsEvBattery(true);
+                    }
+                  }}
                   className="field-input"
                 >
                   <option value="car">{lang === "hi" ? "निजी कार" : "Private Car"}</option>
@@ -1713,6 +2298,149 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
+                  {vehicleType === "ev"
+                    ? lang === "hi"
+                      ? "EV मोटर पावर स्लैब (kW)"
+                      : "EV Motor Power (IRDAI TP Slab)"
+                    : lang === "hi"
+                    ? "इंजन क्षमता स्लैब (cc)"
+                    : "Engine Capacity (IRDAI TP Slab)"}
+                  <InfoTip
+                    label={lang === "hi" ? "IRDAI थर्ड-पार्टी स्लैब" : "IRDAI Statutory TP Tariff Slabs"}
+                    body={
+                      lang === "hi"
+                        ? "भारत में अनिवार्य थर्ड-पार्टी (TP) प्रीमियम वाहन के इंजन cc (या EV के kW) के आधार पर IRDAI द्वारा तय होता है। यह आपकी RC कॉपी पर लिखा होता है।"
+                        : "Mandatory Third-Party (TP) motor premiums in India are regulated strictly by Engine CC (for Petrol/Diesel/CNG) or Motor kW (for EVs). Check your RC book for exact capacity."
+                    }
+                  />
+                </label>
+                <select
+                  value={enginePowerSlab}
+                  onChange={(e) => setEnginePowerSlab(e.target.value)}
+                  className="field-input"
+                >
+                  {vehicleType === "two_wheeler" ? (
+                    <>
+                      <option value="small_under_1000cc_150cc_30kw">
+                        {lang === "hi" ? "≤ 150 cc (स्कूटर / कम्यूटर बाइक)" : "≤ 150 cc (Scooter / Commuter Bike)"}
+                      </option>
+                      <option value="mid_1000_1500cc_350cc_65kw">
+                        {lang === "hi" ? "151 – 350 cc (क्रूज़र / मिड बाइक)" : "151 – 350 cc (Mid / Cruiser Bike)"}
+                      </option>
+                      <option value="large_above_1500cc_65kw">
+                        {lang === "hi" ? "> 350 cc (प्रीमियम / सुपरबाइक)" : "> 350 cc (Premium / Superbike)"}
+                      </option>
+                    </>
+                  ) : vehicleType === "ev" ? (
+                    <>
+                      <option value="small_under_1000cc_150cc_30kw">
+                        {lang === "hi" ? "≤ 30 kW (कॉम्पैक्ट EV / e-स्कूटर)" : "≤ 30 kW (Compact EV / E-Scooter)"}
+                      </option>
+                      <option value="mid_1000_1500cc_350cc_65kw">
+                        {lang === "hi" ? "30 – 65 kW (स्टैंडर्ड EV कार)" : "30 – 65 kW (Standard EV Car)"}
+                      </option>
+                      <option value="large_above_1500cc_65kw">
+                        {lang === "hi" ? "> 65 kW (लॉन्ग-रेंज / SUV EV)" : "> 65 kW (Long-Range / SUV EV)"}
+                      </option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="small_under_1000cc_150cc_30kw">
+                        {lang === "hi" ? "< 1,000 cc (हैचबैक)" : "< 1,000 cc (Hatchback)"}
+                      </option>
+                      <option value="mid_1000_1500cc_350cc_65kw">
+                        {lang === "hi" ? "1,000 – 1,500 cc (सेडान / कॉम्पैक्ट SUV)" : "1,000 – 1,500 cc (Sedan / Compact SUV)"}
+                      </option>
+                      <option value="large_above_1500cc_65kw">
+                        {lang === "hi" ? "> 1,500 cc (बड़ी SUV / लक्ज़री कार)" : "> 1,500 cc (Large SUV / Luxury Car)"}
+                      </option>
+                    </>
+                  )}
+                </select>
+              </div>
+              {vehicleType !== "ev" && (
+                <div className="form-field">
+                  <label className="editorial-eyebrow">
+                    {lang === "hi" ? "CNG / LPG किट स्थिति" : "CNG / LPG Bi-Fuel Kit"}
+                    <InfoTip
+                      label={lang === "hi" ? "CNG किट एंडोर्समेंट नियम" : "CNG Kit Endorsement Rule"}
+                      body={
+                        lang === "hi"
+                          ? "यदि कार में बाहर से (Retrofitted) CNG/LPG किट लगी है, तो उसे RC और बीमा पॉलिसी दोनों में दर्ज कराना अनिवार्य है, वरना क्लेम रिजेक्ट हो सकता है।"
+                          : "External / retrofitted CNG or LPG kits MUST be endorsed on both your RC book and policy schedule under IRDAI India Motor Tariff, or fire/accident claims are rejected."
+                      }
+                    />
+                  </label>
+                  <select
+                    value={cngKitType}
+                    onChange={(e) => setCngKitType(e.target.value)}
+                    className="field-input"
+                  >
+                    <option value="none">{lang === "hi" ? "कोई नहीं" : "None"}</option>
+                    <option value="oem_factory">
+                      {lang === "hi" ? "कंपनी-फिटेड (OEM CNG)" : "Company / OEM Factory Fitted"}
+                    </option>
+                    <option value="retrofitted">
+                      {lang === "hi" ? "बाहर से फिटेड (Retrofitted CNG/LPG)" : "Externally Retrofitted CNG / LPG"}
+                    </option>
+                  </select>
+                </div>
+              )}
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "वाहन उपयोग प्रकार" : "Vehicle Usage Mode"}
+                  <InfoTip
+                    label={lang === "hi" ? "निजी बनाम कमर्शियल उपयोग" : "Private vs Commercial Exclusion"}
+                    body={
+                      lang === "hi"
+                        ? "सफेद प्लेट निजी बीमा केवल घरेलू उपयोग के लिए है। कैब, टैक्सी या पेड डिलीवरी के लिए कमर्शियल (PCV/GCV) पॉलिसी अनिवार्य है।"
+                        : "Private Car / Two-Wheeler policies strictly exclude cab, ride-share, or paid delivery use — commercial usage requires a PCV/GCV policy."
+                    }
+                  />
+                </label>
+                <select
+                  value={motorUsageMode}
+                  onChange={(e) => setMotorUsageMode(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="private_personal">
+                    {lang === "hi" ? "निजी / पारिवारिक (व्हाइट बोर्ड)" : "Private / Personal (White Board)"}
+                  </option>
+                  <option value="commercial_cab_delivery">
+                    {lang === "hi" ? "कैब / टैक्सी / पेड डिलीवरी (कमर्शियल)" : "Cab / Taxi / Paid Delivery (Commercial)"}
+                  </option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "वार्षिक ड्राइविंग दूरी (PAYD)" : "Annual Driving Distance (PAYD)"}
+                  <InfoTip
+                    label={lang === "hi" ? "पे-एज़-यू-ड्राइव (PAYD) छूट" : "Pay-As-You-Drive (PAYD) Discount"}
+                    body={
+                      lang === "hi"
+                        ? "यदि आप वर्ष में 5,000 किमी से कम चलाते हैं, तो कई IRDAI बीमा कंपनियाँ ओन-डैमेज प्रीमियम पर 10%–25% तक की PAYD छूट देती हैं।"
+                        : "Driving under 5,000 km/yr qualifies for 10%–25% IRDAI Pay-As-You-Drive (PAYD) Own-Damage discounts on leading Indian motor plans."
+                    }
+                  />
+                </label>
+                <select
+                  value={annualMileageBand}
+                  onChange={(e) => setAnnualMileageBand(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="under_5000km">
+                    {lang === "hi" ? "< 5,000 किमी/वर्ष (PAYD छूट पात्र)" : "< 5,000 km/yr (PAYD Discount Eligible)"}
+                  </option>
+                  <option value="5000_15000km">
+                    {lang === "hi" ? "5,000 – 15,000 किमी/वर्ष (सामान्य)" : "5,000 – 15,000 km/yr (Average)"}
+                  </option>
+                  <option value="above_15000km">
+                    {lang === "hi" ? "> 15,000 किमी/वर्ष (अधिक यात्रा)" : "> 15,000 km/yr (Heavy Commute)"}
+                  </option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
                   {lang === "hi" ? "मौजूदा NCB % (0–50)" : "Existing NCB % (0–50)"}
                   <InfoTip
                     label={lang === "hi" ? "नो-क्लेम बोनस (NCB %) कैसे भरें?" : "What is NCB % & How to Calculate It?"}
@@ -1747,11 +2475,106 @@ export default function RecommendPage() {
             <>
               <div className="form-field">
                 <label className="editorial-eyebrow">
+                  {lang === "hi" ? "यात्री प्रोफ़ाइल (सोलो / परिवार / समूह)" : "Traveller Profile (Solo / Family / Group)"}
+                  <InfoTip
+                    label={lang === "hi" ? "सोलो, फैमिली फ्लोटर व ग्रुप में अंतर" : "Solo vs Family Floater vs Group Pricing"}
+                    body={
+                      lang === "hi"
+                        ? "सोलो: केवल 1 यात्री। फैमिली फ्लोटर: सबसे बड़े सदस्य की उम्र के आधार पर पूरा प्रीमियम। ग्रुप / दोस्त: हर यात्री की अपनी उम्र के हिसाब से अलग सर्टिफिकेट ताकि 60 वर्ष के सदस्य से 24 वर्ष के यात्री का प्रीमियम न बढ़े।"
+                        : "Solo covers 1 person. Family Floater prices everyone on the ELDEST member's age (e.g., 60 yrs raises the whole quote). Group / Friends uses per-person age bands so a 60-year-old doesn't inflate a 24-year-old's quote."
+                    }
+                  />
+                </label>
+                <select
+                  value={travellerProfile}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setTravellerProfile(val);
+                    if (val === "individual" || val === "student_abroad") {
+                      setTravellersCount("1");
+                      setYoungestTravellerAge("");
+                    } else if (!travellersCount || travellersCount === "1") {
+                      setTravellersCount("2");
+                    }
+                    if (val === "senior_parent") setWantsPedTravel(true);
+                    if (val === "student_abroad") {
+                      setTripType("student_abroad");
+                      setVisaPurpose("student_university");
+                    }
+                  }}
+                  className="field-input"
+                >
+                  <option value="individual">
+                    {lang === "hi" ? "सोलो / अकेला यात्री (1 व्यक्ति)" : "Solo / Individual (1 Person)"}
+                  </option>
+                  <option value="family_floater">
+                    {lang === "hi" ? "फैमिली फ्लोटर (सबसे बड़े की उम्र पर आधारित)" : "Family Floater (Eldest-Age Pricing)"}
+                  </option>
+                  <option value="group_friends">
+                    {lang === "hi" ? "ग्रुप / मित्र (प्रत्येक की अपनी उम्र अनुसार)" : "Group / Friends (Per-Person Age Bands)"}
+                  </option>
+                  <option value="senior_parent">
+                    {lang === "hi" ? "वरिष्ठ अभिभावक (60+ विदेश यात्रा)" : "Senior Parent(s) Visiting Abroad (60+)"}
+                  </option>
+                  <option value="student_abroad">
+                    {lang === "hi" ? "विदेश में अध्ययनरत छात्र (1 व्यक्ति)" : "Student Studying Abroad (1 Person)"}
+                  </option>
+                </select>
+              </div>
+              {travellerProfile !== "individual" && travellerProfile !== "student_abroad" && (
+                <>
+                  <div className="form-field">
+                    <label className="editorial-eyebrow">
+                      {lang === "hi" ? "यात्रियों की कुल संख्या *" : "Number of Travellers *"}
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={15}
+                      value={travellersCount}
+                      onChange={(e) => setTravellersCount(e.target.value)}
+                      placeholder="e.g. 3"
+                      className="field-input font-mono"
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label className="editorial-eyebrow">
+                      {lang === "hi" ? "सबसे छोटे यात्री की आयु" : "Youngest Traveller Age"}
+                      <InfoTip
+                        label={lang === "hi" ? "समूह आयु-आधारित गणना" : "Why Youngest Age Helps Groups"}
+                        body={
+                          lang === "hi"
+                            ? "यदि समूह में 60 वर्ष और 24 वर्ष दोनों उम्र के यात्री हैं, तो यहाँ 24 लिखें ताकि इंजन सटीक प्रति-व्यक्ति अनुमान दे सके।"
+                            : "If your group includes both a 60-year-old and a 24-year-old, enter the youngest age here so we compute accurate per-person age-band pricing."
+                        }
+                      />
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={85}
+                      value={youngestTravellerAge}
+                      onChange={(e) => setYoungestTravellerAge(e.target.value)}
+                      placeholder={lang === "hi" ? "वैकल्पिक (जैसे 24)" : "Optional (e.g. 24)"}
+                      className="field-input font-mono"
+                    />
+                  </div>
+                </>
+              )}
+              <div className="form-field">
+                <label className="editorial-eyebrow">
                   {lang === "hi" ? "यात्रा गंतव्य क्षेत्र" : "Destination Region"}
                 </label>
                 <select
                   value={travelRegion}
-                  onChange={(e) => setTravelRegion(e.target.value)}
+                  onChange={(e) => {
+                    const reg = e.target.value;
+                    setTravelRegion(reg);
+                    if (reg === "schengen_europe") setVisaPurpose("schengen_mandatory");
+                    if (reg === "us_canada" && targetMedicalCoverUsd === "usd_50k_eur_30k") {
+                      setTargetMedicalCoverUsd("usd_250k");
+                    }
+                  }}
                   className="field-input"
                 >
                   <option value="schengen_europe">Schengen / Europe (€30k Mandate)</option>
@@ -1763,14 +2586,63 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "यात्रा प्रकार" : "Trip Type"}
+                  {lang === "hi" ? "लक्ष्य मेडिकल कवर (USD / EUR)" : "Target Medical Cover (USD / EUR)"}
+                  <InfoTip
+                    label={lang === "hi" ? "सही मेडिकल कवर सीमा" : "Choosing Medical Cover Limit"}
+                    body={
+                      lang === "hi"
+                        ? "शेंगेन वीज़ा के लिए न्यूनतम €30,000 अनिवार्य है। अमेरिका/कनाडा में अस्पताल खर्च बहुत अधिक होने के कारण $250,000–$500,000 चुनना सुरक्षित है।"
+                        : "Schengen embassies strictly mandate ≥€30,000 medical + evacuation. For USA/Canada, pick $250K–$500K since a single hospital stay easily crosses $50K."
+                    }
+                  />
+                </label>
+                <select
+                  value={targetMedicalCoverUsd}
+                  onChange={(e) => setTargetMedicalCoverUsd(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="usd_50k_eur_30k">$50,000 / €30,000 (Schengen Minimum)</option>
+                  <option value="usd_100k">$100,000 (Standard Global)</option>
+                  <option value="usd_250k">$250,000 (Recommended US / Senior)</option>
+                  <option value="usd_500k">$500,000 (Comprehensive US / Canada)</option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "वीज़ा / यात्रा उद्देश्य" : "Visa / Trip Purpose"}
+                </label>
+                <select
+                  value={visaPurpose}
+                  onChange={(e) => setVisaPurpose(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="tourist_leisure">
+                    {lang === "hi" ? "पर्यटन / अवकाश" : "Tourist / Leisure Holiday"}
+                  </option>
+                  <option value="schengen_mandatory">
+                    {lang === "hi" ? "शेंगेन वीज़ा अनिवार्य प्रमाणपत्र" : "Schengen Visa Mandatory Proof"}
+                  </option>
+                  <option value="business_work">
+                    {lang === "hi" ? "व्यावसायिक / ऑफ़िस यात्रा" : "Business / Official Travel"}
+                  </option>
+                  <option value="student_university">
+                    {lang === "hi" ? "विश्वविद्यालय छात्र वीज़ा" : "University Student Waiver"}
+                  </option>
+                  <option value="family_visit">
+                    {lang === "hi" ? "परिवार / बच्चों से मिलने जाना" : "Visiting Family / Children Abroad"}
+                  </option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "यात्रा प्रकार" : "Trip Frequency"}
                 </label>
                 <select
                   value={tripType}
                   onChange={(e) => setTripType(e.target.value)}
                   className="field-input"
                 >
-                  <option value="single_leisure">Single Leisure Trip</option>
+                  <option value="single_leisure">Single Trip</option>
                   <option value="business_multi_trip">Annual Multi-Trip Business</option>
                   <option value="student_abroad">Student Studying Abroad</option>
                 </select>
@@ -1789,70 +2661,12 @@ export default function RecommendPage() {
                   className="field-input font-mono"
                 />
               </div>
-              <div className="form-field">
-                <label className="editorial-eyebrow">
-                  {lang === "hi" ? "यात्री प्रोफ़ाइल" : "Traveller Profile"}
-                  <InfoTip
-                    label={lang === "hi" ? "वरिष्ठ माता-पिता विदेश यात्रा" : "Traveller Profile"}
-                    body={
-                      lang === "hi"
-                        ? "यदि वरिष्ठ माता-पिता विदेश में बच्चों से मिलने जा रहे हैं, तो 'Senior Parent' चुनें—हम PED आपातकालीन कवर वाले प्लान को प्राथमिकता देंगे।"
-                        : "Select 'Senior Parent Visiting Abroad' if parents aged 55+ are visiting children in the US/Canada/Europe — we prioritize plans with life-threatening PED emergency & cashless medical cover."
-                    }
-                  />
-                </label>
-                <select
-                  value={travellerProfile}
-                  onChange={(e) => {
-                    setTravellerProfile(e.target.value);
-                    if (e.target.value === "senior_parent") setWantsPedTravel(true);
-                  }}
-                  className="field-input"
-                >
-                  <option value="individual">{lang === "hi" ? "व्यक्तिगत यात्री" : "Individual / Solo"}</option>
-                  <option value="family">{lang === "hi" ? "परिवार / समूह" : "Family / Group"}</option>
-                  <option value="senior_parent">
-                    {lang === "hi" ? "वरिष्ठ अभिभावक (विदेश यात्रा)" : "Senior Parent Visiting Abroad"}
-                  </option>
-                </select>
-              </div>
-              <div className="form-field">
-                <label className="editorial-eyebrow">
-                  {lang === "hi" ? "यात्रियों की संख्या" : "Number of Travellers"}
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={10}
-                  value={travellersCount}
-                  onChange={(e) => setTravellersCount(e.target.value)}
-                  placeholder="e.g. 2"
-                  className="field-input font-mono"
-                />
-              </div>
             </>
           )}
 
-          {/* HOME (BGR) FIELDS */}
+          {/* HOME (IRDAI BHARAT GRIHA RAKSHA) FIELDS */}
           {category === "home" && (
             <>
-              <div className="form-field">
-                <label className="editorial-eyebrow">
-                  {lang === "hi" ? "निवास प्रकार" : "Occupancy"}
-                </label>
-                <select
-                  value={ownership}
-                  onChange={(e) => setOwnership(e.target.value)}
-                  className="field-input"
-                >
-                  <option value="owner">
-                    {lang === "hi" ? "मकान मालिक (ढांचा + सामान)" : "Homeowner (Structure + Contents)"}
-                  </option>
-                  <option value="renter">
-                    {lang === "hi" ? "किरायेदार (केवल सामान)" : "Tenant (Contents Only)"}
-                  </option>
-                </select>
-              </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "संपत्ति प्रकार" : "Property Type"}
@@ -1871,6 +2685,74 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
+                  {lang === "hi" ? "भवन निर्माण श्रेणी" : "Construction Class"}
+                  <InfoTip
+                    label={lang === "hi" ? "IRDAI निर्माण वर्ग (A / B / C)" : "IRDAI Construction Class (A / B / C)"}
+                    body={
+                      lang === "hi"
+                        ? "Class A (पक्का RCC कंक्रीट व ईंट) पर सबसे कम प्रीमियम लगता है। टिन/मेटल शीट (Class B) या लकड़ी/कच्ची छत (Class C) पर अग्नि जोखिम दर अधिक होती है।"
+                        : "Class A (RCC concrete roof & brick/stone walls) gets the lowest IRDAI BGR fire rate. Metal/asbestos sheets (Class B) or wood/kutcha structures (Class C) carry higher tariff loading."
+                    }
+                  />
+                </label>
+                <select
+                  value={constructionClass}
+                  onChange={(e) => setConstructionClass(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="class_a_rcc">
+                    {lang === "hi" ? "क्लास A — पक्का RCC कंक्रीट व ईंट" : "Class A — Pucca RCC Concrete & Brick"}
+                  </option>
+                  <option value="class_b_metal_brick">
+                    {lang === "hi" ? "क्लास B — स्टील / शीट छत व ईंट" : "Class B — Steel / Sheet Roof & Brick"}
+                  </option>
+                  <option value="class_c_wood_thatch">
+                    {lang === "hi" ? "क्लास C — लकड़ी / कच्ची संरचना" : "Class C — Wood / Kutcha / Thatch"}
+                  </option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "भवन की आयु" : "Building Age"}
+                </label>
+                <select
+                  value={buildingAgeBand}
+                  onChange={(e) => setBuildingAgeBand(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="under_5y">{lang === "hi" ? "< 5 वर्ष (नया)" : "Under 5 Years (New)"}</option>
+                  <option value="5_15y">{lang === "hi" ? "5 – 15 वर्ष" : "5 – 15 Years"}</option>
+                  <option value="15_30y">{lang === "hi" ? "15 – 30 वर्ष" : "15 – 30 Years"}</option>
+                  <option value="above_30y">{lang === "hi" ? "30+ वर्ष (पुरानी इमारत)" : "30+ Years (Older Structure)"}</option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
+                  {lang === "hi" ? "निर्माण स्थिति" : "Completion Status"}
+                  <InfoTip
+                    label={lang === "hi" ? "निर्माणाधीन घर नियम" : "Completed vs Under-Construction Rule"}
+                    body={
+                      lang === "hi"
+                        ? "रिटेल भारत गृह रक्षा (BGR) केवल पूर्ण और रहने योग्य घरों के लिए है। निर्माणाधीन घर के लिए Contractor's All Risk (CAR) पॉलिसी ज़रूरी होती है।"
+                        : "Standard Bharat Griha Raksha covers ONLY completed residential homes. Houses still under construction require a Contractor's All Risk (CAR) policy."
+                    }
+                  />
+                </label>
+                <select
+                  value={completionStatus}
+                  onChange={(e) => setCompletionStatus(e.target.value)}
+                  className="field-input"
+                >
+                  <option value="completed_occupied">
+                    {lang === "hi" ? "पूर्ण एवं आबाद / कब्ज़ा प्राप्त" : "Completed & Occupied / Ready"}
+                  </option>
+                  <option value="under_construction">
+                    {lang === "hi" ? "निर्माणाधीन (CAR पॉलिसी जांच)" : "Under Construction (CAR Check)"}
+                  </option>
+                </select>
+              </div>
+              <div className="form-field">
+                <label className="editorial-eyebrow">
                   {lang === "hi" ? "कार्पेट क्षेत्र (वर्ग फुट)" : "Carpet Area (sq.ft.)"}
                 </label>
                 <input
@@ -1883,36 +2765,44 @@ export default function RecommendPage() {
                   className="field-input font-mono"
                 />
               </div>
-              <div className="form-field">
-                <label className="editorial-eyebrow">
-                  {lang === "hi" ? "पुनर्निर्माण मूल्य (₹) *" : "Rebuilding Value (₹) *"}
-                  <InfoTip
-                    label={lang === "hi" ? "पुनर्निर्माण मूल्य बनाम बाज़ार कीमत" : "Rebuilding Cost ≠ Market Price"}
-                    body={
-                      lang === "hi"
-                        ? "होम बीमा (BGR) केवल घर दोबारा बनाने की लागत कवर करता है, ज़मीन की कीमत नहीं। कार्पेट एरिया × ₹2,500–₹4,000/वर्ग फुट से अनुमान लगाएँ।"
-                        : "Bharat Griha Raksha insures ONLY the cost to reconstruct your house — NOT the land/market price. Multiply carpet area (sq.ft.) × ₹2,500–₹4,000/sq.ft."
-                    }
-                    example={
-                      lang === "hi"
-                        ? "उदाहरण: 1,200 sq.ft. फ़्लैट × ₹3,500 = ₹42,00,000"
-                        : "Example: 1,200 sq.ft. flat × ₹3,500/sq.ft. = ₹42,00,000"
-                    }
+              {homeCoverageProfile !== "tenant_contents" && (
+                <div className="form-field">
+                  <label className="editorial-eyebrow">
+                    {lang === "hi" ? "पुनर्निर्माण मूल्य (₹) *" : "Rebuilding Value (₹) *"}
+                    <InfoTip
+                      label={lang === "hi" ? "पुनर्निर्माण मूल्य बनाम बाज़ार कीमत" : "Rebuilding Cost ≠ Market Price"}
+                      body={
+                        lang === "hi"
+                          ? "होम बीमा (BGR) केवल घर दोबारा बनाने की लागत कवर करता है, ज़मीन की कीमत नहीं। कार्पेट एरिया × ₹2,500–₹4,000/वर्ग फुट से अनुमान लगाएँ।"
+                          : "Bharat Griha Raksha insures ONLY the cost to reconstruct your house — NOT the land/market price. Multiply carpet area (sq.ft.) × ₹2,500–₹4,000/sq.ft."
+                      }
+                      example={
+                        lang === "hi"
+                          ? "उदाहरण: 1,200 sq.ft. फ़्लैट × ₹3,500 = ₹42,00,000"
+                          : "Example: 1,200 sq.ft. flat × ₹3,500/sq.ft. = ₹42,00,000"
+                      }
+                    />
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step="any"
+                    value={rebuildValue}
+                    onChange={(e) => setRebuildValue(e.target.value)}
+                    placeholder="e.g. 4500000"
+                    className="field-input font-mono"
                   />
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  step="any"
-                  value={rebuildValue}
-                  onChange={(e) => setRebuildValue(e.target.value)}
-                  placeholder="e.g. 4500000"
-                  className="field-input font-mono"
-                />
-              </div>
+                </div>
+              )}
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "घरेलू सामान मूल्य (₹)" : "Contents Value (₹)"}
+                  {homeCoverageProfile === "tenant_contents"
+                    ? lang === "hi"
+                      ? "घरेलू सामान मूल्य (₹) *"
+                      : "Household Contents Value (₹) *"
+                    : lang === "hi"
+                    ? "घरेलू सामान मूल्य (₹)"
+                    : "Contents Value (₹)"}
                 </label>
                 <input
                   type="number"
@@ -2645,6 +3535,15 @@ export default function RecommendPage() {
                 <label className="inline-flex cursor-pointer items-center gap-2">
                   <input
                     type="checkbox"
+                    checked={includesSiblings}
+                    onChange={(e) => setIncludesSiblings(e.target.checked)}
+                    className="accent-sage"
+                  />
+                  {lang === "hi" ? "भाई-बहन शामिल करना चाहते हैं (IRDAI नियम)" : "Want to Cover Dependent Sibling(s)"}
+                </label>
+                <label className="inline-flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
                     checked={wantsMaternity}
                     onChange={(e) => setWantsMaternity(e.target.checked)}
                     className="accent-sage"
@@ -2652,6 +3551,26 @@ export default function RecommendPage() {
                   {lang === "hi" ? "मातृत्व (Maternity) कवर" : "Include Maternity Cover"}
                 </label>
               </div>
+              {(includesSiblings || buyerProfile === "includes_siblings") && (
+                <div className="rounded-xl border border-verdict-amber/30 bg-verdict-amber/10 px-3.5 py-2.5 text-xs text-ink">
+                  <strong className="font-semibold text-verdict-amber">
+                    {lang === "hi" ? "IRDAI भाई-बहन पात्रता नियम: " : "IRDAI Siblings Eligibility Rule: "}
+                  </strong>
+                  {lang === "hi"
+                    ? "भारत में सामान्य फैमिली फ्लोटर में केवल स्वयं, जीवनसाथी और 25 वर्ष तक के अविवाहित बच्चे शामिल हो सकते हैं। भाई या बहन के लिए अलग व्यक्तिगत पॉलिसी (या मल्टी-इंडिविजुअल फ़ैमिली डिस्काउंट पॉलिसी) लेना अनिवार्य है।"
+                    : "Standard Indian nuclear family floaters cover ONLY Self, Spouse & dependent unmarried children (up to age 25). Siblings are not eligible inside a nuclear floater — buy a separate Individual Policy for your sibling (or a multi-individual family-discount policy)."}
+                </div>
+              )}
+              {buyerProfile === "family_with_parents" && (
+                <div className="rounded-xl border border-verdict-amber/30 bg-verdict-amber/10 px-3.5 py-2.5 text-xs text-ink">
+                  <strong className="font-semibold text-verdict-amber">
+                    {lang === "hi" ? "संयुक्त परिवार फ्लोटर टिप: " : "Multi-Generation Floater Tip: "}
+                  </strong>
+                  {lang === "hi"
+                    ? "60+ माता-पिता को युवा परिवार के साथ एक ही फ्लोटर में रखने से पूरा प्रीमियम वरिष्ठ स्लैब पर चला जाता है। 2 अलग पॉलिसियाँ रखने से बचत + अतिरिक्त Section 80D टैक्स लाभ मिलता है।"
+                    : "Combining 60+ parents with young family members prices the entire floater on the eldest parent's age. Splitting into 2 separate policies lowers premiums and unlocks an extra Section 80D deduction (up to ₹50,000 for 60+ parents)."}
+                </div>
+              )}
             </>
           )}
 
@@ -2674,6 +3593,41 @@ export default function RecommendPage() {
                   className="accent-sage"
                 />
                 {lang === "hi" ? "पुरानी बीमारी / मेडिकल इतिहास" : "Medical History / Chronic Illness"}
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={termHasImplants}
+                  onChange={(e) => setTermHasImplants(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "इम्प्लांट / स्टेंट / बड़ी सर्जरी" : "Medical Implants, Stents or Past Major Surgery"}
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsMwpAct}
+                  onChange={(e) => setWantsMwpAct(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "MWP एक्ट धारा 6 सुरक्षा (पत्नी व बच्चों हेतु)" : "MWP Act Sec. 6 Endorsement (Creditor-Proof Trust)"}
+                <InfoTip
+                  label={lang === "hi" ? "MWP एक्ट धारा 6 क्या है?" : "Why Tick MWP Act Sec. 6 at Proposal?"}
+                  body={
+                    lang === "hi"
+                      ? "शादीशुदा पुरुषों के लिए MWP एक्ट धारा 6 क्लेम राशि को सीधे पत्नी व बच्चों के लिए सुरक्षित रखता है — इसे बैंक या लेनदार जब्त नहीं कर सकते। यह केवल पॉलिसी खरीदते समय ही जोड़ा जा सकता है।"
+                      : "Under Section 6 of the Married Women's Property Act, claim proceeds go strictly to your wife & children in an irrevocable trust protected from business/loan creditors. It MUST be opted at initial proposal (cannot be added later)."
+                  }
+                />
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsSpecialExitValue}
+                  onChange={(e) => setWantsSpecialExitValue(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "ज़ीरो-कॉस्ट स्पेशल एग्ज़िट विकल्प" : "Zero-Cost Special Exit Value"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -2707,6 +3661,23 @@ export default function RecommendPage() {
 
           {category === "motor" && (
             <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink">
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={needsCpaOwnerDriver}
+                  onChange={(e) => setNeedsCpaOwnerDriver(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "अनिवार्य व्यक्तिगत दुर्घटना (CPA ₹15L)" : "Compulsory Personal Accident (CPA ₹15L Owner-Driver)"}
+                <InfoTip
+                  label={lang === "hi" ? "CPA ₹15L नियम" : "IRDAI CPA ₹15L Rule"}
+                  body={
+                    lang === "hi"
+                      ? "वाहन मालिक-चालक के लिए ₹15 लाख CPA अनिवार्य है। आप इसे केवल तभी हटा सकते हैं यदि आपके पास पहले से दूसरी गाड़ी या स्टैंडअलोन ₹15L CPA पॉलिसी हो।"
+                      : "Mandatory ₹15L Personal Accident cover for individual owner-drivers (~₹375/yr). Untick ONLY if you already hold an active standalone ₹15L CPA cover across all your vehicles."
+                  }
+                />
+              </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
@@ -2755,6 +3726,24 @@ export default function RecommendPage() {
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
+                  checked={wantsMotorConsumables}
+                  onChange={(e) => setWantsMotorConsumables(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "कंज्यूमेबल्स कवर (ऑयल, नट-बोल्ट)" : "Consumables Cover (Engine Oil, Nuts & Bolts)"}
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsKeyTyreProtect}
+                  onChange={(e) => setWantsKeyTyreProtect(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "चाबी, टायर व अलॉय सुरक्षा" : "Key Replacement + Tyre & Alloy Protect"}
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
                   checked={wantsRti}
                   onChange={(e) => setWantsRti(e.target.checked)}
                   className="accent-sage"
@@ -2770,6 +3759,24 @@ export default function RecommendPage() {
                 />
                 24×7 Roadside Assistance
               </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsPassengerPa}
+                  onChange={(e) => setWantsPassengerPa(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "सह-यात्री / पिलियन PA कवर" : "Unnamed Passenger / Pillion PA Cover"}
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={hasBankHypothecation}
+                  onChange={(e) => setHasBankHypothecation(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "सक्रिय ऑटो लोन (बैंक हाइपोथेकेशन)" : "Active Auto Loan (Bank Hypothecation)"}
+              </label>
             </div>
           )}
 
@@ -2782,16 +3789,25 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsPedTravel(e.target.checked)}
                   className="accent-sage"
                 />
-                Pre-Existing Medical Emergency Cover
+                {lang === "hi" ? "पुरानी बीमारी (PED) आपातकालीन कवर" : "Pre-Existing Medical Emergency Cover"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
-                  checked={wantsAdventure}
-                  onChange={(e) => setWantsAdventure(e.target.checked)}
+                  checked={wantsZeroDeductible}
+                  onChange={(e) => setWantsZeroDeductible(e.target.checked)}
                   className="accent-sage"
                 />
-                Adventure Sports Cover
+                {lang === "hi" ? "शून्य मेडिकल डिडक्टिबल ($0)" : "Zero Medical Deductible ($0 Out-of-Pocket)"}
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsTripCancellation}
+                  onChange={(e) => setWantsTripCancellation(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "यात्रा रद्दीकरण व व्यवधान कवर" : "Trip Cancellation & Interruption"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -2800,7 +3816,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsFlightDelay(e.target.checked)}
                   className="accent-sage"
                 />
-                Flight Delay &amp; Missed Connection
+                {lang === "hi" ? "फ़्लाइट देरी व कनेक्शन छूटना" : "Flight Delay & Missed Connection"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -2809,7 +3825,25 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsGadgetCover(e.target.checked)}
                   className="accent-sage"
                 />
-                Laptop / Gadget &amp; Baggage Protect
+                {lang === "hi" ? "लैपटॉप / गैजेट व बैगेज सुरक्षा" : "Laptop / Gadget & Baggage Protect"}
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsAdventure}
+                  onChange={(e) => setWantsAdventure(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "एडवेंचर स्पोर्ट्स कवर" : "Adventure Sports Cover"}
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsHomeBurglary}
+                  onChange={(e) => setWantsHomeBurglary(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "विदेश यात्रा के दौरान भारत के घर में चोरी कवर" : "Home Burglary Cover (While Abroad)"}
               </label>
             </div>
           )}
@@ -2823,7 +3857,7 @@ export default function RecommendPage() {
                   onChange={(e) => setFloodQuake(e.target.checked)}
                   className="accent-sage"
                 />
-                Flood / Earthquake Risk Zone
+                {lang === "hi" ? "बाढ़ / भूकंप संभावित क्षेत्र" : "Flood / Earthquake Risk Zone"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -2832,7 +3866,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsBurglary(e.target.checked)}
                   className="accent-sage"
                 />
-                Burglary &amp; Theft Add-On
+                {lang === "hi" ? "चोरी व सेंधमारी (Burglary) कवर" : "Burglary & Theft Add-On"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -2841,7 +3875,44 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsAltStay(e.target.checked)}
                   className="accent-sage"
                 />
-                Alternate Accommodation Rent
+                {homeCoverageProfile === "landlord_rented"
+                  ? lang === "hi"
+                    ? "किराया हानि (Loss of Rent) कवर"
+                    : "Loss of Rent Cover (Landlord)"
+                  : lang === "hi"
+                  ? "वैकल्पिक आवास किराया कवर"
+                  : "Alternate Accommodation Rent"}
+              </label>
+              {homeCoverageProfile !== "tenant_contents" && (
+                <label className="inline-flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={hasHomeLoanHypothecation}
+                    onChange={(e) => setHasHomeLoanHypothecation(e.target.checked)}
+                    className="accent-sage"
+                  />
+                  {lang === "hi" ? "होम लोन बैंक हाइपोथेकेशन क्लॉज़" : "Active Home Loan (Bank Mortgagee Clause)"}
+                </label>
+              )}
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsApplianceBreakdown}
+                  onChange={(e) => setWantsApplianceBreakdown(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi" ? "इलेक्ट्रिकल व घरेलू उपकरण खराबी" : "Electrical & Home Appliance Breakdown"}
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={wantsValuableContentsAddon}
+                  onChange={(e) => setWantsValuableContentsAddon(e.target.checked)}
+                  className="accent-sage"
+                />
+                {lang === "hi"
+                  ? "वैकल्पिक कीमती सामान (घर के अंदर आभूषण/कला — Agreed Value)"
+                  : "Optional Valuable Contents (Agreed Value — Jewellery/Art Inside Home)"}
               </label>
             </div>
           )}

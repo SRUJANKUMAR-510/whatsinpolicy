@@ -417,13 +417,146 @@ export async function recommendPlansAPI(
               1.18;
           }
           clauseScore = Math.max(40, Math.min(98, clauseScore));
-        } else {
+        } else if (category === "health") {
+          const base = Number(plan.indicative_annual_premium_10l_age30_metro || 12500);
+          const ratingAge = Math.max(Number(payload.age || 30), Number(payload.eldest_member_age || 0));
+          const ageMult =
+            ratingAge <= 25 ? 0.85 : ratingAge <= 35 ? 1.0 : ratingAge <= 45 ? 1.38 : ratingAge <= 55 ? 1.95 : ratingAge <= 65 ? 2.85 : 3.8;
+          const fam = Math.max(1, Number(payload.family_size || 1));
+          const famMult = 1 + (fam - 1) * 0.42 + (payload.covers_seniors_60plus && ratingAge < 60 ? 1.25 : 0);
+          const siMult = Math.pow(Math.max(1, Number(payload.target_sum_insured_lakhs || 10)) / 10, 0.55);
+          const tierMult =
+            payload.city_tier === "zone_1" ? 1.08 : payload.city_tier === "zone_3" ? 0.84 : 0.98;
+          basePrem = base * ageMult * famMult * siMult * tierMult;
+          clauseScore = 88;
+        } else if (category === "term_life") {
+          const base = Number(plan.indicative_annual_premium_1cr_age30_nonsmoker || 12000);
+          const age = Number(payload.age || 30);
+          const ageMult = age >= 30 ? Math.max(0.75, 1 + (age - 30) * 0.055) : Math.max(0.7, 1 - (30 - age) * 0.025);
+          const genderMult = payload.gender === "female" ? 0.87 : 1.0;
+          const smokerMult = payload.is_smoker ? 1.48 : 1.0;
+          const hazardMult =
+            payload.occupation_hazard === "hazardous_high_risk"
+              ? 1.22
+              : payload.occupation_hazard === "field_travel"
+              ? 1.05
+              : 1.0;
+          const pptMult = payload.premium_payment_term === "limited_pay_10_15yr" ? 1.38 : 1.0;
+          const famMedMult =
+            payload.family_medical_history === "early_cardiac_cancer"
+              ? 1.08
+              : payload.family_medical_history === "lifestyle_diabetes_bp"
+              ? 1.03
+              : 1.0;
+          const personalInc = Number(payload.annual_income_inr || 0);
+          const hhInc = Number(payload.household_income_inr || 0);
+          const effInc = personalInc > 0 ? personalInc : hhInc * 0.5;
+          const recCr = Math.max(
+            0.25,
+            (effInc * 12 + Number(payload.existing_loans_inr || 0) - Number(payload.existing_life_cover_inr || 0)) /
+              10000000
+          );
+          const coverCr = Number(payload.target_cover_crores || recCr);
+          basePrem = base * ageMult * genderMult * smokerMult * hazardMult * pptMult * famMedMult * Math.pow(Math.max(0.35, coverCr), 0.92);
+          clauseScore = payload.wants_special_exit_value && !plan.special_exit_value ? 78 : 88;
+        } else if (category === "motor") {
+          const idv = Math.max(10000, Number(payload.idv_inr || 700000));
+          const slab = String(payload.engine_power_slab || "mid_1000_1500cc_350cc_65kw");
+          const is2w = payload.vehicle_type === "two_wheeler";
+          const isEv = payload.vehicle_type === "ev" || payload.fuel_type === "ev";
+          const tp = is2w
+            ? slab === "small_under_1000cc_150cc_30kw" ? 714 : slab === "large_above_1500cc_65kw" ? 2804 : 1366
+            : isEv
+            ? slab === "small_under_1000cc_150cc_30kw" ? 1780 : slab === "large_above_1500cc_65kw" ? 6712 : 2904
+            : slab === "small_under_1000cc_150cc_30kw" ? 2094 : slab === "large_above_1500cc_65kw" ? 7897 : 3416;
+          const cpa = payload.needs_cpa_owner_driver === false ? 0 : 375;
+          if (payload.policy_cover_type === "third_party_only") {
+            basePrem = (tp + cpa) * 1.18;
+          } else {
+            let rate = Number(plan.indicative_annual_premium_base_rate_pct_idv || 2.2) * (is2w ? 0.85 : isEv ? 0.92 : 1.0);
+            if (payload.annual_mileage_band === "under_5000km") rate *= 0.88;
+            const ncb = payload.claim_made_last_year || payload.is_new_vehicle ? 0 : Number(payload.ncb_pct || 0);
+            const od = idv * (rate / 100) * (payload.cng_kit_type === "retrofitted" ? 1.06 : 1.0) * (1 - ncb / 100);
+            const addons =
+              (payload.wants_zero_dep ? idv * 0.0045 : 0) +
+              (payload.wants_engine_protect ? idv * 0.002 : 0) +
+              (isEv || payload.wants_ev_battery_protect ? idv * 0.0028 : 0) +
+              (payload.wants_rti ? idv * 0.0025 : 0) +
+              (payload.wants_consumables ? idv * 0.0012 : 0) +
+              (payload.wants_key_tyre_protect ? idv * 0.0018 : 0) +
+              (payload.wants_rsa ? 450 : 0) +
+              (payload.wants_passenger_pa ? 350 : 0);
+            basePrem = (od + addons + (payload.policy_cover_type === "own_damage_only" ? 0 : tp + cpa)) * 1.18;
+          }
+          clauseScore = 88;
+        } else if (category === "travel") {
+          const base7d = Number(plan.indicative_7day_premium_usd100k_age30 || 1250);
+          const regMult =
+            payload.destination_region === "us_canada"
+              ? 1.65
+              : payload.destination_region === "worldwide"
+              ? 1.45
+              : payload.destination_region === "asia_middle_east"
+              ? 0.78
+              : payload.destination_region === "domestic"
+              ? 0.35
+              : 1.15;
+          const covMult =
+            payload.target_medical_cover_usd === "usd_50k_eur_30k"
+              ? 0.84
+              : payload.target_medical_cover_usd === "usd_250k"
+              ? 1.24
+              : payload.target_medical_cover_usd === "usd_500k"
+              ? 1.48
+              : 1.0;
+          const durMult = Math.max(
+            0.65,
+            Math.pow(Math.max(1, Number(payload.trip_days || 7)) / 7, 0.78),
+            payload.trip_type === "student_abroad" ? 4.2 : payload.trip_type === "business_multi_trip" ? 2.4 : 0
+          );
+          const ageF = (a: number) => (a <= 35 ? 1.0 : a <= 50 ? 1.25 : a <= 60 ? 1.65 : a <= 70 ? 2.45 : 3.3);
+          const prof = String(payload.traveller_profile || "individual");
+          const cnt = prof === "individual" ? 1 : Math.max(1, Number(payload.travellers_count || 1));
+          const elM = ageF(Number(payload.traveller_age || 30));
+          const wt =
+            (prof === "family_floater" || prof === "family") && cnt > 1
+              ? elM * (1 + (cnt - 1) * 0.62)
+              : prof === "group_friends" && cnt > 1 && payload.youngest_traveller_age
+              ? ((elM + ageF(Number(payload.youngest_traveller_age))) / 2) * cnt * 0.92
+              : elM * cnt;
           basePrem =
-            plan.indicative_annual_premium_10l_age30_metro ||
-            plan.indicative_annual_premium_1cr_age30_nonsmoker ||
-            plan.indicative_7day_premium_usd100k_age30 ||
-            (plan.indicative_annual_premium_per_lakh_inr || 58) * 60 ||
-            14000;
+            base7d *
+            regMult *
+            covMult *
+            durMult *
+            wt *
+            (payload.wants_ped_cover ? 1.25 : 1.0) *
+            (payload.wants_zero_deductible ? 1.14 : 1.0);
+          clauseScore = 88;
+        } else if (category === "home") {
+          const rateL = Number(plan.indicative_annual_premium_per_lakh_inr || 58);
+          const isTenant = payload.home_coverage_profile === "tenant_contents" || payload.ownership === "renter";
+          const insLakhs = isTenant
+            ? Math.max(1, Number(payload.contents_value_inr || 100000) / 100000)
+            : Math.max(1, (Number(payload.rebuild_value_inr || 0) + Number(payload.contents_value_inr || 0)) / 100000);
+          const cMult =
+            payload.construction_class === "class_c_wood_thatch"
+              ? 1.55
+              : payload.construction_class === "class_b_metal_brick"
+              ? 1.24
+              : 1.0;
+          const aMult =
+            payload.building_age_band === "above_30y"
+              ? 1.25
+              : payload.building_age_band === "15_30y"
+              ? 1.1
+              : payload.building_age_band === "under_5y"
+              ? 0.95
+              : 1.0;
+          basePrem = insLakhs * rateL * cMult * aMult * (payload.flood_or_quake_zone ? 1.12 : 1.0) * 1.18;
+          clauseScore = 88;
+        } else {
+          basePrem = 14000;
           clauseScore = 88;
         }
 
@@ -481,17 +614,76 @@ export async function recommendPlansAPI(
         });
       }
 
+      const offlineGuidance: string[] = [
+        "Always verify Amount Settlement Ratio alongside Count CSR before paying.",
+        "Zero phone number or personal contact data collected — zero telemarketing calls.",
+      ];
+      const offlineFlags: string[] = [];
+      if (category === "health") {
+        if (payload.buyer_profile === "includes_siblings" || payload.includes_siblings) {
+          offlineFlags.push(
+            "IRDAI Siblings Eligibility Rule: Standard nuclear family floaters cover ONLY Self, Spouse, and dependent children up to age 25 — buy a separate Individual Policy for siblings."
+          );
+        }
+        if (payload.buyer_profile === "family_with_parents") {
+          offlineFlags.push(
+            "Multi-Generation Floater Alert: Pricing the entire floater on 60+ parents drastically raises premiums — split into a nuclear floater + a separate parents policy."
+          );
+        }
+      } else if (category === "term_life") {
+        if (payload.occupation_hazard === "hazardous_high_risk") {
+          offlineFlags.push(
+            "Hazardous Occupation Underwriting: High-risk occupations attract occupational loading or ADB restrictions — declare exact duties upfront."
+          );
+        }
+        if (payload.wants_mwp_act) {
+          offlineGuidance.push(
+            "MWP Act Section 6 Shield: Tick MWP endorsement during initial proposal (cannot be added after issuance)."
+          );
+        }
+      } else if (category === "motor") {
+        if (payload.usage_mode === "commercial_cab_delivery") {
+          offlineFlags.push(
+            "Commercial / Yellow-Board Exclusion: Private vehicle policies exclude cab/delivery use — buy a Commercial Vehicle (PCV/GCV) policy."
+          );
+        }
+        if (payload.cng_kit_type === "retrofitted") {
+          offlineFlags.push(
+            "Retrofitted CNG/LPG Kit Endorsement: Must be endorsed on BOTH RC book and policy schedule to avoid claim rejection."
+          );
+        }
+      } else if (category === "travel") {
+        if (payload.traveller_profile === "group_friends" && Number(payload.travellers_count || 1) > 1) {
+          offlineGuidance.push(
+            "Group / Friends Multi-Traveller Tip: Use individual per-traveller certificates under one booking so a 60-year-old doesn't inflate a 24-year-old's quote."
+          );
+        }
+        if (payload.traveller_profile === "senior_parent" || Number(payload.traveller_age || 30) >= 60) {
+          offlineFlags.push(
+            "Senior Traveller (60+) Underwriting: Verify age-band medical sub-limits, co-pays, and life-threatening PED stabilization."
+          );
+        }
+      } else if (category === "home") {
+        if (payload.completion_status === "under_construction") {
+          offlineFlags.push(
+            "Under-Construction Property Alert: Retail Bharat Griha Raksha applies ONLY to completed residential homes — active construction needs Contractor's All Risk (CAR)."
+          );
+        }
+        if (payload.home_coverage_profile === "home_loan_property" || payload.has_home_loan_hypothecation) {
+          offlineGuidance.push(
+            "Home Loan Bank Clause Tip: You can buy Bharat Griha Raksha from ANY IRDAI insurer and endorse your bank's Mortgagee Clause (you are not forced to buy the bank's bundle)."
+          );
+        }
+      }
+
       ranked.sort((a, b) => b.overall_match_score - a.overall_match_score);
       const top10 = ranked.slice(0, Number(payload.top_n || 10)).map((r, idx) => ({ ...r, rank: idx + 1 }));
       return {
         category,
         budget_range_evaluated_inr: { min: budgetMin, max: budgetMax },
         total_distinct_insurers_ranked: top10.length,
-        actuarial_guidance: [
-          "Always verify Amount Settlement Ratio alongside Count CSR before paying.",
-          "Zero phone number or personal contact data collected — zero telemarketing calls.",
-        ],
-        underwriting_flags: [],
+        actuarial_guidance: offlineGuidance,
+        underwriting_flags: offlineFlags,
         relevant_court_rulings: rulingsBundle.rulings
           .filter((r: any) => r.categories.includes(category))
           .slice(0, 4),

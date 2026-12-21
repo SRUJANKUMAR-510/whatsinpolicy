@@ -122,15 +122,46 @@ class TestAllInputFieldValidations(unittest.TestCase):
 
         # Travel
         self.assertEqual(self.s.TravelNeedsRequest(trip_days=365, traveller_age=75).trip_days, 365)
+        self.assertEqual(
+            self.s.TravelNeedsRequest(
+                traveller_profile="group_friends",
+                traveller_age=60,
+                youngest_traveller_age=24,
+                travellers_count=4,
+            ).youngest_traveller_age,
+            24,
+        )
+        with self.assertRaises(self.ValidationError):
+            self.s.TravelNeedsRequest(traveller_age=30, youngest_traveller_age=45)
         with self.assertRaises(self.ValidationError):
             self.s.TravelNeedsRequest(trip_days=0)
         with self.assertRaises(self.ValidationError):
             self.s.TravelNeedsRequest(trip_days=400)
 
-        # Home BGR
+        # Home BGR (including Tenant Contents-Only rebuild_value_inr=0)
         self.assertEqual(self.s.HomeNeedsRequest(rebuild_value_inr=5000000, tenure_years=10).tenure_years, 10)
+        self.assertEqual(
+            self.s.HomeNeedsRequest(
+                home_coverage_profile="tenant_contents",
+                ownership="renter",
+                rebuild_value_inr=0,
+                contents_value_inr=600000,
+            ).rebuild_value_inr,
+            0,
+        )
+        with self.assertRaises(self.ValidationError):
+            self.s.HomeNeedsRequest(
+                home_coverage_profile="tenant_contents",
+                ownership="renter",
+                rebuild_value_inr=0,
+                contents_value_inr=0,
+            )
         with self.assertRaises(self.ValidationError):
             self.s.HomeNeedsRequest(tenure_years=15)
+
+        # Health Eldest Age cross-validation
+        with self.assertRaises(self.ValidationError):
+            self.s.HealthNeedsRequest(age=40, eldest_member_age=30)
 
         # Jewellery
         self.assertEqual(self.s.JewelleryNeedsRequest(jewellery_value_inr=500000).jewellery_value_inr, 500000)

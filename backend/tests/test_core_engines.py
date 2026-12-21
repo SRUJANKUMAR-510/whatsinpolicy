@@ -513,6 +513,192 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
         self.assertTrue(any("racing" in f.lower() for f in hobby["underwriting_flags"]))
         self.assertTrue(any("lock" in f.lower() for f in hobby["underwriting_flags"]))
 
+    def test_irdai_hardened_five_engines_edge_cases(self) -> None:
+        # 1. Health: Gender + Siblings IRDAI eligibility warning + Multi-gen eldest-age pricing
+        sib_health = recommend_policies(
+            {
+                "category": "health",
+                "buyer_profile": "includes_siblings",
+                "gender": "female",
+                "age": 29,
+                "eldest_member_age": 34,
+                "family_size": 2,
+                "includes_siblings": True,
+                "city_tier": "zone_1",
+                "target_sum_insured_lakhs": 15.0,
+                "annual_budget_inr": 25000,
+                "top_n": 10,
+            }
+        )
+        self.assertTrue(any("siblings" in f.lower() for f in sib_health["underwriting_flags"]))
+
+        multigen = recommend_policies(
+            {
+                "category": "health",
+                "buyer_profile": "family_with_parents",
+                "age": 32,
+                "eldest_member_age": 64,
+                "family_size": 4,
+                "covers_seniors_60plus": True,
+                "target_sum_insured_lakhs": 15.0,
+                "annual_budget_inr": 45000,
+                "top_n": 10,
+            }
+        )
+        self.assertTrue(any("multi-generation" in f.lower() for f in multigen["underwriting_flags"]))
+        # Multi-gen priced at eldest age 64 must cost significantly more than young sibling quote
+        self.assertGreater(
+            multigen["recommendations"][0]["indicative_annual_premium_inr"]["low"],
+            sib_health["recommendations"][0]["indicative_annual_premium_inr"]["low"],
+        )
+
+        # 2. Term Life: Hazardous occupation + hereditary family history + MWP Act + Limited Pay
+        term_reg = recommend_policies(
+            {
+                "category": "term_life",
+                "age": 32,
+                "gender": "male",
+                "annual_income_inr": 1800000,
+                "occupation_hazard": "hazardous_high_risk",
+                "family_medical_history": "early_cardiac_cancer",
+                "alcohol_use": "regular",
+                "has_implants_or_stents": True,
+                "premium_payment_term": "regular_pay",
+                "wants_mwp_act": True,
+                "wants_special_exit_value": True,
+                "annual_budget_inr": 35000,
+                "top_n": 10,
+            }
+        )
+        term_lim = recommend_policies(
+            {
+                "category": "term_life",
+                "age": 32,
+                "gender": "male",
+                "annual_income_inr": 1800000,
+                "occupation_hazard": "hazardous_high_risk",
+                "family_medical_history": "early_cardiac_cancer",
+                "premium_payment_term": "limited_pay_10_15yr",
+                "annual_budget_inr": 45000,
+                "top_n": 10,
+            }
+        )
+        self.assertTrue(any("hazardous" in f.lower() for f in term_reg["underwriting_flags"]))
+        self.assertTrue(any("hereditary" in f.lower() for f in term_reg["underwriting_flags"]))
+        self.assertTrue(any("mwp act" in g.lower() for g in term_reg["actuarial_guidance"]))
+        self.assertGreater(
+            term_lim["recommendations"][0]["indicative_annual_premium_inr"]["low"],
+            term_reg["recommendations"][0]["indicative_annual_premium_inr"]["low"],
+        )
+
+        # 3. Motor & EV: CC TP Slabs + PAYD discount + retrofitted CNG + commercial exclusion
+        motor_payd = recommend_policies(
+            {
+                "category": "motor",
+                "vehicle_type": "car",
+                "fuel_type": "petrol",
+                "engine_power_slab": "small_under_1000cc_150cc_30kw",
+                "annual_mileage_band": "under_5000km",
+                "idv_inr": 800000,
+                "ncb_pct": 20,
+                "annual_budget_inr": 25000,
+                "top_n": 10,
+            }
+        )
+        motor_heavy = recommend_policies(
+            {
+                "category": "motor",
+                "vehicle_type": "car",
+                "fuel_type": "cng",
+                "engine_power_slab": "large_above_1500cc_65kw",
+                "cng_kit_type": "retrofitted",
+                "usage_mode": "commercial_cab_delivery",
+                "annual_mileage_band": "above_15000km",
+                "idv_inr": 800000,
+                "ncb_pct": 20,
+                "annual_budget_inr": 35000,
+                "top_n": 10,
+            }
+        )
+        self.assertTrue(any("pay-as-you-drive" in g.lower() for g in motor_payd["actuarial_guidance"]))
+        self.assertTrue(any("commercial" in f.lower() for f in motor_heavy["underwriting_flags"]))
+        self.assertTrue(any("retrofitted" in f.lower() for f in motor_heavy["underwriting_flags"]))
+        self.assertGreater(
+            motor_heavy["recommendations"][0]["indicative_annual_premium_inr"]["low"],
+            motor_payd["recommendations"][0]["indicative_annual_premium_inr"]["low"],
+        )
+
+        # 4. Travel: Solo vs Family Floater (eldest age) vs Group/Friends (per-person age blend)
+        travel_solo_24 = recommend_policies(
+            {
+                "category": "travel",
+                "destination_region": "schengen_europe",
+                "traveller_profile": "individual",
+                "traveller_age": 24,
+                "travellers_count": 3,  # must lock to 1 for solo
+                "trip_days": 14,
+                "target_medical_cover_usd": "usd_100k",
+                "annual_budget_inr": 5000,
+                "top_n": 10,
+            }
+        )
+        travel_group_mix = recommend_policies(
+            {
+                "category": "travel",
+                "destination_region": "schengen_europe",
+                "traveller_profile": "group_friends",
+                "traveller_age": 62,
+                "youngest_traveller_age": 24,
+                "travellers_count": 2,
+                "trip_days": 14,
+                "target_medical_cover_usd": "usd_250k",
+                "wants_zero_deductible": True,
+                "annual_budget_inr": 15000,
+                "top_n": 10,
+            }
+        )
+        self.assertTrue(any("per-traveller" in g.lower() for g in travel_group_mix["actuarial_guidance"]))
+        self.assertTrue(any("senior traveller" in f.lower() for f in travel_group_mix["underwriting_flags"]))
+        self.assertGreater(
+            travel_group_mix["recommendations"][0]["indicative_annual_premium_inr"]["low"],
+            travel_solo_24["recommendations"][0]["indicative_annual_premium_inr"]["low"],
+        )
+
+        # 5. Home BGR: Tenant contents-only (rebuild_value=0) + Under-Construction CAR alert + Home Loan Bank Clause
+        home_tenant = recommend_policies(
+            {
+                "category": "home",
+                "home_coverage_profile": "tenant_contents",
+                "ownership": "renter",
+                "rebuild_value_inr": 0,
+                "contents_value_inr": 800000,
+                "annual_budget_inr": 4000,
+                "top_n": 10,
+            }
+        )
+        home_loan_uc = recommend_policies(
+            {
+                "category": "home",
+                "home_coverage_profile": "home_loan_property",
+                "construction_class": "class_c_wood_thatch",
+                "building_age_band": "above_30y",
+                "completion_status": "under_construction",
+                "rebuild_value_inr": 6000000,
+                "contents_value_inr": 1000000,
+                "has_home_loan_hypothecation": True,
+                "annual_budget_inr": 12000,
+                "top_n": 10,
+            }
+        )
+        self.assertTrue(any("tenant bgr" in g.lower() for g in home_tenant["actuarial_guidance"]))
+        self.assertTrue(any("under-construction" in f.lower() for f in home_loan_uc["underwriting_flags"]))
+        self.assertTrue(any("non-rcc" in f.lower() for f in home_loan_uc["underwriting_flags"]))
+        self.assertTrue(any("bank clause" in g.lower() for g in home_loan_uc["actuarial_guidance"]))
+        self.assertGreater(
+            home_loan_uc["recommendations"][0]["indicative_annual_premium_inr"]["low"],
+            home_tenant["recommendations"][0]["indicative_annual_premium_inr"]["low"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

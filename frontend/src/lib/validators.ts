@@ -42,6 +42,15 @@ export function validateCompareInputs(
     if (!Number.isFinite(age) || age < 18 || age > 85) {
       return { valid: false, error: "Applicant age must be between 18 and 85 years." };
     }
+    if (fields.eldestMemberAge?.trim()) {
+      const eldest = Number(fields.eldestMemberAge);
+      if (!Number.isFinite(eldest) || eldest < 18 || eldest > 90) {
+        return { valid: false, error: "Eldest covered member age must be between 18 and 90 years." };
+      }
+      if (eldest < age) {
+        return { valid: false, error: "Eldest covered member age cannot be younger than applicant age." };
+      }
+    }
     if (!Number.isFinite(si) || si <= 0 || si > 500) {
       return {
         valid: false,
@@ -59,12 +68,23 @@ export function validateCompareInputs(
 
   if (category === "term_life") {
     const age = Number(fields.age);
-    const income = Number(fields.annualIncome);
+    const isNonEarning =
+      fields.occupationClass === "homemaker_or_other" || fields.occupationClass === "retired_parent";
+    const income = fields.annualIncome?.trim() === "" && isNonEarning ? 0 : Number(fields.annualIncome);
     if (!Number.isFinite(age) || age < 18 || age > 65) {
       return { valid: false, error: "Term life applicant age must be between 18 and 65 years." };
     }
-    if (!Number.isFinite(income) || income <= 0) {
-      return { valid: false, error: "Annual income must be a positive number greater than ₹0." };
+    if (!Number.isFinite(income) || income < 0 || (!isNonEarning && income <= 0)) {
+      return {
+        valid: false,
+        error: "Annual income must be greater than ₹0 (Homemakers / Retired Parents may enter ₹0).",
+      };
+    }
+    if (fields.targetCoverCrores?.trim()) {
+      const targetCr = Number(fields.targetCoverCrores);
+      if (!Number.isFinite(targetCr) || targetCr <= 0 || targetCr > 50) {
+        return { valid: false, error: "Optional target cover override must be between 0.1 and 50 ₹ Crores." };
+      }
     }
     return { valid: true };
   }
@@ -84,18 +104,41 @@ export function validateCompareInputs(
   if (category === "travel") {
     const age = Number(fields.age);
     const days = Number(fields.tripDays);
+    const count = fields.travellersCount?.trim() ? Number(fields.travellersCount) : 1;
     if (!Number.isFinite(age) || age < 1 || age > 85) {
       return { valid: false, error: "Traveller age must be between 1 and 85 years." };
     }
+    if (fields.youngestTravellerAge?.trim()) {
+      const youngest = Number(fields.youngestTravellerAge);
+      if (!Number.isFinite(youngest) || youngest < 1 || youngest > 85) {
+        return { valid: false, error: "Youngest traveller age must be between 1 and 85 years." };
+      }
+      if (youngest > age) {
+        return { valid: false, error: "Youngest traveller age cannot exceed eldest traveller age." };
+      }
+    }
     if (!Number.isFinite(days) || days < 1 || days > 365) {
       return { valid: false, error: "Trip duration must be between 1 and 365 days." };
+    }
+    if (!Number.isFinite(count) || count < 1 || count > 15) {
+      return { valid: false, error: "Number of travellers must be between 1 and 15." };
     }
     return { valid: true };
   }
 
   if (category === "home") {
-    const reb = fields.rebuildValue?.trim() ? Number(fields.rebuildValue) : 0;
+    const isTenant = fields.homeCoverageProfile === "tenant_contents" || fields.ownership === "renter";
+    const reb = isTenant ? 0 : fields.rebuildValue?.trim() ? Number(fields.rebuildValue) : 0;
     const cont = fields.contentsValue?.trim() ? Number(fields.contentsValue) : 0;
+    if (isTenant) {
+      if (!Number.isFinite(cont) || cont <= 0) {
+        return {
+          valid: false,
+          error: "Tenant / Contents-Only cover requires a positive Household Contents Value (greater than ₹0).",
+        };
+      }
+      return { valid: true };
+    }
     if ((reb <= 0 && cont <= 0) || reb < 0 || cont < 0) {
       return {
         valid: false,
