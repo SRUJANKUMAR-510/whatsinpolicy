@@ -892,32 +892,86 @@ export async function auditPolicyTextAPI(
         });
       }
 
+      const matchedInsurer = getOfflineInsurers().find((ins: any) => {
+        const names = [ins.display_name, ins.short_name, ...(ins.aliases || [])]
+          .filter(Boolean)
+          .map((n: string) => n.toLowerCase());
+        return names.some((n: string) => n.length >= 4 && lower.includes(n));
+      });
+      const sideview = matchedInsurer ? getOfflineInsurerSideview(matchedInsurer.insurer_id) : null;
+      const detectedCat = isEndowment
+        ? "endowment_ulip"
+        : noHydro || /idv|zero\s+depreciation|motor|third\s+party/i.test(lower)
+        ? "motor"
+        : /bharat\s+griha|carpet\s+area|rebuilding/i.test(lower)
+        ? "home"
+        : /schengen|passport|overseas\s+travel/i.test(lower)
+        ? "travel"
+        : "health";
+      const watchouts: any[] = [];
+      if (/waiting\s+period\s*(?:of|:)?\s*(36|48)\s*months/i.test(lower)) {
+        watchouts.push({
+          severity: "amber",
+          code: "STANDARD_PED_WAIT",
+          title: "36–48 Month Pre-Existing Disease Waiting Period",
+          plain_english_explanation:
+            "Pre-existing illnesses declared at signup are only covered after this waiting period finishes (IRDAI caps maximum PED wait at 36 months for new policies).",
+          financial_impact_hint: "Zero claim payout for declared PEDs until waiting period ends.",
+        });
+      }
+      if (/consumables.*excluded|non-medical\s+items\s+not\s+payable/i.test(lower)) {
+        watchouts.push({
+          severity: "amber",
+          code: "CONSUMABLES_DENIAL",
+          title: "Hospital Consumables (Gloves, PPE, Syringes) Excluded",
+          plain_english_explanation:
+            "Non-medical items usually make up 8%–15% of an Indian private hospital bill — without a Consumables add-on, you pay this portion yourself.",
+          financial_impact_hint: "₹35,000–₹75,000 out of pocket on a ₹5L surgery.",
+        });
+      }
+      const matchedRulings = rulingsBundle.rulings
+        .filter((r: any) => (r.categories || []).includes(detectedCat))
+        .slice(0, 3);
+
       score = Math.max(18, Math.min(100, score));
-      const light = redTraps.length > 0 ? "red" : "green";
+      const light = redTraps.length > 0 ? "red" : watchouts.length > 0 ? "amber" : "green";
       return {
         policy_spec: {
-          category: isEndowment ? "endowment_ulip" : noHydro ? "motor" : "health",
-          insurer_name: "Browser Air-Gapped Clause Audit",
+          category: detectedCat,
+          insurer_name: matchedInsurer?.display_name || "Browser Air-Gapped Clause Audit",
+          insurer_id: matchedInsurer?.insurer_id || null,
           plan_name: "Locally Audited Policy Document",
         },
         transparency_score: score,
         overall_traffic_light: light,
         pros,
-        watchouts: [],
+        watchouts,
         red_traps: redTraps,
+        insurer_analytics: sideview,
+        matched_court_rulings: matchedRulings,
         hold_or_exit: {
           action: redTraps.length > 0 ? "PORT_OR_UPGRADE" : "HOLD",
           headline:
             redTraps.length > 0
               ? "Hidden Claim-Deduction Traps Found — Port/Upgrade Safely (Never Cancel Before Issuance)"
               : "Clean Clause Structure — Safe to Hold & Renew",
+          reasoning: [
+            redTraps.length > 0
+              ? `Detected ${redTraps.length} high-impact deduction trap(s) that can significantly reduce claim payouts during a real emergency.`
+              : "No major room-rent caps, heavy mandatory co-pays, or unendorsed flood exclusions were detected in the supplied policy clauses.",
+            matchedInsurer
+              ? `${matchedInsurer.display_name} holds a ${matchedInsurer.metrics.amount_settlement_ratio_pct}% Amount Settlement Ratio with ${matchedInsurer.metrics.complaints_per_10k_claims} complaints per 10k claims.`
+              : "Include Page 1 with your insurer's full company name to attach their live IRDAI claim payout track record.",
+          ],
           next_steps: [
             "For Health policies, apply for IRDAI Portability 45–60 days before renewal so 36m PED & 60m Moratorium credits transfer intact.",
+            "Double-check your proposal form copy so every existing medical condition, surgery, and habit is recorded truthfully.",
             "Download your Policy Report PDF below for your family records.",
           ],
         },
         proposal_obligations: [
-          "Ensure 100% truthful medical, smoking, and prior-policy disclosures on proposals.",
+          "Ensure 100% truthful medical, smoking, alcohol, and prior-policy disclosures on proposals (Rekhaben Rathod SC 2019).",
+          "Keep your signed Customer Information Sheet (CIS) and previous renewal notices saved for IRDAI portability & claim proof.",
         ],
         redaction_summary: {
           total_redactions: localRedaction.totalRedactions,

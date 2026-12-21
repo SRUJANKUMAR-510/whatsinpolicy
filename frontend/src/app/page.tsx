@@ -326,55 +326,21 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-canvas text-ink">
       {/* =====================================================================
-          HERO — Dual-Orientation Agumbe Rainforest Dawn (1:1 Mobile & Desktop Parity!)
+          HERO — Clean Editorial Paper Daylight / Warm Obsidian Dark Canvas
          ===================================================================== */}
-      <section className="relative isolate min-h-[calc(100dvh-4.25rem)] w-full overflow-hidden border-b border-hairline bg-canvas">
-        {/* Mobile 9:16 Portrait Agumbe Painting (< sm) + Desktop 16:9 Landscape Agumbe Painting (sm+) */}
-        <div className="pointer-events-none absolute inset-0 select-none overflow-hidden" aria-hidden="true">
-          <Image
-            src="/art/hero-agumbe-mobile.jpg"
-            alt="Agumbe evergreen rainforest in Karnataka at sunrise with hornbill, kingfisher, spotted deer, and Malabar giant squirrel"
-            fill
-            priority
-            sizes="100vw"
-            className={`object-cover object-center transition-opacity duration-500 sm:hidden ${
+      <section className="relative isolate w-full overflow-hidden border-b border-hairline bg-canvas">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 select-none"
+          style={{
+            background:
               theme === "dark"
-                ? "opacity-35 brightness-75 saturate-90"
-                : "opacity-100 saturate-[1.08] contrast-[1.02]"
-            }`}
-          />
-          <Image
-            src="/art/hero-agumbe.jpg"
-            alt="Agumbe evergreen rainforest in Karnataka at early morning sunrise with hornbill, kingfisher, spotted deer, and Malabar giant squirrel"
-            fill
-            priority
-            sizes="100vw"
-            className={`hidden object-cover object-[center_64%] transition-opacity duration-500 sm:block ${
-              theme === "dark"
-                ? "opacity-35 brightness-75 saturate-90"
-                : "opacity-100 saturate-[1.08] contrast-[1.02]"
-            }`}
-          />
+                ? "radial-gradient(ellipse 75% 55% at 50% 0%, rgba(77,154,116,0.10) 0%, transparent 70%)"
+                : "radial-gradient(ellipse 75% 55% at 50% 0%, rgba(25,77,51,0.06) 0%, transparent 70%)",
+          }}
+        />
 
-          {/* Calibrated Center Sky Halo — Crisp Text Contrast While Keeping Lush Agumbe Wildlife Vivid */}
-          {theme === "dark" ? (
-            <div className="absolute inset-0 bg-gradient-to-b from-canvas/80 via-canvas/60 to-canvas" />
-          ) : (
-            <>
-              <div className="absolute inset-0 bg-[#FAF9F6]/[0.08]" />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "radial-gradient(ellipse 68% 48% at 50% 32%, rgba(250,249,246,0.92) 0%, rgba(250,249,246,0.68) 46%, rgba(250,249,246,0) 76%)",
-                }}
-              />
-              <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-canvas via-canvas/75 to-transparent sm:h-44" />
-            </>
-          )}
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-6xl px-5 pb-12 pt-8 text-center sm:px-6 sm:pb-16 sm:pt-14">
+        <div className="relative z-10 mx-auto max-w-6xl px-5 pb-12 pt-10 text-center sm:px-6 sm:pb-16 sm:pt-16">
           {/* Sleek Mobile-Safe Security-First Capsule */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -392,22 +358,10 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className={`mx-auto mt-5 max-w-[300px] font-serif text-[32px] font-medium leading-[1.12] tracking-tight sm:mt-6 sm:max-w-3xl sm:text-5xl lg:text-6xl ${
-              theme === "dark"
-                ? "text-ink"
-                : "text-[#191813] drop-shadow-[0_1px_14px_rgba(250,249,246,1)]"
-            }`}
+            className="mx-auto mt-5 max-w-[320px] font-serif text-[32px] font-medium leading-[1.12] tracking-tight text-ink sm:mt-6 sm:max-w-3xl sm:text-5xl lg:text-6xl"
           >
             {t.hero.headlinePrefix}{" "}
-            <em
-              className={`italic ${
-                theme === "dark"
-                  ? "text-sage"
-                  : "text-[#194D33] drop-shadow-[0_1px_12px_rgba(250,249,246,1)]"
-              }`}
-            >
-              {t.hero.headlineEm}
-            </em>{" "}
+            <em className="italic text-sage">{t.hero.headlineEm}</em>{" "}
             {t.hero.headlineSuffix}
           </motion.h1>
 
@@ -415,11 +369,7 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className={`mx-auto mt-4 max-w-[285px] text-[14.5px] font-medium leading-relaxed sm:mt-5 sm:max-w-xl sm:text-lg ${
-              theme === "dark"
-                ? "text-muted"
-                : "text-[#26251F] drop-shadow-[0_1px_12px_rgba(250,249,246,1)]"
-            }`}
+            className="mx-auto mt-4 max-w-[300px] text-[15px] font-normal leading-relaxed text-muted sm:mt-5 sm:max-w-xl sm:text-lg"
           >
             {t.hero.subtitle}
           </motion.p>

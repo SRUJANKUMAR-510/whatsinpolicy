@@ -16,6 +16,7 @@ import {
   RotateCcw,
   Info,
   X,
+  ExternalLink,
 } from "lucide-react";
 import { useAppShell } from "@/components/shell/AppContext";
 import { BUNDLED_DATA, runDisputeThinkingAPI } from "@/lib/api";
@@ -509,8 +510,25 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                   </span>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{r.holding_plain_english}</p>
-                <div className="mt-3 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs text-ink">
-                  <strong className="text-sage">{t.legal.howToCite}</strong> {r.how_to_use_in_dispute}
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs text-ink">
+                  <div className="min-w-0 flex-1">
+                    <strong className="text-sage">{t.legal.howToCite}</strong> {r.how_to_use_in_dispute}
+                  </div>
+                  <a
+                    href={
+                      r.source_url ||
+                      `https://indiankanoon.org/search/?formInput=${encodeURIComponent(
+                        `${r.case_name} ${r.citation_ref || ""}`
+                      )}`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    referrerPolicy="no-referrer"
+                    className="btn-secondary-sm shrink-0 whitespace-nowrap"
+                  >
+                    {lang === "hi" ? "पूरा फैसला / स्रोत पढ़ें" : "Read Full Judgment / Source"}
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                  </a>
                 </div>
               </article>
             ))}
@@ -825,12 +843,12 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                           {thinkResult.insurer_historical_pattern.metrics_snapshot.trust_tier}
                         </p>
                         <div className="font-mono text-[11px] text-muted">
-                          Amount Paid:{" "}
+                          {lang === "hi" ? "असली भुगतान:" : "Amount Paid:"}{" "}
                           {
                             thinkResult.insurer_historical_pattern.metrics_snapshot
                               .amount_settlement_ratio_pct
                           }
-                          % · Complaints/10k:{" "}
+                          % · {lang === "hi" ? "शिकायतें/10k:" : "Complaints/10k:"}{" "}
                           {
                             thinkResult.insurer_historical_pattern.metrics_snapshot
                               .complaints_per_10k_claims
@@ -898,11 +916,28 @@ Policy No.: [INSERT_POLICY_NO] | Claim No.: [INSERT_CLAIM_NO]`
                     <div className="editorial-feed divide-y divide-hairline">
                       {thinkResult.matched_court_precedents.map((r: any) => (
                         <div key={r.ruling_id} className="p-4">
-                          <div className="font-serif text-lg font-medium text-ink">
-                            {r.case_name}{" "}
-                            <span className="font-mono text-[11px] text-sage">
-                              ({r.court}, {r.year})
-                            </span>
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="font-serif text-lg font-medium text-ink">
+                              {r.case_name}{" "}
+                              <span className="font-mono text-[11px] text-sage">
+                                ({r.court}, {r.year})
+                              </span>
+                            </div>
+                            <a
+                              href={
+                                r.source_url ||
+                                `https://indiankanoon.org/search/?formInput=${encodeURIComponent(
+                                  `${r.case_name} ${r.citation_ref || ""}`
+                                )}`
+                              }
+                              target="_blank"
+                              rel="noopener noreferrer nofollow"
+                              referrerPolicy="no-referrer"
+                              className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold text-sage hover:underline"
+                            >
+                              {lang === "hi" ? "पूरा फैसला पढ़ें" : "Read Full Judgment"}{" "}
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
                           </div>
                           <p className="mt-1 text-xs leading-relaxed text-muted">
                             {r.holding_plain_english}

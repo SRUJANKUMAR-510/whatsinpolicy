@@ -1410,7 +1410,7 @@ export default function RecommendPage() {
           {/* Optional Local-Only Full Name for PDF Header */}
           <div className="form-field">
             <label className="editorial-eyebrow">
-              {lang === "hi" ? "आपका पूरा नाम (केवल लोकल PDF हेतु)" : "Your Full Name (Local PDF Only)"}
+              {lang === "hi" ? "आपका पूरा नाम" : "Your Full Name"}
             </label>
             <input
               type="text"
@@ -1418,8 +1418,8 @@ export default function RecommendPage() {
               onChange={(e) => setLocalPdfLabel(e.target.value)}
               placeholder={
                 lang === "hi"
-                  ? "जैसे राजेश शर्मा (वैकल्पिक — ब्राउज़र में ही रहेगा)"
-                  : "e.g. Rajesh Sharma (Optional — stays on device)"
+                  ? "जैसे राजेश शर्मा (वैकल्पिक — केवल आपके डिवाइस पर)"
+                  : "e.g. Rajesh Sharma (Optional — stays on your device)"
               }
               className="field-input"
             />
@@ -1794,6 +1794,14 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "लिंग (मृत्यु दर तालिका)" : "Gender (Mortality Table)"}
+                  <InfoTip
+                    label={lang === "hi" ? "टर्म बीमा में लिंग का असर" : "Why Gender Affects Term Premium"}
+                    body={
+                      lang === "hi"
+                        ? "भारतीय मृत्यु दर आंकड़ों (IALM) के अनुसार महिलाओं की औसत आयु अधिक होती है, इसलिए महिला आवेदकों को टर्म लाइफ प्रीमियम में 10%–15% छूट मिलती है।"
+                        : "Under Indian actuarial mortality tables (IALM), women have higher average life expectancy and receive 10%–15% lower pure term life premiums."
+                    }
+                  />
                 </label>
                 <select value={gender} onChange={(e) => setGender(e.target.value)} className="field-input">
                   <option value="male">{lang === "hi" ? "पुरुष" : "Male"}</option>
@@ -1886,6 +1894,14 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "शिक्षा स्तर" : "Education Level"}
+                  <InfoTip
+                    label={lang === "hi" ? "शिक्षा व पात्रता नियम" : "Why Education Matters in Term Plans"}
+                    body={
+                      lang === "hi"
+                        ? "कई निजी कंपनियाँ ₹1 करोड़+ टर्म कवर के लिए स्नातक डिग्री या 3-वर्षीय ITR माँगती हैं। यदि पात्रता सीमित हो, तो IRDAI सरल जीवन बीमा (₹25L तक) सबके लिए उपलब्ध है।"
+                        : "Many private ₹1 Cr+ pure term plans require a graduate degree or 3-year ITR. If restricted, IRDAI's standardized Saral Jeevan Bima guarantees universal eligibility up to ₹25L."
+                    }
+                  />
                 </label>
                 <select
                   value={educationLevel}
@@ -1902,6 +1918,14 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "आर्थिक आश्रित" : "Financial Dependents"}
+                  <InfoTip
+                    label={lang === "hi" ? "आर्थिक आश्रित कौन होते हैं?" : "Who Counts as a Dependent?"}
+                    body={
+                      lang === "hi"
+                        ? "वे सभी परिवार के सदस्य (जीवनसाथी, बच्चे, माता-पिता) जो रोज़मर्रा के खर्च के लिए आपकी आय पर निर्भर हैं।"
+                        : "Family members (spouse, children, retired parents) who rely on your income for daily living expenses, education, or medical bills."
+                    }
+                  />
                 </label>
                 <input
                   type="number"
@@ -1916,6 +1940,14 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "मौजूदा लोन (₹)" : "Existing Loans (₹)"}
+                  <InfoTip
+                    label={lang === "hi" ? "लोन जोड़ना क्यों ज़रूरी है?" : "Why Include Existing Loans?"}
+                    body={
+                      lang === "hi"
+                        ? "होम लोन, कार लोन या बिज़नेस लोन को टर्म कवर में जोड़ने से अनहोनी की स्थिति में परिवार पर कर्ज का बोझ नहीं आता।"
+                        : "Adding your home loan, education loan, or business debt ensures your term payout clears all liabilities first so your family stays debt-free."
+                    }
+                  />
                 </label>
                 <input
                   type="number"
@@ -1930,6 +1962,14 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "मौजूदा जीवन कवर (₹)" : "Existing Life Cover (₹)"}
+                  <InfoTip
+                    label={lang === "hi" ? "मौजूदा जीवन बीमा प्रकटीकरण" : "Disclosing Existing Life Cover"}
+                    body={
+                      lang === "hi"
+                        ? "अपनी पहले से चल रही किसी भी टर्म या LIC पॉलिसी की कवर राशि यहाँ लिखें—सुप्रीम कोर्ट के अनुसार पुरानी पॉलिसी छिपाने पर क्लेम रिजेक्ट हो सकता है।"
+                        : "Enter the sum assured of any existing personal term or LIC policies. We subtract it from your target need—and truthful disclosure is legally mandatory under SC Rekhaben Rathod."
+                    }
+                  />
                 </label>
                 <input
                   type="number"
@@ -2219,6 +2259,14 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "वाहन की आयु (वर्ष)" : "Vehicle Age (Years)"}
+                  <InfoTip
+                    label={lang === "hi" ? "वाहन आयु और Zero-Dep / RTI नियम" : "Vehicle Age & Add-On Eligibility"}
+                    body={
+                      lang === "hi"
+                        ? "0–3 वर्ष पुराने वाहनों को Return-to-Invoice (RTI) मिलता है और अधिकांश कंपनियाँ 5–7 वर्ष तक Zero-Depreciation देती हैं।"
+                        : "Vehicles aged 0–3 years qualify for Return-to-Invoice (RTI), and most Indian insurers offer Zero-Depreciation up to 5–7 years of vehicle age."
+                    }
+                  />
                 </label>
                 <input
                   type="number"
@@ -2228,7 +2276,7 @@ export default function RecommendPage() {
                   disabled={isNewVehicle}
                   value={isNewVehicle ? "0" : vehicleAge}
                   onChange={(e) => setVehicleAge(e.target.value)}
-                  placeholder={isNewVehicle ? "0 (New)" : "e.g. 2"}
+                  placeholder={isNewVehicle ? (lang === "hi" ? "0 (नया)" : "0 (New)") : "e.g. 2"}
                   className="field-input font-mono disabled:opacity-60"
                 />
               </div>
@@ -2291,9 +2339,15 @@ export default function RecommendPage() {
                   onChange={(e) => setPolicyCoverType(e.target.value)}
                   className="field-input"
                 >
-                  <option value="comprehensive">Comprehensive (OD + TP)</option>
-                  <option value="own_damage_only">Standalone Own Damage (OD)</option>
-                  <option value="third_party_only">Third-Party Only (Statutory)</option>
+                  <option value="comprehensive">
+                    {lang === "hi" ? "कॉम्प्रिहेंसिव (ओन डैमेज + थर्ड-पार्टी)" : "Comprehensive (OD + TP)"}
+                  </option>
+                  <option value="own_damage_only">
+                    {lang === "hi" ? "केवल ओन डैमेज (Standalone OD)" : "Standalone Own Damage (OD)"}
+                  </option>
+                  <option value="third_party_only">
+                    {lang === "hi" ? "केवल थर्ड-पार्टी (अनिवार्य कानूनी)" : "Third-Party Only (Statutory)"}
+                  </option>
                 </select>
               </div>
               <div className="form-field">
@@ -2564,6 +2618,14 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "यात्रा गंतव्य क्षेत्र" : "Destination Region"}
+                  <InfoTip
+                    label={lang === "hi" ? "क्षेत्र के अनुसार प्रीमियम अंतर" : "Why Destination Drives Travel Cost"}
+                    body={
+                      lang === "hi"
+                        ? "अमेरिका और कनाडा में इलाज सबसे महँगा है, इसलिए प्रीमियम अधिक होता है। शेंगेन देशों के लिए न्यूनतम €30,000 मेडिकल कवर अनिवार्य है।"
+                        : "Hospital costs in the USA & Canada are 3x–5x higher than Asia, driving premium slabs. Schengen countries strictly mandate ≥€30,000 visa-compliant medical cover."
+                    }
+                  />
                 </label>
                 <select
                   value={travelRegion}
@@ -2577,11 +2639,17 @@ export default function RecommendPage() {
                   }}
                   className="field-input"
                 >
-                  <option value="schengen_europe">Schengen / Europe (€30k Mandate)</option>
-                  <option value="us_canada">USA &amp; Canada (High Medical Cost)</option>
-                  <option value="asia_middle_east">Asia &amp; Middle East</option>
-                  <option value="worldwide">Worldwide</option>
-                  <option value="domestic">Domestic India</option>
+                  <option value="schengen_europe">
+                    {lang === "hi" ? "शेंगेन / यूरोप (€30k अनिवार्य)" : "Schengen / Europe (€30k Mandate)"}
+                  </option>
+                  <option value="us_canada">
+                    {lang === "hi" ? "अमेरिका व कनाडा (उच्च चिकित्सा खर्च)" : "USA & Canada (High Medical Cost)"}
+                  </option>
+                  <option value="asia_middle_east">
+                    {lang === "hi" ? "एशिया व मध्य-पूर्व (दुबई, थाईलैंड आदि)" : "Asia & Middle East"}
+                  </option>
+                  <option value="worldwide">{lang === "hi" ? "विश्वव्यापी (Worldwide)" : "Worldwide"}</option>
+                  <option value="domestic">{lang === "hi" ? "घरेलू भारत यात्रा" : "Domestic India"}</option>
                 </select>
               </div>
               <div className="form-field">
@@ -2601,15 +2669,31 @@ export default function RecommendPage() {
                   onChange={(e) => setTargetMedicalCoverUsd(e.target.value)}
                   className="field-input"
                 >
-                  <option value="usd_50k_eur_30k">$50,000 / €30,000 (Schengen Minimum)</option>
-                  <option value="usd_100k">$100,000 (Standard Global)</option>
-                  <option value="usd_250k">$250,000 (Recommended US / Senior)</option>
-                  <option value="usd_500k">$500,000 (Comprehensive US / Canada)</option>
+                  <option value="usd_50k_eur_30k">
+                    {lang === "hi" ? "$50,000 / €30,000 (शेंगेन न्यूनतम)" : "$50,000 / €30,000 (Schengen Minimum)"}
+                  </option>
+                  <option value="usd_100k">
+                    {lang === "hi" ? "$100,000 (मानक अंतरराष्ट्रीय)" : "$100,000 (Standard Global)"}
+                  </option>
+                  <option value="usd_250k">
+                    {lang === "hi" ? "$250,000 (अमेरिका / वरिष्ठ अनुशंसित)" : "$250,000 (Recommended US / Senior)"}
+                  </option>
+                  <option value="usd_500k">
+                    {lang === "hi" ? "$500,000 (व्यापक अमेरिका / कनाडा)" : "$500,000 (Comprehensive US / Canada)"}
+                  </option>
                 </select>
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "वीज़ा / यात्रा उद्देश्य" : "Visa / Trip Purpose"}
+                  <InfoTip
+                    label={lang === "hi" ? "वीज़ा और यात्रा उद्देश्य" : "Why Visa Purpose Matters"}
+                    body={
+                      lang === "hi"
+                        ? "छात्र वीज़ा के लिए विश्वविद्यालय की विशेष सीमाएँ (Sponsor Protection, Mental Health) ज़रूरी होती हैं, जबकि शेंगेन के लिए एम्बेसी प्रमाणपत्र ज़रूरी है।"
+                        : "Student visas need university waiver clauses (Sponsor Protection, Mental Health), while Schengen embassies require a zero-sublimit €30,000 certificate."
+                    }
+                  />
                 </label>
                 <select
                   value={visaPurpose}
@@ -2636,20 +2720,42 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "यात्रा प्रकार" : "Trip Frequency"}
+                  <InfoTip
+                    label={lang === "hi" ? "सिंगल बनाम वार्षिक मल्टी-ट्रिप" : "Single vs Annual Multi-Trip"}
+                    body={
+                      lang === "hi"
+                        ? "साल में 3+ बार विदेश यात्रा करने वालों के लिए वार्षिक मल्टी-ट्रिप सस्ता पड़ता है (आमतौर पर प्रति यात्रा 30–60 दिन की सीमा होती है)।"
+                        : "Annual Multi-Trip saves money if you fly abroad 3+ times a year (each individual trip is usually capped at 30–60 days)."
+                    }
+                  />
                 </label>
                 <select
                   value={tripType}
                   onChange={(e) => setTripType(e.target.value)}
                   className="field-input"
                 >
-                  <option value="single_leisure">Single Trip</option>
-                  <option value="business_multi_trip">Annual Multi-Trip Business</option>
-                  <option value="student_abroad">Student Studying Abroad</option>
+                  <option value="single_leisure">
+                    {lang === "hi" ? "एकल यात्रा (Single Trip)" : "Single Trip"}
+                  </option>
+                  <option value="business_multi_trip">
+                    {lang === "hi" ? "वार्षिक मल्टी-ट्रिप (बिज़नेस)" : "Annual Multi-Trip Business"}
+                  </option>
+                  <option value="student_abroad">
+                    {lang === "hi" ? "विदेश में अध्ययन (Student)" : "Student Studying Abroad"}
+                  </option>
                 </select>
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "यात्रा अवधि (दिन) *" : "Trip Duration (Days) *"}
+                  <InfoTip
+                    label={lang === "hi" ? "यात्रा के दिन कैसे गिनें?" : "How to Count Trip Days"}
+                    body={
+                      lang === "hi"
+                        ? "भारत से उड़ान के दिन से वापस भारत लौटने के दिन तक कुल दिन गिनें (आमतौर पर 1–2 अतिरिक्त बफ़र दिन जोड़ना सुरक्षित है)।"
+                        : "Count from your India departure date to your return landing date — adding 1–2 buffer days protects against sudden flight rescheduling."
+                    }
+                  />
                 </label>
                 <input
                   type="number"
@@ -2714,6 +2820,14 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "भवन की आयु" : "Building Age"}
+                  <InfoTip
+                    label={lang === "hi" ? "भवन आयु का असर" : "Why Building Age Matters"}
+                    body={
+                      lang === "hi"
+                        ? "30 वर्ष से पुरानी इमारतों में बीमा कंपनी निरीक्षण कर सकती है और पुरानी सीलन/दरारों को बाहर रख सकती है।"
+                        : "Structures older than 30 years carry modest tariff loading and insurers may exclude pre-existing seepage or structural wear."
+                    }
+                  />
                 </label>
                 <select
                   value={buildingAgeBand}
@@ -2754,6 +2868,14 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "कार्पेट क्षेत्र (वर्ग फुट)" : "Carpet Area (sq.ft.)"}
+                  <InfoTip
+                    label={lang === "hi" ? "कार्पेट एरिया क्या होता है?" : "What is Carpet Area?"}
+                    body={
+                      lang === "hi"
+                        ? "आपके घर की अंदरूनी दीवारों के बीच का वास्तविक उपयोगी क्षेत्रफल (RERA दस्तावेज़ या सेल डीड पर लिखा होता है)।"
+                        : "The actual usable floor area inside your apartment/house walls (listed on your RERA agreement or sale deed) — used to estimate reconstruction cost."
+                    }
+                  />
                 </label>
                 <input
                   type="number"
@@ -2803,6 +2925,14 @@ export default function RecommendPage() {
                     : lang === "hi"
                     ? "घरेलू सामान मूल्य (₹)"
                     : "Contents Value (₹)"}
+                  <InfoTip
+                    label={lang === "hi" ? "घरेलू सामान का मूल्य कैसे जोड़ें?" : "How to Value Household Contents"}
+                    body={
+                      lang === "hi"
+                        ? "फ़र्नीचर, टीवी, फ़्रिज, एसी, वॉशिंग मशीन, कपड़े और किचन उपकरणों की कुल प्रतिस्थापन कीमत जोड़ें। BGR में ढांचा कवर पर 20% सामान (₹10L तक) स्वतः शामिल होता है।"
+                        : "Total replacement cost of furniture, TV, AC, fridge, kitchen appliances, and electronics. Under BGR, structure cover auto-includes 20% general contents (up to ₹10L) unless you opt higher."
+                    }
+                  />
                 </label>
                 <input
                   type="number"
@@ -2817,16 +2947,24 @@ export default function RecommendPage() {
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "अवधि (वर्ष)" : "BGR Tenure (Years)"}
+                  <InfoTip
+                    label={lang === "hi" ? "लंबी अवधि का फ़ायदा" : "Why Multi-Year BGR Saves More"}
+                    body={
+                      lang === "hi"
+                        ? "3, 5 या 10 वर्ष की BGR पॉलिसी लेने पर भारी छूट मिलती है और भवन कवर में हर साल 10% स्वतः वृद्धि (escalation) मिलती है।"
+                        : "Multi-year BGR (3–10 yrs) gives long-term premium discounts AND automatic 10%/yr sum-insured escalation against construction inflation at zero extra charge."
+                    }
+                  />
                 </label>
                 <select
                   value={homeTenure}
                   onChange={(e) => setHomeTenure(e.target.value)}
                   className="field-input"
                 >
-                  <option value="1">1 Year</option>
-                  <option value="3">3 Years (Discounted)</option>
-                  <option value="5">5 Years (Best Value)</option>
-                  <option value="10">10 Years (Long-Term BGR)</option>
+                  <option value="1">{lang === "hi" ? "1 वर्ष" : "1 Year"}</option>
+                  <option value="3">{lang === "hi" ? "3 वर्ष (छूट सहित)" : "3 Years (Discounted)"}</option>
+                  <option value="5">{lang === "hi" ? "5 वर्ष (सर्वश्रेष्ठ मूल्य)" : "5 Years (Best Value)"}</option>
+                  <option value="10">{lang === "hi" ? "10 वर्ष (दीर्घकालिक BGR)" : "10 Years (Long-Term BGR)"}</option>
                 </select>
               </div>
             </>
@@ -3703,7 +3841,15 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsZeroDep(e.target.checked)}
                   className="accent-sage"
                 />
-                Zero Depreciation
+                {lang === "hi" ? "ज़ीरो डेप्रिसिएशन (पार्ट्स पर 0% कटौती)" : "Zero Depreciation"}
+                <InfoTip
+                  label={lang === "hi" ? "ज़ीरो डेप्रिसिएशन क्या है?" : "What is Zero Depreciation?"}
+                  body={
+                    lang === "hi"
+                      ? "सामान्य मोटर पॉलिसी प्लास्टिक, फ़ाइबर और रबर पार्ट्स पर 30%–50% घिसावट काटती है। ज़ीरो डेप लेने पर पूरा 100% पार्ट बिल मिलता है।"
+                      : "Standard motor plans deduct 30%–50% depreciation on plastic, rubber & fibre parts. Zero-Dep pays 100% of replaced parts (only compulsory deductible applies)."
+                  }
+                />
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -3712,7 +3858,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsEngineProtect(e.target.checked)}
                   className="accent-sage"
                 />
-                Engine / Hydrostatic Lock Protect
+                {lang === "hi" ? "इंजन व बाढ़ (हाइड्रोस्टैटिक लॉक) सुरक्षा" : "Engine / Hydrostatic Lock Protect"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -3721,7 +3867,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsEvBattery(e.target.checked)}
                   className="accent-sage"
                 />
-                EV Battery &amp; Charger Protect
+                {lang === "hi" ? "EV बैटरी व चार्जर सुरक्षा" : "EV Battery & Charger Protect"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -3748,7 +3894,15 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsRti(e.target.checked)}
                   className="accent-sage"
                 />
-                Return-to-Invoice (RTI)
+                {lang === "hi" ? "रिटर्न-टू-इनवॉइस (RTI — पूरा ऑन-रोड मूल्य)" : "Return-to-Invoice (RTI)"}
+                <InfoTip
+                  label={lang === "hi" ? "RTI (Return to Invoice) क्या है?" : "What is Return-to-Invoice (RTI)?"}
+                  body={
+                    lang === "hi"
+                      ? "गाड़ी चोरी या पूरी तरह क्षतिग्रस्त होने पर केवल IDV नहीं, बल्कि मूल बिल + रोड टैक्स + रजिस्ट्रेशन सहित पूरी ऑन-रोड कीमत मिलती है (0–3 वर्ष पुराने वाहनों के लिए सर्वोत्तम)।"
+                      : "If your car/bike is stolen or totalled, RTI pays the FULL original on-road invoice value (including road tax & registration) instead of depreciated IDV. Essential in Years 1–3."
+                  }
+                />
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -3757,7 +3911,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsRsa(e.target.checked)}
                   className="accent-sage"
                 />
-                24×7 Roadside Assistance
+                {lang === "hi" ? "24×7 रोडसाइड असिस्टेंस (टोइंग)" : "24×7 Roadside Assistance"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -3926,7 +4080,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWornOutside(e.target.checked)}
                   className="accent-sage"
                 />
-                Worn Outside Home (All-Risk Needed)
+                {lang === "hi" ? "घर के बाहर पहने जाते हैं (ऑल-रिस्क आवश्यक)" : "Worn Outside Home (All-Risk Needed)"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -3935,7 +4089,7 @@ export default function RecommendPage() {
                   onChange={(e) => setHasValuationCert(e.target.checked)}
                   className="accent-sage"
                 />
-                Have Govt-Approved Valuation Certificate / GST Bills
+                {lang === "hi" ? "प्रमाणित मूल्यांकन प्रमाणपत्र / GST बिल उपलब्ध" : "Have Govt-Approved Valuation Certificate / GST Bills"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -3944,7 +4098,7 @@ export default function RecommendPage() {
                   onChange={(e) => setIntlTravelJewel(e.target.checked)}
                   className="accent-sage"
                 />
-                Worldwide International Travel Cover
+                {lang === "hi" ? "विश्वव्यापी अंतरराष्ट्रीय यात्रा कवर" : "Worldwide International Travel Cover"}
               </label>
             </div>
           )}
@@ -3958,7 +4112,9 @@ export default function RecommendPage() {
                   onChange={(e) => setHasValuationCert(e.target.checked)}
                   className="accent-sage"
                 />
-                Have Certified Valuer / Art Appraisal Certificate (Agreed Value)
+                {lang === "hi"
+                  ? "प्रमाणित मूल्यांकनकर्ता की रिपोर्ट उपलब्ध (Agreed Value)"
+                  : "Have Certified Valuer / Art Appraisal Certificate (Agreed Value)"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -3967,7 +4123,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsBurglaryAccidental(e.target.checked)}
                   className="accent-sage"
                 />
-                Burglary + Accidental Damage Cover Needed
+                {lang === "hi" ? "चोरी व आकस्मिक क्षति सुरक्षा आवश्यक" : "Burglary + Accidental Damage Cover Needed"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -3976,7 +4132,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsTransitExhibition(e.target.checked)}
                   className="accent-sage"
                 />
-                Transit or Exhibition Movement Cover Needed
+                {lang === "hi" ? "ट्रांजिट या प्रदर्शनी कवर आवश्यक" : "Transit or Exhibition Movement Cover Needed"}
               </label>
             </div>
           )}
@@ -3990,7 +4146,7 @@ export default function RecommendPage() {
                   onChange={(e) => setHasGstInvoice(e.target.checked)}
                   className="accent-sage"
                 />
-                Have Original GST Invoice + Serial / IMEI Number
+                {lang === "hi" ? "मूल GST बिल व सीरियल / IMEI नंबर उपलब्ध" : "Have Original GST Invoice + Serial / IMEI Number"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -3999,7 +4155,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsLiquidAccidental(e.target.checked)}
                   className="accent-sage"
                 />
-                Accidental Drops &amp; Liquid Spill Damage
+                {lang === "hi" ? "गिरने व पानी / लिक्विड क्षति सुरक्षा" : "Accidental Drops & Liquid Spill Damage"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4008,7 +4164,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsTheftOutside(e.target.checked)}
                   className="accent-sage"
                 />
-                Theft / Snatching Outside Home
+                {lang === "hi" ? "घर के बाहर चोरी / झपटमारी सुरक्षा" : "Theft / Snatching Outside Home"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4017,7 +4173,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsPostWarrantyBreakdown(e.target.checked)}
                   className="accent-sage"
                 />
-                Post-Warranty Electrical / Mechanical Breakdown
+                {lang === "hi" ? "वारंटी के बाद इलेक्ट्रिकल / मैकेनिकल खराबी" : "Post-Warranty Electrical / Mechanical Breakdown"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4026,7 +4182,7 @@ export default function RecommendPage() {
                   onChange={(e) => setIntlTravelJewel(e.target.checked)}
                   className="accent-sage"
                 />
-                Worldwide Travel Transit Cover
+                {lang === "hi" ? "विश्वव्यापी यात्रा ट्रांजिट कवर" : "Worldwide Travel Transit Cover"}
               </label>
             </div>
           )}
@@ -4040,7 +4196,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsUpiPhishing(e.target.checked)}
                   className="accent-sage"
                 />
-                Unauthorized UPI / Bank / Card Phishing Cover
+                {lang === "hi" ? "अनधिकृत UPI / बैंक / कार्ड फ़िशिंग कवर" : "Unauthorized UPI / Bank / Card Phishing Cover"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4049,7 +4205,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsIdentityLegal(e.target.checked)}
                   className="accent-sage"
                 />
-                Identity Theft &amp; Legal Restoration Expenses
+                {lang === "hi" ? "पहचान चोरी व कानूनी खर्च सुरक्षा" : "Identity Theft & Legal Restoration Expenses"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4058,7 +4214,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsSocialExtortion(e.target.checked)}
                   className="accent-sage"
                 />
-                Social Media Spoofing &amp; Cyber-Extortion
+                {lang === "hi" ? "सोशल मीडिया हैकिंग व साइबर जबरन वसूली" : "Social Media Spoofing & Cyber-Extortion"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4067,7 +4223,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsMalwareBricking(e.target.checked)}
                   className="accent-sage"
                 />
-                Malware / Device Bricking &amp; Data Recovery
+                {lang === "hi" ? "मैलवेयर / डिवाइस ख़राबी व डेटा रिकवरी" : "Malware / Device Bricking & Data Recovery"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4076,7 +4232,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsCyberBullying(e.target.checked)}
                   className="accent-sage"
                 />
-                Cyber-Bullying, Stalking &amp; Counseling Cover
+                {lang === "hi" ? "साइबर-बुलिंग व काउंसलिंग सहायता" : "Cyber-Bullying, Stalking & Counseling Cover"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4085,7 +4241,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsEcommerceFraud(e.target.checked)}
                   className="accent-sage"
                 />
-                Online Shopping / E-Commerce Fraud Cover
+                {lang === "hi" ? "ऑनलाइन शॉपिंग / ई-कॉमर्स धोखाधड़ी कवर" : "Online Shopping / E-Commerce Fraud Cover"}
               </label>
             </div>
           )}
@@ -4099,7 +4255,7 @@ export default function RecommendPage() {
                   onChange={(e) => setPetVaccinated(e.target.checked)}
                   className="accent-sage"
                 />
-                Up-to-Date Vet Vaccination Card Available
+                {lang === "hi" ? "अद्यतन टीकाकरण (Vaccination) कार्ड उपलब्ध" : "Up-to-Date Vet Vaccination Card Available"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4108,7 +4264,7 @@ export default function RecommendPage() {
                   onChange={(e) => setPetMicrochipped(e.target.checked)}
                   className="accent-sage"
                 />
-                RFID Microchipped (or Willing for Discount)
+                {lang === "hi" ? "RFID माइक्रोचिप लगा है (छूट हेतु)" : "RFID Microchipped (or Willing for Discount)"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4117,7 +4273,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsPetOpd(e.target.checked)}
                   className="accent-sage"
                 />
-                OPD Consultations &amp; Diagnostics
+                {lang === "hi" ? "पशु चिकित्सक OPD व जांच कवर" : "OPD Consultations & Diagnostics"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4126,7 +4282,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsPetLiability(e.target.checked)}
                   className="accent-sage"
                 />
-                Third-Party Bite / Property Liability
+                {lang === "hi" ? "थर्ड-पार्टी काटने / संपत्ति क्षति सुरक्षा" : "Third-Party Bite / Property Liability"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4135,7 +4291,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsPetMortality(e.target.checked)}
                   className="accent-sage"
                 />
-                Theft / Lost Pet &amp; Mortality Benefit
+                {lang === "hi" ? "चोरी / गुम होने व मृत्यु लाभ" : "Theft / Lost Pet & Mortality Benefit"}
               </label>
             </div>
           )}
@@ -4149,7 +4305,7 @@ export default function RecommendPage() {
                   onChange={(e) => setHasGstInvoice(e.target.checked)}
                   className="accent-sage"
                 />
-                Have Purchase Invoice / Ownership Proof
+                {lang === "hi" ? "खरीद बिल / स्वामित्व प्रमाण उपलब्ध" : "Have Purchase Invoice / Ownership Proof"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4158,7 +4314,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWornOutside(e.target.checked)}
                   className="accent-sage"
                 />
-                Used Outdoors / Carried in Transit (All-Risk)
+                {lang === "hi" ? "घर के बाहर उपयोग / ट्रांजिट (ऑल-रिस्क)" : "Used Outdoors / Carried in Transit (All-Risk)"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4167,7 +4323,7 @@ export default function RecommendPage() {
                   onChange={(e) => setWantsRiderLiability(e.target.checked)}
                   className="accent-sage"
                 />
-                Third-Party Liability &amp; Rider Personal Accident
+                {lang === "hi" ? "थर्ड-पार्टी दायित्व व राइडर दुर्घटना कवर" : "Third-Party Liability & Rider Personal Accident"}
               </label>
               <label className="inline-flex cursor-pointer items-center gap-2">
                 <input
@@ -4176,7 +4332,7 @@ export default function RecommendPage() {
                   onChange={(e) => setIntlTravelJewel(e.target.checked)}
                   className="accent-sage"
                 />
-                Worldwide International Transit Cover
+                {lang === "hi" ? "विश्वव्यापी अंतरराष्ट्रीय ट्रांजिट कवर" : "Worldwide International Transit Cover"}
               </label>
             </div>
           )}

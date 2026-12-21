@@ -56,8 +56,8 @@ function normalizeSearchText(str: string): string {
 export default function PublicSchemesPage() {
   const { lang, t } = useAppShell();
 
-  // Default to Central Government Schemes so the directory opens clean and focused
-  const [schemeGroup, setSchemeGroup] = useState<SchemeGroup>("central_govt");
+  // Default to All Schemes (placed first, right beside Central Govt) so every scheme + official redirect is immediately accessible
+  const [schemeGroup, setSchemeGroup] = useState<SchemeGroup>("all");
   const [stateCode, setStateCode] = useState<string>("all");
   const [query, setQuery] = useState<string>("");
 
@@ -119,12 +119,12 @@ export default function PublicSchemesPage() {
   }, [schemeGroup, stateCode, query]);
 
   const groupTabs: { key: SchemeGroup; label: string; count: number }[] = [
+    { key: "all", label: t.schemes.tabAll, count: pillarCounts.all },
     { key: "central_govt", label: t.schemes.tabCentral, count: pillarCounts.central_govt },
     { key: "state_govt", label: t.schemes.tabState, count: pillarCounts.state_govt },
     { key: "lic_public", label: t.schemes.tabLic, count: pillarCounts.lic_public },
     { key: "india_post", label: t.schemes.tabPost, count: pillarCounts.india_post },
     { key: "ppp_scheme", label: t.schemes.tabPpp, count: pillarCounts.ppp_scheme },
-    { key: "all", label: t.schemes.tabAll, count: pillarCounts.all },
   ];
 
   const activeStateObj = INDIAN_STATES.find((st) => st.code === stateCode);
@@ -223,17 +223,17 @@ export default function PublicSchemesPage() {
               ? ` · ${lang === "hi" ? activeStateObj.labelHi : activeStateObj.label}`
               : ""}
           </span>
-          {(query || stateCode !== "all" || schemeGroup !== "central_govt") && (
+          {(query || stateCode !== "all" || schemeGroup !== "all") && (
             <button
               type="button"
               onClick={() => {
                 setQuery("");
                 setStateCode("all");
-                setSchemeGroup("central_govt");
+                setSchemeGroup("all");
               }}
               className="font-semibold text-sage hover:underline"
             >
-              {lang === "hi" ? "डिफ़ॉल्ट (केंद्र सरकार) पर रीसेट करें" : "Reset to Central Govt Default"}
+              {lang === "hi" ? "सभी योजनाओं पर रीसेट करें" : "Reset to All Schemes"}
             </button>
           )}
         </div>
@@ -296,8 +296,8 @@ export default function PublicSchemesPage() {
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs">
-                <span className="text-ink">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs">
+                <span className="min-w-0 flex-1 text-ink">
                   <strong className="text-sage">{t.schemes.pairingLabel}</strong>{" "}
                   {s.smart_pairing_advice}
                 </span>
@@ -307,9 +307,10 @@ export default function PublicSchemesPage() {
                     target="_blank"
                     rel="noopener noreferrer nofollow"
                     referrerPolicy="no-referrer"
-                    className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold text-sage hover:underline"
+                    className="btn-secondary-sm shrink-0 whitespace-nowrap"
                   >
-                    {t.schemes.officialPortal} <ExternalLink className="h-3 w-3" />
+                    {lang === "hi" ? "आधिकारिक वेबसाइट खोलें" : "Visit Official Website"}
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                   </a>
                 )}
               </div>
