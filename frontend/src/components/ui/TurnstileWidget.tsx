@@ -4,9 +4,10 @@ import React, { useEffect, useRef, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { useAppShell } from "@/components/shell/AppContext";
 
-export const TURNSTILE_SITE_KEY = (
-  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""
-).trim();
+const RAW_SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "").trim();
+export const TURNSTILE_SITE_KEY = /^0x4[0-9A-Za-z_-]{16,}$/.test(RAW_SITE_KEY)
+  ? RAW_SITE_KEY
+  : "0x4AAAAAAG640KuUxjCU4unB";
 
 declare global {
   interface Window {
