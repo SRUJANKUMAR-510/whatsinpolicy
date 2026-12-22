@@ -393,7 +393,7 @@ class WhatsInPolicyDatabase:
         query: str = "",
         scheme_group: str = "all",
         state_code: str = "all",
-        limit: int = 60,
+        limit: int = 150,
     ) -> list[dict[str, Any]]:
         with self._lock:
             rows = self._conn.execute(
@@ -406,7 +406,7 @@ class WhatsInPolicyDatabase:
                 fts_query = " OR ".join(f"{tok}*" for tok in q_clean.split()[:10])
                 try:
                     fts_rows = self._conn.execute(
-                        "SELECT scheme_id FROM fts_schemes WHERE fts_schemes MATCH ? ORDER BY bm25(fts_schemes) LIMIT 60",
+                        "SELECT scheme_id FROM fts_schemes WHERE fts_schemes MATCH ? ORDER BY bm25(fts_schemes) LIMIT 150",
                         (fts_query,),
                     ).fetchall()
                     for idx, fr in enumerate(fts_rows, start=1):

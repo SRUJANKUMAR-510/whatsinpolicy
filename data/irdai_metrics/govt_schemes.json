@@ -1,8 +1,9 @@
 {
   "metadata": {
     "dataset": "whatsinpolicy_india_public_schemes_directory",
-    "version": "2026.2",
-    "note": "Comprehensive verified Indian Central Govt, State Govt, LIC Public/Social-Security, and India Post (PLI/RPLI) insurance schemes with honest gap analysis."
+    "version": "2026.3",
+    "coverage": "All 28 Indian States + All 8 Union Territories (36/36) + Central Health, Maternal/Child, PwD, Defence/CAPF/Railways/Employee, Life, Road Accident, Pension, Rural/Agri, LIC, India Post & PPP Schemes",
+    "note": "Verified Indian Central Govt, All 28 States & 8 Union Territories, State Employee/Pensioner, LIC Public, India Post (PLI/RPLI), and PPP insurance schemes with honest gap analysis and official portal links."
   },
   "schemes": [
     {
@@ -15,12 +16,12 @@
       "cover_amount_inr": 500000,
       "annual_premium_inr": 0,
       "official_portal": "https://beneficiary.nha.gov.in",
-      "eligibility": "Economically vulnerable families under SECC-2011 / state ration priority lists; 100% cashless & paperless.",
+      "eligibility": "Economically vulnerable families under SECC-2011, NFSA/state priority ration lists, and frontline ASHA/Anganwadi workers; 100% cashless & paperless.",
       "what_is_covered": [
-        "₹5,00,000 per family per year for secondary and tertiary hospitalization",
+        "₹5,00,000 per family per year for secondary and tertiary hospitalization across pan-India empanelled hospitals",
         "Day-1 pre-existing disease coverage with zero waiting period",
         "3 days pre-hospitalization and 15 days post-hospitalization expenses",
-        "No cap on family size or age"
+        "No cap on family size or age; nationwide inter-state portability"
       ],
       "critical_gaps_and_watchouts": [
         "Works ONLY at PM-JAY empanelled hospitals (many top private corporate hospitals in metros are not empanelled)",
@@ -39,17 +40,60 @@
       "cover_amount_inr": 500000,
       "annual_premium_inr": 0,
       "official_portal": "https://beneficiary.nha.gov.in",
-      "eligibility": "ALL Indian citizens aged 70 and above regardless of income (Aadhaar e-KYC enrollment).",
+      "eligibility": "ALL Indian citizens aged 70 and above regardless of income, pension, or existing private insurance (Aadhaar e-KYC enrollment).",
       "what_is_covered": [
-        "₹5,00,000 free annual hospitalization cover for all 70+ senior citizens",
+        "₹5,00,000 free annual hospitalization cover for all 70+ senior citizens across every Indian state & UT",
         "Additional ₹5,00,000 exclusive top-up if family already holds PM-JAY",
         "Day-1 coverage of all pre-existing illnesses with zero co-pay at empanelled hospitals"
       ],
       "critical_gaps_and_watchouts": [
         "Restricted strictly to PM-JAY empanelled hospitals & standardized package rates",
-        "No OPD or home-care coverage"
+        "No OPD, home-care, or non-empanelled private hospital reimbursement"
       ],
       "smart_pairing_advice": "Enroll 70+ parents immediately (100% free!) and pair with an existing private senior policy or medical corpus for private metro hospitals."
+    },
+    {
+      "scheme_id": "niramaya_national_trust_pwd",
+      "name": "Niramaya Health Insurance Scheme (National Trust — Persons with Disabilities)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_health",
+      "cover_amount_inr": 100000,
+      "annual_premium_inr": 250,
+      "official_portal": "https://thenationaltrust.in",
+      "eligibility": "Persons with Autism, Cerebral Palsy, Intellectual Disability, or Multiple Disabilities covered under the National Trust Act (valid disability certificate; NO age limit).",
+      "what_is_covered": [
+        "₹1,00,000/year health cover with ZERO pre-insurance medical tests and NO age bar",
+        "Covers hospitalization, OPD doctor consultations, regular medicines, pathology, dental care, corrective surgeries (including congenital conditions), and ongoing rehabilitation therapies",
+        "Uniform ultra-low annual contribution (₹250–₹500; free/waived for BPL beneficiaries)"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Operates primarily on a reimbursement basis — retain every original bill and prescription carefully",
+        "₹1 Lakh annual ceiling is modest for major tertiary surgeries; sub-limits apply per benefit head"
+      ],
+      "smart_pairing_advice": "Essential Day-1 safety net for eligible PwDs (especially for OPD & therapy costs excluded by private insurers); combine with PM-JAY or a family policy for major surgery."
+    },
+    {
+      "scheme_id": "rashtriya_arogya_nidhi_ran",
+      "name": "Rashtriya Arogya Nidhi (RAN) — Super-Specialty Critical Illness Grant",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_health",
+      "cover_amount_inr": 1500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://www.mohfw.gov.in",
+      "eligibility": "Below Poverty Line (BPL) patients suffering from major life-threatening diseases (cancer, cardiac, renal, liver, or specified rare diseases) treated at Government super-specialty hospitals/AIIMS.",
+      "what_is_covered": [
+        "One-time financial grant up to ₹15,00,000 (scaling up to ₹20L+ for specified rare diseases under umbrella guidelines) paid directly to the treating Government hospital",
+        "Fast-track revolving funds at designated central super-specialty institutes for urgent treatments"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Valid ONLY at Government / designated super-specialty institutes — private hospital bills are not eligible",
+        "Not an insurance policy; requires hospital medical estimate + BPL/ration verification and technical approval"
+      ],
+      "smart_pairing_advice": "Critical fallback when PM-JAY's ₹5L cap is exhausted during cancer, organ transplant, or rare-disease care at AIIMS/Govt institutes."
     },
     {
       "scheme_id": "cghs",
@@ -57,7 +101,7 @@
       "scheme_group": "central_govt",
       "state_code": "ALL_INDIA",
       "state_name": "All India (Central)",
-      "category": "govt_health",
+      "category": "govt_employee_health",
       "cover_amount_inr": 0,
       "cover_note": "No fixed annual ceiling at CGHS Wellness Centres & approved rates",
       "annual_premium_inr": 3000,
@@ -79,7 +123,7 @@
       "scheme_group": "central_govt",
       "state_code": "ALL_INDIA",
       "state_name": "All India (Central)",
-      "category": "govt_health",
+      "category": "govt_employee_health",
       "cover_amount_inr": 0,
       "cover_note": "Full medical care with no fixed rupee ceiling at ESIC hospitals",
       "annual_premium_inr": 0,
@@ -101,7 +145,7 @@
       "scheme_group": "central_govt",
       "state_code": "ALL_INDIA",
       "state_name": "All India (Central)",
-      "category": "govt_health",
+      "category": "govt_employee_health",
       "cover_amount_inr": 0,
       "cover_note": "Comprehensive cashless medical care with no upper financial cap",
       "annual_premium_inr": 0,
@@ -116,6 +160,138 @@
         "Non-empanelled private hospitals reimburse only up to CGHS/ECHS rates"
       ],
       "smart_pairing_advice": "Excellent lifelong cover; keep an emergency buffer only for non-empanelled private specialists."
+    },
+    {
+      "scheme_id": "ayushman_capf",
+      "name": "Ayushman CAPF (Central Armed Police Forces Health Scheme)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_employee_health",
+      "cover_amount_inr": 0,
+      "cover_note": "Cashless treatment across PM-JAY & CGHS empanelled hospitals without rigid annual cap",
+      "annual_premium_inr": 0,
+      "official_portal": "https://nha.gov.in",
+      "eligibility": "Serving personnel and eligible dependents of CRPF, BSF, CISF, ITBP, SSB, NSG, and Assam Rifles.",
+      "what_is_covered": [
+        "Paperless, cashless inpatient hospitalization & OPD claim reimbursement across 24,000+ AB PM-JAY and CGHS empanelled hospitals pan-India",
+        "Unified Ayushman CAPF Smart Card linked with NHA Transaction Management System"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Private hospital rates follow CGHS/PM-JAY tariff schedules; non-empanelled elective bills face rate ceilings",
+        "Ensure dependent family members' cards are activated in their home state"
+      ],
+      "smart_pairing_advice": "Verify active card status for spouse/parents in their home district; add private cover only for non-empanelled metro hospitals."
+    },
+    {
+      "scheme_id": "railways_relhs",
+      "name": "Indian Railways RELHS (Retired Employees Liberalised Health Scheme)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_employee_health",
+      "cover_amount_inr": 0,
+      "cover_note": "Lifetime comprehensive care via Railway Hospitals & empanelled private referrals (one-time retirement contribution)",
+      "annual_premium_inr": 0,
+      "official_portal": "https://hrms.indianrail.gov.in/HRMS/",
+      "eligibility": "Retired Indian Railways employees (with minimum qualifying service), family pensioners, and eligible dependents (UMID Card).",
+      "what_is_covered": [
+        "Lifetime OPD, diagnostics, medicines, and IPD hospitalization at Railway Hospitals nationwide",
+        "Cashless emergency & referred tertiary care at Railway-empanelled private specialty hospitals via UMID card"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Planned private hospital admissions require Railway Medical Officer referral",
+        "Reimbursement at non-empanelled hospitals is strictly capped at CGHS rates"
+      ],
+      "smart_pairing_advice": "Keep UMID cards updated for all dependents; add a Super Top-Up only if living far from a Railway Hospital."
+    },
+    {
+      "scheme_id": "jssk_jsy_maternal_child",
+      "name": "JSSK & JSY (Janani Shishu Suraksha Karyakram & Janani Suraksha Yojana)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_maternal_child",
+      "cover_amount_inr": 0,
+      "cover_note": "100% free delivery, C-section, medicines, transport & sick infant care up to 1 yr + JSY cash incentive",
+      "annual_premium_inr": 0,
+      "official_portal": "https://nhm.gov.in",
+      "eligibility": "JSSK covers ALL pregnant women delivering in public health institutions and all sick infants up to 1 year (universal, zero income cap); JSY provides cash assistance for BPL/SC/ST institutional deliveries.",
+      "what_is_covered": [
+        "100% free and cashless normal delivery and C-section surgery at Government hospitals (JSSK)",
+        "Free essential drugs, diagnostics, blood transfusion, hospital diet, and free home-to-hospital & drop-back ambulance transport",
+        "Free treatment for sick newborns & infants up to 1 year of age + direct JSY cash assistance for institutional delivery"
+      ],
+      "critical_gaps_and_watchouts": [
+        "JSSK cashless entitlements apply exclusively at public / government health facilities",
+        "Private maternity hospital packages require personal health insurance (typically after a 9-month to 3-year maternity waiting period)"
+      ],
+      "smart_pairing_advice": "Every expecting mother in India has a legal entitlement to free JSSK care at Government hospitals; if planning private hospital delivery, buy personal maternity cover 2–3 years ahead."
+    },
+    {
+      "scheme_id": "pmmvy_maternity_benefit",
+      "name": "PMMVY (Pradhan Mantri Matru Vandana Yojana)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_maternal_child",
+      "cover_amount_inr": 6000,
+      "cover_note": "₹5,000 for 1st child + ₹6,000 for 2nd girl child (DBT maternity wage support)",
+      "annual_premium_inr": 0,
+      "official_portal": "https://pmmvy.wcd.gov.in",
+      "eligibility": "Socially & economically disadvantaged pregnant women and lactating mothers (excluding regular Central/State Govt/PSU employees receiving paid maternity leave).",
+      "what_is_covered": [
+        "₹5,000 direct bank transfer in installments for the first living child to compensate wage loss and improve nutrition",
+        "₹6,000 direct cash benefit for a second child if the second child is a girl (under Mission Shakti PMMVY 2.0)"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Cash wage-support scheme — NOT hospitalization insurance for delivery complications",
+        "Requires timely pregnancy registration (MCP card) and antenatal checkups at Anganwadi / health centre"
+      ],
+      "smart_pairing_advice": "Register early at your local Anganwadi centre or pmmvy.wcd.gov.in and pair with JSSK/PM-JAY for hospital delivery costs."
+    },
+    {
+      "scheme_id": "pm_rahat_cashless_road_accident",
+      "name": "Nationwide Cashless Treatment of Road Accident Victims (PM-RAHAT)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_accident",
+      "cover_amount_inr": 150000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://morth.nic.in",
+      "eligibility": "UNIVERSAL — ANY person (Indian or foreign national, regardless of income or insurance status) injured in a motor vehicle road accident on ANY category of road across India.",
+      "what_is_covered": [
+        "Up to ₹1,50,000 completely cashless emergency trauma stabilization and hospitalization per victim",
+        "Covers up to 7 days from the date of accident at any designated / AB PM-JAY empanelled trauma hospital with zero upfront deposit",
+        "Administered via NHA Transaction Management System & backed by the Motor Vehicle Accident Fund"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Capped strictly at ₹1.5 Lakh and 7 days — severe ICU / neuro-trauma / multiple surgeries easily exceed ₹5L–₹15L",
+        "Applies ONLY to road accidents involving motor vehicles (requires police eDAR confirmation within hospital timeline)"
+      ],
+      "smart_pairing_advice": "Know your universal right to Golden-Hour cashless stabilization (₹1.5L / 7 days), and maintain personal Health + ₹25L Personal Accident cover for major trauma recovery."
+    },
+    {
+      "scheme_id": "motor_hit_and_run_compensation",
+      "name": "Compensation of Victims of Hit & Run Motor Accidents Scheme",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_accident",
+      "cover_amount_inr": 200000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://morth.nic.in",
+      "eligibility": "Any victim (or legal heir) of a hit-and-run road accident across India where the identity of the offending motor vehicle cannot be traced despite reasonable police effort.",
+      "what_is_covered": [
+        "₹2,00,000 statutory lump-sum compensation in case of fatal hit-and-run death",
+        "₹50,000 compensation in case of grievous hurt, funded through the General Insurance Council / Motor Vehicle Accident Fund"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Requires FIR, post-mortem/injury report, and application through the District Claims Enquiry Officer (SDM/Collector)",
+        "₹2 Lakh is basic relief — does not replace a breadwinner's family income"
+      ],
+      "smart_pairing_advice": "Keep personal Term Life + Personal Accident insurance active; never rely solely on statutory motor accident tribunals or hit-and-run funds."
     },
     {
       "scheme_id": "pmjjby",
@@ -160,6 +336,92 @@
       "smart_pairing_advice": "Must-have ₹20/yr layer for every adult 18–70; supplement with a ₹25L–₹50L Personal Accident cover for commuters."
     },
     {
+      "scheme_id": "epfo_edli_7lakh",
+      "name": "EPFO EDLI (Employees' Deposit Linked Insurance — Free ₹7L Life Cover)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_life",
+      "cover_amount_inr": 700000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://www.epfindia.gov.in",
+      "eligibility": "AUTOMATIC for ALL active private-sector salaried employees enrolled in EPF (zero premium deducted from employee salary — employer pays 0.5%).",
+      "what_is_covered": [
+        "Guaranteed lump-sum life insurance payout from ₹2,50,000 minimum up to ₹7,00,000 maximum if an EPF member dies while in active service",
+        "Covers death from any cause (natural or accidental, on or off duty) with zero medical test"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Stops immediately when you leave formal EPF employment or retire",
+        "CRITICAL: Complete your EPFO e-Nomination online right now so your family never faces legal succession delays"
+      ],
+      "smart_pairing_advice": "Complete EPFO e-Nomination today to safeguard this free ₹7L cover, and hold personal pure Term Life (10–15x income) for real family security."
+    },
+    {
+      "scheme_id": "atal_pension_yojana_apy",
+      "name": "Atal Pension Yojana (APY — Sovereign Guaranteed Pension)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_pension",
+      "cover_amount_inr": 0,
+      "cover_note": "Guaranteed ₹1,000–₹5,000/month lifetime pension from age 60 + ₹1.7L–₹8.5L corpus return to nominee",
+      "annual_premium_inr": 0,
+      "official_portal": "https://npscra.nsdl.co.in",
+      "eligibility": "Indian citizens aged 18–40 with a savings bank account who are NOT income-tax payers (effective Oct 2022 rule).",
+      "what_is_covered": [
+        "Government-of-India guaranteed fixed monthly pension of ₹1,000, ₹2,000, ₹3,000, ₹4,000, or ₹5,000 starting at age 60",
+        "Lifetime spouse continuation on subscriber's death + full accumulated corpus (up to ₹8.5L) returned to nominee after both spouses"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Income-tax payers are NOT eligible for fresh enrollment; contributions must continue till age 60",
+        "Fixed ₹5,000/month pension is NOT inflation-indexed — use as a guaranteed base floor, not your entire retirement plan"
+      ],
+      "smart_pairing_advice": "Strong sovereign pension floor for non-taxpaying self-employed/informal earners; combine with PPF/NPS for inflation protection."
+    },
+    {
+      "scheme_id": "pm_sym_unorganised_pension",
+      "name": "PM-SYM (Pradhan Mantri Shram Yogi Maan-dhan)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_pension",
+      "cover_amount_inr": 0,
+      "cover_note": "Assured ₹3,000/month pension from age 60 (50% Central Govt matching contribution)",
+      "annual_premium_inr": 660,
+      "official_portal": "https://maandhan.in",
+      "eligibility": "Unorganized workers (street vendors, domestic workers, drivers, construction/gig workers, weavers) aged 18–40 earning ≤₹15,000/month (not covered under EPF/ESIC/NPS).",
+      "what_is_covered": [
+        "Guaranteed ₹3,000/month lifetime pension after age 60 with equal 50:50 contribution matched by the Central Government",
+        "50% family pension (₹1,500/month) continues to spouse upon beneficiary's demise"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Available only up to ₹15,000/month income; requires continuous monthly auto-debit (₹55–₹200/mo based on entry age) until age 60",
+        "Does not provide life or health hospitalization payouts before age 60"
+      ],
+      "smart_pairing_advice": "Enroll via CSC or maandhan.in alongside PMJJBY (₹436/yr) and PMSBY (₹20/yr) for complete informal-worker social security."
+    },
+    {
+      "scheme_id": "pmmsy_fishermen_gais",
+      "name": "PMMSY — Group Accident Insurance Scheme for Active Fishers (GAIS)",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_accident",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://dof.gov.in",
+      "eligibility": "Licensed/registered marine and inland fishers aged 18–70 enrolled through State Fisheries Departments / National Fisheries Development Board (NFDB).",
+      "what_is_covered": [
+        "₹5,00,000 against accidental death or permanent total disability (100% Central + State Govt funded — ₹0 fisherman premium)",
+        "₹2,50,000 for permanent partial disability + ₹25,000 accident hospitalization reimbursement"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Covers ACCIDENTS only (drowning, sea mishaps, work accidents) — excludes natural medical illness",
+        "Beneficiary must ensure active annual registration in the State Fisheries database"
+      ],
+      "smart_pairing_advice": "Verify active fisher enrollment via your State Fisheries Office every year and pair with PM-JAY / State Health card for illness care."
+    },
+    {
       "scheme_id": "pmfby_crop",
       "name": "PMFBY (Pradhan Mantri Fasal Bima Yojana)",
       "scheme_group": "central_govt",
@@ -182,68 +444,26 @@
       "smart_pairing_advice": "Always save digital crop sowing & premium receipt snapshots and report weather damage within 72 hours on helpline 14447."
     },
     {
-      "scheme_id": "state_ka_ab_ark",
-      "name": "Ayushman Bharat — Arogya Karnataka (AB-ArK)",
-      "scheme_group": "state_govt",
-      "state_code": "KA",
-      "state_name": "Karnataka",
-      "category": "govt_health",
-      "cover_amount_inr": 500000,
+      "scheme_id": "nlm_livestock_pashudhan_bima",
+      "name": "National Livestock Mission (NLM) — Subsidized Pashudhan / Livestock Insurance",
+      "scheme_group": "central_govt",
+      "state_code": "ALL_INDIA",
+      "state_name": "All India (Central)",
+      "category": "govt_asset",
+      "cover_amount_inr": 0,
+      "cover_note": "Full market-assessed value of milch cattle/buffalo/sheep/goats (50%–85% Govt premium subsidy)",
       "annual_premium_inr": 0,
-      "official_portal": "https://arogya.karnataka.gov.in",
-      "eligibility": "BPL residents (100% free up to ₹5L/yr) and APL residents of Karnataka (co-pay 30% Govt contribution up to ₹1.5L/yr on referral).",
+      "official_portal": "https://nlm.udyamimitra.in",
+      "eligibility": "Dairy farmers and livestock rearers across India (up to 5–10 Cattle Units per household; up to 85% premium subsidy for SC/ST/BPL & Northeast/hilly states, 50%–70% for APL).",
       "what_is_covered": [
-        "BPL families: ₹5,00,000/year free secondary & tertiary hospitalization",
-        "APL families: 30% government subsidy up to ₹1,50,000/year on govt-referred tertiary procedures",
-        "Day-1 PED coverage across Suvarna Arogya Suraksha Trust empanelled hospitals"
+        "Death of insured indigenous/crossbred cows, buffaloes, sheep, goats, or pigs due to accident, disease, flood, lightning, or surgery",
+        "1-year or 3-year policy terms with mandatory ear-tagging / RFID identification"
       ],
       "critical_gaps_and_watchouts": [
-        "Mandatory referral from Government Hospital required for non-emergency private hospital treatment",
-        "APL subsidy is limited to 30% up to ₹1.5L — insufficient for Bengaluru corporate hospital bills"
+        "Requires veterinary health certificate, ear-tag/microchip photo, and immediate post-mortem report on animal death",
+        "Excludes intentional neglect, unauthorized slaughter, or unverified/untagged animals"
       ],
-      "smart_pairing_advice": "Karnataka APL salaried households should treat AB-ArK strictly as an emergency backup and maintain a ₹10L–₹15L personal health policy."
-    },
-    {
-      "scheme_id": "state_tn_cmchis",
-      "name": "Tamil Nadu Chief Minister's Comprehensive Health Insurance Scheme (CMCHIS)",
-      "scheme_group": "state_govt",
-      "state_code": "TN",
-      "state_name": "Tamil Nadu",
-      "category": "govt_health",
-      "cover_amount_inr": 500000,
-      "annual_premium_inr": 0,
-      "official_portal": "https://www.cmchistn.com",
-      "eligibility": "Tamil Nadu residents with annual family income below ₹1,20,000 (family ration card + income certificate).",
-      "what_is_covered": [
-        "₹5,00,000 per family per year across 1,000+ procedures, diagnostics, and follow-up care",
-        "High-end organ transplants and cochlear implants supported via state corpus"
-      ],
-      "critical_gaps_and_watchouts": [
-        "Strict ₹1.2L annual income eligibility cap",
-        "Valid only at CMCHIS empanelled hospitals within Tamil Nadu / PM-JAY portability network"
-      ],
-      "smart_pairing_advice": "Eligible TN families get one of India's strongest public cashless networks; households above ₹1.2L income need personal private cover."
-    },
-    {
-      "scheme_id": "state_mh_mjpjay",
-      "name": "Maharashtra Mahatma Jyotirao Phule Jan Arogya Yojana (MJPJAY)",
-      "scheme_group": "state_govt",
-      "state_code": "MH",
-      "state_name": "Maharashtra",
-      "category": "govt_health",
-      "cover_amount_inr": 500000,
-      "annual_premium_inr": 0,
-      "official_portal": "https://www.jeevandayee.gov.in",
-      "eligibility": "Expanded to cover ALL Maharashtra ration card holders (Yellow, Orange, White) & domicile residents up to ₹5L/family/year.",
-      "what_is_covered": [
-        "₹5,00,000 cashless cover per family per year across 1,356+ medical & surgical packages",
-        "Includes road accident trauma care (Balasaheb Thackeray Accidental Insurance integration)"
-      ],
-      "critical_gaps_and_watchouts": [
-        "Restricted to MJPJAY empanelled hospitals & fixed state tariff packages",
-        "Mumbai/Pune top-tier private hospitals frequently exclude elective MJPJAY slots"
-      ],
-      "smart_pairing_advice": "Register your MJPJAY/Ayushman e-card for free trauma/base protection, and keep personal private cover for non-empanelled Mumbai/Pune hospitals."
+      "smart_pairing_advice": "Contact your District Animal Husbandry Veterinary Officer for ear-tagging and subsidized Pashudhan Bima enrollment."
     },
     {
       "scheme_id": "state_ap_ntr_vaidya",
@@ -267,67 +487,134 @@
       "smart_pairing_advice": "One of India's highest public cover caps (₹25L) for eligible AP families; pair with personal cover only if earning >₹5L or seeking out-of-network care."
     },
     {
-      "scheme_id": "state_ts_aarogyasri",
-      "name": "Telangana Rajiv Aarogyasri Health Care Trust",
+      "scheme_id": "state_ap_ehs",
+      "name": "Andhra Pradesh Employees Health Scheme (EHS)",
       "scheme_group": "state_govt",
-      "state_code": "TS",
-      "state_name": "Telangana",
-      "category": "govt_health",
-      "cover_amount_inr": 1000000,
+      "state_code": "AP",
+      "state_name": "Andhra Pradesh",
+      "category": "govt_employee_health",
+      "cover_amount_inr": 0,
+      "cover_note": "Cashless treatment for listed therapies & chronic OP at network hospitals (no strict annual rupee cap)",
       "annual_premium_inr": 0,
-      "official_portal": "https://aarogyasri.telangana.gov.in",
-      "eligibility": "Telangana BPL / Food Security Card (White Ration Card) families.",
+      "official_portal": "https://drntrvaidyaseva.ap.gov.in",
+      "eligibility": "Andhra Pradesh State Government employees, service pensioners, family pensioners, and registered dependents.",
       "what_is_covered": [
-        "Up to ₹10,00,000 per family per year for 1,672+ tertiary & surgical procedures",
-        "Cashless care across empanelled government and private network hospitals in Telangana"
+        "Cashless inpatient surgeries and listed medical therapies across AP & Hyderabad/Chennai/Bengaluru empanelled network hospitals",
+        "Notified chronic outpatient (OP) medicines and diagnostic follow-up support"
       ],
       "critical_gaps_and_watchouts": [
-        "Restricted to Food Security Card holders and empanelled hospitals",
-        "No OPD or non-listed procedure coverage"
+        "Covers listed EHS procedures at empanelled hospitals — non-listed elective admissions follow reimbursement rules",
+        "Check employee/pensioner health card activation and dependent KYC before admission"
       ],
-      "smart_pairing_advice": "Strong ₹10L safety net for eligible families; Hyderabad IT/salaried households without BPL card need independent personal cover."
+      "smart_pairing_advice": "Strong employee cashless shield; consider a personal Super Top-Up only if seeking non-empanelled private hospitals."
     },
     {
-      "scheme_id": "state_kl_kasp",
-      "name": "Kerala Karunya Arogya Suraksha Padhathi (KASP)",
+      "scheme_id": "state_ar_cmaay",
+      "name": "Arunachal Pradesh Chief Minister's Arogya Arunachal Yojana (CMAAY)",
       "scheme_group": "state_govt",
-      "state_code": "KL",
-      "state_name": "Kerala",
+      "state_code": "AR",
+      "state_name": "Arunachal Pradesh",
       "category": "govt_health",
       "cover_amount_inr": 500000,
       "annual_premium_inr": 0,
-      "official_portal": "https://sha.kerala.gov.in",
-      "eligibility": "Over 42 lakh poor and vulnerable families in Kerala identified via SECC + state RSBY/CHIS database.",
+      "official_portal": "https://cmaay.arunachal.gov.in",
+      "eligibility": "All indigenous Arunachal Pradesh Scheduled Tribe (APST) families, permanent PRC residents, and state government employees (converged with AB PM-JAY).",
       "what_is_covered": [
-        "₹5,00,000 cashless secondary & tertiary hospitalization per family per year",
-        "Covers pre-existing conditions from Day 1 with 3-day pre and 15-day post hospitalization"
+        "₹5,00,000 per family per year cashless secondary and tertiary hospitalization across empanelled hospitals within Arunachal & outside (Assam/Delhi/metros)",
+        "Day-1 coverage for pre-existing diseases with zero waiting period and no age bar"
       ],
       "critical_gaps_and_watchouts": [
-        "Empanelled hospitals & fixed KASP package tariffs only",
-        "Middle-income Kerala families outside priority lists are not covered under KASP (State Govt employees use MEDISEP)"
+        "Valid strictly at CMAAY/PM-JAY empanelled hospitals and standardized package tariffs",
+        "No routine OPD coverage; verify referral rules for out-of-state private hospitals"
       ],
-      "smart_pairing_advice": "Check KASP/MEDISEP eligibility first; non-eligible households should carry personal health cover without room-rent caps."
+      "smart_pairing_advice": "Keep your CMAAY/Ayushman e-card active for Assam/metro referrals, and layer personal health cover if working in private metro corporate hubs."
     },
     {
-      "scheme_id": "state_rj_maa_chiranjeevi",
-      "name": "Rajasthan Mukhyamantri Ayushman Arogya (MAA / Chiranjeevi)",
+      "scheme_id": "state_as_aa_mmjay",
+      "name": "Assam Ayushman Asom — Mukhyamantri Jan Arogya Yojana (AA-MMJAY)",
       "scheme_group": "state_govt",
-      "state_code": "RJ",
-      "state_name": "Rajasthan",
+      "state_code": "AS",
+      "state_name": "Assam",
       "category": "govt_health",
-      "cover_amount_inr": 2500000,
-      "annual_premium_inr": 850,
-      "official_portal": "https://maa.rajasthan.gov.in",
-      "eligibility": "Free for NFSA/SECC/small farmers in Rajasthan; ANY other Rajasthan resident family can enroll by paying ₹850/year via Jan Aadhaar.",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://atalamritabhiyan.assam.gov.in",
+      "eligibility": "NFSA ration-card holding families in Assam, tea-garden workers, and vulnerable households not covered under central SECC (runs alongside Atal Amrit Abhiyan & MM-LSAY for state staff).",
       "what_is_covered": [
-        "Up to ₹25,00,000/year cashless health cover across 1,800+ packages",
-        "Includes ₹10,00,000 accidental death/disability cover under MAA Accident Scheme"
+        "₹5,00,000 cashless hospitalization per family per year across 1,500+ secondary and tertiary packages (cardiac, cancer, neuro, renal, burns, neonatal)",
+        "Cashless portability across empanelled hospitals inside Assam and major pan-India PM-JAY referral centres"
       ],
       "critical_gaps_and_watchouts": [
-        "Valid primarily at Rajasthan empanelled network hospitals & listed package rates",
-        "Annual ₹850 renewal must be maintained continuously by paid-category residents"
+        "Restricted to NFSA/eligible Assam cardholders and empanelled network hospitals",
+        "Zero OPD consultations; non-NFSA middle/salaried families are excluded"
       ],
-      "smart_pairing_advice": "Extraordinary ₹850/yr value for ALL Rajasthan families; pair with a private policy if you travel/work outside Rajasthan."
+      "smart_pairing_advice": "Verify NFSA Ayushman Asom card activation early; non-NFSA salaried families in Guwahati/Assam should hold a ₹10L+ personal health plan."
+    },
+    {
+      "scheme_id": "state_br_cmjay",
+      "name": "Bihar Mukhyamantri Jan Arogya Yojana (CMJAY / AB-PMJAY Convergence)",
+      "scheme_group": "state_govt",
+      "state_code": "BR",
+      "state_name": "Bihar",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://biswass.bihar.gov.in",
+      "eligibility": "All NFSA ration-card holding families in Bihar who were left out of the original central SECC-2011 database (implemented by Bihar Swasthya Suraksha Samiti — BSSS).",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless secondary and tertiary treatment via unified Ayushman Golden Card",
+        "Day-1 pre-existing disease cover + pan-India portability at PM-JAY empanelled hospitals (helpful for migrant workers & Delhi/metro referrals)"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Empanelled hospitals & fixed BSSS/PM-JAY package ceilings only; zero routine OPD",
+        "Non-ration-card salaried families are excluded (must rely on private cover or Ayushman Vaya Vandana if 70+)"
+      ],
+      "smart_pairing_advice": "Download your Bihar Ayushman Golden Card via CSC/biswass.bihar.gov.in; salaried households outside NFSA should maintain private health insurance."
+    },
+    {
+      "scheme_id": "state_cg_svnsasy",
+      "name": "Chhattisgarh Shaheed Veer Narayan Singh Ayushman Swasthya Yojana & MVSSY",
+      "scheme_group": "state_govt",
+      "state_code": "CG",
+      "state_name": "Chhattisgarh",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "cover_note": "₹5L (BPL/Priority), ₹50K (APL), + up to ₹25L under MVSSY for rare/super-specialty illnesses",
+      "annual_premium_inr": 0,
+      "official_portal": "https://dkbssy.cg.nic.in",
+      "eligibility": "Chhattisgarh Priority/Antyodaya ration card holders (₹5L/yr free), General APL ration card holders (₹50,000/yr), plus MVSSY (up to ₹25L) for rare/critical super-specialty illnesses.",
+      "what_is_covered": [
+        "₹5,00,000/year cashless hospitalization for Antyodaya & Priority ration families (formerly Dr. Khubchand Baghel scheme)",
+        "₹50,000/year cashless coverage even for APL ration card families",
+        "Mukhyamantri Vishesh Swasthya Sahayata Yojana (MVSSY): up to ₹25,00,000 special grant for liver/kidney/bone-marrow transplants & rare diseases"
+      ],
+      "critical_gaps_and_watchouts": [
+        "APL ceiling of ₹50,000 is far too small for private hospitalizations — treat it strictly as minor relief",
+        "MVSSY ₹25L grant requires specialist committee approval and ration card eligibility"
+      ],
+      "smart_pairing_advice": "Chhattisgarh APL families should carry a full ₹10L–₹15L personal health policy since the state APL cap is ₹50,000."
+    },
+    {
+      "scheme_id": "state_ga_ddssy",
+      "name": "Goa Deen Dayal Swasthya Seva Yojana (DDSSY)",
+      "scheme_group": "state_govt",
+      "state_code": "GA",
+      "state_name": "Goa",
+      "category": "govt_health",
+      "cover_amount_inr": 600000,
+      "cover_note": "Up to ₹4L (families ≤3 members) or ₹6L (families 4+ members) cashless/yr",
+      "annual_premium_inr": 300,
+      "official_portal": "https://goaonline.gov.in",
+      "eligibility": "ALL residents living in Goa for 5+ continuous years regardless of income (nominal annual fee ₹200–₹300; waived/subsidized for SC/ST/OBC/differently-abled).",
+      "what_is_covered": [
+        "Enhanced cashless hospitalization cover of ₹4,00,000/year (≤3 members) and ₹6,00,000/year (4+ members) across 440+ major medical & surgical procedures",
+        "Covers empanelled hospitals in Goa plus select major referral hospitals in neighbouring Maharashtra & Karnataka"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Covers listed DDSSY procedures & empanelled hospitals only; routine OPD is excluded",
+        "Requires minimum 5-year Goa domicile proof and annual card renewal"
+      ],
+      "smart_pairing_advice": "Must-have universal ₹4L–₹6L base for all long-term Goa residents; layer a ₹15L Super Top-Up (₹3L–₹5L deductible) for private metro hospitals."
     },
     {
       "scheme_id": "state_gj_pmjay_ma",
@@ -351,25 +638,282 @@
       "smart_pairing_advice": "Strong ₹10L cover for Gujarat families under ₹4L income; higher-income households should buy personal base + Super Top-Up."
     },
     {
-      "scheme_id": "state_wb_swasthya_sathi",
-      "name": "West Bengal Swasthya Sathi",
+      "scheme_id": "state_hr_chirayu",
+      "name": "Haryana Chirayu Yojana (Expanded Ayushman Bharat Haryana)",
       "scheme_group": "state_govt",
-      "state_code": "WB",
-      "state_name": "West Bengal",
+      "state_code": "HR",
+      "state_name": "Haryana",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 1500,
+      "official_portal": "https://chirayuayushmanharyana.in",
+      "eligibility": "Haryana Parivar Pehchan Patra (PPP / Family ID) holders: FREE for annual income ≤₹1.80L; open to higher brackets via nominal annual contribution (₹1,500 for ₹1.8L–₹3L; ₹4,000 for ₹3L–₹6L; ₹5,000 for >₹6L).",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless secondary & tertiary hospitalization across empanelled Haryana & pan-India PM-JAY hospitals",
+        "Day-1 coverage for pre-existing diseases with zero waiting period regardless of family size",
+        "Regular Haryana State employees separately access Cashless Health Facility (CCHF)"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Restricted to empanelled hospitals & fixed PM-JAY package rates — major Gurugram/NCR corporate hospitals may restrict beds",
+        "Paid-tier families (>₹1.8L PPP income) must renew during the annual registration window"
+      ],
+      "smart_pairing_advice": "Great low-cost Day-1 PED layer for Haryana families; NCR/Gurugram private salaried households should still hold ₹15L+ personal private cover."
+    },
+    {
+      "scheme_id": "state_hp_himcare_mmssby",
+      "name": "Himachal Pradesh HIMCARE / Mukhya Mantri Sukh Swasthya Bima Yojana (MMSSBY)",
+      "scheme_group": "state_govt",
+      "state_code": "HP",
+      "state_name": "Himachal Pradesh",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "cover_note": "₹5L under HIMCARE (transitioning/expanding up to ₹10L under MMSSBY for priority categories)",
+      "annual_premium_inr": 1000,
+      "official_portal": "https://www.hpsbys.in",
+      "eligibility": "Himachal Pradesh resident families not covered under PM-JAY or Govt medical reimbursement (free for BPL/registered street vendors/orphanages; nominal ₹365–₹1,825/yr for single women, 40%+ PwD, 70+ seniors, daily-wage & non-BPL categories).",
+      "what_is_covered": [
+        "Cashless hospitalization cover (₹5,00,000 under HIMCARE, scaling to ₹10,00,000 under MMSSBY rollout) for up to 5 family members",
+        "Covers empanelled hospitals across Himachal Pradesh plus major referral institutes (PGI Chandigarh, IGMC Shimla, AIIMS Bilaspur)"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Private hospital empanelment scope has been tightened periodically — always confirm active hospital empanelment on hpsbys.in before planned admission",
+        "Annual card renewal is mandatory during notified enrollment periods"
+      ],
+      "smart_pairing_advice": "Strong low-cost safety net for Himachal residents using Government medical colleges & PGI; keep personal cover for elective private hospitals."
+    },
+    {
+      "scheme_id": "state_jh_abua_sehis",
+      "name": "Jharkhand Mukhyamantri Abua Swasthya Suraksha Yojana & SEHIS",
+      "scheme_group": "state_govt",
+      "state_code": "JH",
+      "state_name": "Jharkhand",
+      "category": "govt_health",
+      "cover_amount_inr": 1500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://bis.jharkhand.gov.in",
+      "eligibility": "Jharkhand Priority/Green/Antyodaya ration card families excluded from central PM-JAY (up to ₹15L under Abua Swasthya Suraksha) + Jharkhand State Employees & Pensioners (₹5L–₹10L under SEHIS).",
+      "what_is_covered": [
+        "Up to ₹15,00,000 per family per year cashless hospitalization under Abua Swasthya Suraksha Yojana for eligible low-income households",
+        "SEHIS provides ₹5L standard + ₹10L critical-illness cashless cover for Jharkhand State Govt employees, pensioners & families"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Restricted to Jharkhand/empanelled network hospitals & approved packages; routine OPD excluded",
+        "Verify Ration Card / SEHIS e-card KYC status before admission"
+      ],
+      "smart_pairing_advice": "Major ₹15L public upgrade for eligible Jharkhand households; non-ration private salaried earners should hold personal health insurance."
+    },
+    {
+      "scheme_id": "state_ka_ab_ark",
+      "name": "Karnataka Ayushman Bharat — Arogya Karnataka (AB-ArK)",
+      "scheme_group": "state_govt",
+      "state_code": "KA",
+      "state_name": "Karnataka",
       "category": "govt_health",
       "cover_amount_inr": 500000,
       "annual_premium_inr": 0,
-      "official_portal": "https://swasthyasathi.gov.in",
-      "eligibility": "Universal for ALL permanent residents of West Bengal not receiving government medical allowance (Smart Card issued in female head's name).",
+      "official_portal": "https://arogya.karnataka.gov.in",
+      "eligibility": "BPL residents (100% free up to ₹5L/yr) and APL residents of Karnataka (co-pay 30% Govt contribution up to ₹1.5L/yr on referral).",
       "what_is_covered": [
-        "₹5,00,000 per family per year cashless secondary & tertiary care",
-        "No family size cap; covers parents of both spouses and pre-existing illnesses from Day 1"
+        "BPL families: ₹5,00,000/year free secondary & tertiary hospitalization",
+        "APL families: 30% government subsidy up to ₹1,50,000/year on govt-referred tertiary procedures",
+        "Day-1 PED coverage across Suvarna Arogya Suraksha Trust empanelled hospitals"
       ],
       "critical_gaps_and_watchouts": [
-        "Empanelled hospitals & fixed Swasthya Sathi package rates only",
-        "Premium private hospitals in Kolkata often have limited Swasthya Sathi bed allocation"
+        "Mandatory referral from Government Hospital required for non-emergency private hospital treatment",
+        "APL subsidy is limited to 30% up to ₹1.5L — insufficient for Bengaluru corporate hospital bills"
       ],
-      "smart_pairing_advice": "Enroll for the free Swasthya Sathi Smart Card, and layer a personal health plan for guaranteed private-room admission."
+      "smart_pairing_advice": "Karnataka APL salaried households should treat AB-ArK strictly as an emergency backup and maintain a ₹10L–₹15L personal health policy."
+    },
+    {
+      "scheme_id": "state_ka_jyothi_sanjeevini",
+      "name": "Karnataka Jyothi Sanjeevini Scheme (JSS — State Govt Employees)",
+      "scheme_group": "state_govt",
+      "state_code": "KA",
+      "state_name": "Karnataka",
+      "category": "govt_employee_health",
+      "cover_amount_inr": 0,
+      "cover_note": "Cashless tertiary catastrophic care across 7 major specialties via SAST assurance mode",
+      "annual_premium_inr": 0,
+      "official_portal": "https://arogya.karnataka.gov.in",
+      "eligibility": "All serving Karnataka State Government employees and their eligible dependent family members (KGID linked).",
+      "what_is_covered": [
+        "Cashless hospitalization for catastrophic tertiary illnesses across Cardiology, Oncology, Neurology, Genito-Urinary, Burns, Polytrauma & Neonatal/Pediatric surgery",
+        "Operated via Suvarna Arogya Suraksha Trust (SAST) across empanelled Karnataka network hospitals"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Covers specified tertiary catastrophic specialties — routine secondary hospitalizations follow Karnataka Medical Attendance Rules reimbursement",
+        "Retired pensioners should check separate Karnataka Arogya Sanjeevini / reimbursement applicability"
+      ],
+      "smart_pairing_advice": "Strong catastrophic safety net for Karnataka state staff; consider a personal base or Super Top-Up for non-listed secondary illnesses."
+    },
+    {
+      "scheme_id": "state_kl_kasp",
+      "name": "Kerala Karunya Arogya Suraksha Padhathi (KASP)",
+      "scheme_group": "state_govt",
+      "state_code": "KL",
+      "state_name": "Kerala",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://sha.kerala.gov.in",
+      "eligibility": "Over 42 lakh poor and vulnerable families in Kerala identified via SECC + state RSBY/CHIS database (plus Karunya Benevolent Fund up to ₹2L for non-KASP low-income families).",
+      "what_is_covered": [
+        "₹5,00,000 cashless secondary & tertiary hospitalization per family per year",
+        "Covers pre-existing conditions from Day 1 with 3-day pre and 15-day post hospitalization"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Empanelled hospitals & fixed KASP package tariffs only",
+        "Middle-income Kerala families outside priority lists are not covered under KASP (State Govt employees use MEDISEP)"
+      ],
+      "smart_pairing_advice": "Check KASP/MEDISEP eligibility first; non-eligible households should carry personal health cover without room-rent caps."
+    },
+    {
+      "scheme_id": "state_kl_medisep",
+      "name": "Kerala MEDISEP (Medical Insurance for State Employees & Pensioners)",
+      "scheme_group": "state_govt",
+      "state_code": "KL",
+      "state_name": "Kerala",
+      "category": "govt_employee_health",
+      "cover_amount_inr": 500000,
+      "cover_note": "₹5L/year base cashless cover + catastrophic surgical pool (Phase II enhanced)",
+      "annual_premium_inr": 6000,
+      "official_portal": "https://www.medisep.kerala.gov.in",
+      "eligibility": "Serving Kerala State Government employees, aided school/college & local-body staff, pensioners, family pensioners, and eligible dependents.",
+      "what_is_covered": [
+        "Cashless inpatient hospitalization across empanelled private and government hospitals in Kerala & select metro centres",
+        "Day-1 pre-existing disease coverage + dedicated catastrophic package pool for organ transplants & major surgeries"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Covers empanelled hospitals & MEDISEP package tariffs; routine OPD excluded",
+        "Room category entitlement is capped per MEDISEP norms — upgrading to deluxe suites requires out-of-pocket payment"
+      ],
+      "smart_pairing_advice": "Strong low-cost employee/pensioner base; add a ₹15L Super Top-Up (₹3L–₹5L deductible) if you prefer non-empanelled private hospitals."
+    },
+    {
+      "scheme_id": "state_mp_niramayam",
+      "name": "Madhya Pradesh Ayushman Bharat Niramayam",
+      "scheme_group": "state_govt",
+      "state_code": "MP",
+      "state_name": "Madhya Pradesh",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://ayushmanbharat.mp.gov.in",
+      "eligibility": "MP Sambal cardholders, Food Security Slip holders, SECC-2011 families, and accredited workers/seniors.",
+      "what_is_covered": [
+        "₹5,00,000 cashless hospitalization per family/year across PM-JAY & MP empanelled hospitals",
+        "Day-1 PED & tertiary surgery packages"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Restricted to empanelled hospitals & fixed rates; no OPD"
+      ],
+      "smart_pairing_advice": "Keep Ayushman card active and pair with a personal health policy if earning salaried income."
+    },
+    {
+      "scheme_id": "state_mh_mjpjay",
+      "name": "Maharashtra Mahatma Jyotirao Phule Jan Arogya Yojana (MJPJAY)",
+      "scheme_group": "state_govt",
+      "state_code": "MH",
+      "state_name": "Maharashtra",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://www.jeevandayee.gov.in",
+      "eligibility": "Expanded to cover ALL Maharashtra ration card holders (Yellow, Orange, White) & domicile residents up to ₹5L/family/year.",
+      "what_is_covered": [
+        "₹5,00,000 cashless cover per family per year across 1,356+ medical & surgical packages",
+        "Includes road accident trauma care (Balasaheb Thackeray Accidental Insurance integration)"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Restricted to MJPJAY empanelled hospitals & fixed state tariff packages",
+        "Mumbai/Pune top-tier private hospitals frequently exclude elective MJPJAY slots"
+      ],
+      "smart_pairing_advice": "Register your MJPJAY/Ayushman e-card for free trauma/base protection, and keep personal private cover for non-empanelled Mumbai/Pune hospitals."
+    },
+    {
+      "scheme_id": "state_mn_cmht",
+      "name": "Manipur Chief Minister-gi Hakshelgi Tengbang (CMHT)",
+      "scheme_group": "state_govt",
+      "state_code": "MN",
+      "state_name": "Manipur",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://cmhtmanipur.gov.in",
+      "eligibility": "Antyodaya Anna Yojana (AAY) cardholders, widows, Persons with Disabilities (PwDs), ASHAs, Anganwadi workers, and socio-economically vulnerable Manipur families (converged with AB PM-JAY).",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless secondary and tertiary hospitalization across empanelled hospitals in Manipur & outside referral centres",
+        "Includes Day-1 pre-existing disease cover and specified daily travel/food support provisions for eligible patients"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Targeted specifically at enlisted vulnerable categories — general salaried households are excluded",
+        "Empanelled hospitals & package ceilings only; zero OPD"
+      ],
+      "smart_pairing_advice": "Eligible Manipur families should keep their CMHT-PMJAY Golden Card verified; non-eligible households need independent personal health insurance."
+    },
+    {
+      "scheme_id": "state_ml_mhis",
+      "name": "Meghalaya Megha Health Insurance Scheme (MHIS)",
+      "scheme_group": "state_govt",
+      "state_code": "ML",
+      "state_name": "Meghalaya",
+      "category": "govt_health",
+      "cover_amount_inr": 530000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://mhis.org.in",
+      "eligibility": "UNIVERSAL for ALL resident households of Meghalaya (excluding regular State/Central Government employees) with ZERO age or family-size limit.",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless secondary & tertiary hospitalization converged with AB PM-JAY",
+        "Additional ₹30,000 state top-up specifically for extended outpatient (OPD) diagnostics, maternity, child care, and follow-up medicines"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Works strictly at MHIS / PM-JAY empanelled hospitals at fixed package tariffs",
+        "State/Central Govt employees are excluded (rely on respective service medical rules)"
+      ],
+      "smart_pairing_advice": "One of India's best universal state health covers (even includes ₹30K OPD/maternity); add personal cover only for non-empanelled private metro hospitals."
+    },
+    {
+      "scheme_id": "state_mz_muhcs",
+      "name": "Mizoram Universal Healthcare Scheme (MUHCS)",
+      "scheme_group": "state_govt",
+      "state_code": "MZ",
+      "state_name": "Mizoram",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 2500,
+      "official_portal": "https://mshcs.mizoram.gov.in",
+      "eligibility": "ALL Mizoram residents — free for AB PM-JAY Golden Cardholders; open to general non-PMJAY resident families (nominal annual contribution) and State Govt employees/pensioners via Mizoram State Health Care Society.",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless hospitalization across empanelled hospitals inside Mizoram and designated pan-India referral hospitals",
+        "Unified cashless framework absorbing PM-JAY, general public, and employee healthcare tiers"
+      ],
+      "critical_gaps_and_watchouts": [
+        "General-category households must enroll and renew annually on muhcs.mizoram.gov.in",
+        "Empanelled hospitals & approved package ceilings apply; routine OPD excluded"
+      ],
+      "smart_pairing_advice": "Enroll your household under MUHCS for affordable universal protection; add personal cover if residing/working outside Mizoram."
+    },
+    {
+      "scheme_id": "state_nl_cmhis",
+      "name": "Nagaland Chief Minister's Health Insurance Scheme (CMHIS)",
+      "scheme_group": "state_govt",
+      "state_code": "NL",
+      "state_name": "Nagaland",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "cover_note": "₹5L/yr for General Residents (CMHIS-GEN) & up to ₹20L/yr for State Employees & Pensioners (CMHIS-EP)",
+      "annual_premium_inr": 0,
+      "official_portal": "https://cmhis.nagaland.gov.in",
+      "eligibility": "Indigenous & permanent resident families of Nagaland not covered under PM-JAY (₹5L/yr under CMHIS-GEN) PLUS serving State Govt employees, pensioners & dependents (up to ₹20L/yr under CMHIS-EP).",
+      "what_is_covered": [
+        "CMHIS-GEN: ₹5,00,000 per family/year cashless secondary & tertiary care converged with AB PM-JAY",
+        "CMHIS-EP: Enhanced ₹20,00,000 per family/year cashless cover for Nagaland State employees & pensioners with pan-India referral empanelment"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Valid only at CMHIS / PM-JAY empanelled hospitals at standardized package tariffs",
+        "Verify active CMHIS card enrollment and dependent mapping on cmhis.nagaland.gov.in"
+      ],
+      "smart_pairing_advice": "Outstanding state-wide coverage (especially ₹20L for state employees); general residents travelling to metro private hospitals may add a personal Super Top-Up."
     },
     {
       "scheme_id": "state_od_gjay",
@@ -379,6 +923,7 @@
       "state_name": "Odisha",
       "category": "govt_health",
       "cover_amount_inr": 500000,
+      "cover_note": "₹5L/family + ₹5L extra exclusively for female family members (up to ₹10L total)",
       "annual_premium_inr": 0,
       "official_portal": "https://health.odisha.gov.in",
       "eligibility": "NFSA & SFSS ration card holding families in Odisha (converged with Ayushman Bharat PM-JAY).",
@@ -392,25 +937,196 @@
       "smart_pairing_advice": "Notable ₹5L extra women's health cover; households outside NFSA/SFSS need personal cover."
     },
     {
-      "scheme_id": "state_dl_arogya_kosh",
-      "name": "Delhi Arogya Kosh (DAK) & Farishtey Dilli Ke",
+      "scheme_id": "state_pb_sarbat_sehat",
+      "name": "Punjab Mukh Mantri Sarbat Sehat Bima Yojana",
       "scheme_group": "state_govt",
-      "state_code": "DL",
-      "state_name": "Delhi",
+      "state_code": "PB",
+      "state_name": "Punjab",
       "category": "govt_health",
       "cover_amount_inr": 500000,
       "annual_premium_inr": 0,
-      "official_portal": "https://health.delhi.gov.in",
-      "eligibility": "Bonafide Delhi residents (3+ yrs domicile, income <= ₹3L/yr for DAK; universal road-accident cashless rescue under Farishtey).",
+      "official_portal": "https://sha.punjab.gov.in",
+      "eligibility": "Smart Ration Card holders, J-Form farmers, small traders, construction workers, accredited journalists, and SECC families in Punjab.",
       "what_is_covered": [
-        "Financial assistance up to ₹5,00,000 for treatments in Delhi government hospitals & referred private diagnostics",
-        "Cashless emergency stabilization for road/burn/acid victims in Delhi"
+        "₹5,00,000 per family per year cashless hospitalization across 1,500+ packages",
+        "Day-1 PED cover at empanelled public & private hospitals"
       ],
       "critical_gaps_and_watchouts": [
-        "DAK requires Delhi Govt hospital referral & income cap <= ₹3L",
-        "Does not cover elective private corporate hospital bills across NCR"
+        "Empanelled hospitals & package ceilings only; zero OPD"
       ],
-      "smart_pairing_advice": "Delhi-NCR medical inflation is India's highest; private households should hold at least ₹15L personal health cover."
+      "smart_pairing_advice": "Verify e-card activation before any planned admission; layer personal cover for private tertiary hospitals."
+    },
+    {
+      "scheme_id": "state_rj_maa_chiranjeevi",
+      "name": "Rajasthan Mukhyamantri Ayushman Arogya (MAA / Chiranjeevi)",
+      "scheme_group": "state_govt",
+      "state_code": "RJ",
+      "state_name": "Rajasthan",
+      "category": "govt_health",
+      "cover_amount_inr": 2500000,
+      "annual_premium_inr": 850,
+      "official_portal": "https://maa.rajasthan.gov.in",
+      "eligibility": "Free for NFSA/SECC/small farmers in Rajasthan; ANY other Rajasthan resident family can enroll by paying ₹850/year via Jan Aadhaar.",
+      "what_is_covered": [
+        "Up to ₹25,00,000/year cashless health cover across 1,800+ packages",
+        "Includes ₹10,00,000 accidental death/disability cover under MAA Accident Scheme"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Valid primarily at Rajasthan empanelled network hospitals & listed package rates",
+        "Annual ₹850 renewal must be maintained continuously by paid-category residents"
+      ],
+      "smart_pairing_advice": "Extraordinary ₹850/yr value for ALL Rajasthan families; pair with a private policy if you travel/work outside Rajasthan."
+    },
+    {
+      "scheme_id": "state_rj_rghs",
+      "name": "Rajasthan Government Health Scheme (RGHS — State Employees & Pensioners)",
+      "scheme_group": "state_govt",
+      "state_code": "RJ",
+      "state_name": "Rajasthan",
+      "category": "govt_employee_health",
+      "cover_amount_inr": 0,
+      "cover_note": "CGHS-style cashless OPD, diagnostics, medicines & IPD hospitalization for Rajasthan Govt staff",
+      "annual_premium_inr": 0,
+      "official_portal": "https://rghs.rajasthan.gov.in",
+      "eligibility": "Serving & retired Rajasthan State Government employees, MLAs, judiciary members, eligible autonomous-body staff, and registered dependents (via Rajasthan SSO).",
+      "what_is_covered": [
+        "Cashless IPD hospitalization AND cashless OPD consultations, lab diagnostics & prescribed medicines at RGHS-approved hospitals & pharmacies",
+        "Day-1 coverage for chronic and pre-existing illnesses"
+      ],
+      "critical_gaps_and_watchouts": [
+        "OPD medicine/diagnostic limits and package caps follow Rajasthan RGHS circulars",
+        "Applies strictly at RGHS-registered hospitals & retail pharmacy outlets"
+      ],
+      "smart_pairing_advice": "Comprehensive OPD+IPD shield for Rajasthan state staff; private cover is only needed if family members live outside Rajasthan."
+    },
+    {
+      "scheme_id": "state_sk_suswastha_pmjay",
+      "name": "Sikkim Su-Swastha Yojna & AB PM-JAY / Mukhya Mantri Jeevan Raksha Kosh",
+      "scheme_group": "state_govt",
+      "state_code": "SK",
+      "state_name": "Sikkim",
+      "category": "govt_health",
+      "cover_amount_inr": 1000000,
+      "cover_note": "₹10L/yr cashless (Su-Swastha for State Staff/Pensioners) + ₹5L AB PM-JAY & Critical Illness Fund for residents",
+      "annual_premium_inr": 0,
+      "official_portal": "https://suswasthasikkim.com",
+      "eligibility": "Sikkim State Government employees, pensioners & dependents (₹10L/yr under Su-Swastha Yojna) + eligible BPL/vulnerable Sikkim residents (₹5L under AB PM-JAY & Mukhya Mantri Jeevan Raksha Kosh).",
+      "what_is_covered": [
+        "Su-Swastha Yojna: Up to ₹10,00,000/year cashless hospitalization with Day-1 PED coverage across empanelled hospitals in Sikkim, Siliguri, Kolkata & metros",
+        "AB PM-JAY + Jeevan Raksha Kosh: ₹5,00,000 cashless hospitalization + state critical-illness assistance for vulnerable residents"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Private-sector non-BPL residents outside Su-Swastha & PM-JAY lists must rely on personal health insurance (or Ayushman Vaya Vandana if 70+)",
+        "Empanelled hospitals & approved referral norms apply"
+      ],
+      "smart_pairing_advice": "Sikkim private-sector salaried households should maintain a ₹10L+ personal health plan valid across Siliguri, Kolkata & metro hospitals."
+    },
+    {
+      "scheme_id": "state_tn_cmchis",
+      "name": "Tamil Nadu Chief Minister's Comprehensive Health Insurance Scheme (CMCHIS)",
+      "scheme_group": "state_govt",
+      "state_code": "TN",
+      "state_name": "Tamil Nadu",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://www.cmchistn.com",
+      "eligibility": "Tamil Nadu residents with annual family income below ₹1,20,000 (family ration card + income certificate).",
+      "what_is_covered": [
+        "₹5,00,000 per family per year across 1,000+ procedures, diagnostics, and follow-up care",
+        "High-end organ transplants and cochlear implants supported via state corpus"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Strict ₹1.2L annual income eligibility cap",
+        "Valid only at CMCHIS empanelled hospitals within Tamil Nadu / PM-JAY portability network"
+      ],
+      "smart_pairing_advice": "Eligible TN families get one of India's strongest public cashless networks; households above ₹1.2L income need personal private cover."
+    },
+    {
+      "scheme_id": "state_tn_nhis",
+      "name": "Tamil Nadu New Health Insurance Scheme (NHIS — Employees & Pensioners)",
+      "scheme_group": "state_govt",
+      "state_code": "TN",
+      "state_name": "Tamil Nadu",
+      "category": "govt_employee_health",
+      "cover_amount_inr": 500000,
+      "cover_note": "₹5L standard block cover scaling up to ₹10L for specified high-end critical procedures",
+      "annual_premium_inr": 3600,
+      "official_portal": "https://www.tn-nhis.com",
+      "eligibility": "Tamil Nadu State Government employees, State PSUs, statutory boards, local bodies, universities, pensioners & family pensioners.",
+      "what_is_covered": [
+        "Cashless hospitalization cover of ₹5,00,000 (scaling to ₹10,00,000 for specified major organ/cancer/cardiac surgeries) across empanelled TN & Puducherry hospitals",
+        "Covers pre-existing diseases from Day 1 with payroll/pension deduction"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Multi-year block limit (not fresh ₹5L every single year) — check remaining block balance carefully",
+        "Non-network emergency claims require post-facto committee approval at approved package rates"
+      ],
+      "smart_pairing_advice": "Because NHIS is a multi-year block cap, Tamil Nadu employees/pensioners benefit strongly from adding a ₹15L personal Super Top-Up."
+    },
+    {
+      "scheme_id": "state_ts_aarogyasri",
+      "name": "Telangana Rajiv Aarogyasri Health Care Trust",
+      "scheme_group": "state_govt",
+      "state_code": "TS",
+      "state_name": "Telangana",
+      "category": "govt_health",
+      "cover_amount_inr": 1000000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://aarogyasri.telangana.gov.in",
+      "eligibility": "Telangana BPL / Food Security Card (White Ration Card) families.",
+      "what_is_covered": [
+        "Up to ₹10,00,000 per family per year for 1,672+ tertiary & surgical procedures",
+        "Cashless care across empanelled government and private network hospitals in Telangana"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Restricted to Food Security Card holders and empanelled hospitals",
+        "No OPD or non-listed procedure coverage"
+      ],
+      "smart_pairing_advice": "Strong ₹10L safety net for eligible families; Hyderabad IT/salaried households without BPL card need independent personal cover."
+    },
+    {
+      "scheme_id": "state_ts_ehs",
+      "name": "Telangana Employees & Journalists Health Scheme (EHS / NEHS)",
+      "scheme_group": "state_govt",
+      "state_code": "TS",
+      "state_name": "Telangana",
+      "category": "govt_employee_health",
+      "cover_amount_inr": 0,
+      "cover_note": "Cashless inpatient surgical/medical packages & chronic follow-up at network hospitals",
+      "annual_premium_inr": 0,
+      "official_portal": "https://ehf.telangana.gov.in",
+      "eligibility": "Telangana State Government employees, service pensioners, family pensioners, accredited journalists, and eligible dependents.",
+      "what_is_covered": [
+        "Cashless treatment for listed medical & surgical therapies across empanelled hospitals in Telangana",
+        "Follow-up medicines and chronic illness support in notified network hospitals"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Applies strictly to listed therapies & empanelled hospitals; room category follows employee pay band",
+        "Non-listed treatments follow state medical reimbursement ceilings"
+      ],
+      "smart_pairing_advice": "Keep EHS/JHS cards updated; add a personal Super Top-Up if you want unrestricted corporate hospital choices in Hyderabad."
+    },
+    {
+      "scheme_id": "state_tr_cmjay",
+      "name": "Tripura Chief Minister Jan Arogya Yojana (CM-JAY)",
+      "scheme_group": "state_govt",
+      "state_code": "TR",
+      "state_name": "Tripura",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://beneficiary.nha.gov.in",
+      "eligibility": "Universal extension covering over 4 lakh resident families of Tripura NOT already covered under central AB PM-JAY or government medical reimbursement.",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless hospitalization on a family-floater basis converged with AB PM-JAY",
+        "Day-1 coverage for pre-existing diseases and nationwide portability across PM-JAY empanelled hospitals"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Empanelled hospitals & PM-JAY package ceilings only; zero routine OPD",
+        "State/Central Govt employees are excluded (covered under service medical rules)"
+      ],
+      "smart_pairing_advice": "Download your Tripura CM-JAY / Ayushman card via beneficiary.nha.gov.in (select State: Tripura) and pair with personal cover for non-empanelled private hospitals."
     },
     {
       "scheme_id": "state_up_pmjay_setu",
@@ -434,44 +1150,238 @@
       "smart_pairing_advice": "UP state employees should consider a ₹15L Super Top-Up (₹5L deductible) for private metro hospitals."
     },
     {
-      "scheme_id": "state_pb_sarbat_sehat",
-      "name": "Punjab Mukh Mantri Sarbat Sehat Bima Yojana",
+      "scheme_id": "state_uk_atal_ayushman",
+      "name": "Uttarakhand Atal Ayushman Uttarakhand Yojana (AAUY — Universal Cover)",
       "scheme_group": "state_govt",
-      "state_code": "PB",
-      "state_name": "Punjab",
+      "state_code": "UK",
+      "state_name": "Uttarakhand",
       "category": "govt_health",
       "cover_amount_inr": 500000,
       "annual_premium_inr": 0,
-      "official_portal": "https://sha.punjab.gov.in",
-      "eligibility": "Smart Ration Card holders, J-Form farmers, small traders, construction workers, and SECC families in Punjab.",
+      "official_portal": "https://shau.uk.gov.in",
+      "eligibility": "UNIVERSAL for ALL permanent/domiciled resident households of Uttarakhand holding a state ration card (plus State Govt Health Scheme SGHS for state employees & pensioners).",
       "what_is_covered": [
-        "₹5,00,000 per family per year cashless hospitalization across 1,500+ packages",
-        "Day-1 PED cover at empanelled public & private hospitals"
+        "₹5,00,000 per family per year free cashless secondary & tertiary hospitalization with Day-1 PED coverage",
+        "Portability across empanelled hospitals in Uttarakhand and pan-India PM-JAY network (Dehradun, AIIMS Rishikesh, Delhi NCR)"
       ],
       "critical_gaps_and_watchouts": [
-        "Empanelled hospitals & package ceilings only; zero OPD"
+        "Empanelled hospitals & fixed AAUY/PM-JAY package tariffs only; no routine OPD",
+        "State Govt employees & pensioners use the separate SGHS contributory scheme"
       ],
-      "smart_pairing_advice": "Verify e-card activation before any planned admission; layer personal cover for private tertiary hospitals."
+      "smart_pairing_advice": "Every domiciled Uttarakhand family should activate their free Golden Card immediately, and layer a ₹15L Super Top-Up for non-empanelled NCR private hospitals."
     },
     {
-      "scheme_id": "state_mp_niramayam",
-      "name": "Madhya Pradesh Ayushman Bharat Niramayam",
+      "scheme_id": "state_wb_swasthya_sathi",
+      "name": "West Bengal Swasthya Sathi",
       "scheme_group": "state_govt",
-      "state_code": "MP",
-      "state_name": "Madhya Pradesh",
+      "state_code": "WB",
+      "state_name": "West Bengal",
       "category": "govt_health",
       "cover_amount_inr": 500000,
       "annual_premium_inr": 0,
-      "official_portal": "https://ayushmanbharat.mp.gov.in",
-      "eligibility": "MP Sambal cardholders, Food Security Slip holders, and SECC-2011 families.",
+      "official_portal": "https://swasthyasathi.gov.in",
+      "eligibility": "Universal for ALL permanent residents of West Bengal not receiving government medical allowance (Smart Card issued in female head's name).",
       "what_is_covered": [
-        "₹5,00,000 cashless hospitalization per family/year across PM-JAY & MP empanelled hospitals",
-        "Day-1 PED & tertiary surgery packages"
+        "₹5,00,000 per family per year cashless secondary & tertiary care",
+        "No family size cap; covers parents of both spouses and pre-existing illnesses from Day 1"
       ],
       "critical_gaps_and_watchouts": [
-        "Restricted to empanelled hospitals & fixed rates; no OPD"
+        "Empanelled hospitals & fixed Swasthya Sathi package rates only",
+        "Premium private hospitals in Kolkata often have limited Swasthya Sathi bed allocation"
       ],
-      "smart_pairing_advice": "Keep Ayushman card active and pair with a personal health policy if earning salaried income."
+      "smart_pairing_advice": "Enroll for the free Swasthya Sathi Smart Card, and layer a personal health plan for guaranteed private-room admission."
+    },
+    {
+      "scheme_id": "state_wb_wbhs",
+      "name": "West Bengal Health Scheme (WBHS — State Employees & Pensioners)",
+      "scheme_group": "state_govt",
+      "state_code": "WB",
+      "state_name": "West Bengal",
+      "category": "govt_employee_health",
+      "cover_amount_inr": 0,
+      "cover_note": "Cashless IPD up to ₹2L per admission (full reimbursement above per WBHS rates) + specified chronic OPD",
+      "annual_premium_inr": 0,
+      "official_portal": "https://wbhealth.gov.in/wbhs",
+      "eligibility": "West Bengal State Government employees, retired state pensioners, aided college/university staff, and registered dependents.",
+      "what_is_covered": [
+        "Cashless inpatient treatment at WBHS-empanelled hospitals plus reimbursement for higher critical-care bills per WBHS tariff schedule",
+        "Covers specified chronic OPD treatments (cancer, renal, cardiac, diabetes, rheumatoid arthritis, neurological disorders)"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Reimbursements above WBHS approved rates or non-empanelled private hospitals lead to out-of-pocket deductions",
+        "Enrolment must be opted in place of fixed monthly medical allowance"
+      ],
+      "smart_pairing_advice": "Strong chronic OPD + IPD cover for WB state employees; add a ₹15L Super Top-Up only if seeking top-tier non-empanelled private rooms."
+    },
+    {
+      "scheme_id": "state_dl_pmjay_dak",
+      "name": "Delhi Ayushman Bharat PM-JAY (₹10L with State Top-Up), DAK & Farishtey",
+      "scheme_group": "state_govt",
+      "state_code": "DL",
+      "state_name": "Delhi (NCT)",
+      "category": "govt_health",
+      "cover_amount_inr": 1000000,
+      "cover_note": "₹5L Central PM-JAY + ₹5L Delhi State Top-Up = ₹10L/family/yr + 70+ Vaya Vandana + DAK/Farishtey",
+      "annual_premium_inr": 0,
+      "official_portal": "https://health.delhi.gov.in",
+      "eligibility": "Eligible Delhi Antyodaya/Priority/SECC families & transgender beneficiaries (₹10L combined PM-JAY + Delhi top-up); ALL 70+ Delhi seniors (Ayushman Vaya Vandana); Delhi Arogya Kosh (3+ yr domicile, income ≤₹3L/yr); Farishtey universal road-accident rescue.",
+      "what_is_covered": [
+        "₹10,00,000/year cashless hospitalization (₹5L Central PM-JAY + ₹5L Delhi Government state top-up) rolled out under 2025 Delhi integration",
+        "Free universal ₹5L–₹10L senior citizen cover for all 70+ Delhi residents under Ayushman Vaya Vandana",
+        "Delhi Arogya Kosh (up to ₹5L at Govt hospitals/referred diagnostics) + Farishtey cashless trauma rescue for road/burn/acid victims"
+      ],
+      "critical_gaps_and_watchouts": [
+        "PM-JAY/DAK applies strictly to empanelled hospitals & fixed rates — top Delhi-NCR private corporate hospitals have high room & specialist tariffs",
+        "Middle/salaried non-eligible Delhi households under age 70 are not covered under PM-JAY"
+      ],
+      "smart_pairing_advice": "Delhi-NCR has India's highest Zone-1 hospital costs; eligible families & 70+ seniors should activate their Delhi Ayushman card immediately, while salaried households should hold ≥₹15L personal cover."
+    },
+    {
+      "scheme_id": "ut_jk_sehat",
+      "name": "Jammu & Kashmir AB PM-JAY SEHAT (100% Universal Health Cover)",
+      "scheme_group": "state_govt",
+      "state_code": "JK",
+      "state_name": "Jammu & Kashmir (UT)",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://www.jkpmjaysehat.co.in",
+      "eligibility": "100% UNIVERSAL — FREE ₹5L/year health insurance for EVERY resident family of Jammu & Kashmir regardless of income, occupation, or socio-economic status (including UT employees & pensioners).",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless secondary and tertiary hospitalization across J&K AND 24,000+ pan-India PM-JAY empanelled hospitals",
+        "Zero waiting period for pre-existing diseases, no family-size cap, and zero premium"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Works only at PM-JAY SEHAT empanelled hospitals & standardized national package rates",
+        "Zero routine OPD consultations or non-empanelled private hospital reimbursement"
+      ],
+      "smart_pairing_advice": "India's flagship 100% universal free UT cover — every J&K resident should generate their SEHAT Golden Card, and add a Super Top-Up only if seeking non-empanelled metro private hospitals."
+    },
+    {
+      "scheme_id": "ut_la_pmjay",
+      "name": "Ladakh UT AB PM-JAY & Tertiary Referral Golden Card Scheme",
+      "scheme_group": "state_govt",
+      "state_code": "LA",
+      "state_name": "Ladakh (UT)",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://beneficiary.nha.gov.in",
+      "eligibility": "Eligible SECC / UT priority resident households in Leh & Kargil districts + ALL senior citizens aged 70+ (Ayushman Vaya Vandana) + frontline ASHA/Anganwadi workers.",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless secondary and tertiary hospitalization with Day-1 PED coverage",
+        "Crucial pan-India portability enabling cashless specialist surgery at empanelled referral hospitals in Delhi, Chandigarh & Jammu/Srinagar"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Travel/air evacuation expenses from Leh/Kargil to mainland hospitals are NOT covered inside PM-JAY packages",
+        "Empanelled hospitals & fixed rates only; zero routine OPD"
+      ],
+      "smart_pairing_advice": "Activate your Ladakh Golden Card for mainland tertiary hospitals, and pair with personal health cover (with air-ambulance/metro room cover) if financially able."
+    },
+    {
+      "scheme_id": "ut_ch_pmjay",
+      "name": "Chandigarh UT AB PM-JAY & Tricity Cashless Health Assurance",
+      "scheme_group": "state_govt",
+      "state_code": "CH",
+      "state_name": "Chandigarh (UT)",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://beneficiary.nha.gov.in",
+      "eligibility": "Eligible SECC / NFSA / construction-worker households of Chandigarh UT + ALL 70+ senior citizens universally under Ayushman Vaya Vandana.",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless care across PGI Chandigarh, GMCH-32, GMSH-16, and empanelled private hospitals across Chandigarh, Mohali & Panchkula",
+        "Day-1 pre-existing disease coverage with zero family-size or age cap"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Restricted to empanelled hospitals & national package tariffs; zero routine OPD",
+        "Non-eligible salaried Tricity residents under age 70 must hold personal health cover"
+      ],
+      "smart_pairing_advice": "Enroll 70+ Chandigarh parents free under Ayushman Vaya Vandana, and carry a ₹10L–₹15L personal policy for private Tricity hospitals."
+    },
+    {
+      "scheme_id": "ut_py_pmjay",
+      "name": "Puducherry UT AB PM-JAY & Cross-Border Tertiary Health Assurance",
+      "scheme_group": "state_govt",
+      "state_code": "PY",
+      "state_name": "Puducherry (UT)",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://beneficiary.nha.gov.in",
+      "eligibility": "Eligible BPL / Red Ration Card / SECC households across Puducherry, Karaikal, Mahe & Yanam + ALL 70+ seniors universally under Ayushman Vaya Vandana.",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless hospitalization across JIPMER, UT Government hospitals & empanelled private hospitals",
+        "Seamless cross-border portability into empanelled hospitals in neighbouring Tamil Nadu, Kerala (for Mahe), and Andhra Pradesh (for Yanam)"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Applies strictly to empanelled hospitals & fixed PM-JAY package ceilings; zero OPD",
+        "Yellow/APL salaried households under age 70 are outside base PM-JAY eligibility"
+      ],
+      "smart_pairing_advice": "Verify active e-card status across Puducherry/Karaikal/Mahe/Yanam; APL salaried households should maintain personal private health insurance."
+    },
+    {
+      "scheme_id": "ut_an_pmjay",
+      "name": "Andaman & Nicobar Islands AB PM-JAY & Mainland Referral Health Cover",
+      "scheme_group": "state_govt",
+      "state_code": "AN",
+      "state_name": "Andaman & Nicobar Islands (UT)",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://beneficiary.nha.gov.in",
+      "eligibility": "Eligible SECC / UT priority households of Andaman & Nicobar Islands (including tribal & remote island residents) + ALL 70+ seniors universally under Ayushman Vaya Vandana.",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless secondary & tertiary care at GB Pant Hospital (Sri Vijaya Puram / Port Blair) and empanelled mainland hospitals (Chennai, Kolkata, Visakhapatnam)",
+        "Day-1 coverage of pre-existing conditions with pan-India portability"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Inter-island/mainland flight costs are handled separately under UT medical referral assistance, not inside PM-JAY hospital packages",
+        "Restricted to empanelled hospitals & fixed rates; zero OPD"
+      ],
+      "smart_pairing_advice": "Keep your Ayushman card activated before any mainland referral; salaried island residents should add personal health cover for private Chennai/Kolkata hospitals."
+    },
+    {
+      "scheme_id": "ut_ld_pmjay",
+      "name": "Lakshadweep UT AB PM-JAY & Mainland Tertiary Care Assurance",
+      "scheme_group": "state_govt",
+      "state_code": "LD",
+      "state_name": "Lakshadweep (UT)",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://beneficiary.nha.gov.in",
+      "eligibility": "Eligible Lakshadweep UT resident families under SECC/UT priority lists + ALL 70+ seniors universally under Ayushman Vaya Vandana.",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless secondary & tertiary hospitalization with seamless mainland referral portability (Kochi, Kozhikode & Kerala empanelled hospitals)",
+        "Day-1 coverage of all pre-existing diseases with zero co-pay at empanelled facilities"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Off-island air/ship transit is governed by UT Medical Evacuation norms rather than PM-JAY hospital packages",
+        "No routine OPD or non-empanelled private hospital coverage"
+      ],
+      "smart_pairing_advice": "Verify Ayushman Golden Card activation for seamless Kochi/Kerala mainland referrals, and add personal cover for non-empanelled private specialty hospitals."
+    },
+    {
+      "scheme_id": "ut_dn_pmjay",
+      "name": "Dadra & Nagar Haveli and Daman & Diu (DNHDD) AB PM-JAY",
+      "scheme_group": "state_govt",
+      "state_code": "DN",
+      "state_name": "Dadra & Nagar Haveli and Daman & Diu (UT)",
+      "category": "govt_health",
+      "cover_amount_inr": 500000,
+      "annual_premium_inr": 0,
+      "official_portal": "https://beneficiary.nha.gov.in",
+      "eligibility": "Eligible SECC / UT priority ration families across Silvassa, Daman & Diu + ALL 70+ seniors universally under Ayushman Vaya Vandana.",
+      "what_is_covered": [
+        "₹5,00,000 per family per year cashless secondary & tertiary care across local UT hospitals (NAMO Medical College Silvassa, Daman/Diu hospitals) and empanelled Gujarat & Maharashtra hospitals",
+        "Day-1 pre-existing illness cover with zero family-size or age cap"
+      ],
+      "critical_gaps_and_watchouts": [
+        "Valid strictly at PM-JAY empanelled hospitals & package ceilings; zero routine OPD",
+        "Salaried industrial/private workers outside eligibility lists should check ESIC (if wages ≤₹21K) or hold personal cover"
+      ],
+      "smart_pairing_advice": "Activate Ayushman / Vaya Vandana cards for seamless Surat/Vapi/Mumbai portability, and layer personal health cover if above eligibility caps."
     },
     {
       "scheme_id": "lic_saral_jeevan_bima",

@@ -39,8 +39,9 @@ class TestV2DatabaseKnowledgeGraphAndUnderwriting(unittest.TestCase):
         self.assertEqual(ped_hits[0]["ruling_id"], "manmohan_nanda_2021")
 
         ka_schemes = self.repo.search_govt_schemes(scheme_group="state_govt", state_code="KA")
-        self.assertEqual(len(ka_schemes), 1)
-        self.assertIn("Arogya Karnataka", ka_schemes[0]["name"])
+        self.assertGreaterEqual(len(ka_schemes), 2)
+        self.assertTrue(any("Arogya Karnataka" in s["name"] for s in ka_schemes))
+        self.assertTrue(any("Jyothi Sanjeevini" in s["name"] for s in ka_schemes))
 
         post_schemes = self.repo.search_govt_schemes(scheme_group="india_post")
         self.assertGreaterEqual(len(post_schemes), 4)

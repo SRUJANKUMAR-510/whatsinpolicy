@@ -79,7 +79,7 @@ class HybridVectorStore:
         query: str = "",
         scheme_group: str = "all",
         state_code: str = "all",
-        limit: int = 60,
+        limit: int = 150,
     ) -> list[dict[str, Any]]:
         if query.strip() and settings.qdrant_enabled and scheme_group == "all" and state_code == "all":
             q_res = self._query_qdrant_optional("whatsinpolicy_schemes", query, limit)

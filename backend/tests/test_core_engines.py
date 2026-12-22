@@ -799,6 +799,59 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
                 prem["subtotal_before_gst_inr"],
             )
 
+    def test_all_28_states_and_8_uts_public_schemes_complete(self):
+        """Verify 100% India coverage (28 States + 8 UTs = 36/36), zero duplicate IDs, valid portals, and full search."""
+        from app.integrations.lakehouse_repo import get_lakehouse_repo
+
+        repo = get_lakehouse_repo()
+        schemes = repo.list_govt_schemes()
+        self.assertGreaterEqual(len(schemes), 75)
+
+        ids = [s["scheme_id"] for s in schemes]
+        self.assertEqual(len(ids), len(set(ids)), "Duplicate scheme_id detected")
+
+        expected_states_and_uts = {
+            # 28 States
+            "AP", "AR", "AS", "BR", "CG", "GA", "GJ", "HR", "HP", "JH",
+            "KA", "KL", "MP", "MH", "MN", "ML", "MZ", "NL", "OD", "PB",
+            "RJ", "SK", "TN", "TS", "TR", "UP", "UK", "WB",
+            # 8 Union Territories
+            "AN", "CH", "DN", "DL", "JK", "LA", "LD", "PY",
+        }
+        covered_states_and_uts = {
+            s["state_code"] for s in schemes if s.get("scheme_group") == "state_govt"
+        }
+        self.assertEqual(
+            expected_states_and_uts - covered_states_and_uts,
+            set(),
+            "Missing Indian State(s) or Union Territory(ies) in govt_schemes.json",
+        )
+
+        valid_groups = {"central_govt", "state_govt", "lic_public", "india_post", "ppp_scheme"}
+        for s in schemes:
+            self.assertIn(s["scheme_group"], valid_groups)
+            self.assertTrue(
+                str(s.get("official_portal", "")).startswith("https://"),
+                f"Invalid portal URL on {s['scheme_id']}",
+            )
+            self.assertTrue(len(s.get("what_is_covered", [])) >= 1)
+            self.assertTrue(len(s.get("critical_gaps_and_watchouts", [])) >= 1)
+            self.assertTrue(bool(s.get("eligibility")))
+            self.assertTrue(bool(s.get("smart_pairing_advice")))
+
+        # Verify backend search returns all schemes without 60-item truncation
+        all_results = repo.search_govt_schemes(query="", scheme_group="all", state_code="all")
+        self.assertEqual(len(all_results), len(schemes))
+
+        # Verify state-specific filtering works for newly added States & UTs
+        jk_schemes = repo.search_govt_schemes(scheme_group="state_govt", state_code="JK")
+        self.assertTrue(any("SEHAT" in s["name"] for s in jk_schemes))
+        ga_schemes = repo.search_govt_schemes(scheme_group="state_govt", state_code="GA")
+        self.assertTrue(any("DDSSY" in s["name"] for s in ga_schemes))
+        kl_schemes = repo.search_govt_schemes(scheme_group="state_govt", state_code="KL")
+        self.assertTrue(any("MEDISEP" in s["name"] for s in kl_schemes))
+        self.assertTrue(any("KASP" in s["name"] for s in kl_schemes))
+
 
 if __name__ == "__main__":
     unittest.main()

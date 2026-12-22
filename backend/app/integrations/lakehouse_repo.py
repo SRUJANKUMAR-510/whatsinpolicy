@@ -382,7 +382,7 @@ class LakehouseRepository:
         query: str = "",
         scheme_group: str = "all",
         state_code: str = "all",
-        limit: int = 60,
+        limit: int = 150,
     ) -> list[dict[str, Any]]:
         return self.vector_store.search_schemes(
             query=query,

@@ -52,12 +52,12 @@
 - Look past headline Count CSR: inspect **Amount Paid Ratio**, **Denial/Repudiation Rate**, **Complaints per 10,000 Claims**, **Solvency Ratio**, and **3-year trends**, and compare up to 3 insurers side by side.
 
 ### 5. Public & Govt Insurance Schemes (`/tools/schemes`)
-- Dedicated searchable directory of **34+ verified schemes** across **5 pillars**:
-  1. **Central Government Schemes** *(default view — PM-JAY + 70+ Senior Cover, PMSBY, PMJJBY, PMFBY, ESIC, CGHS, ECHS, APY)*
-  2. **State Government Schemes** *(14+ Indian states — Karnataka AB-ArK, Tamil Nadu CMCHIS, Maharashtra MJPJAY, Kerala KASP, Rajasthan MAA, Gujarat PMJAY-MA, West Bengal Swasthya Sathi, and more)*
-  3. **LIC Public & Social-Security Schemes**
-  4. **India Post Insurance (PLI & RPLI)**
-  5. **Public-Private Partnerships (PPP)** *(Bima Vistaar / Bima Trinity, PM-JAY Hybrid Empanelment, PMJDY, RWBCIS)*
+- Dedicated searchable directory of **76 verified schemes** across **5 pillars** and **7 category filters**, covering **100% of India (all 28 States + all 8 Union Territories)**:
+  1. **Central Government Schemes (21)** *(PM-JAY, Ayushman Vaya Vandana 70+ Universal Senior Cover, Niramaya PwD, Rashtriya Arogya Nidhi, CGHS, ESIC, ECHS Defence, Ayushman CAPF, Indian Railways RELHS, JSSK & JSY Maternal/Newborn, PMMVY, PM-RAHAT ₹1.5L Cashless Road Accident Victims Scheme, Hit & Run Compensation, PMJJBY, PMSBY, EPFO EDLI ₹7L, APY, PM-SYM, PMMSY Fishers GAIS, PMFBY Crop, and NLM Pashudhan Livestock)*
+  2. **All 28 States & 8 Union Territories (43)** *(Every single Indian State & UT — including universal covers like J&K SEHAT, Uttarakhand AAUY, Meghalaya MHIS, Goa DDSSY, West Bengal Swasthya Sathi, Rajasthan MAA ₹25L, Delhi ₹10L PM-JAY + DAK, Andhra NTR Vaidya Seva ₹25L, Jharkhand Abua ₹15L, Haryana Chirayu, plus State Employee/Pensioner schemes like Kerala MEDISEP, Rajasthan RGHS, Karnataka Jyothi Sanjeevini, TN NHIS, AP/TS EHS & WBHS)*
+  3. **LIC Public & Social-Security Schemes (4)**
+  4. **India Post Insurance — PLI & RPLI (4)**
+  5. **Public-Private Partnerships — PPP (4)** *(Bima Vistaar / Bima Trinity, PM-JAY Hybrid Empanelment, PMJDY RuPay Accident, RWBCIS)*
 - Includes honest coverage gaps, smart pairing advice, and direct official government portal links.
 
 ### 6. Court Rulings, Claim Dispute Analyzer & IRDAI Playbooks (`/tools/legal`)
