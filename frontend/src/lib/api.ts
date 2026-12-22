@@ -350,7 +350,8 @@ export async function recommendPlansAPI(
               b5 *
               Math.pow(Math.max(0.2, declaredVal / 500000), 0.62) *
               (payload.cyber_scope === "family" ? 1.32 : 1.0) *
-              acctMult;
+              acctMult *
+              1.18;
             if (payload.cyber_scope === "family" && !plan.family_floater_available) clauseScore -= 14;
             if (payload.wants_malware_bricking && plan.malware_bricking_covered) clauseScore += 8;
           } else if (assetSubtype === "pet") {
@@ -366,7 +367,8 @@ export async function recommendPlansAPI(
               breedMult *
               (payload.pet_species === "cat" ? 0.88 : 1.0) *
               (payload.pet_medical_history === "prior_condition_surgery" ? 1.15 : 1.0) *
-              (payload.wants_pet_opd ? 1.22 : 1.0);
+              (payload.wants_pet_opd ? 1.22 : 1.0) *
+              1.18;
             if (payload.pet_species === "cat") clauseScore += plan.cats_covered ? 14 : -26;
             if (payload.wants_pet_opd && !plan.pet_opd_available) clauseScore -= 10;
           } else if (assetSubtype === "gadgets_electronics") {
@@ -531,7 +533,8 @@ export async function recommendPlansAPI(
             durMult *
             wt *
             (payload.wants_ped_cover ? 1.25 : 1.0) *
-            (payload.wants_zero_deductible ? 1.14 : 1.0);
+            (payload.wants_zero_deductible ? 1.14 : 1.0) *
+            1.18;
           clauseScore = 88;
         } else if (category === "home") {
           const rateL = Number(plan.indicative_annual_premium_per_lakh_inr || 58);
@@ -581,6 +584,40 @@ export async function recommendPlansAPI(
             : 58;
         const trustScore = ins.derived_analytics.composite_trust_score;
         const overall = +(clauseScore * 0.45 + trustScore * 0.35 + budgetScore * 0.2).toFixed(1);
+        const isGstExempt = category === "health" || category === "term_life";
+        const gstRatePct = isGstExempt ? 0 : 18;
+        const totalMid = Math.round(mid);
+        const subtotalBeforeGst = isGstExempt ? totalMid : Math.round(totalMid / 1.18);
+        const gstAmountInr = totalMid - subtotalBeforeGst;
+        const taxStatusLabel =
+          category === "health"
+            ? "0% GST Exempt (Individual Health)"
+            : category === "term_life"
+            ? "0% GST Exempt (Individual Life)"
+            : "Incl. 18% GST";
+        const gstRuleNote =
+          category === "health"
+            ? "Individual & family health insurance carries 0% GST under India's GST Council reform (effective Sep 22, 2025). Employer group policies remain at 18% GST."
+            : category === "term_life"
+            ? "Individual pure term & life insurance carries 0% GST under India's GST Council reform (effective Sep 22, 2025)."
+            : "Estimated total payable INCLUDES mandatory 18% Indian GST on general insurance (motor, travel, home, valuables, cyber, pet & hobby).";
+        const offlineLineItems: Array<{ label: string; amount_inr: number }> = [
+          {
+            label:
+              category === "health"
+                ? "Base Health Cover (Age, Zone & Sum Insured)"
+                : category === "term_life"
+                ? "Base Pure Term Mortality Cover"
+                : category === "motor"
+                ? "Estimated Net Own Damage + Statutory TP & Add-Ons"
+                : category === "travel"
+                ? "Base Travel Medical & Selected Extensions"
+                : category === "home"
+                ? "Base Bharat Griha Raksha Cover & Add-Ons"
+                : "Base Asset / Protection Cover & Add-Ons",
+            amount_inr: subtotalBeforeGst,
+          },
+        ];
 
         ranked.push({
           plan_id: plan.plan_id,
@@ -595,7 +632,19 @@ export async function recommendPlansAPI(
             irdai_insurer_trust_score: trustScore,
             budget_fit_score: budgetScore,
           },
-          indicative_annual_premium_inr: { low, high, budget_status: budgetStatus },
+          indicative_annual_premium_inr: {
+            low,
+            high,
+            budget_status: budgetStatus,
+            gst_rate_pct: gstRatePct,
+            gst_included_in_range: true,
+            tax_status_label: taxStatusLabel,
+            gst_rule_note: gstRuleNote,
+            subtotal_before_gst_inr: subtotalBeforeGst,
+            gst_amount_inr: gstAmountInr,
+            total_payable_mid_inr: totalMid,
+            line_items: offlineLineItems,
+          },
           match_highlights: (plan.key_pros || []).slice(0, 2),
           key_pros: plan.key_pros || [],
           key_watchouts: plan.key_watchouts || [],

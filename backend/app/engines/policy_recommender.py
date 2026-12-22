@@ -368,7 +368,7 @@ def _estimate_travel_premium(
         * (1.06 if wants_trip_cancellation else 0.96)
         * (1.04 if wants_home_burglary_cover else 1.0)
     )
-    est = base_7d * region_mult * cover_mult * duration_mult * member_weight * addon_mult
+    est = base_7d * region_mult * cover_mult * duration_mult * member_weight * addon_mult * 1.18
     low = int(round((est * 0.90) / 50.0) * 50)
     high = int(round((est * 1.14) / 50.0) * 50)
     return max(350, low), max(500, high)
@@ -397,7 +397,7 @@ def _estimate_valuables_misc_premium(
             * (1.05 if payload.get("wants_cyber_bullying_counseling") else 1.0)
             * (1.04 if payload.get("wants_ecommerce_fraud") else 1.0)
         )
-        est = base_5l * si_mult * scope_mult * acct_mult * addon_mult
+        est = base_5l * si_mult * scope_mult * acct_mult * addon_mult * 1.18
         low = int(round((est * 0.90) / 50.0) * 50)
         high = int(round((est * 1.15) / 50.0) * 50)
         return max(450, low), max(650, high)
@@ -419,7 +419,7 @@ def _estimate_valuables_misc_premium(
             * (1.12 if payload.get("wants_pet_mortality") else 1.0)
             * (0.95 if payload.get("pet_microchipped") else 1.0)
         )
-        est = base_1l * si_mult * age_mult * breed_mult * species_mult * med_mult * addon_mult
+        est = base_1l * si_mult * age_mult * breed_mult * species_mult * med_mult * addon_mult * 1.18
         low = int(round((est * 0.90) / 100.0) * 100)
         high = int(round((est * 1.15) / 100.0) * 100)
         return max(1500, low), max(2100, high)
@@ -506,6 +506,234 @@ def _estimate_valuables_misc_premium(
     low = int(round((est * 0.90) / 100.0) * 100)
     high = int(round((est * 1.15) / 100.0) * 100)
     return max(800, low), max(1100, high)
+
+
+def _build_premium_breakdown(
+    *,
+    category: str,
+    asset_subtype: str,
+    est_low: int,
+    est_high: int,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Deterministic Indian GST & itemized premium breakdown (Sep 2025 GST Council rules)."""
+    is_gst_exempt = category in ("health", "term_life")
+    gst_rate_pct = 0 if is_gst_exempt else 18
+    total_mid = int(round((est_low + est_high) / 2.0))
+    subtotal_before_gst = total_mid if is_gst_exempt else int(round(total_mid / 1.18))
+    gst_amount = total_mid - subtotal_before_gst
+
+    if category == "health":
+        tax_status_label = "0% GST Exempt (Individual Health)"
+        gst_rule_note = (
+            "Individual & family health insurance carries 0% GST under India's GST Council "
+            "reform (effective Sep 22, 2025). Employer group policies remain at 18% GST."
+        )
+    elif category == "term_life":
+        tax_status_label = "0% GST Exempt (Individual Life)"
+        gst_rule_note = (
+            "Individual pure term & life insurance carries 0% GST under India's GST Council "
+            "reform (effective Sep 22, 2025)."
+        )
+    else:
+        tax_status_label = "Incl. 18% GST"
+        gst_rule_note = (
+            "Estimated total payable INCLUDES mandatory 18% Indian GST on general insurance "
+            "(motor, travel, home, valuables, cyber, pet & hobby)."
+        )
+
+    line_items: list[dict[str, Any]] = []
+
+    if category == "health":
+        riders_selected: list[str] = []
+        rider_share = 0.0
+        if payload.get("wants_opd_cover"):
+            riders_selected.append("OPD")
+            rider_share += 0.12
+        if payload.get("wants_maternity_cover"):
+            riders_selected.append("Maternity")
+            rider_share += 0.13
+        if payload.get("wants_consumables_cover"):
+            riders_selected.append("Consumables")
+            rider_share += 0.05
+
+        loading_share = 0.0
+        active_peds = [c for c in payload.get("pre_existing_conditions", []) if c != "none"]
+        if active_peds or payload.get("recent_surgeries_2yrs") or payload.get("has_implants_or_stents"):
+            loading_share += 0.10
+        if payload.get("is_smoker_or_tobacco") or payload.get("alcohol_use") == "regular" or payload.get("bmi_category") == "obese":
+            loading_share += 0.08
+
+        rider_amt = int(round(subtotal_before_gst * min(0.32, rider_share)))
+        loading_amt = int(round(subtotal_before_gst * min(0.22, loading_share)))
+        base_amt = max(0, subtotal_before_gst - rider_amt - loading_amt)
+        line_items.append({"label": "Base Health Cover (Age, Zone & Sum Insured)", "amount_inr": base_amt})
+        if loading_amt > 0:
+            line_items.append({"label": "Est. Medical / Lifestyle Underwriting Loading", "amount_inr": loading_amt})
+        if rider_amt > 0:
+            line_items.append({"label": f"Selected Add-Ons ({', '.join(riders_selected)})", "amount_inr": rider_amt})
+
+    elif category == "term_life":
+        riders_selected = []
+        rider_share = 0.0
+        if payload.get("wants_ci_rider"):
+            riders_selected.append("Critical Illness")
+            rider_share += 0.17
+        if payload.get("wants_adb_rider"):
+            riders_selected.append("ADB")
+            rider_share += 0.07
+        if payload.get("wants_waiver_of_premium"):
+            riders_selected.append("Waiver of Premium")
+            rider_share += 0.05
+
+        adj_labels: list[str] = []
+        adj_share = 0.0
+        if payload.get("is_smoker"):
+            adj_labels.append("Smoker")
+            adj_share += 0.24
+        if payload.get("occupation_hazard") == "hazardous_high_risk":
+            adj_labels.append("Hazard Class")
+            adj_share += 0.12
+        if payload.get("premium_payment_term") == "limited_pay_10_15yr":
+            adj_labels.append("Limited Pay PPT")
+            adj_share += 0.22
+
+        rider_amt = int(round(subtotal_before_gst * min(0.30, rider_share)))
+        adj_amt = int(round(subtotal_before_gst * min(0.35, adj_share)))
+        base_amt = max(0, subtotal_before_gst - rider_amt - adj_amt)
+        line_items.append({"label": "Base Pure Term Mortality Cover", "amount_inr": base_amt})
+        if adj_amt > 0:
+            line_items.append({"label": f"Underwriting / Payment Term ({', '.join(adj_labels)})", "amount_inr": adj_amt})
+        if rider_amt > 0:
+            line_items.append({"label": f"Selected Riders ({', '.join(riders_selected)})", "amount_inr": rider_amt})
+
+    elif category == "motor":
+        vtype = str(payload.get("vehicle_type", "car"))
+        slab = str(payload.get("engine_power_slab", "mid_1000_1500cc_350cc_65kw"))
+        if vtype == "two_wheeler":
+            tp_amt = {"small_under_1000cc_150cc_30kw": 714, "mid_1000_1500cc_350cc_65kw": 1366, "large_above_1500cc_65kw": 2804}.get(slab, 750)
+        elif vtype == "ev" or payload.get("fuel_type") == "ev":
+            tp_amt = {"small_under_1000cc_150cc_30kw": 1780, "mid_1000_1500cc_350cc_65kw": 2904, "large_above_1500cc_65kw": 6712}.get(slab, 2904)
+        else:
+            tp_amt = {"small_under_1000cc_150cc_30kw": 2094, "mid_1000_1500cc_350cc_65kw": 3416, "large_above_1500cc_65kw": 7897}.get(slab, 3416)
+        cpa_amt = 375 if payload.get("needs_cpa_owner_driver", False) else 0
+        cover_type = str(payload.get("policy_cover_type", "comprehensive"))
+        if cover_type == "third_party_only":
+            tp_clamped = max(0, subtotal_before_gst - cpa_amt)
+            line_items.append({"label": "IRDAI Statutory Third-Party Liability (TP)", "amount_inr": tp_clamped})
+            if cpa_amt > 0:
+                line_items.append({"label": "Compulsory Personal Accident (CPA ₹15L)", "amount_inr": cpa_amt})
+        else:
+            tp_included = 0 if cover_type == "own_damage_only" else min(tp_amt, subtotal_before_gst)
+            cpa_included = 0 if cover_type == "own_damage_only" else min(cpa_amt, max(0, subtotal_before_gst - tp_included))
+            od_pool = max(0, subtotal_before_gst - tp_included - cpa_included)
+            addon_names: list[str] = []
+            addon_ratio = 0.0
+            for flag, label, w in [
+                ("wants_zero_dep", "Zero-Dep", 0.18),
+                ("wants_engine_protect", "Engine Protect", 0.08),
+                ("wants_ev_battery_protect", "EV Battery", 0.11),
+                ("wants_rti", "RTI", 0.09),
+                ("wants_consumables", "Consumables", 0.05),
+                ("wants_key_tyre_protect", "Key & Tyre", 0.07),
+                ("wants_rsa", "RSA", 0.03),
+                ("wants_passenger_pa", "Passenger PA", 0.02),
+            ]:
+                if payload.get(flag):
+                    addon_names.append(label)
+                    addon_ratio += w
+            addon_amt = int(round(od_pool * min(0.45, addon_ratio))) if addon_names else 0
+            od_net = max(0, od_pool - addon_amt)
+            ncb_val = 0 if payload.get("is_new_vehicle") or payload.get("claim_made_last_year") else int(payload.get("ncb_pct", 0))
+            od_note = f"Net Own Damage (after {ncb_val}% NCB)" if ncb_val > 0 else "Net Own Damage (OD)"
+            line_items.append({"label": od_note, "amount_inr": od_net})
+            if addon_amt > 0:
+                line_items.append({"label": f"Selected Add-Ons ({', '.join(addon_names[:4])}{'…' if len(addon_names) > 4 else ''})", "amount_inr": addon_amt})
+            if tp_included > 0:
+                line_items.append({"label": "IRDAI Statutory Third-Party (CC / kW Slab)", "amount_inr": tp_included})
+            if cpa_included > 0:
+                line_items.append({"label": "Compulsory Personal Accident (CPA ₹15L)", "amount_inr": cpa_included})
+
+    elif category == "travel":
+        addon_names = []
+        addon_ratio = 0.0
+        for flag, label, w in [
+            ("wants_ped_cover", "PED Emergency", 0.18),
+            ("wants_zero_deductible", "$0 Deductible", 0.11),
+            ("wants_adventure_sports", "Adventure Sports", 0.10),
+            ("wants_gadget_baggage_cover", "Gadget/Baggage", 0.07),
+            ("wants_trip_cancellation", "Trip Cancellation", 0.06),
+            ("wants_home_burglary_cover", "Home Burglary", 0.04),
+        ]:
+            if payload.get(flag):
+                addon_names.append(label)
+                addon_ratio += w
+        addon_amt = int(round(subtotal_before_gst * min(0.42, addon_ratio)))
+        base_amt = max(0, subtotal_before_gst - addon_amt)
+        line_items.append({"label": "Base Travel Medical & Evacuation Cover", "amount_inr": base_amt})
+        if addon_amt > 0:
+            line_items.append({"label": f"Selected Add-Ons ({', '.join(addon_names[:3])}{'…' if len(addon_names) > 3 else ''})", "amount_inr": addon_amt})
+
+    elif category == "home":
+        addon_names = []
+        addon_ratio = 0.0
+        for flag, label, w in [
+            ("wants_burglary_cover", "Burglary", 0.08),
+            ("wants_alternate_accommodation", "Alt Stay / Loss of Rent", 0.06),
+            ("wants_appliance_breakdown", "Appliance Breakdown", 0.09),
+            ("wants_valuable_contents_addon", "Valuable Contents", 0.13),
+        ]:
+            if payload.get(flag):
+                addon_names.append(label)
+                addon_ratio += w
+        addon_amt = int(round(subtotal_before_gst * min(0.35, addon_ratio)))
+        base_amt = max(0, subtotal_before_gst - addon_amt)
+        is_tenant = payload.get("home_coverage_profile") == "tenant_contents" or payload.get("ownership") == "renter"
+        line_items.append({
+            "label": "Base BGR Contents Cover" if is_tenant else "Base BGR Structure & Contents Cover",
+            "amount_inr": base_amt,
+        })
+        if addon_amt > 0:
+            line_items.append({"label": f"Optional Add-Ons ({', '.join(addon_names)})", "amount_inr": addon_amt})
+
+    else:
+        sub_label_map = {
+            "jewellery_watches": "Base All-Risk Jewellery & Watch Cover",
+            "art_antiques": "Base Agreed-Value Art & Antiques Cover",
+            "gadgets_electronics": "Base Portable Electronics Cover",
+            "personal_cyber": "Base Individual / Family Cyber Cover",
+            "pet": "Base Pet Vet Hospitalization & Surgery Cover",
+            "bicycle_hobby": "Base Cycle / Hobby All-Risk Cover",
+        }
+        addon_share = 0.0
+        if asset_subtype == "pet":
+            if payload.get("wants_pet_opd"):
+                addon_share += 0.16
+            if payload.get("wants_pet_liability"):
+                addon_share += 0.08
+            if payload.get("wants_pet_mortality"):
+                addon_share += 0.09
+        elif asset_subtype == "personal_cyber":
+            if payload.get("wants_social_extortion") or payload.get("wants_malware_bricking"):
+                addon_share += 0.14
+        elif payload.get("international_travel_needed") or payload.get("wants_transit_exhibition"):
+            addon_share += 0.16
+        addon_amt = int(round(subtotal_before_gst * min(0.35, addon_share)))
+        base_amt = max(0, subtotal_before_gst - addon_amt)
+        line_items.append({"label": sub_label_map.get(asset_subtype, "Base Asset Cover"), "amount_inr": base_amt})
+        if addon_amt > 0:
+            line_items.append({"label": "Selected Risk Extensions & Add-Ons", "amount_inr": addon_amt})
+
+    return {
+        "gst_rate_pct": gst_rate_pct,
+        "gst_included_in_range": True,
+        "tax_status_label": tax_status_label,
+        "gst_rule_note": gst_rule_note,
+        "subtotal_before_gst_inr": subtotal_before_gst,
+        "gst_amount_inr": gst_amount,
+        "total_payable_mid_inr": total_mid,
+        "line_items": line_items,
+    }
 
 
 def recommend_policies(
@@ -1213,6 +1441,13 @@ def recommend_policies(
         overall_match = round(clause_score * 0.45 + trust_score * 0.35 + budget_score * 0.20, 1)
 
         seen_insurers.add(ins_id)
+        premium_breakdown = _build_premium_breakdown(
+            category=category,
+            asset_subtype=asset_subtype,
+            est_low=est_low,
+            est_high=est_high,
+            payload=payload,
+        )
         scored_results.append(
             {
                 "plan_id": plan["plan_id"],
@@ -1231,6 +1466,7 @@ def recommend_policies(
                     "low": est_low,
                     "high": est_high,
                     "budget_status": budget_status,
+                    **premium_breakdown,
                 },
                 "match_highlights": match_reasons,
                 "key_pros": plan.get("key_pros", []),

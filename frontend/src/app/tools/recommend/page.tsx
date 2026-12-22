@@ -27,6 +27,8 @@ import {
   KeyRound,
   Building2,
   Landmark,
+  ChevronDown,
+  Receipt,
 } from "lucide-react";
 import { useAppShell } from "@/components/shell/AppContext";
 import {
@@ -195,46 +197,46 @@ export default function RecommendPage() {
   const [budgetMin, setBudgetMin] = useState("");
   const [budgetMax, setBudgetMax] = useState("");
 
-  // Health IRDAI Underwriting Intake (Gender + Full Family Profiles + Siblings + Eldest Age + IRDAI Zones 1/2/3 + Decimal Lakhs)
-  const [buyerProfile, setBuyerProfile] = useState("self_individual");
-  const [healthGender, setHealthGender] = useState("male");
+  // Health IRDAI Underwriting Intake (100% Zero Prefill — User Explicitly Selects Every Field)
+  const [buyerProfile, setBuyerProfile] = useState("");
+  const [healthGender, setHealthGender] = useState("");
   const [eldestMemberAge, setEldestMemberAge] = useState("");
   const [includesSiblings, setIncludesSiblings] = useState(false);
-  const [roomPreference, setRoomPreference] = useState("single_private");
+  const [roomPreference, setRoomPreference] = useState("");
   const [familySize, setFamilySize] = useState("");
-  const [cityTier, setCityTier] = useState("zone_1");
-  const [occupationRisk, setOccupationRisk] = useState("desk_salaried");
+  const [cityTier, setCityTier] = useState("");
+  const [occupationRisk, setOccupationRisk] = useState("");
   const [sumInsuredLakhs, setSumInsuredLakhs] = useState("");
-  const [peds, setPeds] = useState<string[]>(["none"]);
+  const [peds, setPeds] = useState<string[]>([]);
   const [coversSeniors, setCoversSeniors] = useState(false);
   const [recentSurgeries, setRecentSurgeries] = useState(false);
   const [hasImplantsOrStents, setHasImplantsOrStents] = useState(false);
   const [smokerTobacco, setSmokerTobacco] = useState(false);
-  const [alcoholUse, setAlcoholUse] = useState("none");
-  const [bmiCategory, setBmiCategory] = useState("normal");
+  const [alcoholUse, setAlcoholUse] = useState("");
+  const [bmiCategory, setBmiCategory] = useState("");
   const [existingCorpLakhs, setExistingCorpLakhs] = useState("");
   const [existingIndLakhs, setExistingIndLakhs] = useState("");
-  const [wantsConsumables, setWantsConsumables] = useState(true);
-  const [wantsZeroCopay, setWantsZeroCopay] = useState(true);
+  const [wantsConsumables, setWantsConsumables] = useState(false);
+  const [wantsZeroCopay, setWantsZeroCopay] = useState(false);
   const [wantsOpd, setWantsOpd] = useState(false);
   const [wantsMaternity, setWantsMaternity] = useState(false);
 
-  // Term Life IRDAI Underwriting Intake
-  const [gender, setGender] = useState("male");
+  // Term Life IRDAI Underwriting Intake (100% Zero Prefill)
+  const [gender, setGender] = useState("");
   const [annualIncome, setAnnualIncome] = useState("");
   const [householdIncome, setHouseholdIncome] = useState("");
-  const [occupationClass, setOccupationClass] = useState("salaried");
-  const [occupationHazard, setOccupationHazard] = useState("standard_desk");
-  const [educationLevel, setEducationLevel] = useState("graduate_plus");
+  const [occupationClass, setOccupationClass] = useState("");
+  const [occupationHazard, setOccupationHazard] = useState("");
+  const [educationLevel, setEducationLevel] = useState("");
   const [dependents, setDependents] = useState("");
   const [existingLoans, setExistingLoans] = useState("");
   const [existingLifeCover, setExistingLifeCover] = useState("");
   const [coverTillAge, setCoverTillAge] = useState("");
   const [targetCoverCrores, setTargetCoverCrores] = useState("");
-  const [premiumPaymentTerm, setPremiumPaymentTerm] = useState("regular_pay");
-  const [payoutMode, setPayoutMode] = useState("lump_sum");
-  const [termAlcoholUse, setTermAlcoholUse] = useState("none");
-  const [familyMedicalHistory, setFamilyMedicalHistory] = useState("none");
+  const [premiumPaymentTerm, setPremiumPaymentTerm] = useState("");
+  const [payoutMode, setPayoutMode] = useState("");
+  const [termAlcoholUse, setTermAlcoholUse] = useState("");
+  const [familyMedicalHistory, setFamilyMedicalHistory] = useState("");
   const [hasHealthHistory, setHasHealthHistory] = useState(false);
   const [termHasImplants, setTermHasImplants] = useState(false);
   const [wantsMwpAct, setWantsMwpAct] = useState(false);
@@ -243,126 +245,131 @@ export default function RecommendPage() {
   const [wantsAdbRider, setWantsAdbRider] = useState(false);
   const [wantsWopRider, setWantsWopRider] = useState(false);
 
-  // Motor & EV IRDAI Underwriting Intake
-  const [vehicleType, setVehicleType] = useState("car");
-  const [fuelType, setFuelType] = useState("petrol");
-  const [enginePowerSlab, setEnginePowerSlab] = useState("mid_1000_1500cc_350cc_65kw");
-  const [cngKitType, setCngKitType] = useState("none");
-  const [motorUsageMode, setMotorUsageMode] = useState("private_personal");
-  const [annualMileageBand, setAnnualMileageBand] = useState("5000_15000km");
-  const [isNewVehicle, setIsNewVehicle] = useState(false);
-  const [parkingType, setParkingType] = useState("covered");
+  // Motor & EV IRDAI Underwriting Intake (100% Zero Prefill)
+  const [vehicleCondition, setVehicleCondition] = useState("");
+  const isNewVehicle = vehicleCondition === "new";
+  const [vehicleType, setVehicleType] = useState("");
+  const [fuelType, setFuelType] = useState("");
+  const [enginePowerSlab, setEnginePowerSlab] = useState("");
+  const [cngKitType, setCngKitType] = useState("");
+  const [motorUsageMode, setMotorUsageMode] = useState("");
+  const [annualMileageBand, setAnnualMileageBand] = useState("");
+  const [parkingType, setParkingType] = useState("");
   const [vehicleAge, setVehicleAge] = useState("");
   const [idvInr, setIdvInr] = useState("");
-  const [rtoZone, setRtoZone] = useState("zone_a_metro");
-  const [policyCoverType, setPolicyCoverType] = useState("comprehensive");
+  const [rtoZone, setRtoZone] = useState("");
+  const [policyCoverType, setPolicyCoverType] = useState("");
   const [ncbPct, setNcbPct] = useState("");
   const [claimLastYear, setClaimLastYear] = useState(false);
-  const [floodProne, setFloodProne] = useState(true);
-  const [needsCpaOwnerDriver, setNeedsCpaOwnerDriver] = useState(true);
+  const [floodProne, setFloodProne] = useState(false);
+  const [needsCpaOwnerDriver, setNeedsCpaOwnerDriver] = useState(false);
   const [hasBankHypothecation, setHasBankHypothecation] = useState(false);
-  const [wantsZeroDep, setWantsZeroDep] = useState(true);
-  const [wantsEngineProtect, setWantsEngineProtect] = useState(true);
+  const [wantsZeroDep, setWantsZeroDep] = useState(false);
+  const [wantsEngineProtect, setWantsEngineProtect] = useState(false);
   const [wantsEvBattery, setWantsEvBattery] = useState(false);
   const [wantsRti, setWantsRti] = useState(false);
   const [wantsRsa, setWantsRsa] = useState(false);
-  const [wantsMotorConsumables, setWantsMotorConsumables] = useState(true);
+  const [wantsMotorConsumables, setWantsMotorConsumables] = useState(false);
   const [wantsKeyTyreProtect, setWantsKeyTyreProtect] = useState(false);
   const [wantsPassengerPa, setWantsPassengerPa] = useState(false);
 
-  // Travel IRDAI Underwriting Intake
-  const [travelRegion, setTravelRegion] = useState("schengen_europe");
-  const [tripType, setTripType] = useState("single_leisure");
-  const [travellerProfile, setTravellerProfile] = useState("individual");
-  const [visaPurpose, setVisaPurpose] = useState("tourist_leisure");
-  const [targetMedicalCoverUsd, setTargetMedicalCoverUsd] = useState("usd_100k");
+  // Travel IRDAI Underwriting Intake (100% Zero Prefill)
+  const [travelRegion, setTravelRegion] = useState("");
+  const [tripType, setTripType] = useState("");
+  const [travellerProfile, setTravellerProfile] = useState("");
+  const [visaPurpose, setVisaPurpose] = useState("");
+  const [targetMedicalCoverUsd, setTargetMedicalCoverUsd] = useState("");
   const [tripDays, setTripDays] = useState("");
   const [travellersCount, setTravellersCount] = useState("");
   const [youngestTravellerAge, setYoungestTravellerAge] = useState("");
   const [wantsPedTravel, setWantsPedTravel] = useState(false);
   const [wantsAdventure, setWantsAdventure] = useState(false);
-  const [wantsFlightDelay, setWantsFlightDelay] = useState(true);
+  const [wantsFlightDelay, setWantsFlightDelay] = useState(false);
   const [wantsGadgetCover, setWantsGadgetCover] = useState(false);
   const [wantsZeroDeductible, setWantsZeroDeductible] = useState(false);
-  const [wantsTripCancellation, setWantsTripCancellation] = useState(true);
+  const [wantsTripCancellation, setWantsTripCancellation] = useState(false);
   const [wantsHomeBurglary, setWantsHomeBurglary] = useState(false);
 
-  // Home (IRDAI Bharat Griha Raksha) Intake
-  const [homeCoverageProfile, setHomeCoverageProfile] = useState<HomeCoverageProfile>("homeowner_full");
-  const [propertyType, setPropertyType] = useState("apartment");
-  const [constructionClass, setConstructionClass] = useState("class_a_rcc");
-  const [buildingAgeBand, setBuildingAgeBand] = useState("5_15y");
-  const [completionStatus, setCompletionStatus] = useState("completed_occupied");
+  // Home (IRDAI Bharat Griha Raksha) Intake (100% Zero Prefill)
+  const [homeCoverageProfile, setHomeCoverageProfile] = useState<HomeCoverageProfile | "">("");
+  const [propertyType, setPropertyType] = useState("");
+  const [constructionClass, setConstructionClass] = useState("");
+  const [buildingAgeBand, setBuildingAgeBand] = useState("");
+  const [completionStatus, setCompletionStatus] = useState("");
   const [carpetArea, setCarpetArea] = useState("");
   const [rebuildValue, setRebuildValue] = useState("");
   const [contentsValue, setContentsValue] = useState("");
-  const [homeTenure, setHomeTenure] = useState("1");
-  const [floodQuake, setFloodQuake] = useState(true);
-  const [wantsBurglary, setWantsBurglary] = useState(true);
+  const [homeTenure, setHomeTenure] = useState("");
+  const [floodQuake, setFloodQuake] = useState(false);
+  const [wantsBurglary, setWantsBurglary] = useState(false);
   const [wantsAltStay, setWantsAltStay] = useState(false);
   const [hasHomeLoanHypothecation, setHasHomeLoanHypothecation] = useState(false);
   const [wantsApplianceBreakdown, setWantsApplianceBreakdown] = useState(false);
   const [wantsValuableContentsAddon, setWantsValuableContentsAddon] = useState(false);
 
-  // Valuables, Gadgets & Misc Intake (6 IRDAI Sub-Assets)
-  const [assetSubtype, setAssetSubtype] = useState<MiscAssetSubtype>("jewellery_watches");
+  // Valuables, Gadgets & Misc Intake (6 IRDAI Sub-Assets — 100% Zero Prefill)
+  const [assetSubtype, setAssetSubtype] = useState<MiscAssetSubtype | "">("");
   const [jewelleryValue, setJewelleryValue] = useState("");
-  const [jewelleryComposition, setJewelleryComposition] = useState("gold_diamond");
+  const [jewelleryComposition, setJewelleryComposition] = useState("");
   const [singleHighestItemInr, setSingleHighestItemInr] = useState("");
-  const [storageMode, setStorageMode] = useState("frequent_wear");
+  const [storageMode, setStorageMode] = useState("");
   const [hasValuationCert, setHasValuationCert] = useState(false);
-  const [wornOutside, setWornOutside] = useState(true);
+  const [wornOutside, setWornOutside] = useState(false);
   const [intlTravelJewel, setIntlTravelJewel] = useState(false);
   // Art & Antiques
-  const [artType, setArtType] = useState("paintings");
+  const [artType, setArtType] = useState("");
   const [itemizedPiecesCount, setItemizedPiecesCount] = useState("");
-  const [premisesOccupancy, setPremisesOccupancy] = useState("primary_occupied");
-  const [securityLevel, setSecurityLevel] = useState("cctv_alarm");
+  const [premisesOccupancy, setPremisesOccupancy] = useState("");
+  const [securityLevel, setSecurityLevel] = useState("");
   const [wantsTransitExhibition, setWantsTransitExhibition] = useState(false);
-  const [wantsBurglaryAccidental, setWantsBurglaryAccidental] = useState(true);
+  const [wantsBurglaryAccidental, setWantsBurglaryAccidental] = useState(false);
   // Gadgets & Electronics
-  const [deviceType, setDeviceType] = useState("laptop");
-  const [deviceAgeMonths, setDeviceAgeMonths] = useState("0_6");
-  const [gadgetUsageMode, setGadgetUsageMode] = useState("personal_only");
-  const [hasGstInvoice, setHasGstInvoice] = useState(true);
-  const [wantsLiquidAccidental, setWantsLiquidAccidental] = useState(true);
-  const [wantsTheftOutside, setWantsTheftOutside] = useState(true);
+  const [deviceType, setDeviceType] = useState("");
+  const [deviceAgeMonths, setDeviceAgeMonths] = useState("");
+  const [gadgetUsageMode, setGadgetUsageMode] = useState("");
+  const [hasGstInvoice, setHasGstInvoice] = useState(false);
+  const [wantsLiquidAccidental, setWantsLiquidAccidental] = useState(false);
+  const [wantsTheftOutside, setWantsTheftOutside] = useState(false);
   const [wantsPostWarrantyBreakdown, setWantsPostWarrantyBreakdown] = useState(false);
   // Personal Cyber
-  const [cyberScope, setCyberScope] = useState("individual");
-  const [cyberRiskFocus, setCyberRiskFocus] = useState("all_in_one");
-  const [linkedAccountsBand, setLinkedAccountsBand] = useState("1_3");
-  const [wantsUpiPhishing, setWantsUpiPhishing] = useState(true);
-  const [wantsIdentityLegal, setWantsIdentityLegal] = useState(true);
+  const [cyberScope, setCyberScope] = useState("");
+  const [cyberRiskFocus, setCyberRiskFocus] = useState("");
+  const [linkedAccountsBand, setLinkedAccountsBand] = useState("");
+  const [wantsUpiPhishing, setWantsUpiPhishing] = useState(false);
+  const [wantsIdentityLegal, setWantsIdentityLegal] = useState(false);
   const [wantsSocialExtortion, setWantsSocialExtortion] = useState(false);
   const [wantsMalwareBricking, setWantsMalwareBricking] = useState(false);
   const [wantsCyberBullying, setWantsCyberBullying] = useState(false);
   const [wantsEcommerceFraud, setWantsEcommerceFraud] = useState(false);
   // Pet (Dog / Cat)
-  const [petSpecies, setPetSpecies] = useState("dog");
+  const [petSpecies, setPetSpecies] = useState("");
   const [petAgeYears, setPetAgeYears] = useState("");
-  const [petBreedSize, setPetBreedSize] = useState("medium");
-  const [petMedicalHistory, setPetMedicalHistory] = useState("healthy_none");
-  const [petOwnershipUse, setPetOwnershipUse] = useState("domestic_pet");
-  const [petVaccinated, setPetVaccinated] = useState(true);
+  const [petBreedSize, setPetBreedSize] = useState("");
+  const [petMedicalHistory, setPetMedicalHistory] = useState("");
+  const [petOwnershipUse, setPetOwnershipUse] = useState("");
+  const [petVaccinated, setPetVaccinated] = useState(false);
   const [petMicrochipped, setPetMicrochipped] = useState(false);
   const [wantsPetOpd, setWantsPetOpd] = useState(false);
-  const [wantsPetLiability, setWantsPetLiability] = useState(true);
-  const [wantsPetMortality, setWantsPetMortality] = useState(true);
+  const [wantsPetLiability, setWantsPetLiability] = useState(false);
+  const [wantsPetMortality, setWantsPetMortality] = useState(false);
   // Bicycles, Musical & Sports Gear
-  const [hobbyType, setHobbyType] = useState("bicycle");
-  const [assetAgeBand, setAssetAgeBand] = useState("under_1y");
-  const [hobbyUsageMode, setHobbyUsageMode] = useState("personal_amateur");
-  const [hobbyStorageSecurity, setHobbyStorageSecurity] = useState("locked_indoors");
-  const [wantsRiderLiability, setWantsRiderLiability] = useState(true);
+  const [hobbyType, setHobbyType] = useState("");
+  const [assetAgeBand, setAssetAgeBand] = useState("");
+  const [hobbyUsageMode, setHobbyUsageMode] = useState("");
+  const [hobbyStorageSecurity, setHobbyStorageSecurity] = useState("");
+  const [wantsRiderLiability, setWantsRiderLiability] = useState(false);
 
-  // Engine Output + Post-Match Filter Rail
+  // Engine Output + Post-Match Filter Rail + Expandable GST Breakdown
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState("");
   const [shortlist, setShortlist] = useState<string[]>([]);
   const [sideInsurer, setSideInsurer] = useState<any>(null);
   const [confirmDossier, setConfirmDossier] = useState<any>(null);
+  const [expandedBreakdownId, setExpandedBreakdownId] = useState<string | null>(null);
+
+  const selectPlaceholder =
+    lang === "hi" ? "— नीचे से एक विकल्प चुनें —" : "— Choose an option —";
 
   // Feed refinements + mobile collapsible filter drawer toggle
   const [feedSearch, setFeedSearch] = useState("");
@@ -380,44 +387,44 @@ export default function RecommendPage() {
     setBudgetMin("");
     setBudgetMax("");
     // Health
-    setBuyerProfile("self_individual");
-    setHealthGender("male");
+    setBuyerProfile("");
+    setHealthGender("");
     setEldestMemberAge("");
     setIncludesSiblings(false);
-    setRoomPreference("single_private");
+    setRoomPreference("");
     setFamilySize("");
-    setCityTier("zone_1");
-    setOccupationRisk("desk_salaried");
+    setCityTier("");
+    setOccupationRisk("");
     setSumInsuredLakhs("");
-    setPeds(["none"]);
+    setPeds([]);
     setCoversSeniors(false);
     setRecentSurgeries(false);
     setHasImplantsOrStents(false);
     setSmokerTobacco(false);
-    setAlcoholUse("none");
-    setBmiCategory("normal");
+    setAlcoholUse("");
+    setBmiCategory("");
     setExistingCorpLakhs("");
     setExistingIndLakhs("");
-    setWantsConsumables(true);
-    setWantsZeroCopay(true);
+    setWantsConsumables(false);
+    setWantsZeroCopay(false);
     setWantsOpd(false);
     setWantsMaternity(false);
     // Term Life
-    setGender("male");
+    setGender("");
     setAnnualIncome("");
     setHouseholdIncome("");
-    setOccupationClass("salaried");
-    setOccupationHazard("standard_desk");
-    setEducationLevel("graduate_plus");
+    setOccupationClass("");
+    setOccupationHazard("");
+    setEducationLevel("");
     setDependents("");
     setExistingLoans("");
     setExistingLifeCover("");
     setCoverTillAge("");
     setTargetCoverCrores("");
-    setPremiumPaymentTerm("regular_pay");
-    setPayoutMode("lump_sum");
-    setTermAlcoholUse("none");
-    setFamilyMedicalHistory("none");
+    setPremiumPaymentTerm("");
+    setPayoutMode("");
+    setTermAlcoholUse("");
+    setFamilyMedicalHistory("");
     setHasHealthHistory(false);
     setTermHasImplants(false);
     setWantsMwpAct(false);
@@ -426,69 +433,109 @@ export default function RecommendPage() {
     setWantsAdbRider(false);
     setWantsWopRider(false);
     // Motor & EV
-    setVehicleType("car");
-    setFuelType("petrol");
-    setEnginePowerSlab("mid_1000_1500cc_350cc_65kw");
-    setCngKitType("none");
-    setMotorUsageMode("private_personal");
-    setAnnualMileageBand("5000_15000km");
-    setIsNewVehicle(false);
-    setParkingType("covered");
+    setVehicleCondition("");
+    setVehicleType("");
+    setFuelType("");
+    setEnginePowerSlab("");
+    setCngKitType("");
+    setMotorUsageMode("");
+    setAnnualMileageBand("");
+    setParkingType("");
     setVehicleAge("");
     setIdvInr("");
-    setRtoZone("zone_a_metro");
-    setPolicyCoverType("comprehensive");
+    setRtoZone("");
+    setPolicyCoverType("");
     setNcbPct("");
     setClaimLastYear(false);
-    setFloodProne(true);
-    setNeedsCpaOwnerDriver(true);
+    setFloodProne(false);
+    setNeedsCpaOwnerDriver(false);
     setHasBankHypothecation(false);
-    setWantsZeroDep(true);
-    setWantsEngineProtect(true);
+    setWantsZeroDep(false);
+    setWantsEngineProtect(false);
     setWantsEvBattery(false);
     setWantsRti(false);
     setWantsRsa(false);
-    setWantsMotorConsumables(true);
+    setWantsMotorConsumables(false);
     setWantsKeyTyreProtect(false);
     setWantsPassengerPa(false);
     // Travel
-    setTravelRegion("schengen_europe");
-    setTripType("single_leisure");
-    setTravellerProfile("individual");
-    setVisaPurpose("tourist_leisure");
-    setTargetMedicalCoverUsd("usd_100k");
+    setTravelRegion("");
+    setTripType("");
+    setTravellerProfile("");
+    setVisaPurpose("");
+    setTargetMedicalCoverUsd("");
     setTripDays("");
     setTravellersCount("");
     setYoungestTravellerAge("");
     setWantsPedTravel(false);
     setWantsAdventure(false);
-    setWantsFlightDelay(true);
+    setWantsFlightDelay(false);
     setWantsGadgetCover(false);
     setWantsZeroDeductible(false);
-    setWantsTripCancellation(true);
+    setWantsTripCancellation(false);
     setWantsHomeBurglary(false);
     // Home (BGR)
-    setHomeCoverageProfile("homeowner_full");
-    setPropertyType("apartment");
-    setConstructionClass("class_a_rcc");
-    setBuildingAgeBand("5_15y");
-    setCompletionStatus("completed_occupied");
+    setHomeCoverageProfile("");
+    setPropertyType("");
+    setConstructionClass("");
+    setBuildingAgeBand("");
+    setCompletionStatus("");
     setCarpetArea("");
     setRebuildValue("");
     setContentsValue("");
-    setHomeTenure("1");
-    setFloodQuake(true);
-    setWantsBurglary(true);
+    setHomeTenure("");
+    setFloodQuake(false);
+    setWantsBurglary(false);
     setWantsAltStay(false);
     setHasHomeLoanHypothecation(false);
     setWantsApplianceBreakdown(false);
     setWantsValuableContentsAddon(false);
     // Valuables, Gadgets & Misc
-    setAssetSubtype("jewellery_watches");
+    setAssetSubtype("");
     setJewelleryValue("");
+    setJewelleryComposition("");
     setSingleHighestItemInr("");
+    setStorageMode("");
+    setHasValuationCert(false);
+    setWornOutside(false);
+    setIntlTravelJewel(false);
+    setArtType("");
     setItemizedPiecesCount("");
+    setPremisesOccupancy("");
+    setSecurityLevel("");
+    setWantsTransitExhibition(false);
+    setWantsBurglaryAccidental(false);
+    setDeviceType("");
+    setDeviceAgeMonths("");
+    setGadgetUsageMode("");
+    setHasGstInvoice(false);
+    setWantsLiquidAccidental(false);
+    setWantsTheftOutside(false);
+    setWantsPostWarrantyBreakdown(false);
+    setCyberScope("");
+    setCyberRiskFocus("");
+    setLinkedAccountsBand("");
+    setWantsUpiPhishing(false);
+    setWantsIdentityLegal(false);
+    setWantsSocialExtortion(false);
+    setWantsMalwareBricking(false);
+    setWantsCyberBullying(false);
+    setWantsEcommerceFraud(false);
+    setPetSpecies("");
     setPetAgeYears("");
+    setPetBreedSize("");
+    setPetMedicalHistory("");
+    setPetOwnershipUse("");
+    setPetVaccinated(false);
+    setPetMicrochipped(false);
+    setWantsPetOpd(false);
+    setWantsPetLiability(false);
+    setWantsPetMortality(false);
+    setHobbyType("");
+    setAssetAgeBand("");
+    setHobbyUsageMode("");
+    setHobbyStorageSecurity("");
+    setWantsRiderLiability(false);
     // Feed & Results
     setFeedSearch("");
     setOnlyWithinBudget(false);
@@ -496,6 +543,7 @@ export default function RecommendPage() {
     setOnlyLowComplaints(false);
     setSortBy("match");
     setResultsLimit(10);
+    setExpandedBreakdownId(null);
     setResult(null);
     setShortlist([]);
     setFormError("");
@@ -520,21 +568,131 @@ export default function RecommendPage() {
 
   const togglePed = (key: string) => {
     if (key === "none") {
-      setPeds(["none"]);
+      setPeds((prev) => (prev.includes("none") ? [] : ["none"]));
       return;
     }
     setPeds((prev) => {
       const cleaned = prev.filter((x) => x !== "none");
-      const next = cleaned.includes(key)
+      return cleaned.includes(key)
         ? cleaned.filter((x) => x !== key)
         : [...cleaned, key];
-      return next.length ? next : ["none"];
     });
   };
 
   const runMatch = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setFormError("");
+
+    // Step 0: Require top-level profile / sub-asset selection on Home & Valuables first
+    if (category === "home" && !homeCoverageProfile) {
+      setFormError(
+        lang === "hi"
+          ? "कृपया पहले ऊपर दी गई 4 होम कवरेज श्रेणियों में से कोई एक चुनें।"
+          : "Please choose one of the 4 Home Coverage Profiles above first."
+      );
+      return;
+    }
+    if (category === "jewellery" && !assetSubtype) {
+      setFormError(
+        lang === "hi"
+          ? "कृपया पहले ऊपर दी गई 6 वस्तु / सुरक्षा श्रेणियों में से कोई एक चुनें।"
+          : "Please choose one of the 6 Item / Protection Categories above first."
+      );
+      return;
+    }
+
+    // Helper to ensure NO dropdown is silently defaulted — every required select must be chosen explicitly
+    const missingSelects: string[] = [];
+    const reqSelect = (val: string, en: string, hi: string) => {
+      if (!val) missingSelects.push(lang === "hi" ? hi : en);
+    };
+
+    if (category === "health") {
+      reqSelect(healthGender, "Gender", "लिंग");
+      reqSelect(buyerProfile, "Who Is This Plan For", "यह पॉलिसी किसके लिए है");
+      reqSelect(cityTier, "IRDAI Hospital Pricing Zone", "IRDAI अस्पताल ज़ोन");
+      reqSelect(occupationRisk, "Occupation Risk Class", "पेशा / जोखिम श्रेणी");
+      reqSelect(roomPreference, "Hospital Room Preference", "अस्पताल रूम प्राथमिकता");
+      reqSelect(alcoholUse, "Alcohol Use", "अल्कोहल सेवन");
+      reqSelect(bmiCategory, "BMI Category", "BMI स्वास्थ्य श्रेणी");
+    } else if (category === "term_life") {
+      reqSelect(gender, "Gender", "लिंग");
+      reqSelect(occupationClass, "Occupation Class", "पेशा श्रेणी");
+      reqSelect(educationLevel, "Education Level", "शिक्षा स्तर");
+      reqSelect(payoutMode, "Nominee Payout Mode", "नॉमिनी भुगतान तरीका");
+      reqSelect(occupationHazard, "Occupation Hazard Level", "कार्य जोखिम स्तर");
+      reqSelect(termAlcoholUse, "Alcohol Use", "अल्कोहल सेवन");
+      reqSelect(familyMedicalHistory, "Family Medical History", "पारिवारिक मेडिकल इतिहास");
+      reqSelect(premiumPaymentTerm, "Premium Payment Term", "प्रीमियम भुगतान अवधि");
+    } else if (category === "motor") {
+      reqSelect(vehicleCondition, "New Vehicle vs Renewal", "वाहन स्थिति");
+      reqSelect(vehicleType, "Vehicle Class", "वाहन श्रेणी");
+      if (vehicleType !== "ev") reqSelect(fuelType, "Fuel Type", "ईंधन प्रकार");
+      reqSelect(rtoZone, "RTO Registration Zone", "RTO पंजीकरण ज़ोन");
+      reqSelect(parkingType, "Overnight Parking", "पार्किंग प्रकार");
+      reqSelect(policyCoverType, "Cover Type", "कवर प्रकार");
+      reqSelect(enginePowerSlab, "Engine / Motor Power Slab", "इंजन / मोटर क्षमता स्लैब");
+      if (vehicleType !== "ev") reqSelect(cngKitType, "CNG / LPG Bi-Fuel Kit", "CNG / LPG किट स्थिति");
+      reqSelect(motorUsageMode, "Vehicle Usage Mode", "वाहन उपयोग प्रकार");
+      reqSelect(annualMileageBand, "Annual Driving Distance", "वार्षिक ड्राइविंग दूरी");
+    } else if (category === "travel") {
+      reqSelect(travellerProfile, "Traveller Profile", "यात्री प्रोफ़ाइल");
+      reqSelect(travelRegion, "Destination Region", "यात्रा गंतव्य क्षेत्र");
+      reqSelect(targetMedicalCoverUsd, "Target Medical Cover", "लक्ष्य मेडिकल कवर");
+      reqSelect(visaPurpose, "Visa / Trip Purpose", "वीज़ा / यात्रा उद्देश्य");
+      reqSelect(tripType, "Trip Frequency", "यात्रा प्रकार");
+    } else if (category === "home") {
+      reqSelect(propertyType, "Property Type", "संपत्ति प्रकार");
+      reqSelect(constructionClass, "Construction Class", "भवन निर्माण श्रेणी");
+      reqSelect(buildingAgeBand, "Building Age", "भवन की आयु");
+      reqSelect(completionStatus, "Completion Status", "निर्माण स्थिति");
+      reqSelect(homeTenure, "BGR Tenure", "अवधि (वर्ष)");
+    } else if (category === "jewellery") {
+      if (assetSubtype === "jewellery_watches") {
+        reqSelect(jewelleryComposition, "Asset Composition", "आभूषण / घड़ी प्रकार");
+        reqSelect(storageMode, "Primary Storage / Wear Pattern", "उपयोग व भंडारण तरीका");
+      } else if (assetSubtype === "art_antiques") {
+        reqSelect(artType, "Valuable Item Type", "कलाकृति / संग्रह प्रकार");
+        reqSelect(premisesOccupancy, "Premises Occupancy", "परिसर उपयोग स्थिति");
+        reqSelect(securityLevel, "Home Security Level", "घर की सुरक्षा स्तर");
+      } else if (assetSubtype === "gadgets_electronics") {
+        reqSelect(deviceType, "Device Category", "उपकरण श्रेणी");
+        reqSelect(deviceAgeMonths, "Device Age Since Purchase", "उपकरण की उम्र");
+        reqSelect(gadgetUsageMode, "Usage Pattern", "उपयोग का प्रकार");
+      } else if (assetSubtype === "personal_cyber") {
+        reqSelect(cyberScope, "Coverage Scope", "कवरेज दायरा");
+        reqSelect(cyberRiskFocus, "Primary Digital Risk Focus", "मुख्य डिजिटल जोखिम");
+        reqSelect(linkedAccountsBand, "Linked Bank / Card / UPI Accounts", "लिंक बैंक / कार्ड / UPI खाते");
+      } else if (assetSubtype === "pet") {
+        reqSelect(petSpecies, "Pet Type", "पालतू पशु प्रकार");
+        reqSelect(petBreedSize, "Breed Size", "नस्ल का आकार");
+        reqSelect(petMedicalHistory, "Prior Medical / Surgery History", "पूर्व बीमारी / सर्जरी इतिहास");
+        reqSelect(petOwnershipUse, "Ownership & Purpose", "स्वामित्व / उपयोग प्रकार");
+      } else if (assetSubtype === "bicycle_hobby") {
+        reqSelect(hobbyType, "Asset Type", "उपकरण / साइकिल प्रकार");
+        reqSelect(assetAgeBand, "Asset Age", "उपकरण की उम्र");
+        reqSelect(hobbyUsageMode, "Usage Context", "उपयोग का प्रकार");
+        reqSelect(hobbyStorageSecurity, "Primary Storage & Lock Security", "भंडारण व ताला सुरक्षा");
+      }
+    }
+
+    if (missingSelects.length > 0) {
+      setFormError(
+        lang === "hi"
+          ? `कृपया नीचे दिए गए आवश्यक विकल्प चुनें: ${missingSelects.join(", ")}।`
+          : `Please choose an option for: ${missingSelects.join(", ")}.`
+      );
+      return;
+    }
+
+    if (category === "health" && peds.length === 0) {
+      setFormError(
+        lang === "hi"
+          ? "कृपया पुरानी स्वास्थ्य समस्याओं (PED) में 'कोई नहीं' या लागू होने वाली सभी स्थितियाँ चुनें।"
+          : "Please select 'None' or all applicable Pre-Existing Health Conditions (IRDAI PED Disclosure)."
+      );
+      return;
+    }
 
     // Unrestricted positive budget validation (> ₹0, no negatives, min <= max)
     const parsedMaxBudget = Number(budgetMax);
@@ -576,10 +734,13 @@ export default function RecommendPage() {
     if (category === "health") {
       const ageNum = Number(age);
       const siNum = Number(sumInsuredLakhs);
-      const famNum = familySize.trim() === "" ? 1 : Number(familySize);
+      const isSingleHealth =
+        buyerProfile === "self_individual" || buyerProfile === "single_parent";
+      const famNum =
+        familySize.trim() === "" ? (isSingleHealth ? 1 : NaN) : Number(familySize);
       const corpLakhs = existingCorpLakhs.trim() === "" ? 0 : Number(existingCorpLakhs);
       const indLakhs = existingIndLakhs.trim() === "" ? 0 : Number(existingIndLakhs);
-      const showEldestInput = buyerProfile !== "self_individual" && buyerProfile !== "single_parent";
+      const showEldestInput = !isSingleHealth;
       const parsedEldest =
         showEldestInput && eldestMemberAge.trim() !== "" ? Number(eldestMemberAge) : undefined;
 
@@ -613,7 +774,7 @@ export default function RecommendPage() {
         setFormError(
           lang === "hi"
             ? "कवर किए जाने वाले सदस्यों की संख्या 1 से 8 के बीच होनी चाहिए।"
-            : "Members to cover must be between 1 and 8."
+            : "Please enter Members to Cover between 1 and 8."
         );
         return;
       }
@@ -815,7 +976,7 @@ export default function RecommendPage() {
       const countNum = isSinglePersonTravel
         ? 1
         : travellersCount.trim() === ""
-        ? 2
+        ? NaN
         : Number(travellersCount);
       const parsedYoungest =
         !isSinglePersonTravel && youngestTravellerAge.trim() !== ""
@@ -861,7 +1022,7 @@ export default function RecommendPage() {
         setFormError(
           lang === "hi"
             ? "यात्रियों की संख्या 1 से 15 के बीच होनी चाहिए।"
-            : "Number of travellers must be between 1 and 15."
+            : "Please enter Number of Travellers between 1 and 15."
         );
         return;
       }
@@ -917,7 +1078,7 @@ export default function RecommendPage() {
         carpet_area_sqft: Math.round(areaNum),
         rebuild_value_inr: isTenant ? 0 : Math.round(rebNum),
         contents_value_inr: Math.round(contNum),
-        tenure_years: Number(homeTenure || 1),
+        tenure_years: Number(homeTenure),
         flood_or_quake_zone: floodQuake,
         wants_burglary_cover: wantsBurglary,
         wants_alternate_accommodation: wantsAltStay,
@@ -926,7 +1087,7 @@ export default function RecommendPage() {
         wants_appliance_breakdown: wantsApplianceBreakdown,
         wants_valuable_contents_addon: wantsValuableContentsAddon,
       };
-    } else if (category === "jewellery") {
+    } else if (category === "jewellery" && assetSubtype) {
       const jVal = Number(jewelleryValue);
       if (!Number.isFinite(jVal) || jVal <= 0) {
         const errLabels: Record<MiscAssetSubtype, { en: string; hi: string }> = {
@@ -1052,6 +1213,7 @@ export default function RecommendPage() {
       };
     }
 
+    setExpandedBreakdownId(null);
     setLoading(true);
     const { data } = await recommendPlansAPI(category, payload, airGappedMode);
     setResult(data);
@@ -1187,7 +1349,7 @@ export default function RecommendPage() {
       shortlist,
       Number(budgetMax || 0) || undefined,
       airGappedMode,
-      category === "jewellery" ? assetSubtype : undefined
+      category === "jewellery" && assetSubtype ? assetSubtype : undefined
     );
     const p1 = (data as any)?.decision_sheet_pdf_3page?.page_1_confirmed_choice_and_alternatives;
     const matchedPlan = (result?.recommendations || []).find((r: any) => r.plan_id === planId);
@@ -1301,14 +1463,6 @@ export default function RecommendPage() {
                       if (prof.key === "tenant_contents") {
                         setRebuildValue("");
                       }
-                      if (prof.key === "home_loan_property") {
-                        setHasHomeLoanHypothecation(true);
-                      } else {
-                        setHasHomeLoanHypothecation(false);
-                      }
-                      if (prof.key === "landlord_rented") {
-                        setWantsAltStay(true);
-                      }
                       setResult(null);
                       setShortlist([]);
                       setFormError("");
@@ -1406,6 +1560,30 @@ export default function RecommendPage() {
           </div>
         )}
 
+        {((category === "home" && !homeCoverageProfile) ||
+          (category === "jewellery" && !assetSubtype)) && (
+          <div className="mb-2 rounded-2xl border border-dashed border-sage/35 bg-sage/[0.04] px-4 py-5 text-center">
+            <p className="text-xs font-semibold text-ink">
+              {category === "home"
+                ? lang === "hi"
+                  ? "चरण 1: अपने घर के लिए ऊपर दी गई 4 कवरेज श्रेणियों में से एक चुनें।"
+                  : "Step 1: Choose one of the 4 Home Coverage Profiles above to open the exact IRDAI input fields."
+                : lang === "hi"
+                ? "चरण 1: बीमा करवाने के लिए ऊपर दी गई 6 श्रेणियों में से कोई एक चुनें।"
+                : "Step 1: Choose one of the 6 Asset / Protection Categories above to open the exact IRDAI input fields."}
+            </p>
+            <p className="mt-1 text-[11px] text-muted">
+              {lang === "hi"
+                ? "कोई भी विकल्प पहले से चुना हुआ नहीं है — आपका चयन तय करता है कि कौन से IRDAI फ़ील्ड और चेकलिस्ट लागू होंगे।"
+                : "Nothing is pre-selected — your choice loads only the exact IRDAI underwriting fields and optional add-ons that apply."}
+            </p>
+          </div>
+        )}
+
+        {!(
+          (category === "home" && !homeCoverageProfile) ||
+          (category === "jewellery" && !assetSubtype)
+        ) && (
         <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {/* Optional Local-Only Full Name for PDF Header */}
           <div className="form-field">
@@ -1458,7 +1636,7 @@ export default function RecommendPage() {
             <>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "लिंग (IRDAI प्रकटीकरण)" : "Gender"}
+                  {lang === "hi" ? "लिंग (IRDAI प्रकटीकरण) *" : "Gender *"}
                   <InfoTip
                     label={lang === "hi" ? "हेल्थ बीमा में लिंग का नियम" : "Gender in Indian Health Plans"}
                     body={
@@ -1471,8 +1649,9 @@ export default function RecommendPage() {
                 <select
                   value={healthGender}
                   onChange={(e) => setHealthGender(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!healthGender ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="male">{lang === "hi" ? "पुरुष" : "Male"}</option>
                   <option value="female">{lang === "hi" ? "महिला" : "Female"}</option>
                   <option value="other">{lang === "hi" ? "अन्य" : "Other"}</option>
@@ -1480,7 +1659,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "यह पॉलिसी किसके लिए है?" : "Who Is This Plan For?"}
+                  {lang === "hi" ? "यह पॉलिसी किसके लिए है? *" : "Who Is This Plan For? *"}
                   <InfoTip
                     label={lang === "hi" ? "परिवार, माता-पिता व भाई-बहन नियम" : "Family, Parents & Siblings Rules"}
                     body={
@@ -1500,45 +1679,14 @@ export default function RecommendPage() {
                   onChange={(e) => {
                     const val = e.target.value;
                     setBuyerProfile(val);
-                    if (val === "self_individual") {
-                      setFamilySize("1");
-                      setCoversSeniors(false);
-                      setIncludesSiblings(false);
-                      setEldestMemberAge("");
-                    } else if (val === "married_couple") {
-                      setFamilySize("2");
-                      setCoversSeniors(false);
-                      setIncludesSiblings(false);
-                    } else if (val === "nuclear_family") {
-                      if (!familySize || Number(familySize) < 3) setFamilySize("3");
-                      setCoversSeniors(false);
-                      setIncludesSiblings(false);
-                    } else if (val === "parent_with_child") {
-                      if (!familySize || Number(familySize) < 2) setFamilySize("2");
-                      setCoversSeniors(false);
-                      setIncludesSiblings(false);
-                    } else if (val === "single_parent") {
-                      setCoversSeniors(true);
+                    if (val === "self_individual" || val === "single_parent") {
                       setFamilySize("1");
                       setEldestMemberAge("");
-                      setIncludesSiblings(false);
-                      setOccupationRisk("homemaker_retired");
-                    } else if (val === "both_parents") {
-                      setCoversSeniors(true);
-                      setFamilySize("2");
-                      setIncludesSiblings(false);
-                      setOccupationRisk("homemaker_retired");
-                    } else if (val === "family_with_parents") {
-                      setCoversSeniors(true);
-                      if (!familySize || Number(familySize) < 4) setFamilySize("4");
-                      setIncludesSiblings(false);
-                    } else if (val === "includes_siblings") {
-                      if (!familySize || Number(familySize) < 2) setFamilySize("2");
-                      setIncludesSiblings(true);
                     }
                   }}
-                  className="field-input"
+                  className={`field-input ${!buyerProfile ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="self_individual">
                     {lang === "hi" ? "अकेला व्यक्ति (केवल स्वयं)" : "Single Person (Self Only)"}
                   </option>
@@ -1565,7 +1713,7 @@ export default function RecommendPage() {
                   </option>
                 </select>
               </div>
-              {buyerProfile !== "self_individual" && buyerProfile !== "single_parent" && (
+              {Boolean(buyerProfile) && buyerProfile !== "self_individual" && buyerProfile !== "single_parent" && (
                 <div className="form-field">
                   <label className="editorial-eyebrow">
                     {lang === "hi" ? "सबसे बड़े सदस्य की आयु" : "Eldest Covered Member Age"}
@@ -1605,7 +1753,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "IRDAI शहर / अस्पताल ज़ोन" : "IRDAI Hospital Pricing Zone"}
+                  {lang === "hi" ? "IRDAI शहर / अस्पताल ज़ोन *" : "IRDAI Hospital Pricing Zone *"}
                   <InfoTip
                     label={lang === "hi" ? "IRDAI अस्पताल ज़ोन" : "IRDAI Hospital Pricing Zone"}
                     body={
@@ -1623,8 +1771,9 @@ export default function RecommendPage() {
                 <select
                   value={cityTier}
                   onChange={(e) => setCityTier(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!cityTier ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="zone_1">
                     {lang === "hi"
                       ? "ज़ोन 1 — दिल्ली NCR, मुंबई MMR व गुजरात मेट्रो"
@@ -1644,13 +1793,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "पेशा / जोखिम श्रेणी" : "Occupation Risk Class"}
+                  {lang === "hi" ? "पेशा / जोखिम श्रेणी *" : "Occupation Risk Class *"}
                 </label>
                 <select
                   value={occupationRisk}
                   onChange={(e) => setOccupationRisk(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!occupationRisk ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="desk_salaried">
                     {lang === "hi" ? "ऑफ़िस / वेतनभोगी / IT" : "Desk / Salaried / IT"}
                   </option>
@@ -1670,7 +1820,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "अस्पताल रूम प्राथमिकता" : "Hospital Room Preference"}
+                  {lang === "hi" ? "अस्पताल रूम प्राथमिकता *" : "Hospital Room Preference *"}
                   <InfoTip
                     label={lang === "hi" ? "अस्पताल रूम कैप का असर" : "Why Room Preference Matters"}
                     body={
@@ -1683,8 +1833,9 @@ export default function RecommendPage() {
                 <select
                   value={roomPreference}
                   onChange={(e) => setRoomPreference(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!roomPreference ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="single_private">
                     {lang === "hi" ? "सिंगल प्राइवेट AC रूम" : "Single Private AC Room"}
                   </option>
@@ -1756,13 +1907,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "अल्कोहल सेवन (IRDAI प्रकटीकरण)" : "Alcohol Use (IRDAI Disclosure)"}
+                  {lang === "hi" ? "अल्कोहल सेवन (IRDAI प्रकटीकरण) *" : "Alcohol Use (IRDAI Disclosure) *"}
                 </label>
                 <select
                   value={alcoholUse}
                   onChange={(e) => setAlcoholUse(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!alcoholUse ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="none">{lang === "hi" ? "नहीं" : "None"}</option>
                   <option value="occasional">
                     {lang === "hi" ? "कभी-कभार (सामाजिक)" : "Occasional / Social"}
@@ -1772,13 +1924,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "BMI स्वास्थ्य श्रेणी" : "BMI Category"}
+                  {lang === "hi" ? "BMI स्वास्थ्य श्रेणी *" : "BMI Category *"}
                 </label>
                 <select
                   value={bmiCategory}
                   onChange={(e) => setBmiCategory(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!bmiCategory ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="normal">{lang === "hi" ? "सामान्य (18.5–24.9)" : "Normal (18.5–24.9)"}</option>
                   <option value="overweight">{lang === "hi" ? "अधिक वजन (25–29.9)" : "Overweight (25–29.9)"}</option>
                   <option value="obese">{lang === "hi" ? "उच्च BMI (30+)" : "High BMI / Obese (30+)"}</option>
@@ -1793,7 +1946,7 @@ export default function RecommendPage() {
             <>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "लिंग (मृत्यु दर तालिका)" : "Gender (Mortality Table)"}
+                  {lang === "hi" ? "लिंग (मृत्यु दर तालिका) *" : "Gender (Mortality Table) *"}
                   <InfoTip
                     label={lang === "hi" ? "टर्म बीमा में लिंग का असर" : "Why Gender Affects Term Premium"}
                     body={
@@ -1803,7 +1956,8 @@ export default function RecommendPage() {
                     }
                   />
                 </label>
-                <select value={gender} onChange={(e) => setGender(e.target.value)} className="field-input">
+                <select value={gender} onChange={(e) => setGender(e.target.value)} className={`field-input ${!gender ? "text-muted" : ""}`}>
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="male">{lang === "hi" ? "पुरुष" : "Male"}</option>
                   <option value="female">
                     {lang === "hi" ? "महिला (कम प्रीमियम दर)" : "Female (Lower Rate)"}
@@ -1845,13 +1999,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "पेशा श्रेणी" : "Occupation Class"}
+                  {lang === "hi" ? "पेशा श्रेणी *" : "Occupation Class *"}
                 </label>
                 <select
                   value={occupationClass}
                   onChange={(e) => setOccupationClass(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!occupationClass ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="salaried">{lang === "hi" ? "वेतनभोगी" : "Salaried Employee"}</option>
                   <option value="professional">
                     {lang === "hi" ? "डॉक्टर / CA / वकील / आर्किटेक्ट" : "Doctor / CA / Architect / Lawyer"}
@@ -1893,7 +2048,7 @@ export default function RecommendPage() {
               )}
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "शिक्षा स्तर" : "Education Level"}
+                  {lang === "hi" ? "शिक्षा स्तर *" : "Education Level *"}
                   <InfoTip
                     label={lang === "hi" ? "शिक्षा व पात्रता नियम" : "Why Education Matters in Term Plans"}
                     body={
@@ -1906,8 +2061,9 @@ export default function RecommendPage() {
                 <select
                   value={educationLevel}
                   onChange={(e) => setEducationLevel(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!educationLevel ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="graduate_plus">
                     {lang === "hi" ? "स्नातक / स्नातकोत्तर" : "Graduate / Post-Graduate"}
                   </option>
@@ -2005,7 +2161,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "नॉमिनी भुगतान तरीका" : "Nominee Payout Mode"}
+                  {lang === "hi" ? "नॉमिनी भुगतान तरीका *" : "Nominee Payout Mode *"}
                   <InfoTip
                     label={lang === "hi" ? "नॉमिनी को क्लेम राशि कैसे मिले" : "Nominee Payout Mode Explained"}
                     body={
@@ -2023,8 +2179,9 @@ export default function RecommendPage() {
                 <select
                   value={payoutMode}
                   onChange={(e) => setPayoutMode(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!payoutMode ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="lump_sum">{lang === "hi" ? "100% एकमुश्त" : "100% Lump Sum"}</option>
                   <option value="monthly_income">
                     {lang === "hi" ? "मासिक आय रूप में" : "Monthly Income Stream"}
@@ -2036,7 +2193,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "कार्य जोखिम स्तर" : "Occupation Hazard Level"}
+                  {lang === "hi" ? "कार्य जोखिम स्तर *" : "Occupation Hazard Level *"}
                   <InfoTip
                     label={lang === "hi" ? "कार्य जोखिम अंडरराइटिंग" : "Occupation Hazard Loading"}
                     body={
@@ -2049,8 +2206,9 @@ export default function RecommendPage() {
                 <select
                   value={occupationHazard}
                   onChange={(e) => setOccupationHazard(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!occupationHazard ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="standard_desk">
                     {lang === "hi" ? "सामान्य ऑफ़िस / कम जोखिम" : "Standard Desk / Low Risk"}
                   </option>
@@ -2064,13 +2222,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "अल्कोहल सेवन (IRDAI प्रकटीकरण)" : "Alcohol Use (IRDAI Disclosure)"}
+                  {lang === "hi" ? "अल्कोहल सेवन (IRDAI प्रकटीकरण) *" : "Alcohol Use (IRDAI Disclosure) *"}
                 </label>
                 <select
                   value={termAlcoholUse}
                   onChange={(e) => setTermAlcoholUse(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!termAlcoholUse ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="none">{lang === "hi" ? "नहीं" : "None"}</option>
                   <option value="occasional">{lang === "hi" ? "कभी-कभार (सामाजिक)" : "Occasional / Social"}</option>
                   <option value="regular">{lang === "hi" ? "नियमित" : "Regular"}</option>
@@ -2078,7 +2237,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "पारिवारिक मेडिकल इतिहास" : "Family Medical History"}
+                  {lang === "hi" ? "पारिवारिक मेडिकल इतिहास *" : "Family Medical History *"}
                   <InfoTip
                     label={lang === "hi" ? "आनुवंशिक बीमारी प्रकटीकरण" : "Hereditary History Rule"}
                     body={
@@ -2091,8 +2250,9 @@ export default function RecommendPage() {
                 <select
                   value={familyMedicalHistory}
                   onChange={(e) => setFamilyMedicalHistory(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!familyMedicalHistory ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="none">{lang === "hi" ? "कोई गंभीर इतिहास नहीं" : "None / Healthy Parents & Siblings"}</option>
                   <option value="lifestyle_diabetes_bp">
                     {lang === "hi" ? "मधुमेह / उच्च रक्तचाप (BP)" : "Diabetes / Hypertension Only"}
@@ -2104,7 +2264,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "प्रीमियम भुगतान अवधि (PPT)" : "Premium Payment Term (PPT)"}
+                  {lang === "hi" ? "प्रीमियम भुगतान अवधि (PPT) *" : "Premium Payment Term (PPT) *"}
                   <InfoTip
                     label={lang === "hi" ? "रेगुलर पे बनाम लिमिटेड पे" : "Regular Pay vs Limited Pay"}
                     body={
@@ -2117,8 +2277,9 @@ export default function RecommendPage() {
                 <select
                   value={premiumPaymentTerm}
                   onChange={(e) => setPremiumPaymentTerm(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!premiumPaymentTerm ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="regular_pay">
                     {lang === "hi" ? "रेगुलर पे (पूरी अवधि — सबसे किफ़ायती)" : "Regular Pay (Full Term — Best Value)"}
                   </option>
@@ -2158,30 +2319,30 @@ export default function RecommendPage() {
             <>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "वाहन स्थिति (नया / रिन्यूअल)" : "New Vehicle vs Renewal"}
+                  {lang === "hi" ? "वाहन स्थिति (नया / रिन्यूअल) *" : "New Vehicle vs Renewal *"}
                   <InfoTip
                     label={lang === "hi" ? "नया वाहन बनाम रिन्यूअल" : "Brand-New Car / Bike"}
                     body={
                       lang === "hi"
                         ? "नए वाहन में NCB हमेशा 0% होता है और पहले 3 साल के लिए Return to Invoice (RTI) + Zero-Dep सबसे ज़रूरी हैं।"
-                        : "Buying a brand-new car or bike? Select 'Brand-New Vehicle' — NCB automatically sets to 0% and we prioritize Return-to-Invoice (RTI) & Zero-Dep."
+                        : "Buying a brand-new car or bike? Select 'Brand-New Vehicle' — NCB automatically sets to 0% and you can tick Return-to-Invoice (RTI) & Zero-Dep below."
                     }
                   />
                 </label>
                 <select
-                  value={isNewVehicle ? "new" : "renewal"}
+                  value={vehicleCondition}
                   onChange={(e) => {
-                    const isNew = e.target.value === "new";
-                    setIsNewVehicle(isNew);
-                    if (isNew) {
+                    const val = e.target.value;
+                    setVehicleCondition(val);
+                    if (val === "new") {
                       setVehicleAge("0");
                       setNcbPct("0");
                       setClaimLastYear(false);
-                      setWantsRti(true);
                     }
                   }}
-                  className="field-input"
+                  className={`field-input ${!vehicleCondition ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="renewal">
                     {lang === "hi" ? "मौजूदा वाहन (रिन्यूअल)" : "Existing Vehicle (Renewal)"}
                   </option>
@@ -2192,7 +2353,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "वाहन श्रेणी" : "Vehicle Class"}
+                  {lang === "hi" ? "वाहन श्रेणी *" : "Vehicle Class *"}
                 </label>
                 <select
                   value={vehicleType}
@@ -2202,11 +2363,14 @@ export default function RecommendPage() {
                     if (nextV === "ev") {
                       setFuelType("ev");
                       setCngKitType("none");
-                      setWantsEvBattery(true);
+                    } else if (fuelType === "ev") {
+                      setFuelType("");
+                      setCngKitType("");
                     }
                   }}
-                  className="field-input"
+                  className={`field-input ${!vehicleType ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="car">{lang === "hi" ? "निजी कार" : "Private Car"}</option>
                   <option value="ev">{lang === "hi" ? "इलेक्ट्रिक वाहन (EV)" : "Electric Vehicle (EV)"}</option>
                   <option value="two_wheeler">
@@ -2214,21 +2378,24 @@ export default function RecommendPage() {
                   </option>
                 </select>
               </div>
-              <div className="form-field">
-                <label className="editorial-eyebrow">
-                  {lang === "hi" ? "ईंधन प्रकार" : "Fuel Type"}
-                </label>
-                <select
-                  value={vehicleType === "ev" ? "ev" : fuelType}
-                  onChange={(e) => setFuelType(e.target.value)}
-                  className="field-input"
-                >
-                  <option value="petrol">{lang === "hi" ? "पेट्रोल" : "Petrol"}</option>
-                  <option value="diesel">{lang === "hi" ? "डीज़ल" : "Diesel"}</option>
-                  <option value="cng">CNG / Hybrid</option>
-                  <option value="ev">{lang === "hi" ? "इलेक्ट्रिक (EV)" : "Electric (EV)"}</option>
-                </select>
-              </div>
+              {vehicleType !== "ev" && (
+                <div className="form-field">
+                  <label className="editorial-eyebrow">
+                    {lang === "hi" ? "ईंधन प्रकार *" : "Fuel Type *"}
+                  </label>
+                  <select
+                    value={fuelType}
+                    onChange={(e) => setFuelType(e.target.value)}
+                    className={`field-input ${!fuelType ? "text-muted" : ""}`}
+                  >
+                    <option value="" disabled>{selectPlaceholder}</option>
+                    <option value="petrol">{lang === "hi" ? "पेट्रोल" : "Petrol"}</option>
+                    <option value="diesel">{lang === "hi" ? "डीज़ल" : "Diesel"}</option>
+                    <option value="cng">CNG / Hybrid</option>
+                    <option value="ev">{lang === "hi" ? "इलेक्ट्रिक (EV)" : "Electric (EV)"}</option>
+                  </select>
+                </div>
+              )}
               <div className="form-field">
                 <label className="editorial-eyebrow">
                   {lang === "hi" ? "वाहन IDV / मूल्य (₹) *" : "Vehicle IDV / Value (₹) *"}
@@ -2282,7 +2449,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "RTO पंजीकरण ज़ोन" : "RTO Registration Zone"}
+                  {lang === "hi" ? "RTO पंजीकरण ज़ोन *" : "RTO Registration Zone *"}
                   <InfoTip
                     label={lang === "hi" ? "RTO ज़ोन A बनाम ज़ोन B" : "RTO Zone A vs Zone B"}
                     body={
@@ -2295,8 +2462,9 @@ export default function RecommendPage() {
                 <select
                   value={rtoZone}
                   onChange={(e) => setRtoZone(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!rtoZone ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="zone_a_metro">
                     {lang === "hi" ? "ज़ोन A (शीर्ष 8 मेट्रो)" : "Zone A (Top 8 Metros)"}
                   </option>
@@ -2307,13 +2475,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "पार्किंग प्रकार" : "Overnight Parking"}
+                  {lang === "hi" ? "पार्किंग प्रकार *" : "Overnight Parking *"}
                 </label>
                 <select
                   value={parkingType}
                   onChange={(e) => setParkingType(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!parkingType ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="covered">
                     {lang === "hi" ? "कवर्ड गैराज / बेसमेंट" : "Covered Garage / Society"}
                   </option>
@@ -2324,7 +2493,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "कवर प्रकार" : "Cover Type"}
+                  {lang === "hi" ? "कवर प्रकार *" : "Cover Type *"}
                   <InfoTip
                     label={lang === "hi" ? "मोटर कवर प्रकार" : "Motor Cover Types"}
                     body={
@@ -2337,8 +2506,9 @@ export default function RecommendPage() {
                 <select
                   value={policyCoverType}
                   onChange={(e) => setPolicyCoverType(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!policyCoverType ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="comprehensive">
                     {lang === "hi" ? "कॉम्प्रिहेंसिव (ओन डैमेज + थर्ड-पार्टी)" : "Comprehensive (OD + TP)"}
                   </option>
@@ -2354,11 +2524,11 @@ export default function RecommendPage() {
                 <label className="editorial-eyebrow">
                   {vehicleType === "ev"
                     ? lang === "hi"
-                      ? "EV मोटर पावर स्लैब (kW)"
-                      : "EV Motor Power (IRDAI TP Slab)"
+                      ? "EV मोटर पावर स्लैब (kW) *"
+                      : "EV Motor Power (IRDAI TP Slab) *"
                     : lang === "hi"
-                    ? "इंजन क्षमता स्लैब (cc)"
-                    : "Engine Capacity (IRDAI TP Slab)"}
+                    ? "इंजन क्षमता स्लैब (cc) *"
+                    : "Engine Capacity (IRDAI TP Slab) *"}
                   <InfoTip
                     label={lang === "hi" ? "IRDAI थर्ड-पार्टी स्लैब" : "IRDAI Statutory TP Tariff Slabs"}
                     body={
@@ -2371,8 +2541,9 @@ export default function RecommendPage() {
                 <select
                   value={enginePowerSlab}
                   onChange={(e) => setEnginePowerSlab(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!enginePowerSlab ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   {vehicleType === "two_wheeler" ? (
                     <>
                       <option value="small_under_1000cc_150cc_30kw">
@@ -2415,7 +2586,7 @@ export default function RecommendPage() {
               {vehicleType !== "ev" && (
                 <div className="form-field">
                   <label className="editorial-eyebrow">
-                    {lang === "hi" ? "CNG / LPG किट स्थिति" : "CNG / LPG Bi-Fuel Kit"}
+                    {lang === "hi" ? "CNG / LPG किट स्थिति *" : "CNG / LPG Bi-Fuel Kit *"}
                     <InfoTip
                       label={lang === "hi" ? "CNG किट एंडोर्समेंट नियम" : "CNG Kit Endorsement Rule"}
                       body={
@@ -2428,8 +2599,9 @@ export default function RecommendPage() {
                   <select
                     value={cngKitType}
                     onChange={(e) => setCngKitType(e.target.value)}
-                    className="field-input"
+                    className={`field-input ${!cngKitType ? "text-muted" : ""}`}
                   >
+                    <option value="" disabled>{selectPlaceholder}</option>
                     <option value="none">{lang === "hi" ? "कोई नहीं" : "None"}</option>
                     <option value="oem_factory">
                       {lang === "hi" ? "कंपनी-फिटेड (OEM CNG)" : "Company / OEM Factory Fitted"}
@@ -2442,7 +2614,7 @@ export default function RecommendPage() {
               )}
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "वाहन उपयोग प्रकार" : "Vehicle Usage Mode"}
+                  {lang === "hi" ? "वाहन उपयोग प्रकार *" : "Vehicle Usage Mode *"}
                   <InfoTip
                     label={lang === "hi" ? "निजी बनाम कमर्शियल उपयोग" : "Private vs Commercial Exclusion"}
                     body={
@@ -2455,8 +2627,9 @@ export default function RecommendPage() {
                 <select
                   value={motorUsageMode}
                   onChange={(e) => setMotorUsageMode(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!motorUsageMode ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="private_personal">
                     {lang === "hi" ? "निजी / पारिवारिक (व्हाइट बोर्ड)" : "Private / Personal (White Board)"}
                   </option>
@@ -2467,7 +2640,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "वार्षिक ड्राइविंग दूरी (PAYD)" : "Annual Driving Distance (PAYD)"}
+                  {lang === "hi" ? "वार्षिक ड्राइविंग दूरी (PAYD) *" : "Annual Driving Distance (PAYD) *"}
                   <InfoTip
                     label={lang === "hi" ? "पे-एज़-यू-ड्राइव (PAYD) छूट" : "Pay-As-You-Drive (PAYD) Discount"}
                     body={
@@ -2480,8 +2653,9 @@ export default function RecommendPage() {
                 <select
                   value={annualMileageBand}
                   onChange={(e) => setAnnualMileageBand(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!annualMileageBand ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="under_5000km">
                     {lang === "hi" ? "< 5,000 किमी/वर्ष (PAYD छूट पात्र)" : "< 5,000 km/yr (PAYD Discount Eligible)"}
                   </option>
@@ -2529,7 +2703,7 @@ export default function RecommendPage() {
             <>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "यात्री प्रोफ़ाइल (सोलो / परिवार / समूह)" : "Traveller Profile (Solo / Family / Group)"}
+                  {lang === "hi" ? "यात्री प्रोफ़ाइल (सोलो / परिवार / समूह) *" : "Traveller Profile (Solo / Family / Group) *"}
                   <InfoTip
                     label={lang === "hi" ? "सोलो, फैमिली फ्लोटर व ग्रुप में अंतर" : "Solo vs Family Floater vs Group Pricing"}
                     body={
@@ -2547,17 +2721,11 @@ export default function RecommendPage() {
                     if (val === "individual" || val === "student_abroad") {
                       setTravellersCount("1");
                       setYoungestTravellerAge("");
-                    } else if (!travellersCount || travellersCount === "1") {
-                      setTravellersCount("2");
-                    }
-                    if (val === "senior_parent") setWantsPedTravel(true);
-                    if (val === "student_abroad") {
-                      setTripType("student_abroad");
-                      setVisaPurpose("student_university");
                     }
                   }}
-                  className="field-input"
+                  className={`field-input ${!travellerProfile ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="individual">
                     {lang === "hi" ? "सोलो / अकेला यात्री (1 व्यक्ति)" : "Solo / Individual (1 Person)"}
                   </option>
@@ -2575,7 +2743,7 @@ export default function RecommendPage() {
                   </option>
                 </select>
               </div>
-              {travellerProfile !== "individual" && travellerProfile !== "student_abroad" && (
+              {Boolean(travellerProfile) && travellerProfile !== "individual" && travellerProfile !== "student_abroad" && (
                 <>
                   <div className="form-field">
                     <label className="editorial-eyebrow">
@@ -2617,7 +2785,7 @@ export default function RecommendPage() {
               )}
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "यात्रा गंतव्य क्षेत्र" : "Destination Region"}
+                  {lang === "hi" ? "यात्रा गंतव्य क्षेत्र *" : "Destination Region *"}
                   <InfoTip
                     label={lang === "hi" ? "क्षेत्र के अनुसार प्रीमियम अंतर" : "Why Destination Drives Travel Cost"}
                     body={
@@ -2629,16 +2797,10 @@ export default function RecommendPage() {
                 </label>
                 <select
                   value={travelRegion}
-                  onChange={(e) => {
-                    const reg = e.target.value;
-                    setTravelRegion(reg);
-                    if (reg === "schengen_europe") setVisaPurpose("schengen_mandatory");
-                    if (reg === "us_canada" && targetMedicalCoverUsd === "usd_50k_eur_30k") {
-                      setTargetMedicalCoverUsd("usd_250k");
-                    }
-                  }}
-                  className="field-input"
+                  onChange={(e) => setTravelRegion(e.target.value)}
+                  className={`field-input ${!travelRegion ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="schengen_europe">
                     {lang === "hi" ? "शेंगेन / यूरोप (€30k अनिवार्य)" : "Schengen / Europe (€30k Mandate)"}
                   </option>
@@ -2654,7 +2816,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "लक्ष्य मेडिकल कवर (USD / EUR)" : "Target Medical Cover (USD / EUR)"}
+                  {lang === "hi" ? "लक्ष्य मेडिकल कवर (USD / EUR) *" : "Target Medical Cover (USD / EUR) *"}
                   <InfoTip
                     label={lang === "hi" ? "सही मेडिकल कवर सीमा" : "Choosing Medical Cover Limit"}
                     body={
@@ -2667,8 +2829,9 @@ export default function RecommendPage() {
                 <select
                   value={targetMedicalCoverUsd}
                   onChange={(e) => setTargetMedicalCoverUsd(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!targetMedicalCoverUsd ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="usd_50k_eur_30k">
                     {lang === "hi" ? "$50,000 / €30,000 (शेंगेन न्यूनतम)" : "$50,000 / €30,000 (Schengen Minimum)"}
                   </option>
@@ -2685,7 +2848,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "वीज़ा / यात्रा उद्देश्य" : "Visa / Trip Purpose"}
+                  {lang === "hi" ? "वीज़ा / यात्रा उद्देश्य *" : "Visa / Trip Purpose *"}
                   <InfoTip
                     label={lang === "hi" ? "वीज़ा और यात्रा उद्देश्य" : "Why Visa Purpose Matters"}
                     body={
@@ -2698,8 +2861,9 @@ export default function RecommendPage() {
                 <select
                   value={visaPurpose}
                   onChange={(e) => setVisaPurpose(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!visaPurpose ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="tourist_leisure">
                     {lang === "hi" ? "पर्यटन / अवकाश" : "Tourist / Leisure Holiday"}
                   </option>
@@ -2719,7 +2883,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "यात्रा प्रकार" : "Trip Frequency"}
+                  {lang === "hi" ? "यात्रा प्रकार *" : "Trip Frequency *"}
                   <InfoTip
                     label={lang === "hi" ? "सिंगल बनाम वार्षिक मल्टी-ट्रिप" : "Single vs Annual Multi-Trip"}
                     body={
@@ -2732,8 +2896,9 @@ export default function RecommendPage() {
                 <select
                   value={tripType}
                   onChange={(e) => setTripType(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!tripType ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="single_leisure">
                     {lang === "hi" ? "एकल यात्रा (Single Trip)" : "Single Trip"}
                   </option>
@@ -2775,13 +2940,14 @@ export default function RecommendPage() {
             <>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "संपत्ति प्रकार" : "Property Type"}
+                  {lang === "hi" ? "संपत्ति प्रकार *" : "Property Type *"}
                 </label>
                 <select
                   value={propertyType}
                   onChange={(e) => setPropertyType(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!propertyType ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="apartment">{lang === "hi" ? "फ़्लैट / अपार्टमेंट" : "Apartment / Flat"}</option>
                   <option value="independent_house">
                     {lang === "hi" ? "स्वतंत्र मकान" : "Independent House"}
@@ -2791,7 +2957,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "भवन निर्माण श्रेणी" : "Construction Class"}
+                  {lang === "hi" ? "भवन निर्माण श्रेणी *" : "Construction Class *"}
                   <InfoTip
                     label={lang === "hi" ? "IRDAI निर्माण वर्ग (A / B / C)" : "IRDAI Construction Class (A / B / C)"}
                     body={
@@ -2804,8 +2970,9 @@ export default function RecommendPage() {
                 <select
                   value={constructionClass}
                   onChange={(e) => setConstructionClass(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!constructionClass ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="class_a_rcc">
                     {lang === "hi" ? "क्लास A — पक्का RCC कंक्रीट व ईंट" : "Class A — Pucca RCC Concrete & Brick"}
                   </option>
@@ -2819,7 +2986,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "भवन की आयु" : "Building Age"}
+                  {lang === "hi" ? "भवन की आयु *" : "Building Age *"}
                   <InfoTip
                     label={lang === "hi" ? "भवन आयु का असर" : "Why Building Age Matters"}
                     body={
@@ -2832,8 +2999,9 @@ export default function RecommendPage() {
                 <select
                   value={buildingAgeBand}
                   onChange={(e) => setBuildingAgeBand(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!buildingAgeBand ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="under_5y">{lang === "hi" ? "< 5 वर्ष (नया)" : "Under 5 Years (New)"}</option>
                   <option value="5_15y">{lang === "hi" ? "5 – 15 वर्ष" : "5 – 15 Years"}</option>
                   <option value="15_30y">{lang === "hi" ? "15 – 30 वर्ष" : "15 – 30 Years"}</option>
@@ -2842,7 +3010,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "निर्माण स्थिति" : "Completion Status"}
+                  {lang === "hi" ? "निर्माण स्थिति *" : "Completion Status *"}
                   <InfoTip
                     label={lang === "hi" ? "निर्माणाधीन घर नियम" : "Completed vs Under-Construction Rule"}
                     body={
@@ -2855,8 +3023,9 @@ export default function RecommendPage() {
                 <select
                   value={completionStatus}
                   onChange={(e) => setCompletionStatus(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!completionStatus ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="completed_occupied">
                     {lang === "hi" ? "पूर्ण एवं आबाद / कब्ज़ा प्राप्त" : "Completed & Occupied / Ready"}
                   </option>
@@ -2946,7 +3115,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "अवधि (वर्ष)" : "BGR Tenure (Years)"}
+                  {lang === "hi" ? "अवधि (वर्ष) *" : "BGR Tenure (Years) *"}
                   <InfoTip
                     label={lang === "hi" ? "लंबी अवधि का फ़ायदा" : "Why Multi-Year BGR Saves More"}
                     body={
@@ -2959,8 +3128,9 @@ export default function RecommendPage() {
                 <select
                   value={homeTenure}
                   onChange={(e) => setHomeTenure(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!homeTenure ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="1">{lang === "hi" ? "1 वर्ष" : "1 Year"}</option>
                   <option value="3">{lang === "hi" ? "3 वर्ष (छूट सहित)" : "3 Years (Discounted)"}</option>
                   <option value="5">{lang === "hi" ? "5 वर्ष (सर्वश्रेष्ठ मूल्य)" : "5 Years (Best Value)"}</option>
@@ -2975,13 +3145,14 @@ export default function RecommendPage() {
             <>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "आभूषण / घड़ी प्रकार" : "Asset Composition"}
+                  {lang === "hi" ? "आभूषण / घड़ी प्रकार *" : "Asset Composition *"}
                 </label>
                 <select
                   value={jewelleryComposition}
                   onChange={(e) => setJewelleryComposition(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!jewelleryComposition ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="gold_diamond">
                     {lang === "hi" ? "सोना व हीरे के आभूषण" : "Gold & Diamond Jewellery"}
                   </option>
@@ -3042,13 +3213,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "उपयोग व भंडारण तरीका" : "Primary Storage / Wear Pattern"}
+                  {lang === "hi" ? "उपयोग व भंडारण तरीका *" : "Primary Storage / Wear Pattern *"}
                 </label>
                 <select
                   value={storageMode}
                   onChange={(e) => setStorageMode(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!storageMode ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="frequent_wear">
                     {lang === "hi" ? "नियमित उपयोग / विवाह" : "Worn Regularly / Weddings"}
                   </option>
@@ -3089,13 +3261,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "कलाकृति / संग्रह प्रकार" : "Valuable Item Type"}
+                  {lang === "hi" ? "कलाकृति / संग्रह प्रकार *" : "Valuable Item Type *"}
                 </label>
                 <select
                   value={artType}
                   onChange={(e) => setArtType(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!artType ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="paintings">
                     {lang === "hi" ? "फ़ाइन आर्ट / पेंटिंग्स" : "Fine Art / Paintings"}
                   </option>
@@ -3135,13 +3308,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "परिसर उपयोग स्थिति" : "Premises Occupancy"}
+                  {lang === "hi" ? "परिसर उपयोग स्थिति *" : "Premises Occupancy *"}
                 </label>
                 <select
                   value={premisesOccupancy}
                   onChange={(e) => setPremisesOccupancy(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!premisesOccupancy ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="primary_occupied">
                     {lang === "hi" ? "मुख्य निवास (नियमित रहने वाला)" : "Primary Residence (Occupied)"}
                   </option>
@@ -3155,13 +3329,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "घर की सुरक्षा स्तर" : "Home Security Level"}
+                  {lang === "hi" ? "घर की सुरक्षा स्तर *" : "Home Security Level *"}
                 </label>
                 <select
                   value={securityLevel}
                   onChange={(e) => setSecurityLevel(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!securityLevel ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="cctv_alarm">
                     {lang === "hi" ? "गेटेड सोसाइटी / CCTV व अलार्म" : "Gated Society / CCTV & Alarm"}
                   </option>
@@ -3180,13 +3355,14 @@ export default function RecommendPage() {
             <>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "उपकरण श्रेणी" : "Device Category"}
+                  {lang === "hi" ? "उपकरण श्रेणी *" : "Device Category *"}
                 </label>
                 <select
                   value={deviceType}
                   onChange={(e) => setDeviceType(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!deviceType ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="laptop">{lang === "hi" ? "लैपटॉप / मैकबुक" : "Laptop / MacBook"}</option>
                   <option value="smartphone_tablet">
                     {lang === "hi" ? "स्मार्टफ़ोन / टैबलेट" : "Flagship Smartphone / Tablet"}
@@ -3226,13 +3402,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "उपकरण की उम्र" : "Device Age Since Purchase"}
+                  {lang === "hi" ? "उपकरण की उम्र *" : "Device Age Since Purchase *"}
                 </label>
                 <select
                   value={deviceAgeMonths}
                   onChange={(e) => setDeviceAgeMonths(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!deviceAgeMonths ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="0_6">{lang === "hi" ? "0–6 माह (नया)" : "0–6 Months (New)"}</option>
                   <option value="6_12">{lang === "hi" ? "6–12 माह" : "6–12 Months"}</option>
                   <option value="12_24">{lang === "hi" ? "12–24 माह" : "12–24 Months"}</option>
@@ -3241,7 +3418,7 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "उपयोग का प्रकार" : "Usage Pattern"}
+                  {lang === "hi" ? "उपयोग का प्रकार *" : "Usage Pattern *"}
                   <InfoTip
                     label={lang === "hi" ? "व्यक्तिगत बनाम व्यावसायिक" : "Personal vs Commercial Exclusion"}
                     body={
@@ -3254,8 +3431,9 @@ export default function RecommendPage() {
                 <select
                   value={gadgetUsageMode}
                   onChange={(e) => setGadgetUsageMode(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!gadgetUsageMode ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="personal_only">
                     {lang === "hi" ? "केवल व्यक्तिगत / घरेलू उपयोग" : "Personal / Home Use Only"}
                   </option>
@@ -3293,13 +3471,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "कवरेज दायरा" : "Coverage Scope"}
+                  {lang === "hi" ? "कवरेज दायरा *" : "Coverage Scope *"}
                 </label>
                 <select
                   value={cyberScope}
                   onChange={(e) => setCyberScope(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!cyberScope ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="individual">{lang === "hi" ? "केवल व्यक्तिगत" : "Individual Only"}</option>
                   <option value="family">
                     {lang === "hi" ? "फैमिली फ्लोटर (परिवार सहित)" : "Family Floater (Spouse + Parents/Kids)"}
@@ -3308,13 +3487,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "मुख्य डिजिटल जोखिम" : "Primary Digital Risk Focus"}
+                  {lang === "hi" ? "मुख्य डिजिटल जोखिम *" : "Primary Digital Risk Focus *"}
                 </label>
                 <select
                   value={cyberRiskFocus}
                   onChange={(e) => setCyberRiskFocus(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!cyberRiskFocus ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="all_in_one">
                     {lang === "hi" ? "ऑल-इन-वन (फ्रॉड + पहचान + साइबरबुलिंग)" : "All-in-One (Fraud + Identity + Harassment)"}
                   </option>
@@ -3328,13 +3508,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "लिंक बैंक / कार्ड / UPI खाते" : "Linked Bank / Card / UPI Accounts"}
+                  {lang === "hi" ? "लिंक बैंक / कार्ड / UPI खाते *" : "Linked Bank / Card / UPI Accounts *"}
                 </label>
                 <select
                   value={linkedAccountsBand}
                   onChange={(e) => setLinkedAccountsBand(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!linkedAccountsBand ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="1_3">{lang === "hi" ? "1–3 खाते / कार्ड" : "1–3 Accounts / Cards"}</option>
                   <option value="4_6">{lang === "hi" ? "4–6 खाते / कार्ड" : "4–6 Accounts / Cards"}</option>
                   <option value="7_plus">
@@ -3349,13 +3530,14 @@ export default function RecommendPage() {
             <>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "पालतू पशु प्रकार" : "Pet Type"}
+                  {lang === "hi" ? "पालतू पशु प्रकार *" : "Pet Type *"}
                 </label>
                 <select
                   value={petSpecies}
                   onChange={(e) => setPetSpecies(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!petSpecies ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="dog">{lang === "hi" ? "कुत्ता (Dog)" : "Dog"}</option>
                   <option value="cat">{lang === "hi" ? "बिल्ली (Cat)" : "Cat"}</option>
                 </select>
@@ -3385,13 +3567,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "नस्ल का आकार" : "Breed Size"}
+                  {lang === "hi" ? "नस्ल का आकार *" : "Breed Size *"}
                 </label>
                 <select
                   value={petBreedSize}
                   onChange={(e) => setPetBreedSize(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!petBreedSize ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="small">{lang === "hi" ? "छोटी नस्ल (Small)" : "Small Breed"}</option>
                   <option value="medium">{lang === "hi" ? "मध्यम नस्ल (Medium)" : "Medium Breed"}</option>
                   <option value="large">{lang === "hi" ? "बड़ी नस्ल (Large / Giant)" : "Large / Giant Breed"}</option>
@@ -3413,13 +3596,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "पूर्व बीमारी / सर्जरी इतिहास" : "Prior Medical / Surgery History"}
+                  {lang === "hi" ? "पूर्व बीमारी / सर्जरी इतिहास *" : "Prior Medical / Surgery History *"}
                 </label>
                 <select
                   value={petMedicalHistory}
                   onChange={(e) => setPetMedicalHistory(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!petMedicalHistory ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="healthy_none">
                     {lang === "hi" ? "कोई नहीं (स्वस्थ पालतू)" : "None (Healthy Pet)"}
                   </option>
@@ -3430,13 +3614,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "स्वामित्व / उपयोग प्रकार" : "Ownership & Purpose"}
+                  {lang === "hi" ? "स्वामित्व / उपयोग प्रकार *" : "Ownership & Purpose *"}
                 </label>
                 <select
                   value={petOwnershipUse}
                   onChange={(e) => setPetOwnershipUse(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!petOwnershipUse ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="domestic_pet">
                     {lang === "hi" ? "घरेलू पालतू (गैर-व्यावसायिक)" : "Domestic Household Pet"}
                   </option>
@@ -3452,13 +3637,14 @@ export default function RecommendPage() {
             <>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "उपकरण / साइकिल प्रकार" : "Asset Type"}
+                  {lang === "hi" ? "उपकरण / साइकिल प्रकार *" : "Asset Type *"}
                 </label>
                 <select
                   value={hobbyType}
                   onChange={(e) => setHobbyType(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!hobbyType ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="bicycle">
                     {lang === "hi" ? "रोड / माउंटेन साइकिल" : "Road / Mountain Bicycle"}
                   </option>
@@ -3489,13 +3675,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "उपकरण की उम्र" : "Asset Age"}
+                  {lang === "hi" ? "उपकरण की उम्र *" : "Asset Age *"}
                 </label>
                 <select
                   value={assetAgeBand}
                   onChange={(e) => setAssetAgeBand(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!assetAgeBand ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="under_1y">{lang === "hi" ? "1 वर्ष से कम (नया)" : "Under 1 Year (New)"}</option>
                   <option value="1_3y">{lang === "hi" ? "1–3 वर्ष" : "1–3 Years"}</option>
                   <option value="3_plus">{lang === "hi" ? "3+ वर्ष" : "3+ Years"}</option>
@@ -3503,13 +3690,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "उपयोग का प्रकार" : "Usage Context"}
+                  {lang === "hi" ? "उपयोग का प्रकार *" : "Usage Context *"}
                 </label>
                 <select
                   value={hobbyUsageMode}
                   onChange={(e) => setHobbyUsageMode(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!hobbyUsageMode ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="personal_amateur">
                     {lang === "hi" ? "व्यक्तिगत / शौकिया उपयोग" : "Personal / Amateur Commute & Hobby"}
                   </option>
@@ -3520,13 +3708,14 @@ export default function RecommendPage() {
               </div>
               <div className="form-field">
                 <label className="editorial-eyebrow">
-                  {lang === "hi" ? "भंडारण व ताला सुरक्षा" : "Primary Storage & Lock Security"}
+                  {lang === "hi" ? "भंडारण व ताला सुरक्षा *" : "Primary Storage & Lock Security *"}
                 </label>
                 <select
                   value={hobbyStorageSecurity}
                   onChange={(e) => setHobbyStorageSecurity(e.target.value)}
-                  className="field-input"
+                  className={`field-input ${!hobbyStorageSecurity ? "text-muted" : ""}`}
                 >
+                  <option value="" disabled>{selectPlaceholder}</option>
                   <option value="locked_indoors">
                     {lang === "hi" ? "घर के अंदर सुरक्षित ताला" : "Locked Indoors / Dedicated Room"}
                   </option>
@@ -3571,16 +3760,28 @@ export default function RecommendPage() {
             />
           </div>
         </div>
+        )}
 
-        {/* Category-Specific Risk & Rider Toggles */}
+        {/* Category-Specific Risk & Rider Toggles (Zero Pre-Checked Defaults — Multi-Select Allowed) */}
+        {!(
+          (category === "home" && !homeCoverageProfile) ||
+          (category === "jewellery" && !assetSubtype)
+        ) && (
         <div className="mt-5 space-y-3 border-t border-hairline pt-4">
+          {category !== "health" && (
+            <div className="editorial-eyebrow text-muted">
+              {lang === "hi"
+                ? "वैकल्पिक अतिरिक्त कवर व घोषणाएँ — लागू होने वाले सभी विकल्प चुनें (एक से अधिक चुन सकते हैं)"
+                : "Optional Add-Ons & Disclosures — Tick all that apply (multiple choices allowed)"}
+            </div>
+          )}
           {category === "health" && (
             <>
               <div>
                 <span className="editorial-eyebrow">
                   {lang === "hi"
-                    ? "पुरानी स्वास्थ्य समस्याएँ (IRDAI PED प्रकटीकरण)"
-                    : "Pre-Existing Health Risks (IRDAI PED Disclosure)"}
+                    ? "पुरानी स्वास्थ्य समस्याएँ (IRDAI PED प्रकटीकरण) * — 'कोई नहीं' या लागू सभी चुनें"
+                    : "Pre-Existing Health Risks (IRDAI PED Disclosure) * — Choose 'None' or select all that apply"}
                 </span>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {PED_OPTIONS.map((p) => {
@@ -3601,6 +3802,11 @@ export default function RecommendPage() {
                     );
                   })}
                 </div>
+              </div>
+              <div className="editorial-eyebrow pt-1 text-muted">
+                {lang === "hi"
+                  ? "वैकल्पिक अतिरिक्त कवर व घोषणाएँ — लागू होने वाले सभी विकल्प चुनें (एक से अधिक चुन सकते हैं)"
+                  : "Optional Add-Ons & Disclosures — Tick all that apply (multiple choices allowed)"}
               </div>
               <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink">
                 <label className="inline-flex cursor-pointer items-center gap-2">
@@ -4337,6 +4543,7 @@ export default function RecommendPage() {
             </div>
           )}
         </div>
+        )}
 
         {formError && (
           <div className="mt-4 rounded-2xl border border-verdict-red/30 bg-verdict-red/10 px-4 py-2.5 text-xs font-medium text-verdict-red">
@@ -4588,20 +4795,154 @@ export default function RecommendPage() {
                               /{lang === "hi" ? "वर्ष" : "yr"}
                             </span>
                           </div>
-                          <span
-                            className={`mt-1 inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
-                              prem.budget_status === "WITHIN_BUDGET" ||
-                              prem.budget_status === "UNDER_BUDGET_VALUE"
-                                ? "bg-verdict-green/15 text-verdict-green"
-                                : prem.budget_status === "SLIGHT_STRETCH"
-                                ? "bg-verdict-amber/15 text-verdict-amber"
-                                : "bg-verdict-red/15 text-verdict-red"
-                            }`}
-                          >
-                            {String(prem.budget_status || "").replaceAll("_", " ")}
-                          </span>
+                          <div className="mt-1 flex flex-wrap items-center justify-end gap-1.5">
+                            <span
+                              className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                                prem.gst_rate_pct === 0
+                                  ? "border-verdict-green/35 bg-verdict-green/10 text-verdict-green"
+                                  : "border-hairline bg-elevated text-muted"
+                              }`}
+                            >
+                              {prem.gst_rate_pct === 0
+                                ? lang === "hi"
+                                  ? "0% GST छूट (अंतिम)"
+                                  : "0% GST Exempt"
+                                : lang === "hi"
+                                ? `${prem.gst_rate_pct ?? 18}% GST सहित`
+                                : `Incl. ${prem.gst_rate_pct ?? 18}% GST`}
+                            </span>
+                            <span
+                              className={`inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                                prem.budget_status === "WITHIN_BUDGET" ||
+                                prem.budget_status === "UNDER_BUDGET_VALUE"
+                                  ? "bg-verdict-green/15 text-verdict-green"
+                                  : prem.budget_status === "SLIGHT_STRETCH"
+                                  ? "bg-verdict-amber/15 text-verdict-amber"
+                                  : "bg-verdict-red/15 text-verdict-red"
+                              }`}
+                            >
+                              {String(prem.budget_status || "").replaceAll("_", " ")}
+                            </span>
+                          </div>
+                          {Array.isArray(prem.line_items) && prem.line_items.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedBreakdownId((prev) =>
+                                  prev === item.plan_id ? null : item.plan_id
+                                )
+                              }
+                              aria-expanded={expandedBreakdownId === item.plan_id}
+                              className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-sage/30 bg-sage/[0.06] px-2.5 py-0.5 text-[11px] font-semibold text-sage transition hover:bg-sage/15"
+                            >
+                              <Receipt className="h-3 w-3 shrink-0" />
+                              {lang === "hi" ? "प्रीमियम व GST विवरण" : "Price & GST Breakdown"}
+                              <ChevronDown
+                                className={`h-3 w-3 shrink-0 transition-transform duration-150 ${
+                                  expandedBreakdownId === item.plan_id ? "rotate-180" : ""
+                                }`}
+                              />
+                            </button>
+                          )}
                         </div>
                       </div>
+
+                      {/* Expandable Itemized Estimated Premium & Indian GST Breakdown */}
+                      {expandedBreakdownId === item.plan_id &&
+                        Array.isArray(prem.line_items) &&
+                        prem.line_items.length > 0 && (
+                          <div className="mt-3.5 rounded-2xl border border-sage/25 bg-elevated/75 p-3.5 text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-2">
+                              <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-sage">
+                                <Receipt className="h-3.5 w-3.5 shrink-0" />
+                                {lang === "hi"
+                                  ? "अनुमानित वार्षिक प्रीमियम व भारतीय GST विवरण (आज के नियम)"
+                                  : "Estimated Annual Premium & Indian GST Breakdown (Current Rules)"}
+                              </span>
+                              <span className="font-mono text-[10.5px] text-muted">
+                                {lang === "hi" ? "अनुमानित सीमा:" : "Est. Range:"}{" "}
+                                <strong className="text-ink">
+                                  {formatINR(prem.low)} – {formatINR(prem.high)}
+                                </strong>
+                              </span>
+                            </div>
+
+                            <div className="mt-2.5 space-y-1.5">
+                              {prem.line_items.map(
+                                (li: { label: string; amount_inr: number }, idx: number) => (
+                                  <div
+                                    key={`${item.plan_id}-li-${idx}`}
+                                    className="flex items-center justify-between gap-3 text-muted"
+                                  >
+                                    <span>{li.label}</span>
+                                    <span
+                                      className={`font-mono font-medium tabular-nums ${
+                                        li.amount_inr < 0 ? "text-verdict-green" : "text-ink"
+                                      }`}
+                                    >
+                                      {li.amount_inr < 0
+                                        ? `− ${formatINR(Math.abs(li.amount_inr))}`
+                                        : formatINR(li.amount_inr)}
+                                    </span>
+                                  </div>
+                                )
+                              )}
+                            </div>
+
+                            <div className="mt-2.5 space-y-1.5 border-t border-hairline pt-2.5">
+                              <div className="flex items-center justify-between gap-3 text-muted">
+                                <span>
+                                  {lang === "hi" ? "GST से पहले उप-योग (Subtotal)" : "Subtotal (Before GST)"}
+                                </span>
+                                <span className="font-mono font-medium tabular-nums text-ink">
+                                  {formatINR(prem.subtotal_before_gst_inr)}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-3 text-muted">
+                                <span>
+                                  {prem.gst_rate_pct === 0
+                                    ? lang === "hi"
+                                      ? "भारतीय GST (0% — व्यक्तिगत बीमा छूट)"
+                                      : "Indian GST (0% — Individual Policy Exempt)"
+                                    : lang === "hi"
+                                    ? `भारतीय GST (${prem.gst_rate_pct ?? 18}%)`
+                                    : `Indian GST (${prem.gst_rate_pct ?? 18}%)`}
+                                </span>
+                                <span
+                                  className={`font-mono font-semibold tabular-nums ${
+                                    prem.gst_rate_pct === 0 ? "text-verdict-green" : "text-ink"
+                                  }`}
+                                >
+                                  {prem.gst_rate_pct === 0
+                                    ? lang === "hi"
+                                      ? "₹0 (छूट)"
+                                      : "₹0 (Exempt)"
+                                    : formatINR(prem.gst_amount_inr)}
+                                </span>
+                              </div>
+                              <div className="flex items-center justify-between gap-3 border-t border-hairline pt-2 text-sm font-semibold text-ink">
+                                <span>
+                                  {lang === "hi"
+                                    ? "अनुमानित कुल देय राशि (मध्यमान)"
+                                    : "Estimated Total Payable (Midpoint)"}
+                                </span>
+                                <span className="font-mono tabular-nums text-sage">
+                                  {formatINR(prem.total_payable_mid_inr)}/
+                                  {lang === "hi" ? "वर्ष" : "yr"}
+                                </span>
+                              </div>
+                            </div>
+
+                            {prem.gst_rule_note && (
+                              <p className="mt-2.5 rounded-xl border border-hairline bg-surface/80 px-3 py-2 text-[11px] leading-relaxed text-muted">
+                                <strong className="font-semibold text-ink">
+                                  {lang === "hi" ? "GST नियम नोट: " : "GST Rule Note: "}
+                                </strong>
+                                {prem.gst_rule_note}
+                              </p>
+                            )}
+                          </div>
+                        )}
 
                       {/* Compact IRDAI Metrics Strip */}
                       <div className="mt-3.5 grid grid-cols-2 gap-2.5 rounded-2xl border border-hairline bg-surface/80 p-3 sm:grid-cols-4">

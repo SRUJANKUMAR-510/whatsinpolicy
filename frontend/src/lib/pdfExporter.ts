@@ -579,9 +579,17 @@ export function buildDecisionDossierPdfDocument(dossier: any): EditorialPdfBuild
   pdf.addSectionHeading("1. Confirmed Plan Selection");
   const preparedName = cleanPreparedFor(p1.local_prepared_for || p1.anonymous_goal_summary);
   const premRange = p1.indicative_annual_premium_inr;
+  const taxTag =
+    premRange?.tax_status_label
+      ? ` (${premRange.tax_status_label})`
+      : premRange?.gst_rate_pct === 0
+      ? " (0% GST Exempt)"
+      : premRange?.gst_rate_pct
+      ? ` (Incl. ${premRange.gst_rate_pct}% GST)`
+      : "";
   const premiumDisplay =
     premRange?.low && premRange?.high
-      ? `${formatPdfINR(premRange.low)} - ${formatPdfINR(premRange.high)} / yr`
+      ? `${formatPdfINR(premRange.low)} - ${formatPdfINR(premRange.high)} / yr${taxTag}`
       : formatPdfINR(p1.target_budget_inr);
 
   const summaryGrid: Array<{ label: string; value: string }> = [
@@ -593,6 +601,18 @@ export function buildDecisionDossierPdfDocument(dossier: any): EditorialPdfBuild
       value: premiumDisplay,
     },
   ];
+  if (premRange?.subtotal_before_gst_inr && premRange?.total_payable_mid_inr) {
+    const gstText =
+      premRange.gst_rate_pct === 0
+        ? "0% GST (Rs. 0 Exempt)"
+        : `${premRange.gst_rate_pct ?? 18}% GST ${formatPdfINR(premRange.gst_amount_inr)}`;
+    summaryGrid.push({
+      label: "Est. Tax & Price Breakdown (Mid)",
+      value: `Subtotal ${formatPdfINR(premRange.subtotal_before_gst_inr)} + ${gstText} = ${formatPdfINR(
+        premRange.total_payable_mid_inr
+      )}/yr`,
+    });
+  }
   if (p1.target_budget_inr && premRange?.low) {
     summaryGrid.push({
       label: "Your Target Budget",

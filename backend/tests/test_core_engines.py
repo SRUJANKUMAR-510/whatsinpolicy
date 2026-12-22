@@ -699,6 +699,106 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
             home_tenant["recommendations"][0]["indicative_annual_premium_inr"]["low"],
         )
 
+    def test_gst_rates_and_itemized_breakdown_accounting_identity(self):
+        """Verify Sep 2025 Indian GST rules (0% Health/Term Life, 18% General Insurance) & exact arithmetic."""
+        zero_gst_cases = [
+            {
+                "category": "health",
+                "age": 32,
+                "family_size": 2,
+                "target_sum_insured_lakhs": 15,
+                "annual_budget_inr": 25000,
+                "wants_consumables_cover": True,
+                "top_n": 3,
+            },
+            {
+                "category": "term_life",
+                "age": 30,
+                "gender": "male",
+                "annual_income_inr": 1500000,
+                "annual_budget_inr": 25000,
+                "wants_ci_rider": True,
+                "top_n": 3,
+            },
+        ]
+        for payload in zero_gst_cases:
+            res = recommend_policies(payload)
+            prem = res["recommendations"][0]["indicative_annual_premium_inr"]
+            self.assertEqual(prem["gst_rate_pct"], 0)
+            self.assertEqual(prem["gst_amount_inr"], 0)
+            self.assertEqual(prem["subtotal_before_gst_inr"], prem["total_payable_mid_inr"])
+            self.assertIn("0% GST", prem["tax_status_label"])
+            self.assertTrue(len(prem["line_items"]) >= 1)
+            self.assertEqual(
+                sum(item["amount_inr"] for item in prem["line_items"]),
+                prem["subtotal_before_gst_inr"],
+            )
+
+        gst_18_cases = [
+            {
+                "category": "motor",
+                "vehicle_type": "car",
+                "idv_inr": 900000,
+                "vehicle_age_years": 2,
+                "ncb_pct": 25,
+                "wants_zero_dep": True,
+                "wants_engine_protect": True,
+                "annual_budget_inr": 35000,
+                "top_n": 3,
+            },
+            {
+                "category": "travel",
+                "destination_region": "schengen_europe",
+                "traveller_age": 35,
+                "trip_days": 14,
+                "travellers_count": 2,
+                "annual_budget_inr": 12000,
+                "top_n": 3,
+            },
+            {
+                "category": "home",
+                "home_coverage_profile": "owner_full",
+                "rebuild_value_inr": 5000000,
+                "contents_value_inr": 1000000,
+                "annual_budget_inr": 10000,
+                "top_n": 3,
+            },
+            {
+                "category": "jewellery",
+                "asset_subtype": "pet",
+                "pet_species": "dog",
+                "pet_age_years": 3,
+                "pet_breed_size": "medium",
+                "jewellery_value_inr": 100000,
+                "wants_pet_opd": True,
+                "annual_budget_inr": 12000,
+                "top_n": 3,
+            },
+            {
+                "category": "jewellery",
+                "asset_subtype": "personal_cyber",
+                "cyber_scope": "family",
+                "jewellery_value_inr": 500000,
+                "annual_budget_inr": 10000,
+                "top_n": 3,
+            },
+        ]
+        for payload in gst_18_cases:
+            res = recommend_policies(payload)
+            prem = res["recommendations"][0]["indicative_annual_premium_inr"]
+            self.assertEqual(prem["gst_rate_pct"], 18)
+            self.assertTrue(prem["gst_included_in_range"])
+            self.assertGreater(prem["gst_amount_inr"], 0)
+            self.assertIn("18% GST", prem["tax_status_label"])
+            self.assertEqual(
+                prem["subtotal_before_gst_inr"] + prem["gst_amount_inr"],
+                prem["total_payable_mid_inr"],
+            )
+            self.assertEqual(
+                sum(item["amount_inr"] for item in prem["line_items"]),
+                prem["subtotal_before_gst_inr"],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
