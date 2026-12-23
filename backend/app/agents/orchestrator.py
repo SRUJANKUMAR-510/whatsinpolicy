@@ -202,8 +202,8 @@ class PolicyAuditOrchestrator:
         repaired = 0
         for finding in pros + watchouts + red_traps:
             if not finding.citation.verified:
-                hits = retriever.search(f"{finding.title} {finding.explanation}", top_k=1)
-                if hits:
+                hits = retriever.search(f"{finding.title} {finding.plain_english_explanation}", top_k=1)
+                if hits and hits[0].get("excerpt"):
                     finding.citation.page_number = hits[0]["page_number"]
                     finding.citation.verbatim_quote = hits[0]["excerpt"][:240]
                     repaired += 1
@@ -224,7 +224,7 @@ class PolicyAuditOrchestrator:
         spec = state["policy_spec"]
         score, light, pros, watchouts, red_traps, verdict, obligations = state["audit_tuple"]
         truth_sheet = {
-            "brand": "WhatsInPolicy (whatsinpolicy.in)",
+            "brand": "WhatsInPolicy",
             "privacy_stamp": "Zero Login · Redacted Locally · Never Stored or Shared",
             "page_1_executive_summary": {
                 "plan_name": spec.plan_name,

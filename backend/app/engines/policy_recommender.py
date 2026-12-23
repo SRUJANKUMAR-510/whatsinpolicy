@@ -663,6 +663,7 @@ def _build_premium_breakdown(
             ("wants_adventure_sports", "Adventure Sports", 0.10),
             ("wants_gadget_baggage_cover", "Gadget/Baggage", 0.07),
             ("wants_trip_cancellation", "Trip Cancellation", 0.06),
+            ("wants_flight_delay_cover", "Flight Delay", 0.04),
             ("wants_home_burglary_cover", "Home Burglary", 0.04),
         ]:
             if payload.get(flag):
@@ -714,7 +715,11 @@ def _build_premium_breakdown(
             if payload.get("wants_pet_mortality"):
                 addon_share += 0.09
         elif asset_subtype == "personal_cyber":
-            if payload.get("wants_social_extortion") or payload.get("wants_malware_bricking"):
+            if (
+                payload.get("wants_social_extortion")
+                or payload.get("wants_malware_bricking")
+                or payload.get("wants_identity_legal")
+            ):
                 addon_share += 0.14
         elif payload.get("international_travel_needed") or payload.get("wants_transit_exhibition"):
             addon_share += 0.16
@@ -959,6 +964,24 @@ def recommend_policies(
             actuarial_guidance.append(
                 "Optional Valuable Contents (Agreed Value): Covering gold, silverware, or fine art inside Home BGR requires a certified valuer's Appraisal Certificate accepted before policy issuance."
             )
+        # Rebuilding cost per sq.ft sanity check using carpet_area_sqft & property_type
+        prop_type = str(payload.get("property_type", "apartment"))
+        area_sqft = float(payload.get("carpet_area_sqft") or 0)
+        rebuild_inr = float(payload.get("rebuild_value_inr") or 0)
+        if home_prof != "tenant_contents" and area_sqft > 0 and rebuild_inr > 0:
+            rate_per_sqft = rebuild_inr / area_sqft
+            if rate_per_sqft < 1800:
+                underwriting_flags.append(
+                    f"Rebuild Cost Check: ₹{rate_per_sqft:,.0f}/sq.ft for {area_sqft:,.0f} sq.ft looks below typical Indian construction costs (₹2,200–₹4,200/sq.ft). Under-declaring rebuild value leaves a gap during total fire/flood reconstruction."
+                )
+            elif rate_per_sqft > 7500:
+                actuarial_guidance.append(
+                    f"Land-Value Reminder: ₹{rate_per_sqft:,.0f}/sq.ft looks high — remember Bharat Griha Raksha insures ONLY structural reconstruction cost, NOT land value or market resale price."
+                )
+        if prop_type in ("independent_house", "villa"):
+            actuarial_guidance.append(
+                "Independent House / Villa Tip: Confirm boundary wall, solar panels, overhead tank, and ground-floor flood/burglary protection are explicitly included in your BGR schedule."
+            )
     elif category == "travel":
         region = str(payload.get("destination_region", "schengen_europe"))
         t_prof = str(payload.get("traveller_profile", "individual"))
@@ -991,6 +1014,10 @@ def recommend_policies(
         if payload.get("wants_zero_deductible"):
             actuarial_guidance.append(
                 "Deductible Alert: Base travel plans usually carry a $50–$100 per-claim medical deductible — verify the Zero-Deductible option on checkout."
+            )
+        if payload.get("wants_flight_delay_cover"):
+            actuarial_guidance.append(
+                "Flight Delay & Missed Connection Clause: Most Indian travel policies trigger fixed payouts only after 6–12 hours of confirmed airline delay; always collect an official airline delay certificate at the gate."
             )
     elif category == "jewellery":
         val_inr = int(payload.get("jewellery_value_inr", 500000))
@@ -1031,6 +1058,11 @@ def recommend_policies(
                 actuarial_guidance.append(
                     "Transit / Exhibition Endorsement: Standard home covers exclude movement outside insured premises — explicitly add Nail-to-Nail Transit / Exhibition cover."
                 )
+            art_kind = str(payload.get("art_type", "paintings"))
+            if art_kind in ("antiques", "sculptures"):
+                actuarial_guidance.append(
+                    f"Fragile / Provenance Note ({art_kind.title()}): Keep provenance/purchase records and high-resolution condition photographs — restoration depreciation and brittle-breakage exclusions vary by insurer."
+                )
         elif asset_subtype == "gadgets_electronics":
             actuarial_guidance.append(
                 "Indemnity & Depreciation Basis: Portable electronics policies apply age-based depreciation + a 5%–10% compulsory deductible."
@@ -1058,6 +1090,19 @@ def recommend_policies(
             if payload.get("linked_accounts_band") == "7_plus":
                 actuarial_guidance.append(
                     "High Digital Footprint Tip: With 7+ linked bank/card/UPI accounts, verify that your per-event Unauthorized Fund Transfer sub-limit covers your highest daily transfer limit."
+                )
+            cyber_focus = str(payload.get("cyber_risk_focus", "all_in_one"))
+            if cyber_focus == "upi_banking":
+                actuarial_guidance.append(
+                    "UPI & Netbanking Focus: Verify whether the insurer covers social-engineering / authorised-push-payment (APP) phishing scams or ONLY unauthorized account takeovers."
+                )
+            elif cyber_focus == "cards_investments":
+                actuarial_guidance.append(
+                    "High-Limit Cards & Demat/Investments Focus: Check whether demat/brokerage accounts and international card skimming are explicitly included alongside bank savings accounts."
+                )
+            if payload.get("wants_identity_legal"):
+                actuarial_guidance.append(
+                    "Identity Theft & Legal Restoration: Confirm legal defence and credit-bureau identity restoration expenses are covered inside the policy limit."
                 )
             underwriting_flags.append(
                 "Strict 24–72 Hour Reporting Window: To protect claim validity, immediately freeze your bank/card, raise a bank dispute ticket, and file on cybercrime.gov.in (1930 helpline) within 24–72 hours."

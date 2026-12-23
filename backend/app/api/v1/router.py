@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, File, Form, Header, HTTPException, Query, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 
 from app.agents.orchestrator import PolicyAuditOrchestrator
 from app.analytics.telemetry import get_telemetry_store
@@ -62,9 +63,11 @@ router = APIRouter()
 
 
 def _client_meta(request: Request) -> tuple[str, str]:
-    ip = request.client.host if request.client else "anonymous"
+    cf_ip = request.headers.get("cf-connecting-ip", "").strip()
+    xff = request.headers.get("x-forwarded-for", "").strip()
+    ip = cf_ip or (xff.split(",")[0].strip() if xff else "") or (request.client.host if request.client else "anonymous")
     ua = request.headers.get("user-agent", "unknown")
-    return ip, ua
+    return ip[:64], ua
 
 
 # ===========================================================================
@@ -257,7 +260,7 @@ async def audit_existing_policy_pdf(
         raise HTTPException(status_code=status, detail=str(exc)) from exc
 
     try:
-        extracted = extract_pages_from_pdf_bytes(pdf_bytes)
+        extracted = await run_in_threadpool(extract_pages_from_pdf_bytes, pdf_bytes)
     except RuntimeError as exc:
         raise HTTPException(status_code=501, detail=str(exc)) from exc
     except Exception as exc:
@@ -273,7 +276,8 @@ async def audit_existing_policy_pdf(
         )
 
     orchestrator = PolicyAuditOrchestrator()
-    result = orchestrator.run(
+    result = await run_in_threadpool(
+        orchestrator.run,
         policy_text=extracted.full_text,
         category_hint=category_hint,
         user_room_preference=user_room_preference,

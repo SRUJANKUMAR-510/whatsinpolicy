@@ -191,9 +191,15 @@ export function getOfflineInsurerSideview(insurerId: string) {
 const LIVE_GET_CACHE_TTL_MS = 15 * 60 * 1000;
 const liveGetCache = new Map<string, { data: unknown; expiresAt: number }>();
 
-function getNetworkProfile(): { isOffline: boolean; timeoutMs: number } {
+// Lightweight client circuit breaker: if backend fails twice in a row (e.g. cold-start outage),
+// serve instant browser-local deterministic engine for 25s so users never hit repeated waits.
+let consecutiveBackendFailures = 0;
+let circuitOpenUntilMs = 0;
+
+function getNetworkProfile(path = ""): { isOffline: boolean; timeoutMs: number } {
+  const isAiAudit = path.includes("/audit/");
   if (typeof navigator === "undefined") {
-    return { isOffline: false, timeoutMs: 5000 };
+    return { isOffline: false, timeoutMs: isAiAudit ? 15000 : 6000 };
   }
   if (navigator.onLine === false) {
     return { isOffline: true, timeoutMs: 0 };
@@ -204,7 +210,31 @@ function getNetworkProfile(): { isOffline: boolean; timeoutMs: number } {
     Boolean(conn?.saveData) ||
     effectiveType === "slow-2g" ||
     effectiveType === "2g";
-  return { isOffline: false, timeoutMs: isSlow ? 2500 : 5000 };
+  if (isSlow) {
+    return { isOffline: false, timeoutMs: isAiAudit ? 9000 : 3000 };
+  }
+  return { isOffline: false, timeoutMs: isAiAudit ? 15000 : 6000 };
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit | undefined,
+  timeoutMs: number
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers || {}),
+      },
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function fetchOrFallback<T>(
@@ -219,9 +249,9 @@ async function fetchOrFallback<T>(
   const cachedEntry = isGet ? liveGetCache.get(path) : undefined;
   const hasFreshCache = Boolean(cachedEntry && cachedEntry.expiresAt > now);
 
-  const { isOffline, timeoutMs } = getNetworkProfile();
+  const { isOffline, timeoutMs } = getNetworkProfile(path);
 
-  if (offlineMode || isOffline) {
+  if (offlineMode || isOffline || now < circuitOpenUntilMs) {
     if (cachedEntry) {
       return { data: cachedEntry.data as T, source: "browser_local" };
     }
@@ -229,38 +259,46 @@ async function fetchOrFallback<T>(
   }
 
   // On slow 2G / Save-Data, serve fresh in-memory cache instantly to save bandwidth
-  if (hasFreshCache && timeoutMs <= 2500 && cachedEntry) {
+  if (hasFreshCache && timeoutMs <= 3000 && cachedEntry) {
     return { data: cachedEntry.data as T, source: "fastapi_live" };
   }
 
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    const resp = await fetch(`${API_BASE}${path}`, {
-      ...init,
-      headers: {
-        "Content-Type": "application/json",
-        ...(init?.headers || {}),
-      },
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const json = (await resp.json()) as T;
-    if (isGet) {
-      if (liveGetCache.size >= 50) {
-        const oldestKey = liveGetCache.keys().next().value;
-        if (oldestKey) liveGetCache.delete(oldestKey);
+  const maxAttempts = isGet ? 2 : 1;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const resp = await fetchWithTimeout(`${API_BASE}${path}`, init, timeoutMs);
+      if (resp.status >= 502 && resp.status <= 504 && attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 600));
+        continue;
       }
-      liveGetCache.set(path, { data: json, expiresAt: Date.now() + LIVE_GET_CACHE_TTL_MS });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const json = (await resp.json()) as T;
+      consecutiveBackendFailures = 0;
+      circuitOpenUntilMs = 0;
+      if (isGet) {
+        if (liveGetCache.size >= 50) {
+          const oldestKey = liveGetCache.keys().next().value;
+          if (oldestKey) liveGetCache.delete(oldestKey);
+        }
+        liveGetCache.set(path, { data: json, expiresAt: Date.now() + LIVE_GET_CACHE_TTL_MS });
+      }
+      return { data: json, source: "fastapi_live" };
+    } catch {
+      if (attempt < maxAttempts) {
+        await new Promise((r) => setTimeout(r, 600));
+        continue;
+      }
+      consecutiveBackendFailures += 1;
+      if (consecutiveBackendFailures >= 2) {
+        circuitOpenUntilMs = Date.now() + 25_000;
+      }
+      if (cachedEntry) {
+        return { data: cachedEntry.data as T, source: "browser_local" };
+      }
+      return { data: fallbackFn(), source: "browser_local" };
     }
-    return { data: json, source: "fastapi_live" };
-  } catch {
-    if (cachedEntry) {
-      return { data: cachedEntry.data as T, source: "browser_local" };
-    }
-    return { data: fallbackFn(), source: "browser_local" };
   }
+  return { data: fallbackFn(), source: "browser_local" };
 }
 
 export async function fetchPublicStats(offlineMode = false) {
@@ -429,8 +467,30 @@ export async function recommendPlansAPI(
           const siMult = Math.pow(Math.max(1, Number(payload.target_sum_insured_lakhs || 10)) / 10, 0.55);
           const tierMult =
             payload.city_tier === "zone_1" ? 1.08 : payload.city_tier === "zone_3" ? 0.84 : 0.98;
-          basePrem = base * ageMult * famMult * siMult * tierMult;
-          clauseScore = 88;
+          const peds: string[] = Array.isArray(payload.pre_existing_conditions)
+            ? payload.pre_existing_conditions.filter((x: string) => x !== "none")
+            : [];
+          const riskMult =
+            1 +
+            (peds.length > 0 ? Math.min(0.32, peds.length * 0.12) : 0) +
+            (payload.is_smoker_or_tobacco ? 0.15 : 0) +
+            (payload.alcohol_use === "regular" ? 0.1 : 0) +
+            (payload.bmi_category === "obese" ? 0.12 : 0) +
+            (payload.recent_surgeries_2yrs ? 0.08 : 0) +
+            (payload.has_implants_or_stents ? 0.1 : 0) +
+            (payload.occupation_risk === "hazardous_industrial" ? 0.08 : 0);
+          const addonMult =
+            1 +
+            (payload.wants_consumables_cover ? 0.09 : 0) +
+            (payload.wants_opd_cover ? 0.15 : 0) +
+            (payload.wants_maternity_cover ? 0.12 : 0);
+          basePrem = base * ageMult * famMult * siMult * tierMult * riskMult * addonMult;
+          clauseScore = 84;
+          if (payload.room_preference === "any_room" && plan.room_rent_limit === "no_limit") clauseScore += 8;
+          if (payload.wants_consumables_cover && plan.consumables_covered) clauseScore += 5;
+          if (payload.wants_zero_copay && Number(plan.copay_pct || 0) === 0) clauseScore += 5;
+          if (payload.wants_zero_copay && Number(plan.copay_pct || 0) > 0) clauseScore -= 12;
+          clauseScore = Math.max(45, Math.min(98, clauseScore));
         } else if (category === "term_life") {
           const base = Number(plan.indicative_annual_premium_1cr_age30_nonsmoker || 12000);
           const age = Number(payload.age || 30);
@@ -450,6 +510,18 @@ export async function recommendPlansAPI(
               : payload.family_medical_history === "lifestyle_diabetes_bp"
               ? 1.03
               : 1.0;
+          const healthRiskMult =
+            1 +
+            (payload.alcohol_use === "regular" ? 0.08 : 0) +
+            (payload.has_health_history ? 0.1 : 0) +
+            (payload.has_implants_or_stents ? 0.14 : 0);
+          const tillAge = Number(payload.cover_till_age || 65);
+          const tillMult = tillAge > 75 ? 1.35 : tillAge > 65 ? 1.15 : 1.0;
+          const riderMult =
+            1 +
+            (payload.wants_ci_rider ? 0.17 : 0) +
+            (payload.wants_adb_rider ? 0.07 : 0) +
+            (payload.wants_waiver_of_premium ? 0.05 : 0);
           const personalInc = Number(payload.annual_income_inr || 0);
           const hhInc = Number(payload.household_income_inr || 0);
           const effInc = personalInc > 0 ? personalInc : hhInc * 0.5;
@@ -459,7 +531,18 @@ export async function recommendPlansAPI(
               10000000
           );
           const coverCr = Number(payload.target_cover_crores || recCr);
-          basePrem = base * ageMult * genderMult * smokerMult * hazardMult * pptMult * famMedMult * Math.pow(Math.max(0.35, coverCr), 0.92);
+          basePrem =
+            base *
+            ageMult *
+            genderMult *
+            smokerMult *
+            hazardMult *
+            pptMult *
+            famMedMult *
+            healthRiskMult *
+            tillMult *
+            riderMult *
+            Math.pow(Math.max(0.35, coverCr), 0.92);
           clauseScore = payload.wants_special_exit_value && !plan.special_exit_value ? 78 : 88;
         } else if (category === "motor") {
           const idv = Math.max(10000, Number(payload.idv_inr || 700000));
@@ -477,6 +560,11 @@ export async function recommendPlansAPI(
           } else {
             let rate = Number(plan.indicative_annual_premium_base_rate_pct_idv || 2.2) * (is2w ? 0.85 : isEv ? 0.92 : 1.0);
             if (payload.annual_mileage_band === "under_5000km") rate *= 0.88;
+            if (payload.rto_zone === "zone_b_rest") rate *= 0.92;
+            if (payload.parking_type === "open_street") rate *= 1.05;
+            if (payload.flood_prone_city) rate *= 1.04;
+            const vAge = Number(payload.vehicle_age_years || 0);
+            if (vAge > 5) rate *= 1.08;
             const ncb = payload.claim_made_last_year || payload.is_new_vehicle ? 0 : Number(payload.ncb_pct || 0);
             const od = idv * (rate / 100) * (payload.cng_kit_type === "retrofitted" ? 1.06 : 1.0) * (1 - ncb / 100);
             const addons =
@@ -526,15 +614,16 @@ export async function recommendPlansAPI(
               : prof === "group_friends" && cnt > 1 && payload.youngest_traveller_age
               ? ((elM + ageF(Number(payload.youngest_traveller_age))) / 2) * cnt * 0.92
               : elM * cnt;
-          basePrem =
-            base7d *
-            regMult *
-            covMult *
-            durMult *
-            wt *
-            (payload.wants_ped_cover ? 1.25 : 1.0) *
-            (payload.wants_zero_deductible ? 1.14 : 1.0) *
-            1.18;
+          const travelAddonMult =
+            1 +
+            (payload.wants_ped_cover ? 0.25 : 0) +
+            (payload.wants_zero_deductible ? 0.14 : 0) +
+            (payload.wants_adventure_sports ? 0.12 : 0) +
+            (payload.wants_gadget_baggage_cover ? 0.08 : 0) +
+            (payload.wants_trip_cancellation ? 0.07 : 0) +
+            (payload.wants_flight_delay_cover ? 0.04 : 0) +
+            (payload.wants_home_burglary_cover ? 0.04 : 0);
+          basePrem = base7d * regMult * covMult * durMult * wt * travelAddonMult * 1.18;
           clauseScore = 88;
         } else if (category === "home") {
           const rateL = Number(plan.indicative_annual_premium_per_lakh_inr || 58);
@@ -556,7 +645,16 @@ export async function recommendPlansAPI(
               : payload.building_age_band === "under_5y"
               ? 0.95
               : 1.0;
-          basePrem = insLakhs * rateL * cMult * aMult * (payload.flood_or_quake_zone ? 1.12 : 1.0) * 1.18;
+          const tenureYrs = Number(payload.tenure_years || 1);
+          const tenureDisc = tenureYrs >= 10 ? 0.82 : tenureYrs >= 5 ? 0.88 : tenureYrs >= 3 ? 0.93 : 1.0;
+          const homeAddonMult =
+            1 +
+            (payload.flood_or_quake_zone ? 0.12 : 0) +
+            (payload.wants_burglary_cover ? 0.08 : 0) +
+            (payload.wants_alternate_accommodation ? 0.06 : 0) +
+            (payload.wants_appliance_breakdown ? 0.1 : 0) +
+            (payload.wants_valuable_contents_addon ? 0.15 : 0);
+          basePrem = insLakhs * rateL * cMult * aMult * tenureDisc * homeAddonMult * 1.18;
           clauseScore = 88;
         } else {
           basePrem = 14000;
@@ -865,18 +963,26 @@ export async function confirmDecisionAPI(
 export async function auditPolicyTextAPI(
   rawOrRedactedText: string,
   categoryHint = "auto",
-  offlineMode = false
+  offlineMode = false,
+  options?: { userAge?: number; simulationQuestion?: string }
 ) {
   const localRedaction = scrubIndianPIILocally(rawOrRedactedText);
+  const bodyPayload: Record<string, any> = {
+    policy_text: localRedaction.redactedText,
+    category_hint: categoryHint,
+  };
+  if (options?.userAge && Number.isFinite(options.userAge) && options.userAge >= 15 && options.userAge <= 90) {
+    bodyPayload.user_age = Math.round(options.userAge);
+  }
+  if (options?.simulationQuestion && options.simulationQuestion.trim().length > 0) {
+    bodyPayload.simulation_question = options.simulationQuestion.trim().slice(0, 500);
+  }
 
   return fetchOrFallback(
     "/api/v1/audit/text",
     {
       method: "POST",
-      body: JSON.stringify({
-        policy_text: localRedaction.redactedText,
-        category_hint: categoryHint,
-      }),
+      body: JSON.stringify(bodyPayload),
     },
     offlineMode,
     () => {

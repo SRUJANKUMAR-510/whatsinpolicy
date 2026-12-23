@@ -341,7 +341,7 @@ class PolicyTextAuditRequest(ZeroPIIModel):
         description="Anonymized or raw policy text (scrubbed in-memory before processing)",
     )
     category_hint: Literal[
-        "auto", "health", "motor", "term_life", "endowment_ulip", "corporate_ghi", "home"
+        "auto", "health", "motor", "term_life", "endowment_ulip", "corporate_ghi", "home", "travel", "jewellery"
     ] = "auto"
     user_room_preference: Literal["single_private", "shared", "any"] = "single_private"
     user_age: int | None = Field(None, ge=15, le=90)

@@ -1,5 +1,5 @@
 # Render Blueprint — WhatsInPolicy FastAPI + Knowledge Graph + Supabase Backend
-# Connect your GitHub repo (SRUJANKUMAR-510/whatsinpolicy) in Render -> New -> Blueprint
+# Connect your WhatsInPolicy GitHub repository in Render -> New -> Blueprint
 services:
   - type: web
     name: whatsinpolicy-api
@@ -8,11 +8,15 @@ services:
     dockerContext: .
     plan: free
     region: singapore
-    healthCheckPath: /health
+    healthCheckPath: /healthz
     autoDeploy: true
     envVars:
       - key: APP_ENV
         value: production
+      - key: PYTHONOPTIMIZE
+        value: "1"
+      - key: WEB_CONCURRENCY
+        value: "1"
       - key: ALLOWED_ORIGINS
         value: https://whatsinpolicy.in,https://www.whatsinpolicy.in,https://whatsinpolicy.vercel.app
       - key: DATABASE_URL

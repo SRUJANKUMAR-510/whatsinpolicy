@@ -38,10 +38,10 @@ from app.retrieval.hybrid_search import HybridClauseRetriever  # noqa: E402
 class TestPIIScrubber(unittest.TestCase):
     def test_scrubs_all_indian_pii_entities_without_leak(self) -> None:
         raw = (
-            "Name of Proposer: Srujan Kumar\n"
+            "Name of Proposer: Aarav Mehta\n"
             "Address: 42 MG Road, Indiranagar, Bengaluru 560038\n"
             "Aadhaar: 4521 8890 1234 | PAN: ABCDE1234F\n"
-            "Mobile: +91 9845012345 | Email: srujan@example.com\n"
+            "Mobile: +91 9845012345 | Email: aarav.mehta@example.invalid\n"
             "Policy No: HDFC/2026/99887766 | Vehicle: KA 01 AB 4567 | IFSC: HDFC0001234\n"
             "Date of Birth: 14/08/1995\n"
             "Sum Insured: Rs. 15,00,000. No room rent limit.\n"
@@ -50,11 +50,11 @@ class TestPIIScrubber(unittest.TestCase):
         self.assertGreaterEqual(report.total_redactions, 9)
         self.assertFalse(report.pii_leak_detected_post_scan)
         for secret in (
-            "Srujan Kumar",
+            "Aarav Mehta",
             "4521 8890 1234",
             "ABCDE1234F",
             "9845012345",
-            "srujan@example.com",
+            "aarav.mehta@example.invalid",
             "HDFC/2026/99887766",
             "KA 01 AB 4567",
             "HDFC0001234",
@@ -851,6 +851,153 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
         kl_schemes = repo.search_govt_schemes(scheme_group="state_govt", state_code="KL")
         self.assertTrue(any("MEDISEP" in s["name"] for s in kl_schemes))
         self.assertTrue(any("KASP" in s["name"] for s in kl_schemes))
+
+    def test_clause_parser_negation_guards_and_fixed_room_rent_attribute(self) -> None:
+        """Verify negated clauses are not flagged as traps and fixed room rent maps cleanly."""
+        from app.ingestion.clause_parser import _quote_is_grounded_in_doc, parse_policy_document
+
+        text = (
+            "[PAGE 1]\n"
+            "Insurer: HDFC ERGO General Insurance\n"
+            "Sum Insured: Rs. 10,00,000\n"
+            "Room rent capped at Rs. 4,500 per day.\n"
+            "No disease-wise sub-limit on cataract or knee replacement.\n"
+            "No zone co-pay applies across Indian cities.\n"
+        )
+        doc = extract_pages_from_text(text)
+        spec = parse_policy_document(doc, category_hint="health")
+        self.assertIsNotNone(spec.health)
+        assert spec.health is not None
+        self.assertEqual(spec.health.room_rent_fixed_inr, 4500.0)
+        self.assertEqual(spec.health.disease_sublimits, [])
+        self.assertFalse(spec.health.zone_copay_clause)
+
+        # Verify auditor executes without AttributeError on fixed room rent
+        res = PolicyAuditOrchestrator().run(policy_text=text, category_hint="health")
+        all_findings = res.pros + res.watchouts + res.red_traps
+        self.assertTrue(any("4,500" in f.title or "4,500" in f.plain_english_explanation for f in all_findings))
+
+        # Verify anti-hallucination verbatim grounding gate
+        self.assertTrue(_quote_is_grounded_in_doc("Room rent capped at Rs. 4,500 per day", text))
+        self.assertFalse(_quote_is_grounded_in_doc("Mandatory 40% robotic surgery co-payment exclusion", text))
+
+    def test_cyclic_citation_repair_node_no_attribute_error(self) -> None:
+        """Verify _node_citation_repair updates citation cleanly using plain_english_explanation without crashing."""
+        from app.agents.orchestrator import PolicyAuditOrchestrator
+        from app.domain.models import AuditFinding, ClauseCitation, HoldOrExitVerdict
+
+        orch = PolicyAuditOrchestrator()
+        doc = extract_pages_from_text("[PAGE 1]\nRoom rent is capped at 1% of Sum Insured per day.")
+        finding = AuditFinding(
+            severity="red",
+            code="TEST_ROOM_RENT",
+            title="Room Rent Cap Detected",
+            plain_english_explanation="Room rent is capped at 1% of Sum Insured per day.",
+            financial_impact_hint="Proportionate deduction applies.",
+            citation=ClauseCitation(
+                page_number=1,
+                section="Room Rent",
+                verbatim_quote="unverified placeholder",
+                verified=False,
+            ),
+        )
+        verdict = HoldOrExitVerdict(
+            action="HOLD",
+            headline="Hold",
+            confidence="high",
+            reasoning=[],
+            next_steps=[],
+        )
+        state = {
+            "extracted_doc": doc,
+            "audit_tuple": (70, "amber", [], [], [finding], verdict, []),
+            "agent_trace": [],
+            "reflection_attempts": 0,
+        }
+        updated = orch._node_citation_repair(state)
+        self.assertEqual(updated["reflection_attempts"], 1)
+        self.assertIn("1%", finding.citation.verbatim_quote)
+
+    def test_travel_and_valuables_policy_xray_audit(self) -> None:
+        """Verify Policy X-Ray parses and audits Travel and Valuables/Cyber policies end-to-end."""
+        travel_text = (
+            "[PAGE 1]\n"
+            "Insurer: Bajaj Allianz General Insurance\n"
+            "Overseas Travel Insurance Schengen Policy\n"
+            "Medical Emergency Cover: USD 100,000. Deductible USD 100 per claim.\n"
+            "Pre-existing disease excluded. Adventure sports excluded.\n"
+            "Flight delay covered beyond 6 hours.\n"
+        )
+        travel_res = PolicyAuditOrchestrator().run(policy_text=travel_text, category_hint="travel")
+        self.assertEqual(travel_res.policy_spec.category, "travel")
+        self.assertIsNotNone(travel_res.policy_spec.travel)
+        assert travel_res.policy_spec.travel is not None
+        self.assertEqual(travel_res.policy_spec.travel.medical_deductible_usd, 100.0)
+        self.assertFalse(travel_res.policy_spec.travel.ped_emergency_covered)
+        self.assertGreaterEqual(len(travel_res.pros + travel_res.watchouts + travel_res.red_traps), 2)
+
+        cyber_text = (
+            "[PAGE 1]\n"
+            "Insurer: HDFC ERGO General Insurance\n"
+            "Personal Cyber & All-Risk Valuables Insurance\n"
+            "Sum Insured: Rs. 5,00,000. Single article limit 25% of Sum Insured.\n"
+            "UPI phishing and unauthorized bank transfer covered. Must report within 24 hours to Cyber Crime 1930.\n"
+            "Unattended vehicle theft is excluded.\n"
+        )
+        cyber_res = PolicyAuditOrchestrator().run(policy_text=cyber_text, category_hint="jewellery")
+        self.assertEqual(cyber_res.policy_spec.category, "jewellery")
+        self.assertIsNotNone(cyber_res.policy_spec.valuables)
+        assert cyber_res.policy_spec.valuables is not None
+        self.assertTrue(cyber_res.policy_spec.valuables.single_article_sublimit_present)
+        self.assertEqual(cyber_res.policy_spec.valuables.strict_reporting_window_hours, 24)
+        self.assertGreaterEqual(len(cyber_res.pros + cyber_res.watchouts + cyber_res.red_traps), 2)
+
+    def test_newly_wired_home_travel_valuables_inputs_affect_output(self) -> None:
+        """Verify newly wired Home, Travel, and Valuables schema fields produce concrete guidance/pricing."""
+        home_res = recommend_policies(
+            {
+                "category": "home",
+                "ownership": "owner",
+                "property_type": "independent_house",
+                "carpet_area_sqft": 2000,
+                "rebuild_value_inr": 2000000,  # ₹1,000/sq.ft -> triggers under-insurance sanity warning
+                "contents_value_inr": 500000,
+                "annual_budget_inr": 10000,
+                "top_n": 3,
+            }
+        )
+        home_notes = home_res["actuarial_guidance"] + home_res["underwriting_flags"]
+        self.assertTrue(any("1,000/sq.ft" in a or "rebuild" in a.lower() for a in home_notes))
+        self.assertTrue(any("independent" in a.lower() or "boundary" in a.lower() for a in home_notes))
+
+        travel_res = recommend_policies(
+            {
+                "category": "travel",
+                "destination_region": "schengen_europe",
+                "trip_days": 10,
+                "wants_flight_delay_cover": True,
+                "annual_budget_inr": 5000,
+                "top_n": 3,
+            }
+        )
+        travel_notes = travel_res["actuarial_guidance"] + travel_res["underwriting_flags"]
+        self.assertTrue(any("flight delay" in a.lower() for a in travel_notes))
+
+        cyber_res = recommend_policies(
+            {
+                "category": "jewellery",
+                "asset_subtype": "personal_cyber",
+                "cyber_scope": "family",
+                "cyber_risk_focus": "upi_banking",
+                "wants_identity_legal": True,
+                "jewellery_value_inr": 500000,
+                "annual_budget_inr": 10000,
+                "top_n": 3,
+            }
+        )
+        cyber_notes = cyber_res["actuarial_guidance"] + cyber_res["underwriting_flags"]
+        self.assertTrue(any("1930" in a or "upi" in a.lower() for a in cyber_notes))
+        self.assertTrue(any("identity" in a.lower() or "legal" in a.lower() for a in cyber_notes))
 
 
 if __name__ == "__main__":

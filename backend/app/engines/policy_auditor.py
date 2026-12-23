@@ -147,8 +147,8 @@ def audit_policy_spec(
             cap_label = (
                 f"{h.room_rent_pct_of_si:g}% of Sum Insured"
                 if h.room_rent_type == "pct_of_si" and h.room_rent_pct_of_si
-                else f"₹{h.room_rent_fixed_limit_inr:,.0f}/day"
-                if h.room_rent_fixed_limit_inr
+                else f"₹{h.room_rent_fixed_inr:,.0f}/day"
+                if h.room_rent_fixed_inr
                 else "Capped Room Rent"
             )
             red_traps.append(
@@ -507,7 +507,7 @@ def audit_policy_spec(
                     "You do not own a corporate GHI policy. A layoff, career break, or employer benefit cut "
                     "leaves your family uninsured right when medical conditions may make personal plans costly."
                 ),
-                financial_impact_hint="Pair with a personal Base or Deductible-Matched Super Top-Up & note zero Section 126 (ex-80D) personal tax deduction on employer-paid GHI.",
+                financial_impact_hint="Pair with a personal Base or Deductible-Matched Super Top-Up & note zero Section 80D personal tax deduction on employer-paid GHI.",
                 citation=_find_citation(spec, "group", "Eligibility & Termination"),
             )
         )
@@ -554,6 +554,154 @@ def audit_policy_spec(
                 )
             )
 
+    # ------------------------------------------------------------------
+    # 6. TRAVEL INSURANCE AUDIT
+    # ------------------------------------------------------------------
+    elif spec.category == "travel" and spec.travel is not None:
+        tr = spec.travel
+        if tr.medical_deductible_usd > 0:
+            score -= 10
+            watchouts.append(
+                AuditFinding(
+                    severity="amber",
+                    code="TRAVEL_MEDICAL_DEDUCTIBLE",
+                    title=f"Per-Claim Medical Deductible (${tr.medical_deductible_usd:g})",
+                    plain_english_explanation=(
+                        f"You must pay the first ${tr.medical_deductible_usd:g} of every overseas doctor or hospital claim yourself before the insurer pays."
+                    ),
+                    financial_impact_hint="Minor clinic/ER visits overseas often fall entirely under the deductible.",
+                    citation=_find_citation(spec, "deductible", "Travel Medical Deductible"),
+                )
+            )
+        else:
+            score += 6
+            pros.append(
+                AuditFinding(
+                    severity="green",
+                    code="TRAVEL_ZERO_DEDUCTIBLE",
+                    title="No Explicit Per-Claim Medical Deductible Detected",
+                    plain_english_explanation="No dollar/euro medical deductible clause was flagged in the excerpt — confirm on the policy schedule.",
+                    financial_impact_hint="Saves $50–$100 per outpatient or emergency overseas claim.",
+                    citation=_find_citation(spec, "medical", "Travel Medical Coverage"),
+                )
+            )
+
+        if tr.ped_emergency_covered:
+            score += 8
+            pros.append(
+                AuditFinding(
+                    severity="green",
+                    code="TRAVEL_PED_EMERGENCY",
+                    title="Life-Threatening Pre-Existing Emergency Covered",
+                    plain_english_explanation="Includes emergency stabilization for sudden life-threatening flare-ups of declared pre-existing conditions.",
+                    financial_impact_hint="Critical safety net for senior parents & travellers with BP/diabetes/cardiac history.",
+                    citation=_find_citation(spec, "pre-existing", "Travel Pre-Existing Emergency"),
+                )
+            )
+        else:
+            score -= 12
+            red_traps.append(
+                AuditFinding(
+                    severity="red",
+                    code="TRAVEL_PED_EXCLUDED",
+                    title="Pre-Existing Medical Conditions Excluded Overseas",
+                    plain_english_explanation=(
+                        "Most base Indian travel plans reject overseas hospital bills linked to existing diabetes, BP, or heart issues unless life-threatening PED cover is explicitly opted."
+                    ),
+                    financial_impact_hint="Overseas ICU stabilization in the US/Europe can cost ₹15L–₹40L out of pocket.",
+                    citation=_find_citation(spec, "pre-existing", "Pre-Existing Condition Exclusion"),
+                )
+            )
+
+        if tr.schengen_compliant:
+            score += 6
+            pros.append(
+                AuditFinding(
+                    severity="green",
+                    code="SCHENGEN_VISA_COMPLIANT",
+                    title="Schengen €30,000 Visa Requirement Referenced",
+                    plain_english_explanation="Document references €30,000 / Schengen-compliant medical & repatriation coverage.",
+                    financial_impact_hint="Meets European embassy minimum insurance criteria.",
+                    citation=_find_citation(spec, "schengen", "Schengen Visa Compliance"),
+                )
+            )
+
+    # ------------------------------------------------------------------
+    # 7. VALUABLES, GADGETS, CYBER, PET & MISC AUDIT
+    # ------------------------------------------------------------------
+    elif spec.category == "jewellery" and spec.valuables is not None:
+        vl = spec.valuables
+        if vl.agreed_value_basis:
+            score += 10
+            pros.append(
+                AuditFinding(
+                    severity="green",
+                    code="AGREED_VALUE_BASIS",
+                    title="Agreed Value Basis (Zero Depreciation on Total Loss)",
+                    plain_english_explanation="Insurer pays the pre-agreed appraised value without haggling over market depreciation.",
+                    financial_impact_hint="Protects 100% of certified jewellery, watch, or fine-art valuation.",
+                    citation=_find_citation(spec, "agreed value", "Agreed Value Basis"),
+                )
+            )
+        if vl.single_article_sublimit_present:
+            score -= 12
+            watchouts.append(
+                AuditFinding(
+                    severity="amber",
+                    code="SINGLE_ARTICLE_SUBLIMIT",
+                    title="Single-Article / Per-Event Sub-Limit Cap Detected",
+                    plain_english_explanation="Claims on any one high-value item or single cyber/theft incident are capped below your overall Sum Insured unless individually scheduled.",
+                    financial_impact_hint="Always itemize any single ring, watch, lens, or cyber transfer limit above ₹1L.",
+                    citation=_find_citation(spec, "limit", "Single-Article / Event Sub-Limit"),
+                )
+            )
+        if vl.compulsory_deductible_pct >= 10:
+            score -= 10
+            watchouts.append(
+                AuditFinding(
+                    severity="amber",
+                    code="VALUABLES_COMPULSORY_DEDUCTIBLE",
+                    title=f"High Compulsory Deductible ({vl.compulsory_deductible_pct:g}% per Claim)",
+                    plain_english_explanation=f"You bear {vl.compulsory_deductible_pct:g}% of every approved claim amount before payout.",
+                    financial_impact_hint="Check whether depreciation is ALSO deducted on top of this excess.",
+                    citation=_find_citation(spec, "deductible", "Compulsory Deductible"),
+                )
+            )
+        if vl.strict_reporting_window_hours is not None:
+            watchouts.append(
+                AuditFinding(
+                    severity="amber",
+                    code="STRICT_INTIMATION_WINDOW",
+                    title=f"Strict {vl.strict_reporting_window_hours}-Hour Police / Bank Reporting Deadline",
+                    plain_english_explanation=(
+                        f"Policy requires reporting theft or cyber fraud within {vl.strict_reporting_window_hours} hours (FIR / cybercrime.gov.in 1930 / bank freeze)."
+                    ),
+                    financial_impact_hint="Missing the reporting window is a top claim rejection trigger.",
+                    citation=_find_citation(spec, "hours", "Claim Intimation Window"),
+                )
+            )
+
+    # Surface any additional grounded exclusions extracted by Gemini (strictly verified quotes only)
+    for idx, excl in enumerate(spec.raw_exclusions_found[:3]):
+        title_part, _, desc_part = excl.partition(":")
+        title_clean = title_part.strip()[:90]
+        desc_clean = desc_part.strip() or excl
+        already_noted = any(
+            title_clean.lower()[:25] in f.title.lower()
+            for f in (red_traps + watchouts + pros)
+        )
+        if title_clean and not already_noted:
+            watchouts.append(
+                AuditFinding(
+                    severity="amber",
+                    code=f"DOCUMENT_EXCLUSION_{idx + 1}",
+                    title=title_clean,
+                    plain_english_explanation=desc_clean,
+                    financial_impact_hint="Verify exact clause wording in your Customer Information Sheet (CIS).",
+                    citation=_find_citation(spec, title_clean.split()[0], title_clean),
+                )
+            )
+
     # Normalize score and traffic light
     score = max(10, min(100, score))
     if len(red_traps) >= 2 or score < 55:
@@ -575,7 +723,7 @@ def audit_policy_spec(
             ],
             next_steps=[
                 "Secure a Pure Term Life policy FIRST if you have dependents before surrendering any life plan.",
-                "Run POST /api/v1/simulate/endowment-exit with your exact paid years & maturity projection.",
+                "Run our LIC / Endowment Return Calculator (under ₹ Calculators) with your exact paid years & maturity projection.",
                 "Verify Section 10(10D) tax rules (ULIPs >= Feb 2021 > ₹2.5L/yr & Endowments >= Apr 2023 > ₹5L/yr are taxable on surrender/maturity).",
             ],
         )
@@ -585,7 +733,7 @@ def audit_policy_spec(
             headline="Keep Employer Cover for Day-1 PEDs — Pair Immediately With Personal Base / Super Top-Up",
             confidence="high",
             reasoning=[
-                "Employer GHI is great for Day-1 claims, but vanishes on job exit and gives zero personal Section 126 (ex-80D) tax deduction.",
+                "Employer GHI is great for Day-1 claims, but vanishes on job exit and gives zero personal Section 80D health tax deduction.",
                 "Starting a personal policy early locks lower premiums and clears 36-month PED & 60-month moratorium clocks.",
             ],
             next_steps=[

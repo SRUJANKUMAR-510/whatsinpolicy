@@ -108,10 +108,30 @@ class HomeCommercialPlugin:
 
 
 @dataclass
+class TravelPolicyPlugin:
+    destination_region: str = "international"
+    medical_deductible_usd: float = 0.0
+    ped_emergency_covered: bool = False
+    schengen_compliant: bool = False
+    adventure_sports_covered: bool = False
+    cashless_network: bool = True
+
+
+@dataclass
+class ValuablesMiscPolicyPlugin:
+    asset_subtype: str = "valuables_general"  # jewellery_watches | gadgets_electronics | personal_cyber | pet | art_antiques | bicycle_hobby
+    agreed_value_basis: bool = False
+    single_article_sublimit_present: bool = False
+    worldwide_all_risk: bool = False
+    compulsory_deductible_pct: float = 0.0
+    strict_reporting_window_hours: int | None = None
+
+
+@dataclass
 class BasePolicySpec:
     """Universal Base Schema (70%) + Modular Category Plugin (30%)."""
 
-    category: str  # health | motor | term_life | endowment_ulip | corporate_ghi | home | unknown
+    category: str  # health | motor | term_life | endowment_ulip | corporate_ghi | home | travel | jewellery | unknown
     insurer_name: str = "Unknown Insurer"
     insurer_id: str | None = None
     plan_name: str = "Uploaded Policy Document"
@@ -126,6 +146,8 @@ class BasePolicySpec:
     life: LifeEndowmentPlugin | None = None
     corporate_ghi: CorporateGHIPlugin | None = None
     home: HomeCommercialPlugin | None = None
+    travel: TravelPolicyPlugin | None = None
+    valuables: ValuablesMiscPolicyPlugin | None = None
     citations: list[ClauseCitation] = field(default_factory=list)
     raw_exclusions_found: list[str] = field(default_factory=list)
 

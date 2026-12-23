@@ -30,7 +30,12 @@ class SupabasePostgresStore:
         import psycopg  # type: ignore[import-not-found]
         from psycopg.rows import dict_row  # type: ignore[import-not-found]
 
-        return psycopg.connect(self.database_url, row_factory=dict_row, connect_timeout=8)
+        return psycopg.connect(
+            self.database_url,
+            row_factory=dict_row,
+            connect_timeout=6,
+            options="-c statement_timeout=5000",
+        )
 
     def _ensure_tables(self) -> None:
         if self._schema_ready:

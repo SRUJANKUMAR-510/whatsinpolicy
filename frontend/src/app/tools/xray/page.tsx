@@ -32,6 +32,15 @@ const HUMAN_STEP_LABELS: Record<string, { en: string; hi: string }> = {
   citation_verifier: { en: "Wording Cross-Check", hi: "शर्त सत्यापन" },
   hold_port_verdict: { en: "Hold / Port / Exit Advice", hi: "सलाह व अगले कदम" },
   report_builder: { en: "Report Preparation", hi: "रिपोर्ट तैयारी" },
+  // Live backend LangGraph node labels (zero developer jargon shown to consumers)
+  PrivacyGuardNode: { en: "Personal-ID Masking", hi: "निजी विवरण सुरक्षा" },
+  PageIndexerAndRouterNode: { en: "Document Page Indexing", hi: "दस्तावेज़ पेज जांच" },
+  StructuredClauseExtractorNode: { en: "Clause & Limit Extraction", hi: "शर्त व सीमा जांच" },
+  HybridRAGRetrieverNode: { en: "Key Clause Matching", hi: "मुख्य शर्त मिलान" },
+  DeterministicAuditMathNode: { en: "Rule & Payout Scoring", hi: "नियम व स्कोर जांच" },
+  CitationGuardrailJudgeNode: { en: "Verbatim Quote Verification", hi: "शर्त सत्यापन" },
+  CitationRepairReflectionNode: { en: "Deep Re-Verification", hi: "पुनः सत्यापन" },
+  TruthSheetSynthesizerNode: { en: "Report Preparation", hi: "रिपोर्ट तैयारी" },
 };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -39,6 +48,8 @@ export default function PolicyXRayPage() {
   const { airGappedMode, pushHistory, lang, t } = useAppShell();
   const [rawText, setRawText] = useState("");
   const [categoryHint, setCategoryHint] = useState("auto");
+  const [userAge, setUserAge] = useState("");
+  const [clauseQuestion, setClauseQuestion] = useState("");
   const [showMasked, setShowMasked] = useState(true);
   const [auditing, setAuditing] = useState(false);
   const [audit, setAudit] = useState<any>(null);
@@ -76,10 +87,25 @@ export default function PolicyXRayPage() {
           const fd = new FormData();
           fd.append("file", file);
           fd.append("category_hint", categoryHint);
-          const resp = await fetch(`${API_BASE}/api/v1/audit/pdf`, {
-            method: "POST",
-            body: fd,
-          });
+          const parsedAge = Number(userAge);
+          if (userAge.trim() && Number.isFinite(parsedAge) && parsedAge >= 15 && parsedAge <= 90) {
+            fd.append("user_age", String(Math.round(parsedAge)));
+          }
+          if (clauseQuestion.trim()) {
+            fd.append("simulation_question", clauseQuestion.trim().slice(0, 500));
+          }
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 25000);
+          let resp: Response;
+          try {
+            resp = await fetch(`${API_BASE}/api/v1/audit/pdf`, {
+              method: "POST",
+              body: fd,
+              signal: controller.signal,
+            });
+          } finally {
+            clearTimeout(timer);
+          }
           if (!resp.ok) {
             const err = await resp.json().catch(() => ({ detail: "Unable to read PDF." }));
             setUploadStatus(
@@ -140,7 +166,11 @@ export default function PolicyXRayPage() {
     }
     setUploadStatus("");
     setAuditing(true);
-    const { data } = await auditPolicyTextAPI(rawText, categoryHint, airGappedMode);
+    const parsedAge = Number(userAge);
+    const { data } = await auditPolicyTextAPI(rawText, categoryHint, airGappedMode, {
+      userAge: userAge.trim() && Number.isFinite(parsedAge) ? parsedAge : undefined,
+      simulationQuestion: clauseQuestion.trim() || undefined,
+    });
     setAudit(data);
     setAuditing(false);
     pushHistory(`X-Ray: ${data?.policy_spec?.plan_name || "Policy Check"}`, "/tools/xray");
@@ -189,6 +219,8 @@ export default function PolicyXRayPage() {
                   {lang === "hi" ? "ऑफ़िस कॉर्पोरेट GHI" : "Office Corporate GHI"}
                 </option>
                 <option value="home">{t.nav.catHome}</option>
+                <option value="travel">{t.nav.catTravel}</option>
+                <option value="jewellery">{t.nav.catJewellery}</option>
               </select>
               <label className="btn-secondary-sm shrink-0 cursor-pointer whitespace-nowrap">
                 <Upload className="h-3.5 w-3.5 shrink-0" />
@@ -204,12 +236,42 @@ export default function PolicyXRayPage() {
           </div>
 
           <textarea
-            rows={11}
+            rows={10}
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
             placeholder={t.xray.placeholder}
             className="field-input mt-3 font-mono text-xs leading-relaxed"
           />
+
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-12">
+            <div className="sm:col-span-4">
+              <input
+                type="number"
+                min={15}
+                max={90}
+                value={userAge}
+                onChange={(e) => setUserAge(e.target.value)}
+                placeholder={lang === "hi" ? "आपकी आयु (वैकल्पिक)" : "Your Age (Optional)"}
+                aria-label={lang === "hi" ? "आपकी आयु (वैकल्पिक)" : "Your Age (Optional)"}
+                className="field-input font-mono text-xs"
+              />
+            </div>
+            <div className="sm:col-span-8">
+              <input
+                type="text"
+                maxLength={500}
+                value={clauseQuestion}
+                onChange={(e) => setClauseQuestion(e.target.value)}
+                placeholder={
+                  lang === "hi"
+                    ? "कोई विशेष सवाल? जैसे 'क्या रोबोटिक सर्जरी या रूम कैप लागू है?' (वैकल्पिक)"
+                    : "Ask a clause question? e.g. 'Is room rent or cataract capped?' (Optional)"
+                }
+                aria-label="Optional clause question"
+                className="field-input text-xs"
+              />
+            </div>
+          </div>
 
           {uploadStatus && <p className="mt-2 text-xs font-medium text-sage">{uploadStatus}</p>}
 
@@ -384,12 +446,12 @@ export default function PolicyXRayPage() {
                   </div>
                 )}
 
-                {audit.price_benchmark?.verdict_message && (
+                {(audit.price_benchmark?.summary || audit.price_benchmark?.verdict_message) && (
                   <div className="mt-3 rounded-xl border border-hairline bg-surface px-3 py-2 text-xs text-muted">
                     <strong className="text-ink">
                       {lang === "hi" ? "प्रीमियम मूल्य जांच: " : "Premium Fairness Check: "}
                     </strong>
-                    {audit.price_benchmark.verdict_message}
+                    {audit.price_benchmark.summary || audit.price_benchmark.verdict_message}
                   </div>
                 )}
               </div>

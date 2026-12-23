@@ -130,6 +130,53 @@ class TestFastAPIContracts(unittest.TestCase):
         self.assertEqual(jewellery.status_code, 200)
         self.assertEqual(jewellery.json()["total_distinct_insurers_ranked"], 10)
 
+    def test_production_probes_caching_and_proxy_ip_resolution(self) -> None:
+        from app.main import resolve_client_ip
+
+        # Fast liveness & readiness probes
+        live = self.client.get("/healthz")
+        self.assertEqual(live.status_code, 200)
+        self.assertEqual(live.json()["status"], "ok")
+        self.assertTrue(bool(live.headers.get("X-Request-ID")))
+
+        ready = self.client.get("/readyz")
+        self.assertEqual(ready.status_code, 200)
+        self.assertEqual(ready.json()["status"], "ready")
+        self.assertTrue(ready.json()["catalog_ready"])
+
+        health = self.client.get("/health")
+        self.assertEqual(health.status_code, 200)
+        self.assertGreaterEqual(health.json()["insurers_indexed"], 58)
+
+        # Public read-only catalog gets short edge/browser caching
+        insurers = self.client.get("/api/v1/insurers")
+        self.assertEqual(insurers.status_code, 200)
+        self.assertIn("public, max-age=300", insurers.headers.get("Cache-Control", ""))
+
+        # User-input POST endpoints strictly stay no-store
+        audit = self.client.post(
+            "/api/v1/audit/text",
+            json={"policy_text": "Insurer: HDFC ERGO. Sum Insured Rs. 10,00,000. No room rent limit."},
+        )
+        self.assertEqual(audit.status_code, 200)
+        self.assertEqual(audit.headers.get("Cache-Control"), "no-store, max-age=0")
+
+        # Proxy IP helper prefers CF-Connecting-IP and leftmost X-Forwarded-For IP
+        class _DummyClient:
+            host = "10.0.0.5"
+
+        class _DummyReq:
+            def __init__(self, headers: dict[str, str]) -> None:
+                self.headers = headers
+                self.client = _DummyClient()
+
+        self.assertEqual(resolve_client_ip(_DummyReq({"cf-connecting-ip": "203.0.113.42"})), "203.0.113.42")
+        self.assertEqual(
+            resolve_client_ip(_DummyReq({"x-forwarded-for": "198.51.100.7, 10.0.0.1"})),
+            "198.51.100.7",
+        )
+        self.assertEqual(resolve_client_ip(_DummyReq({})), "10.0.0.5")
+
 
 if __name__ == "__main__":
     unittest.main()

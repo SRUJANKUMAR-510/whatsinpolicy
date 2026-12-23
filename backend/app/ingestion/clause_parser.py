@@ -21,6 +21,8 @@ from app.domain.models import (
     HomeCommercialPlugin,
     LifeEndowmentPlugin,
     MotorPolicyPlugin,
+    TravelPolicyPlugin,
+    ValuablesMiscPolicyPlugin,
 )
 from app.ingestion.pdf_extractor import ExtractedDocument
 from app.integrations.lakehouse_repo import LakehouseRepository, get_lakehouse_repo
@@ -41,6 +43,8 @@ def detect_policy_category(text: str, category_hint: str = "auto") -> str:
         "endowment_ulip": 0,
         "term_life": 0,
         "home": 0,
+        "travel": 0,
+        "jewellery": 0,
     }
 
     for kw in ("group health", "employer", "employee benefit", "corporate floater", "hr benefit", "ghi"):
@@ -109,6 +113,36 @@ def detect_policy_category(text: str, category_hint: str = "auto") -> str:
     ):
         if kw in lower:
             scores["home"] += 3
+    for kw in (
+        "overseas travel",
+        "travel insurance",
+        "schengen",
+        "repatriation",
+        "medical evacuation",
+        "trip cancellation",
+        "flight delay",
+        "passport loss",
+        "checked-in baggage",
+    ):
+        if kw in lower:
+            scores["travel"] += 4
+    for kw in (
+        "jewellery",
+        "jewelry",
+        "all-risk valuables",
+        "agreed value basis",
+        "cyber insurance",
+        "phishing",
+        "unauthorized upi",
+        "identity theft",
+        "pet insurance",
+        "veterinary",
+        "portable electronics",
+        "laptop insurance",
+        "pedal cycle",
+    ):
+        if kw in lower:
+            scores["jewellery"] += 4
 
     best_cat = max(scores, key=lambda k: scores[k])
     if scores[best_cat] == 0:
@@ -259,7 +293,7 @@ def _extract_deterministic(
                 citations.append(c_pct)
         elif m_fixed:
             plugin.room_rent_type = "fixed_inr"
-            plugin.room_rent_fixed_limit_inr = float(m_fixed.group(1).replace(",", ""))
+            plugin.room_rent_fixed_inr = float(m_fixed.group(1).replace(",", ""))
             if c_fixed:
                 citations.append(c_fixed)
         elif m_nolim:
@@ -335,31 +369,31 @@ def _extract_deterministic(
             if c_rest:
                 citations.append(c_rest)
 
-        # Disease Sub-limits
+        # Disease Sub-limits (with explicit negation guard so "no sub-limit on cataract" is NEVER misflagged)
         m_sub, c_sub = _find_matching_snippet(
             doc,
             re.compile(r"(?i)(?:sub[\s\-]?limit|capped\s+at)[^\n]{0,80}(?:cataract|knee|hernia|modern\s+treatment|dialysis|joint)"),
             "Disease-Wise Sub-Limits",
         )
-        if m_sub:
+        sub_negations = ("no sub-limit", "no sub limit", "zero sub-limit", "without sub-limit", "no disease-wise sub-limit", "no capping")
+        if m_sub and c_sub and not any(neg in c_sub.verbatim_quote.lower() for neg in sub_negations):
             for d in ("cataract", "knee replacement", "hernia", "modern treatment", "joint"):
                 if d in m_sub.group(0).lower():
                     plugin.disease_sublimits.append(d.title())
             if not plugin.disease_sublimits:
                 plugin.disease_sublimits.append("Listed Procedures")
-            if c_sub:
-                citations.append(c_sub)
+            citations.append(c_sub)
 
-        # Zone Co-pay
+        # Zone Co-pay (with negation guard)
         m_zone, c_zone = _find_matching_snippet(
             doc,
             re.compile(r"(?i)zone\s*(?:based\s*)?co[\s\-]?pay|treatment\s+in\s+zone\s+a"),
             "Zone Co-Pay",
         )
-        if m_zone:
+        zone_negations = ("no zone", "zero zone", "without zone", "nil zone")
+        if m_zone and c_zone and not any(neg in c_zone.verbatim_quote.lower() for neg in zone_negations):
             plugin.zone_copay_clause = True
-            if c_zone:
-                citations.append(c_zone)
+            citations.append(c_zone)
 
         spec.health = plugin
 
@@ -393,18 +427,20 @@ def _extract_deterministic(
         m_rti, c_rti = _find_matching_snippet(
             doc, re.compile(r"(?i)return\s+to\s+invoice"), "Return to Invoice"
         )
-        if m_rti:
+        if m_rti and c_rti and not any(neg in c_rti.verbatim_quote.lower() for neg in negations):
             plugin.return_to_invoice = True
-            if c_rti:
-                citations.append(c_rti)
+            citations.append(c_rti)
+        elif c_rti:
+            citations.append(c_rti)
 
         m_bat, c_bat = _find_matching_snippet(
             doc, re.compile(r"(?i)battery\s+protect"), "EV Battery Protect"
         )
-        if m_bat:
+        if m_bat and c_bat and not any(neg in c_bat.verbatim_quote.lower() for neg in negations):
             plugin.ev_battery_protect = True
-            if c_bat:
-                citations.append(c_bat)
+            citations.append(c_bat)
+        elif c_bat:
+            citations.append(c_bat)
 
         spec.motor = plugin
 
@@ -467,6 +503,103 @@ def _extract_deterministic(
             waiver_of_underinsurance=bool(m_waiver) and not bool(m_avg),
         )
 
+    elif category == "travel":
+        lower = text.lower()
+        t_plugin = TravelPolicyPlugin(
+            destination_region=(
+                "schengen_europe"
+                if "schengen" in lower or "europe" in lower
+                else "us_canada"
+                if "usa" in lower or "united states" in lower or "canada" in lower
+                else "international"
+            )
+        )
+        m_ded, c_ded = _find_matching_snippet(
+            doc,
+            re.compile(r"(?i)deductible[^\n]{0,40}?(?:usd|us\$|\$|eur|€)\s*(\d+(?:\.\d+)?)"),
+            "Travel Medical Deductible",
+        )
+        if m_ded and c_ded and "zero deductible" not in c_ded.verbatim_quote.lower():
+            t_plugin.medical_deductible_usd = float(m_ded.group(1))
+            citations.append(c_ded)
+        m_tped, c_tped = _find_matching_snippet(
+            doc,
+            re.compile(r"(?i)(?:life[\s\-]?threatening\s+pre[\s\-]?existing|pre[\s\-]?existing[^\n]{0,40}?covered)"),
+            "Travel Pre-Existing Emergency",
+        )
+        if m_tped and c_tped and "excluded" not in c_tped.verbatim_quote.lower():
+            t_plugin.ped_emergency_covered = True
+            citations.append(c_tped)
+        m_sch, c_sch = _find_matching_snippet(
+            doc,
+            re.compile(r"(?i)(?:eur|€)\s*30[,.]?000|schengen\s+(?:compliant|visa)"),
+            "Schengen Visa Compliance",
+        )
+        if m_sch and c_sch:
+            t_plugin.schengen_compliant = True
+            citations.append(c_sch)
+        m_adv, c_adv = _find_matching_snippet(
+            doc,
+            re.compile(r"(?i)adventure\s+sports[^\n]{0,40}?(?:covered|included)"),
+            "Adventure Sports Extension",
+        )
+        if m_adv and c_adv and "excluded" not in c_adv.verbatim_quote.lower():
+            t_plugin.adventure_sports_covered = True
+            citations.append(c_adv)
+        spec.travel = t_plugin
+
+    elif category == "jewellery":
+        lower = text.lower()
+        v_sub = (
+            "personal_cyber"
+            if any(k in lower for k in ("cyber", "phishing", "upi", "identity theft"))
+            else "pet"
+            if any(k in lower for k in ("pet insurance", "veterinary", "microchip", "canine", "feline"))
+            else "gadgets_electronics"
+            if any(k in lower for k in ("laptop", "smartphone", "imei", "portable electronics", "camera"))
+            else "bicycle_hobby"
+            if any(k in lower for k in ("bicycle", "pedal cycle", "musical instrument"))
+            else "jewellery_watches"
+        )
+        v_plugin = ValuablesMiscPolicyPlugin(asset_subtype=v_sub)
+        m_ag, c_ag = _find_matching_snippet(
+            doc, re.compile(r"(?i)agreed\s+value"), "Agreed Value Basis"
+        )
+        if m_ag and c_ag:
+            v_plugin.agreed_value_basis = True
+            citations.append(c_ag)
+        m_sa, c_sa = _find_matching_snippet(
+            doc,
+            re.compile(r"(?i)(?:single\s+article|per\s+item|per\s+event)\s*(?:sub[\s\-]?limit|limit|cap)"),
+            "Single-Article / Event Sub-Limit",
+        )
+        if m_sa and c_sa and "no single" not in c_sa.verbatim_quote.lower():
+            v_plugin.single_article_sublimit_present = True
+            citations.append(c_sa)
+        m_ww, c_ww = _find_matching_snippet(
+            doc, re.compile(r"(?i)worldwide|all[\s\-]?risk"), "All-Risk / Territorial Scope"
+        )
+        if m_ww and c_ww and "excluded" not in c_ww.verbatim_quote.lower():
+            v_plugin.worldwide_all_risk = True
+            citations.append(c_ww)
+        m_vded, c_vded = _find_matching_snippet(
+            doc,
+            re.compile(r"(?i)(?:compulsory\s+)?(?:deductible|excess)\s*(?:of|:)?\s*(\d{1,2})\s*%"),
+            "Compulsory Deductible",
+        )
+        if m_vded and c_vded:
+            v_plugin.compulsory_deductible_pct = float(m_vded.group(1))
+            citations.append(c_vded)
+        m_win, c_win = _find_matching_snippet(
+            doc,
+            re.compile(r"(?i)(?:report|intimate|fir|police|cybercrime)[^\n]{0,50}?(\d{1,2})\s*hours"),
+            "Claim Intimation Window",
+        )
+        if m_win and c_win:
+            v_plugin.strict_reporting_window_hours = int(m_win.group(1))
+            citations.append(c_win)
+        spec.valuables = v_plugin
+
     # Guarantee at least one page-anchored citation exists
     if not citations and doc.pages:
         first_page = doc.pages[0]
@@ -483,21 +616,63 @@ def _extract_deterministic(
     return spec
 
 
-def _try_gemini_enrichment(doc: ExtractedDocument, base_spec: BasePolicySpec) -> BasePolicySpec:
-    """Optional Gemini Structured Outputs enrichment when GEMINI_API_KEY is configured."""
+def _quote_is_grounded_in_doc(quote: str, full_text: str) -> bool:
+    """Zero-hallucination verifier: ensure LLM-extracted quote actually appears in the policy text."""
+    q = " ".join(quote.lower().split()).strip()
+    if len(q) < 12:
+        return False
+    full_norm = " ".join(full_text.lower().split())
+    if q in full_norm or q[:80] in full_norm:
+        return True
+    q_words = set(re.findall(r"[a-z0-9]+", q))
+    f_words = set(re.findall(r"[a-z0-9]+", full_norm))
+    if not q_words:
+        return False
+    return (len(q_words & f_words) / len(q_words)) >= 0.75
+
+
+def _try_gemini_enrichment(
+    doc: ExtractedDocument,
+    base_spec: BasePolicySpec,
+    repo: LakehouseRepository | None = None,
+) -> BasePolicySpec:
+    """Grounded Gemini Structured Outputs enrichment when GEMINI_API_KEY is configured.
+
+    Zero-Hallucination Contract:
+      - `temperature=0.0` + strict 12s timeout (never stalls user requests).
+      - Only fills missing metadata or adds exclusions whose `verbatim_quote` passes
+        strict substring / >=75% token overlap grounding against the sanitized source text.
+    """
     if not settings.gemini_enabled:
         return base_spec
     try:
         from google import genai  # type: ignore[import-not-found]
         from google.genai import types  # type: ignore[import-not-found]
 
-        client = genai.Client(api_key=settings.gemini_api_key)
+        client = genai.Client(
+            api_key=settings.gemini_api_key,
+            http_options={"timeout": 12_000},
+        )
         prompt = (
-            "You are an Indian IRDAI policy clause extractor. Extract ONLY factual clauses present "
-            "in the anonymized policy text below as strict JSON with keys: "
-            "plan_name, insurer_name, sum_insured_inr, raw_exclusions_found (list of strings). "
-            "Never invent numbers.\n\n"
-            f"DOCUMENT:\n{doc.full_text[:24000]}"
+            "You are a senior Indian IRDAI insurance policy auditor. Read ONLY the anonymized Indian "
+            "insurance policy text below and return strict JSON with these keys:\n"
+            "{\n"
+            '  "plan_name": string or null,\n'
+            '  "insurer_name": string or null,\n'
+            '  "uin": string or null,\n'
+            '  "sum_insured_inr": number or null,\n'
+            '  "annual_premium_inr": number or null,\n'
+            '  "hidden_exclusions": [\n'
+            '    {"title": string, "plain_english": string, "verbatim_quote": string}\n'
+            "  ]\n"
+            "}\n"
+            "STRICT RULES:\n"
+            "1. Never invent numbers, dates, or clauses not explicitly printed in the text.\n"
+            "2. Every `verbatim_quote` MUST be copied word-for-word from the document (15-200 chars).\n"
+            "3. Write `plain_english` in crisp, human, jargon-free language (1-2 short sentences) "
+            "explaining what the exclusion costs the policyholder on claim day.\n"
+            "4. Return at most 5 genuinely important exclusions or sub-limits.\n\n"
+            f"DOCUMENT:\n{doc.full_text[:28000]}"
         )
         resp = client.models.generate_content(
             model=settings.gemini_fast_model,
@@ -508,13 +683,60 @@ def _try_gemini_enrichment(doc: ExtractedDocument, base_spec: BasePolicySpec) ->
             ),
         )
         parsed: dict[str, Any] = json.loads(resp.text or "{}")
-        if parsed.get("plan_name"):
-            base_spec.plan_name = str(parsed["plan_name"])
+
+        if parsed.get("plan_name") and base_spec.plan_name.startswith("Uploaded "):
+            base_spec.plan_name = str(parsed["plan_name"]).strip()[:100]
         if parsed.get("insurer_name") and base_spec.insurer_id is None:
-            base_spec.insurer_name = str(parsed["insurer_name"])
-        if isinstance(parsed.get("raw_exclusions_found"), list):
-            base_spec.raw_exclusions_found = [str(x) for x in parsed["raw_exclusions_found"][:12]]
-        base_spec.extraction_mode = f"gemini_structured+{settings.gemini_fast_model}"
+            candidate_insurer = str(parsed["insurer_name"]).strip()[:100]
+            base_spec.insurer_name = candidate_insurer
+            if repo is not None:
+                matched = repo.match_insurer_by_text(candidate_insurer)
+                if matched:
+                    base_spec.insurer_id = matched["insurer_id"]
+                    base_spec.insurer_name = matched["display_name"]
+        if parsed.get("uin") and not base_spec.uin:
+            base_spec.uin = str(parsed["uin"]).strip()[:32]
+        if (
+            base_spec.sum_insured_inr is None
+            and isinstance(parsed.get("sum_insured_inr"), (int, float))
+            and float(parsed["sum_insured_inr"]) > 0
+        ):
+            base_spec.sum_insured_inr = float(parsed["sum_insured_inr"])
+        if (
+            base_spec.annual_premium_inr is None
+            and isinstance(parsed.get("annual_premium_inr"), (int, float))
+            and float(parsed["annual_premium_inr"]) > 0
+        ):
+            base_spec.annual_premium_inr = float(parsed["annual_premium_inr"])
+
+        raw_exclusions: list[str] = []
+        if isinstance(parsed.get("hidden_exclusions"), list):
+            for entry in parsed["hidden_exclusions"][:5]:
+                if not isinstance(entry, dict):
+                    continue
+                quote = str(entry.get("verbatim_quote") or "").strip()
+                title = str(entry.get("title") or "").strip()
+                plain = str(entry.get("plain_english") or "").strip()
+                if title and quote and _quote_is_grounded_in_doc(quote, doc.full_text):
+                    raw_exclusions.append(f"{title}: {plain}" if plain else title)
+                    # Anchor verified quote to exact source page
+                    matched_page = 1
+                    q_low = " ".join(quote.lower().split())[:60]
+                    for pg in doc.pages:
+                        if q_low in " ".join(pg.text.lower().split()):
+                            matched_page = pg.page_number
+                            break
+                    base_spec.citations.append(
+                        ClauseCitation(
+                            page_number=matched_page,
+                            section=title[:60],
+                            verbatim_quote=quote[:240],
+                            verified=True,
+                        )
+                    )
+        if raw_exclusions:
+            base_spec.raw_exclusions_found = raw_exclusions
+        base_spec.extraction_mode = f"gemini_grounded+{settings.gemini_fast_model}"
     except Exception as exc:  # pragma: no cover - graceful offline fallback
         logger.info("Skipping Gemini enrichment (using deterministic parser): %s", exc)
     return base_spec
@@ -527,5 +749,6 @@ def parse_policy_document(
     repo: LakehouseRepository | None = None,
 ) -> BasePolicySpec:
     """Parse sanitized ExtractedDocument into universal BasePolicySpec + Category Plugin."""
+    repo = repo or get_lakehouse_repo()
     spec = _extract_deterministic(doc, category_hint=category_hint, repo=repo)
-    return _try_gemini_enrichment(doc, spec)
+    return _try_gemini_enrichment(doc, spec, repo=repo)
