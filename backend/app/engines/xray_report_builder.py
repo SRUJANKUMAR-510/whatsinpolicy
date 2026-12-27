@@ -1003,11 +1003,36 @@ def build_buy_verdict_timeline(
         bullets.append(f"Policy Grade {peer_comparison.get('policy_grade')} ({rank_label}).")
         bullets.append("Review missing riders (like Consumables or Zero-Dep) before your next renewal.")
     elif spec.category == "endowment_ulip":
-        now_badge = "Not a Best Buy Today"
-        now_verdict = "Do NOT buy new; review Paid-Up vs. Hold"
-        now_summary = "Poor choice for new buyers today. If you already own it, calculate your exit XIRR before surrendering."
-        bullets.append("Pure Term Life gives ~10x higher family protection for a fraction of the premium.")
-        bullets.append("If already >50% through the term, holding or making it Paid-Up may beat early surrender loss.")
+        lf = spec.life
+        pt = lf.policy_term_years if lf else None
+        yp = lf.years_paid if lf else (
+            (current_year - effective_purchase_year)
+            if effective_purchase_year and effective_purchase_year <= current_year
+            else None
+        )
+        if pt and yp is not None and pt > 0 and (yp / pt) >= 0.5:
+            mat_yr = (effective_purchase_year + pt) if effective_purchase_year else None
+            pct_done = round((yp / pt) * 100)
+            now_badge = "Do Not Buy New — Review Hold vs. Paid-Up"
+            now_verdict = (
+                f"Already {yp} of {pt} yrs paid ({pct_done}% done"
+                + (f", matures ~{mat_yr}" if mat_yr else "")
+                + ") — do NOT blindly surrender"
+            )
+            now_summary = (
+                "Not a best buy for new buyers today. However, since you have already paid more than half the term, "
+                "surrendering early can forfeit accrued & Final Additional Bonus — compare Holding to maturity vs. Reduced Paid-Up first."
+            )
+            bullets.append(
+                "Use our LIC / Endowment Return Calculator (under ₹ Calculators) to compare Hold vs. Paid-Up XIRR."
+            )
+            bullets.append("Never cancel existing cover before ensuring your family has adequate pure term protection.")
+        else:
+            now_badge = "Not a Best Buy Today"
+            now_verdict = "Do NOT buy new; review Paid-Up vs. Hold"
+            now_summary = "Poor choice for new buyers today. If you already own it, calculate your exit XIRR before surrendering."
+            bullets.append("Pure Term Life gives ~10x higher family protection for a fraction of the premium.")
+            bullets.append("If already >50% through the term, holding or making it Paid-Up may beat early surrender loss.")
     else:
         now_badge = "Not a Best Buy Today"
         now_verdict = "Outdated / trap-heavy vs. modern peers"

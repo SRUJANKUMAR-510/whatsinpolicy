@@ -67,9 +67,33 @@ const PII_RULES: Array<{
     placeholder: "[REDACTED_POLICY_ID]",
   },
   {
+    entityType: "SCANNED_POLICY_NUMBER",
+    regex: /((?:policy\s*no\.?|proposal\s*no\.?)[^\n]{0,80}?)\b(\d{8,12})\b/gi,
+    replacement: "$1[REDACTED_POLICY_ID]",
+    placeholder: "[REDACTED_POLICY_ID]",
+  },
+  {
     entityType: "PROPOSER_OR_INSURED_NAME",
-    regex: /^(\s*(?:name\s+of\s+(?:the\s+)?(?:proposer|insured|policyholder|nominee|employee)|proposer\s+name|insured\s+name|policyholder|nominee\s+name)\s*[:-]\s*)([^\r\n]{2,60})$/gim,
+    regex: /^(\s*(?:name\s+of\s+(?:the\s+)?(?:proposer|insured|policyholder|nominee|employee)|proposer\s+name|insured\s+name|policyholder|nominee\s+name|agency\s+name|agent\s+name)\s*[:-]\s*)([^\r\n]{2,60})$/gim,
     replacement: "$1[REDACTED_NAME]",
+    placeholder: "[REDACTED_NAME]",
+  },
+  {
+    entityType: "RELATION_OR_GUARDIAN_NAME",
+    regex: /\b(?:W\/O|S\/O|D\/O|C\/O)\s+[A-Z][A-Za-z.\s]{2,40}/g,
+    replacement: "[REDACTED_NAME]",
+    placeholder: "[REDACTED_NAME]",
+  },
+  {
+    entityType: "PROPOSER_ADDRESS_BLOCK",
+    regex: /(name\s+and\s+address\s+of\s+(?:the\s+)?proposer[^\n]*\n)([^\n]{2,120}(?:\n[^\n]{2,120}){0,3})/gi,
+    replacement: "$1[REDACTED_NAME_AND_ADDRESS]",
+    placeholder: "[REDACTED_NAME_AND_ADDRESS]",
+  },
+  {
+    entityType: "AGENT_CODE_LINE",
+    regex: /\b(\d{6,8}[A-Z])\s*[|\s]+\s*([A-Z][A-Z.\s]{4,40})\b/g,
+    replacement: "[REDACTED_AGENT_CODE] [REDACTED_NAME]",
     placeholder: "[REDACTED_NAME]",
   },
   {
@@ -79,8 +103,14 @@ const PII_RULES: Array<{
     placeholder: "[REDACTED_ADDRESS]",
   },
   {
+    entityType: "INDIAN_PIN_CODE",
+    regex: /((?:dist|tq|taluk|pin|pincode|road|nagar|layout|village|post|kendra)[^\n]{0,30}?)\b([1-9]\d{5})\b/gi,
+    replacement: "$1[REDACTED_PIN]",
+    placeholder: "[REDACTED_PIN]",
+  },
+  {
     entityType: "DOB",
-    regex: /((?:date\s+of\s+birth|d\.?o\.?b\.?)\s*[:-]\s*)(\d{1,2}[/-]\d{1,2}[/-]\d{2,4})/gi,
+    regex: /((?:date\s+of\s+birth|d\.?o\.?b\.?)[^\n]{0,35}?)(\d{1,2}[/-]\d{1,2}[/-]\d{2,4})/gi,
     replacement: "$1[REDACTED_DOB]",
     placeholder: "[REDACTED_DOB]",
   },

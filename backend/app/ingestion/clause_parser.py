@@ -204,11 +204,26 @@ def _extract_deterministic(
     )
     uin = uin_match.group(1) if uin_match else None
 
-    # Extract Plan Name from header lines
+    # Extract Plan Name from explicit header OR known inline Indian plan names (handles scanned LIC bonds!)
     plan_match = re.search(
         r"(?im)^(?:plan\s+name|product\s+name|policy\s+name)\s*[:\-]\s*([^\r\n]{3,90})$", text
     )
-    plan_name = plan_match.group(1).strip() if plan_match else f"Uploaded {category.replace('_', ' ').title()} Policy"
+    inline_plan_match = re.search(
+        r"(?i)\b((?:l?ic['’]?s?\s+(?:new\s+endowment|jeevan\s+(?:anand|labh|umang|lakshya|tarun|amar|utsav|shanti|saral)|tech[\s\-]*term|saral\s+jeevan\s+bima|bima\s+jyoti|dhan\s+rekha)\s*(?:plan)?|"
+        r"optima\s+(?:secure|restore|select)|reassure\s*2\.0|care\s+(?:supreme|advantage|classic)|"
+        r"health\s+(?:guard|companion|shield|edge)|iprotect\s+smart|click\s*2\s*protect|smart\s+secure\s+plus))\b",
+        text,
+    )
+    if plan_match:
+        plan_name = plan_match.group(1).strip()
+    elif inline_plan_match:
+        raw_inline = re.sub(r"\s+", " ", inline_plan_match.group(1)).strip()
+        # Normalize OCR drop like "IC's New Endowment Plan" -> "LIC's New Endowment Plan"
+        if re.match(r"(?i)^ic['’]?s\b", raw_inline):
+            raw_inline = "L" + raw_inline
+        plan_name = raw_inline
+    else:
+        plan_name = f"Uploaded {category.replace('_', ' ').title()} Policy"
 
     # Extract Sum Insured / Sum Assured / IDV
     si_match, si_cite = _find_matching_snippet(
@@ -219,6 +234,9 @@ def _extract_deterministic(
         "Sum Insured / Coverage Schedule",
     )
     sum_insured = _parse_rupee_amount(si_match.group(1)) if si_match else None
+    # Guard against OCR artifacts like "00000" or "2" being misread as Sum Insured
+    if sum_insured is not None and sum_insured < 10_000:
+        sum_insured = None
     if si_cite:
         citations.append(si_cite)
 
@@ -228,15 +246,17 @@ def _extract_deterministic(
         text,
     )
     annual_premium = _parse_rupee_amount(prem_match.group(1)) if prem_match else None
+    if annual_premium is not None and annual_premium < 100:
+        annual_premium = None
 
-    # Extract Policy Inception / Purchase / Commencement Year (strictly bounded 1970-2030)
+    # Extract Policy Inception / Purchase / Commencement Year (supports multi-line scanned schedules)
     purchase_year: int | None = None
     inc_match, inc_cite = _find_matching_snippet(
         doc,
         re.compile(
-            r"(?i)(?:first\s+inception|inception\s+date|date\s+of\s+commencement|commencement\s+date|"
-            r"policy\s+start\s+date|risk\s+start\s+date|issue\s+date|purchased\s+in|"
-            r"policy\s+period[^\n]{0,25}?from)\s*[:\-]?\s*[^\n]{0,30}?\b((?:19[7-9]\d|20[0-2]\d|2030))\b"
+            r"(?i)(?:first\s+inception|inception\s+date|date\s+of\s+commencement|commencement\s+of\s+policy|"
+            r"commencement\s+date|policy\s+start\s+date|risk\s+start\s+date|issue\s+date|purchased\s+in|"
+            r"policy\s+period[^\n]{0,25}?from)\s*[:\-]?[\s\S]{0,140}?\b((?:19[7-9]\d|20[0-2]\d|2030))\b"
         ),
         "Policy Inception / Purchase Date",
     )
@@ -254,9 +274,11 @@ def _extract_deterministic(
     )
     policy_term_summary = term_match.group(1).strip() if term_match else None
 
-    # Free-look & Moratorium
+    # Free-look / Cooling-off Period & Moratorium
     fl_match, fl_cite = _find_matching_snippet(
-        doc, re.compile(r"(?i)free[\s\-]*look\s*(?:period)?[^\n]{0,40}?(\d{2})\s*days"), "Free-Look Period"
+        doc,
+        re.compile(r"(?i)(?:free[\s\-]*look|cooling[\s\-]*off)\s*(?:period)?[^\n]{0,60}?(\d{2})\s*days"),
+        "Free-Look / Cooling-Off Period",
     )
     free_look_days = int(fl_match.group(1)) if fl_match else 30
     if fl_cite:
@@ -571,12 +593,48 @@ def _extract_deterministic(
 
         m_pt = re.search(r"(?i)policy\s+term\s*[:\-]?\s*(\d{1,2})\s*(?:years?|yrs?)", text)
         m_ppt = re.search(r"(?i)premium\s+paying\s+term\s*[:\-]?\s*(\d{1,2})\s*(?:years?|yrs?)", text)
+        m_addb, c_addb = _find_matching_snippet(
+            doc,
+            re.compile(r"(?i)accidental\s+death\s+and\s+disab(?:ility|ilty)\s+benefit\s+rider"),
+            "Accidental Death & Disability Rider",
+        )
+        if c_addb:
+            citations.append(c_addb)
+        m_loan, c_loan = _find_matching_snippet(
+            doc, re.compile(r"(?i)policy\s+loan"), "Policy Loan Facility"
+        )
+        if c_loan:
+            citations.append(c_loan)
+
+        pt_years = int(m_pt.group(1)) if m_pt else None
+        years_paid_est: int | None = None
+        if purchase_year is not None:
+            from datetime import UTC, datetime
+
+            cur_yr = datetime.now(UTC).year
+            # Infer policy term from maturity date (e.g. 28/01/2015 -> 28/01/2033 = 18 yrs) when not printed explicitly
+            if pt_years is None:
+                future_years = [
+                    int(y)
+                    for y in re.findall(r"\b\d{1,2}[/\-]\d{1,2}[/\-](20[2-7]\d)\b", text)
+                    if purchase_year + 5 <= int(y) <= purchase_year + 60
+                ]
+                if future_years:
+                    mat_yr = min(future_years)
+                    pt_years = mat_yr - purchase_year
+                    if not spec.policy_term_summary:
+                        spec.policy_term_summary = f"{pt_years} Years (Matures {mat_yr})"
+            if purchase_year <= cur_yr:
+                years_paid_est = cur_yr - purchase_year
+                if pt_years is not None:
+                    years_paid_est = min(years_paid_est, pt_years)
 
         spec.life = LifeEndowmentPlugin(
             plan_subtype=subtype,
             annual_premium_inr=annual_premium,
-            policy_term_years=int(m_pt.group(1)) if m_pt else None,
+            policy_term_years=pt_years,
             premium_paying_term_years=int(m_ppt.group(1)) if m_ppt else None,
+            years_paid=years_paid_est,
             section_45_protected=bool(m_s45),
         )
 

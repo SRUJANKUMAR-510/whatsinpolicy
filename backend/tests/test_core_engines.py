@@ -1185,6 +1185,51 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
         self.assertIn("HDFC ERGO", extracted.full_text)
         self.assertIn("20% mandatory co-pay", extracted.full_text)
 
+    def test_bilingual_scanned_lic_bond_parsing_pii_masking_and_late_term_advice(self) -> None:
+        """Verify synthetic scanned 2015 LIC bond masks multi-line PII and extracts plan, dates, term, and late-term advice."""
+        synthetic_lic = (
+            "[PAGE 1]\n"
+            "THE LIFE INSURANCE CORPORATION OF INDIA\n"
+            "IC's New Endowment Plan\n"
+            "Policy No | 987654321 | Basic Sum Assured 00000\n"
+            "Commencement of policy:\n"
+            "28/01/2015\n"
+            "Date of Birth of Life Assured 02/06/1973\n"
+            "Date of Maturity: 28/01/2033\n"
+            "Name and address of Proposer\n"
+            "PRIYA SHARMA\n"
+            "W/O ROHIT SHARMA\n"
+            "INDIRANAGAR 2ND STAGE, BENGALURU DIST 560038\n"
+            "0013962F | MEERA NAIR\n"
+            "[PAGE 2]\n"
+            "LIC's Accidental Death and Disability Benefit Rider\n"
+            "Surrender Value and Special Surrender Value after 3 full years.\n"
+            "Policy Loan available. Section 45 of Insurance Act, 1938.\n"
+            "15. Cooling-off Period: 15 days from receipt.\n"
+        )
+        res = PolicyAuditOrchestrator().run(policy_text=synthetic_lic, category_hint="auto")
+        # 1. Zero personal details survive in redacted preview
+        preview = res.redaction_summary["redacted_text_preview"]
+        self.assertNotIn("987654321", preview)
+        self.assertNotIn("PRIYA SHARMA", preview)
+        self.assertNotIn("ROHIT SHARMA", preview)
+        self.assertNotIn("560038", preview)
+        self.assertNotIn("02/06/1973", preview)
+        self.assertNotIn("MEERA NAIR", preview)
+
+        # 2. Inline plan name, insurer, purchase year, and inferred 18-year term extracted accurately
+        self.assertEqual(res.policy_spec.insurer_id, "lic_india")
+        self.assertEqual(res.policy_spec.plan_name, "LIC's New Endowment Plan")
+        self.assertEqual(res.policy_spec.purchase_year, 2015)
+        self.assertIsNone(res.policy_spec.sum_insured_inr)  # OCR "00000" rejected cleanly
+        self.assertIsNotNone(res.policy_spec.life)
+        assert res.policy_spec.life is not None
+        self.assertEqual(res.policy_spec.life.policy_term_years, 18)
+        self.assertGreaterEqual(res.policy_spec.life.years_paid or 0, 10)
+
+        # 3. Late-term (>50% completed) LIC advice explicitly warns against blind surrender
+        self.assertIn("blindly surrender", res.buy_verdict_timeline["today"]["verdict"].lower())
+
 
 if __name__ == "__main__":
     unittest.main()

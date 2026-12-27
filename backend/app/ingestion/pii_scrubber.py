@@ -54,11 +54,33 @@ _PII_PATTERNS: Final[list[tuple[str, re.Pattern[str], str]]] = [
         r"\1[REDACTED_POLICY_ID]",
     ),
     (
+        "SCANNED_POLICY_NUMBER",
+        re.compile(r"(?i)((?:policy\s*no\.?|proposal\s*no\.?)[^\n]{0,80}?)\b(\d{8,12})\b"),
+        r"\1[REDACTED_POLICY_ID]",
+    ),
+    (
         "PROPOSER_OR_INSURED_NAME",
         re.compile(
-            r"(?im)^(\s*(?:name\s+of\s+(?:the\s+)?(?:proposer|insured|policyholder|nominee|employee)|proposer\s+name|insured\s+name|policyholder|nominee\s+name)\s*[:\-]\s*)([^\r\n]{2,60})$"
+            r"(?im)^(\s*(?:name\s+of\s+(?:the\s+)?(?:proposer|insured|policyholder|nominee|employee)|proposer\s+name|insured\s+name|policyholder|nominee\s+name|agency\s+name|agent\s+name)\s*[:\-]\s*)([^\r\n]{2,60})$"
         ),
         r"\1[REDACTED_NAME]",
+    ),
+    (
+        "RELATION_OR_GUARDIAN_NAME",
+        re.compile(r"\b(?:W/O|S/O|D/O|C/O)\s+[A-Z][A-Za-z.\s]{2,40}"),
+        "[REDACTED_NAME]",
+    ),
+    (
+        "PROPOSER_ADDRESS_BLOCK",
+        re.compile(
+            r"(?i)(name\s+and\s+address\s+of\s+(?:the\s+)?proposer[^\n]*\n)([^\n]{2,120}(?:\n[^\n]{2,120}){0,3})"
+        ),
+        r"\1[REDACTED_NAME_AND_ADDRESS]",
+    ),
+    (
+        "AGENT_CODE_LINE",
+        re.compile(r"\b(\d{6,8}[A-Z])\s*[|\s]+\s*([A-Z][A-Z.\s]{4,40})\b"),
+        "[REDACTED_AGENT_CODE] [REDACTED_NAME]",
     ),
     (
         "RESIDENTIAL_ADDRESS",
@@ -68,9 +90,16 @@ _PII_PATTERNS: Final[list[tuple[str, re.Pattern[str], str]]] = [
         r"\1[REDACTED_ADDRESS]",
     ),
     (
+        "INDIAN_PIN_CODE",
+        re.compile(
+            r"(?i)((?:dist|tq|taluk|pin|pincode|road|nagar|layout|village|post|kendra)[^\n]{0,30}?)\b([1-9]\d{5})\b"
+        ),
+        r"\1[REDACTED_PIN]",
+    ),
+    (
         "DOB",
         re.compile(
-            r"(?i)((?:date\s+of\s+birth|d\.?o\.?b\.?)\s*[:\-]\s*)(\d{1,2}[/\-\.]\d{1,2}[/\-\.]\d{2,4})"
+            r"(?i)((?:date\s+of\s+birth|d\.?o\.?b\.?)[^\n]{0,35}?)(\d{1,2}[/\-\.]\d{1,2}[/\-\.]\d{2,4})"
         ),
         r"\1[REDACTED_DOB]",
     ),
