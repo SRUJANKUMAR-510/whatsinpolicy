@@ -22,12 +22,18 @@ import {
   HeartPulse,
   BookOpen,
   TableProperties,
+  Lock,
 } from "lucide-react";
 import { useAppShell } from "@/components/shell/AppContext";
 import { scrubIndianPIILocally } from "@/lib/localPrivacy";
 import { API_BASE, auditPolicyTextAPI } from "@/lib/api";
 import { PolicyCopilotChat } from "@/components/tools/PolicyCopilotChat";
 import { exportAuditTruthSheetPDF } from "@/lib/pdfExporter";
+import {
+  BrowserPdfPasswordError,
+  extractTextFromImageInBrowser,
+  extractTextFromPdfInBrowser,
+} from "@/lib/browserPdfOcr";
 
 const HUMAN_STEP_LABELS: Record<string, { en: string; hi: string }> = {
   pii_redaction_gate: { en: "Personal-ID Masking", hi: "निजी विवरण सुरक्षा" },
@@ -62,29 +68,76 @@ export default function PolicyXRayPage() {
   const [audit, setAudit] = useState<any>(null);
   const [uploadStatus, setUploadStatus] = useState<string>("");
   const [pdfSaved, setPdfSaved] = useState(false);
+  const [pendingProtectedFile, setPendingProtectedFile] = useState<File | null>(null);
+  const [pdfPassword, setPdfPassword] = useState("");
 
   const localRedaction = useMemo(() => scrubIndianPIILocally(rawText), [rawText]);
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadStatus("");
-    setAudit(null);
-
-    if (file.name.toLowerCase().endsWith(".txt")) {
-      const txt = await file.text();
-      setRawText(txt);
+  const runAuditOnExtractedText = async (extractedText: string, label: string, statusNote: string) => {
+    setRawText(extractedText);
+    if (extractedText.trim().length < 40) {
       setUploadStatus(
         lang === "hi"
-          ? `"${file.name}" आपके ब्राउज़र में सुरक्षित रूप से लोड हो गया है।`
-          : `Loaded "${file.name}" securely in your browser.`
+          ? `"${label}" से पर्याप्त पठनीय टेक्स्ट नहीं मिल पाया। कृपया साफ स्कैन/फोटो अपलोड करें या नीचे टेक्स्ट पेस्ट करें।`
+          : `Could not read enough clear text from "${label}". Try a sharper scan/photo or paste the wording below.`
       );
       return;
     }
+    const parsedAge = Number(userAge);
+    const parsedYear = Number(purchaseYear);
+    const { data } = await auditPolicyTextAPI(extractedText, categoryHint, airGappedMode, {
+      userAge: userAge.trim() && Number.isFinite(parsedAge) ? parsedAge : undefined,
+      purchaseYear:
+        purchaseYear.trim() && Number.isFinite(parsedYear) && parsedYear >= 1970 && parsedYear <= 2030
+          ? parsedYear
+          : undefined,
+      simulationQuestion: clauseQuestion.trim() || undefined,
+    });
+    setAudit(data);
+    setUploadStatus(statusNote);
+    pushHistory(`X-Ray: ${data?.policy_spec?.plan_name || label}`, "/tools/xray");
+  };
 
-    if (file.name.toLowerCase().endsWith(".pdf")) {
+  const runBrowserPdfOrOcrFallback = async (file: File, password?: string) => {
+    try {
+      const result = await extractTextFromPdfInBrowser(file, {
+        password,
+        maxOcrPages: 6,
+        onProgress: (msg) => setUploadStatus(msg),
+      });
+      setPendingProtectedFile(null);
+      setPdfPassword("");
+      const note = result.ocrUsed
+        ? lang === "hi"
+          ? `"${file.name}" के ${result.ocrPagesRead} स्कैन पेज आपके ब्राउज़र में पढ़े गए (कोई छवि सर्वर पर नहीं गई)।`
+          : `Read ${result.ocrPagesRead} scanned page(s) of "${file.name}" privately inside your browser (no images stored).`
+        : lang === "hi"
+        ? `"${file.name}" आपके ब्राउज़र में सुरक्षित रूप से पढ़ा गया (0 बाइट सहेजे गए)।`
+        : `Read "${file.name}" privately inside your browser (nothing saved on disk).`;
+      await runAuditOnExtractedText(result.text, file.name, note);
+    } catch (err) {
+      if (err instanceof BrowserPdfPasswordError) {
+        setPendingProtectedFile(file);
+        setUploadStatus(
+          lang === "hi"
+            ? "यह PDF पासवर्ड से सुरक्षित है (आमतौर पर जन्मतिथि DDMMYYYY या PAN)। नीचे पासवर्ड दर्ज करें।"
+            : "This PDF is password-protected (usually your Date of Birth like DDMMYYYY or PAN). Enter the password below."
+        );
+      } else {
+        setUploadStatus(
+          lang === "hi"
+            ? "इस PDF को सीधे नहीं पढ़ा जा सका। कृपया पॉलिसी का टेक्स्ट कॉपी करके नीचे पेस्ट करें।"
+            : "Unable to read this PDF automatically. Please copy and paste the policy text below."
+        );
+      }
+    }
+  };
+
+  const processPdfFile = async (file: File, password?: string) => {
+    setAuditing(true);
+    setAudit(null);
+    try {
       if (!airGappedMode) {
-        setAuditing(true);
         setUploadStatus(
           lang === "hi"
             ? `"${file.name}" की सुरक्षित जांच हो रही है...`
@@ -107,9 +160,13 @@ export default function PolicyXRayPage() {
           ) {
             fd.append("purchase_year", String(Math.round(parsedYear)));
           }
+          if (password && password.trim()) {
+            fd.append("pdf_password", password.trim());
+          }
           if (clauseQuestion.trim()) {
             fd.append("simulation_question", clauseQuestion.trim().slice(0, 500));
           }
+
           const controller = new AbortController();
           const timer = setTimeout(() => controller.abort(), 25000);
           let resp: Response;
@@ -122,16 +179,11 @@ export default function PolicyXRayPage() {
           } finally {
             clearTimeout(timer);
           }
-          if (!resp.ok) {
-            const err = await resp.json().catch(() => ({ detail: "Unable to read PDF." }));
-            setUploadStatus(
-              err.detail ||
-                (lang === "hi"
-                  ? "PDF पढ़ने में समस्या आई। कृपया नीचे पॉलिसी का टेक्स्ट पेस्ट करें।"
-                  : "Unable to read this PDF. You can paste its text directly below.")
-            );
-          } else {
+
+          if (resp.ok) {
             const data = await resp.json();
+            setPendingProtectedFile(null);
+            setPdfPassword("");
             setAudit(data);
             setUploadStatus(
               lang === "hi"
@@ -139,34 +191,105 @@ export default function PolicyXRayPage() {
                 : `Completed scan for "${file.name}" (nothing saved on disk).`
             );
             pushHistory(`X-Ray: ${data?.policy_spec?.plan_name || file.name}`, "/tools/xray");
+            return;
           }
-        } catch {
+
+          const errPayload = await resp.json().catch(() => ({ detail: null }));
+          const detailObj = errPayload?.detail;
+          const errCode = typeof detailObj === "object" && detailObj ? detailObj.code : "";
+          const errMsg =
+            typeof detailObj === "object" && detailObj
+              ? detailObj.message
+              : typeof detailObj === "string"
+              ? detailObj
+              : "";
+
+          if (errCode === "PDF_PASSWORD_REQUIRED") {
+            setPendingProtectedFile(file);
+            setUploadStatus(
+              lang === "hi"
+                ? "यह PDF पासवर्ड से सुरक्षित है (आमतौर पर जन्मतिथि DDMMYYYY या PAN)। नीचे पासवर्ड दर्ज करें।"
+                : errMsg ||
+                    "This PDF is password-protected (usually your Date of Birth like DDMMYYYY or PAN). Enter the password below."
+            );
+            return;
+          }
+
+          // For scanned image PDFs or tricky custom-font PDFs, automatically run local browser PDF.js + OCR!
+          if (
+            errCode === "SCANNED_IMAGE_PDF" ||
+            errCode === "PDF_PARSE_ERROR" ||
+            String(errMsg).toLowerCase().includes("image-only scan") ||
+            resp.status >= 500
+          ) {
+            await runBrowserPdfOrOcrFallback(file, password);
+            return;
+          }
+
           setUploadStatus(
-            lang === "hi"
-              ? "ऑफ़लाइन मोड सक्रिय — सीधे नीचे टेक्स्ट पेस्ट करके ब्राउज़र में स्कैन करें।"
-              : "Paste your policy text below to run the scan directly inside your browser."
+            errMsg ||
+              (lang === "hi"
+                ? "PDF पढ़ने में समस्या आई। कृपया नीचे पॉलिसी का टेक्स्ट पेस्ट करें।"
+                : "Unable to read this PDF. You can paste its text directly below.")
           );
-        } finally {
-          setAuditing(false);
+          return;
+        } catch {
+          // Network hiccup or Render cold timeout -> fall back automatically to local browser PDF.js + OCR
+          await runBrowserPdfOrOcrFallback(file, password);
+          return;
         }
-        return;
       }
 
+      // Offline / 0-Byte Local Mode -> extract & OCR 100% inside browser
+      await runBrowserPdfOrOcrFallback(file, password);
+    } finally {
+      setAuditing(false);
+    }
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploadStatus("");
+    setAudit(null);
+    setPendingProtectedFile(null);
+    setPdfPassword("");
+
+    const lowerName = file.name.toLowerCase();
+    if (lowerName.endsWith(".txt")) {
       const txt = await file.text();
-      const readable = txt.replace(/[^\x20-\x7E\r\n]/g, " ").replace(/\s{3,}/g, "\n").trim();
-      if (readable.length > 120) {
-        setRawText(readable.slice(0, 60000));
+      setRawText(txt);
+      setUploadStatus(
+        lang === "hi"
+          ? `"${file.name}" आपके ब्राउज़र में सुरक्षित रूप से लोड हो गया है।`
+          : `Loaded "${file.name}" securely in your browser.`
+      );
+      return;
+    }
+
+    if (lowerName.endsWith(".pdf")) {
+      await processPdfFile(file);
+      return;
+    }
+
+    if (/\.(png|jpe?g|webp)$/i.test(lowerName)) {
+      setAuditing(true);
+      try {
+        const res = await extractTextFromImageInBrowser(file, (msg) => setUploadStatus(msg));
+        const note =
+          lang === "hi"
+            ? `"${file.name}" फोटो आपके ब्राउज़र में पढ़ी गई (कोई फोटो सर्वर पर नहीं गई)।`
+            : `Read policy image "${file.name}" privately inside your browser (never uploaded).`;
+        await runAuditOnExtractedText(res.text, file.name, note);
+      } catch {
         setUploadStatus(
           lang === "hi"
-            ? `"${file.name}" से टेक्स्ट आपके ब्राउज़र में निकाला गया।`
-            : `Extracted readable text from "${file.name}" inside your browser.`
+            ? "फोटो से टेक्स्ट नहीं पढ़ा जा सका। कृपया साफ फोटो अपलोड करें या टेक्स्ट पेस्ट करें।"
+            : "Could not read text from this image. Try a clearer photo or paste the policy text below."
         );
-      } else {
-        setUploadStatus(
-          lang === "hi"
-            ? "यह PDF स्कैन की हुई छवि है। कृपया 'लाइव मोड' चालू करें या नीचे पॉलिसी टेक्स्ट पेस्ट करें।"
-            : "This PDF appears compressed or image-scanned. Switch to Live Mode in the header or paste your policy wording below."
-        );
+      } finally {
+        setAuditing(false);
       }
     }
   };
@@ -248,7 +371,7 @@ export default function PolicyXRayPage() {
                 {t.xray.uploadBtn}
                 <input
                   type="file"
-                  accept=".pdf,.txt"
+                  accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
                   onChange={handleFileUpload}
                   className="hidden"
                 />
@@ -308,6 +431,39 @@ export default function PolicyXRayPage() {
             </div>
           </div>
 
+          {pendingProtectedFile && (
+            <div className="mt-3 rounded-2xl border border-sage/35 bg-sage/[0.06] p-3">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                <Lock className="h-3.5 w-3.5 text-sage" />
+                {lang === "hi"
+                  ? `"${pendingProtectedFile.name}" अनलॉक करें (पासवर्ड सहेजा नहीं जाता)`
+                  : `Unlock "${pendingProtectedFile.name}" (password stays in memory only)`}
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <input
+                  type="password"
+                  value={pdfPassword}
+                  onChange={(e) => setPdfPassword(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && pdfPassword.trim() && !auditing) {
+                      processPdfFile(pendingProtectedFile, pdfPassword);
+                    }
+                  }}
+                  placeholder={lang === "hi" ? "PDF पासवर्ड (जैसे DDMMYYYY या PAN)" : "PDF Password (e.g. DDMMYYYY or PAN)"}
+                  className="field-input flex-1 text-xs"
+                />
+                <button
+                  type="button"
+                  disabled={auditing || !pdfPassword.trim()}
+                  onClick={() => processPdfFile(pendingProtectedFile, pdfPassword)}
+                  className="btn-primary-sm shrink-0"
+                >
+                  {lang === "hi" ? "अनलॉक व स्कैन करें" : "Unlock & Scan"}
+                </button>
+              </div>
+            </div>
+          )}
+
           {uploadStatus && <p className="mt-2 text-xs font-medium text-sage">{uploadStatus}</p>}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
@@ -317,6 +473,8 @@ export default function PolicyXRayPage() {
                 setRawText("");
                 setAudit(null);
                 setUploadStatus("");
+                setPendingProtectedFile(null);
+                setPdfPassword("");
               }}
               className="inline-flex items-center gap-1 rounded-full border border-hairline bg-elevated px-3.5 py-1.5 text-xs text-muted hover:text-ink"
             >

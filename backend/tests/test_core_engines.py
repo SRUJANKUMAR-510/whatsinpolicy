@@ -1062,6 +1062,80 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
         self.assertIn("Best Buy", clean_res.buy_verdict_timeline["today"]["badge"])
         self.assertEqual(clean_res.crisis_walkthrough["estimated_claim_split"]["you_pay_inr"], 0)
 
+    def test_pdf_extractor_handles_owner_locked_user_password_and_hybrid_pdfs(self) -> None:
+        """Verify pypdf extractor unlocks owner-restricted PDFs, supports passwords, and avoids false scanned flags."""
+        import io
+
+        from pypdf import PdfWriter  # type: ignore[import-not-found]
+        from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject  # type: ignore[import-not-found]
+
+        from app.ingestion.pdf_extractor import (
+            PdfPasswordRequiredError,
+            extract_pages_from_pdf_bytes,
+        )
+
+        def _make_pdf(page_texts: list[str], *, user_pw: str = "", owner_pw: str | None = None) -> bytes:
+            writer = PdfWriter()
+            for txt in page_texts:
+                page = writer.add_blank_page(width=612, height=792)
+                if txt:
+                    font = DictionaryObject(
+                        {
+                            NameObject("/Type"): NameObject("/Font"),
+                            NameObject("/Subtype"): NameObject("/Type1"),
+                            NameObject("/BaseFont"): NameObject("/Helvetica"),
+                        }
+                    )
+                    font_ref = writer._add_object(font)
+                    page[NameObject("/Resources")] = DictionaryObject(
+                        {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font_ref})}
+                    )
+                    stream = DecodedStreamObject()
+                    safe = txt.replace("(", "[").replace(")", "]")
+                    stream.set_data(f"BT /F1 12 Tf 40 720 Td ({safe}) Tj ET".encode())
+                    page[NameObject("/Contents")] = writer._add_object(stream)
+            if owner_pw is not None or user_pw:
+                writer.encrypt(user_password=user_pw, owner_password=owner_pw or "owner123")
+            buf = io.BytesIO()
+            writer.write(buf)
+            return buf.getvalue()
+
+        # 1. Hybrid PDF (digital Page 1 with >100 chars + 10 empty/image pages) MUST NOT be flagged as scanned
+        hybrid_bytes = _make_pdf(
+            [
+                "Insurer: HDFC ERGO General Insurance Optima Secure Sum Insured Rs 1500000 No room rent limit zero copay"
+            ]
+            + [""] * 10
+        )
+        hybrid_doc = extract_pages_from_pdf_bytes(hybrid_bytes)
+        self.assertFalse(hybrid_doc.is_scanned_image_pdf)
+        self.assertIn("HDFC ERGO", hybrid_doc.full_text)
+
+        # 2. Owner-locked PDF (empty user password, print/copy locked) unlocks automatically
+        owner_locked = _make_pdf(
+            ["Insurer: ICICI Lombard Complete Health Insurance Sum Insured Rs 1000000 No room rent limit"],
+            user_pw="",
+            owner_pw="icici_owner_lock",
+        )
+        unlocked_doc = extract_pages_from_pdf_bytes(owner_locked)
+        self.assertFalse(unlocked_doc.is_scanned_image_pdf)
+        self.assertIn("ICICI Lombard", unlocked_doc.full_text)
+
+        # 3. User-password-protected PDF raises PdfPasswordRequiredError without password and unlocks with it
+        pw_locked = _make_pdf(
+            ["Insurer: Star Health Assure Policy Sum Insured Rs 1000000 Zero mandatory copay"],
+            user_pw="01011990",
+        )
+        with self.assertRaises(PdfPasswordRequiredError):
+            extract_pages_from_pdf_bytes(pw_locked)
+        pw_doc = extract_pages_from_pdf_bytes(pw_locked, password="01011990")
+        self.assertIn("Star Health", pw_doc.full_text)
+
+        # 4. Truly empty/scanned image-only PDF flags is_scanned_image_pdf=True cleanly
+        scanned_bytes = _make_pdf(["", ""])
+        scanned_doc = extract_pages_from_pdf_bytes(scanned_bytes)
+        self.assertTrue(scanned_doc.is_scanned_image_pdf)
+
 
 if __name__ == "__main__":
     unittest.main()

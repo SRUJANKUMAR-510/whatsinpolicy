@@ -40,7 +40,10 @@ from app.engines.policy_recommender import (
     get_insurer_analytics_sideview,
     recommend_policies,
 )
-from app.ingestion.pdf_extractor import extract_pages_from_pdf_bytes
+from app.ingestion.pdf_extractor import (
+    PdfPasswordRequiredError,
+    extract_pages_from_pdf_bytes,
+)
 from app.ingestion.pii_scrubber import scrub_indian_pii
 from app.integrations.lakehouse_repo import get_lakehouse_repo
 from app.schemas.api_schemas import (
@@ -259,6 +262,7 @@ async def audit_existing_policy_pdf(
     user_room_preference: str = Form("single_private"),
     user_age: int | None = Form(None),
     purchase_year: int | None = Form(None),
+    pdf_password: str | None = Form(None),
     simulation_question: str | None = Form(None),
 ) -> dict[str, Any]:
     pdf_bytes = await file.read()
@@ -269,19 +273,38 @@ async def audit_existing_policy_pdf(
         raise HTTPException(status_code=status, detail=str(exc)) from exc
 
     try:
-        extracted = await run_in_threadpool(extract_pages_from_pdf_bytes, pdf_bytes)
+        extracted = await run_in_threadpool(
+            extract_pages_from_pdf_bytes, pdf_bytes, password=pdf_password
+        )
+    except PdfPasswordRequiredError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "PDF_PASSWORD_REQUIRED",
+                "message": str(exc),
+            },
+        ) from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=501, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=422, detail=f"Unable to parse PDF: {exc}") from exc
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "PDF_PARSE_ERROR",
+                "message": f"Could not read this PDF file directly ({exc}). Trying local browser scan instead.",
+            },
+        ) from exc
 
     if extracted.is_scanned_image_pdf or not extracted.full_text.strip():
         raise HTTPException(
             status_code=422,
-            detail=(
-                "This PDF appears to be an image-only scan (e.g., vintage LIC/PSU bond). "
-                "Use client-side browser OCR + canvas schedule redaction before analyzing."
-            ),
+            detail={
+                "code": "SCANNED_IMAGE_PDF",
+                "message": (
+                    "This PDF contains scanned page images rather than selectable text. "
+                    "WhatsInPolicy can read it privately inside your browser."
+                ),
+            },
         )
 
     orchestrator = PolicyAuditOrchestrator()
