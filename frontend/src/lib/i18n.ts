@@ -124,6 +124,17 @@ export interface UIStrings {
     watchouts: string;
     strengths: string;
     stepLogTitle: string;
+    copilotEyebrow: string;
+    copilotTitle: string;
+    copilotSub: string;
+    copilotPlaceholder: string;
+    copilotSend: string;
+    copilotThinking: string;
+    copilotClear: string;
+    copilotLiveBadge: string;
+    copilotLocalBadge: string;
+    copilotZeroRetention: string;
+    copilotSourcesLabel: string;
   };
   simulators: {
     eyebrow: string;
@@ -336,6 +347,17 @@ export const DICT: Record<Lang, UIStrings> = {
       watchouts: "Things to Watch",
       strengths: "Good Clauses",
       stepLogTitle: "Check Summary",
+      copilotEyebrow: "Ask Your Policy · Gemini Co-Pilot",
+      copilotTitle: "Ask Follow-Up Questions on Your Policy",
+      copilotSub: "Test real hospital bills, waiting periods, or exclusions against your scanned wording. PII stays masked and nothing is stored.",
+      copilotPlaceholder: "Ask anything about your policy, e.g. 'If my hospital bill is ₹6L in a private room, what will I pay?'",
+      copilotSend: "Ask",
+      copilotThinking: "Reading clauses...",
+      copilotClear: "Reset Chat",
+      copilotLiveBadge: "Gemini Helium · Zero-Retention Live",
+      copilotLocalBadge: "Local Clause Matcher",
+      copilotZeroRetention: "Zero Storage · Masked PII Only",
+      copilotSourcesLabel: "Grounded Policy Excerpts",
     },
     simulators: {
       eyebrow: "₹ Calculators",
@@ -547,6 +569,17 @@ export const DICT: Record<Lang, UIStrings> = {
       watchouts: "ध्यान देने योग्य बातें",
       strengths: "अच्छी शर्तें",
       stepLogTitle: "जांच सारांश",
+      copilotEyebrow: "पॉलिसी से सवाल पूछें · Gemini Co-Pilot",
+      copilotTitle: "अपनी पॉलिसी पर सीधे सवाल पूछें",
+      copilotSub: "अस्पताल बिल, वेटिंग पीरियड या किसी शर्त का असर तुरंत पूछें। निजी विवरण छिपे रहते हैं और कुछ भी स्टोर नहीं होता।",
+      copilotPlaceholder: "पॉलिसी के बारे में पूछें, जैसे 'अगर ₹6 लाख का बिल आए तो मेरी जेब से कितने लगेंगे?'",
+      copilotSend: "पूछें",
+      copilotThinking: "शर्तें पढ़ी जा रही हैं...",
+      copilotClear: "चैट साफ़ करें",
+      copilotLiveBadge: "Gemini Helium · ज़ीरो-स्टोरेज लाइव",
+      copilotLocalBadge: "लोकल शर्त मिलान",
+      copilotZeroRetention: "ज़ीरो स्टोरेज · केवल छिपा टेक्स्ट",
+      copilotSourcesLabel: "सत्यापित पॉलिसी अंश",
     },
     simulators: {
       eyebrow: "₹ कैलकुलेटर",

@@ -53,10 +53,10 @@ class Settings:
     # AI / Gemini settings (optional — deterministic fallback runs automatically when unset)
     gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", ""))
     gemini_fast_model: str = field(
-        default_factory=lambda: os.getenv("GEMINI_FAST_MODEL", "gemini-2.5-flash")
+        default_factory=lambda: os.getenv("GEMINI_FAST_MODEL", "gemini-helium")
     )
     gemini_pro_model: str = field(
-        default_factory=lambda: os.getenv("GEMINI_PRO_MODEL", "gemini-2.5-pro")
+        default_factory=lambda: os.getenv("GEMINI_PRO_MODEL", "gemini-4-neon")
     )
     # Database & Vector DB settings (Local SQLite+FTS5+Cosine by default; one-env-var switch to Supabase/Qdrant)
     database_url: str = field(default_factory=lambda: os.getenv("DATABASE_URL", ""))
