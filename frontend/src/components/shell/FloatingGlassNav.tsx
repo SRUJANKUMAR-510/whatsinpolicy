@@ -196,10 +196,10 @@ export function FloatingGlassNav() {
               theme === "light"
                 ? lang === "hi"
                   ? "डार्क मोड चालू करें"
-                  : "Switch to Warm Obsidian Dark Mode"
+                  : "Switch to Dark Mode"
                 : lang === "hi"
                 ? "लाइट मोड चालू करें"
-                : "Switch to Editorial Paper Daylight Mode"
+                : "Switch to Light Mode"
             }
             aria-label="Switch Dark or Light Theme"
           >

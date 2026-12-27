@@ -1,5 +1,5 @@
 /**
- * Resilient Dual-Mode API Client for WhatsInPolicy v2.
+ * Dual-mode API client for WhatsInPolicy.
  *
  * 1. Connects live to FastAPI + Local SQLite WAL/FTS5/Vector DB + Knowledge Graph (`http://127.0.0.1:8000`).
  * 2. Gracefully falls back to deterministic in-browser TypeScript engines + bundled verified
@@ -1470,6 +1470,255 @@ export async function fetchKnowledgeGraphSummaryAPI(offlineMode = false) {
       vector_backend: "browser_local",
     })
   );
+}
+
+export interface CopilotTurn {
+  role: "user" | "assistant";
+  text: string;
+}
+
+export interface CopilotCitation {
+  page_number: number;
+  excerpt: string;
+  score?: number;
+}
+
+export interface CopilotMeta {
+  mode: "gemini_live" | "local_clause_matcher" | "browser_local";
+  model: string;
+  citations: CopilotCitation[];
+  redactions_applied: number;
+  zero_retention: boolean;
+}
+
+function buildLocalBrowserCopilotFallback(
+  redactedText: string,
+  question: string,
+  auditSummary: Record<string, any> | null,
+  language: "en" | "hi"
+): { answer: string; citations: CopilotCitation[] } {
+  const stopWords = new Set([
+    "the",
+    "and",
+    "for",
+    "with",
+    "that",
+    "this",
+    "what",
+    "will",
+    "have",
+    "from",
+    "your",
+    "about",
+    "does",
+    "policy",
+    "claim",
+  ]);
+  const tokens = question
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !stopWords.has(w));
+
+  const chunks = redactedText
+    .split(/\n{2,}|(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 25);
+
+  const scored = chunks
+    .map((excerpt) => {
+      const low = excerpt.toLowerCase();
+      let hits = 0;
+      for (const tok of tokens) {
+        if (low.includes(tok)) hits += 1;
+      }
+      return { page_number: 1, excerpt: excerpt.slice(0, 260), score: hits };
+    })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+
+  const citations: CopilotCitation[] =
+    scored.length > 0
+      ? scored
+      : chunks.slice(0, 2).map((excerpt) => ({ page_number: 1, excerpt: excerpt.slice(0, 240), score: 0 }));
+
+  const redTraps: string[] = Array.isArray(auditSummary?.red_traps) ? auditSummary.red_traps : [];
+
+  if (language === "hi") {
+    const lines = [
+      scored.length > 0
+        ? "आपके ब्राउज़र में मौजूद पॉलिसी टेक्स्ट से सबसे सटीक अंश:"
+        : "सीधा शब्द-मिलान नहीं मिला; नीचे स्कैन किए गए टेक्स्ट के मुख्य अंश हैं:",
+      ...citations.map((c) => `• पेज ${c.page_number}: "${c.excerpt}"`),
+    ];
+    if (redTraps.length > 0) {
+      lines.push(`\nमुख्य सावधानी (Red Traps): ${redTraps.slice(0, 3).join("; ")}।`);
+    }
+    lines.push("\n(ऑफ़लाइन / लोकल मोड में उत्तर तैयार किया गया — 0 बाइट नेटवर्क उपयोग)");
+    return { answer: lines.join("\n"), citations };
+  }
+
+  const lines = [
+    scored.length > 0
+      ? "Most relevant clauses matched locally inside your browser:"
+      : "No exact keyword match found in the pasted snippet — closest clauses from your text:",
+    ...citations.map((c) => `• Page ${c.page_number}: "${c.excerpt}"`),
+  ];
+  if (redTraps.length > 0) {
+    lines.push(`\nKey Red Traps already flagged: ${redTraps.slice(0, 3).join("; ")}.`);
+  }
+  lines.push("\n(Answered locally inside your browser — switch to Live Mode with GEMINI_API_KEY for Gemini Helium reasoning.)");
+  return { answer: lines.join("\n"), citations };
+}
+
+export async function askPolicyCopilotStream(
+  params: {
+    policyText: string;
+    question: string;
+    history: CopilotTurn[];
+    language: "en" | "hi";
+    categoryHint: string;
+    auditSummary?: Record<string, any> | null;
+    offlineMode?: boolean;
+  },
+  callbacks: {
+    onMeta?: (meta: CopilotMeta) => void;
+    onDelta: (chunk: string) => void;
+    onDone?: (meta: CopilotMeta) => void;
+  },
+  signal?: AbortSignal
+): Promise<CopilotMeta> {
+  // Always mask Indian PII locally in browser RAM BEFORE any network call
+  const scrubbedPolicy = scrubIndianPIILocally(params.policyText);
+  const scrubbedQuestion = scrubIndianPIILocally(params.question);
+  const scrubbedHistory = params.history.slice(-8).map((turn) => ({
+    role: turn.role,
+    text: scrubIndianPIILocally(turn.text).redactedText.slice(0, 2500),
+  }));
+
+  const runBrowserFallback = (): CopilotMeta => {
+    const local = buildLocalBrowserCopilotFallback(
+      scrubbedPolicy.redactedText,
+      scrubbedQuestion.redactedText,
+      params.auditSummary || null,
+      params.language
+    );
+    const meta: CopilotMeta = {
+      mode: "browser_local",
+      model: "browser_local_clause_matcher",
+      citations: local.citations,
+      redactions_applied: scrubbedPolicy.totalRedactions + scrubbedQuestion.totalRedactions,
+      zero_retention: true,
+    };
+    callbacks.onMeta?.(meta);
+    callbacks.onDelta(local.answer);
+    callbacks.onDone?.(meta);
+    return meta;
+  };
+
+  const { isOffline } = getNetworkProfile("/audit/ask/stream");
+  if (params.offlineMode || isOffline) {
+    return runBrowserFallback();
+  }
+
+  let latestMeta: CopilotMeta = {
+    mode: "local_clause_matcher",
+    model: "deterministic_hybrid_rag",
+    citations: [],
+    redactions_applied: scrubbedPolicy.totalRedactions + scrubbedQuestion.totalRedactions,
+    zero_retention: true,
+  };
+
+  try {
+    const resp = await fetch(`${API_BASE}/api/v1/audit/ask/stream`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream",
+      },
+      body: JSON.stringify({
+        policy_text: scrubbedPolicy.redactedText.slice(0, 100000),
+        question: scrubbedQuestion.redactedText.slice(0, 600),
+        history: scrubbedHistory,
+        language: params.language,
+        category_hint: params.categoryHint || "auto",
+        audit_summary: params.auditSummary || null,
+      }),
+      signal,
+    });
+
+    if (!resp.ok || !resp.body) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let receivedAnyText = false;
+
+    const processBlock = (rawBlock: string) => {
+      const lines = rawBlock.split(/\r?\n/);
+      let eventName = "message";
+      const dataLines: string[] = [];
+      for (const line of lines) {
+        if (line.startsWith("event:")) {
+          eventName = line.slice(6).trim();
+        } else if (line.startsWith("data:")) {
+          dataLines.push(line.slice(5).trim());
+        }
+      }
+      if (dataLines.length === 0) return;
+      try {
+        const payload = JSON.parse(dataLines.join("\n"));
+        if (eventName === "meta") {
+          latestMeta = {
+            mode: payload.mode || "local_clause_matcher",
+            model: payload.model || "deterministic_hybrid_rag",
+            citations: Array.isArray(payload.citations) ? payload.citations : [],
+            redactions_applied:
+              Number(payload.redactions_applied || 0) +
+              scrubbedPolicy.totalRedactions +
+              scrubbedQuestion.totalRedactions,
+            zero_retention: payload.zero_retention !== false,
+          };
+          callbacks.onMeta?.(latestMeta);
+        } else if (eventName === "delta" && typeof payload.text === "string" && payload.text) {
+          receivedAnyText = true;
+          callbacks.onDelta(payload.text);
+        } else if (eventName === "done") {
+          if (payload.mode) latestMeta.mode = payload.mode;
+          if (payload.model) latestMeta.model = payload.model;
+        }
+      } catch {
+        // Ignore malformed partial SSE frame
+      }
+    };
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const blocks = buffer.split(/\r?\n\r?\n/);
+      buffer = blocks.pop() || "";
+      for (const block of blocks) {
+        if (block.trim()) processBlock(block);
+      }
+    }
+    if (buffer.trim()) processBlock(buffer);
+
+    if (!receivedAnyText) {
+      return runBrowserFallback();
+    }
+    callbacks.onDone?.(latestMeta);
+    return latestMeta;
+  } catch (err: any) {
+    if (err?.name === "AbortError") {
+      callbacks.onDone?.(latestMeta);
+      return latestMeta;
+    }
+    return runBrowserFallback();
+  }
 }
 
 export const BUNDLED_DATA = {

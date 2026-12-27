@@ -1,4 +1,4 @@
-name: Backend & Databricks AI Quality Gate CI
+name: Backend Quality Gate CI
 
 on:
   push:
@@ -28,13 +28,15 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
-      - name: Bytecode compile check (backend + databricks)
+      - name: Bytecode compile check
         run: python -m compileall -q backend databricks
       - name: Run Ruff linter
         working-directory: backend
-        run: ruff check app tests
-      - name: Run full Pytest suite (core engines, security, telemetry & FastAPI HTTP contracts)
+        run: ruff check app tests scripts
+      - name: Run full Pytest suite (engines, security, AI grounding & HTTP contracts)
         working-directory: backend
         run: pytest -v
-      - name: Run MLflow Golden Indian Insurance Agent Quality Gate
+      - name: Run concurrency & latency load benchmark (20 concurrent, 60 requests)
+        run: python backend/scripts/load_test.py --in-process --concurrency 20 --requests 60
+      - name: Run Golden Indian Insurance Agent Quality Gate
         run: python databricks/evals/mlflow_agent_eval.py

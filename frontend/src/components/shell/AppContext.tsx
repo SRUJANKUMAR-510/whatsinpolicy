@@ -50,7 +50,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  // Editorial Paper Daylight default with radial light-beam Warm Obsidian Dark toggle
+  // Light theme default with radial dark-mode transition toggle
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [lang, setLang] = useState<Lang>("en");
   const [seniorMode, setSeniorMode] = useState(false);

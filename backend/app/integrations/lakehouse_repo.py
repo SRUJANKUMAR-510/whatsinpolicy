@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -114,6 +115,7 @@ class LakehouseRepository:
         self._guides_cache: list[dict[str, Any]] | None = None
         self._knowledge_graph: IndianInsuranceKnowledgeGraph | None = None
         self._db_synced = False
+        self._init_lock = threading.Lock()
 
     @property
     def backend_source(self) -> str:
@@ -136,27 +138,32 @@ class LakehouseRepository:
     def _ensure_synced(self) -> None:
         if self._db_synced:
             return
-        insurers = self.list_insurers()
-        plans = self.list_plans()
-        rulings = self.list_court_rulings()
-        schemes = self.list_govt_schemes()
-        self._db.sync_reference_catalogs(
-            insurers=insurers,
-            plans=plans,
-            rulings=rulings,
-            schemes=schemes,
-        )
-        self._db_synced = True
+        with self._init_lock:
+            if self._db_synced:
+                return
+            insurers = self.list_insurers()
+            plans = self.list_plans()
+            rulings = self.list_court_rulings()
+            schemes = self.list_govt_schemes()
+            self._db.sync_reference_catalogs(
+                insurers=insurers,
+                plans=plans,
+                rulings=rulings,
+                schemes=schemes,
+            )
+            self._db_synced = True
 
     def get_knowledge_graph(self) -> IndianInsuranceKnowledgeGraph:
         if self._knowledge_graph is None:
             self._ensure_synced()
-            self._knowledge_graph = IndianInsuranceKnowledgeGraph(
-                insurers=self.list_insurers(),
-                plans=self.list_plans(),
-                rulings=self.list_court_rulings(),
-                schemes=self.list_govt_schemes(),
-            )
+            with self._init_lock:
+                if self._knowledge_graph is None:
+                    self._knowledge_graph = IndianInsuranceKnowledgeGraph(
+                        insurers=self.list_insurers(),
+                        plans=self.list_plans(),
+                        rulings=self.list_court_rulings(),
+                        schemes=self.list_govt_schemes(),
+                    )
         return self._knowledge_graph
 
     def _load_json(self, relative_path: str) -> dict[str, Any]:

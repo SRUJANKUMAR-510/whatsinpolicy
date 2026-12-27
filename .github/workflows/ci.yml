@@ -47,3 +47,5 @@ jobs:
         run: npx tsc --noEmit
       - name: Next.js Production Build
         run: npm run build
+      - name: E2E Route, Security Header, SEO & PWA Smoke Suite
+        run: npm run test:e2e

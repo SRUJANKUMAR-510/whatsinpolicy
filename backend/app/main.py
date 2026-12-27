@@ -56,8 +56,8 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         version=__version__,
         description=(
-            "India's Zero-Login, Spam-Free Agentic AI Insurance Truth Engine, Knowledge Graph & Analytics API.\n\n"
-            "**Zero-PII Guarantee:** No phone numbers, emails, Aadhaar, PAN, tracking cookies, "
+            "Zero-login Indian insurance comparison, policy audit, IRDAI insurer analytics, and public schemes API.\n\n"
+            "Zero-PII design: No phone numbers, emails, Aadhaar, PAN, tracking cookies, "
             "or user policy documents are stored. Traffic metrics use rotating daily HMAC salts."
         ),
         docs_url="/docs",
@@ -208,6 +208,8 @@ def create_app() -> FastAPI:
                 if settings.gemini_enabled
                 else "deterministic_cyclic_langgraph_parser"
             ),
+            "gemini_copilot_live": settings.gemini_enabled,
+            "gemini_copilot_model": settings.gemini_fast_model,
             "zero_pii_storage": True,
             "dpdp_2023_compliant": True,
             "turnstile_bot_protection_enabled": settings.turnstile_enabled,

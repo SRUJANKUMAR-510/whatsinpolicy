@@ -208,7 +208,7 @@ export function InsurerSideSheet({
               </div>
             </div>
 
-            {/* Indexed Public Plans by this Insurer (C3 Seamless Company -> Plans flow) */}
+            {/* Indexed public plans from this insurer */}
             {insurer.indexed_public_plans?.length > 0 && (
               <div className="mt-4 rounded-2xl border border-hairline bg-surface p-4">
                 <div className="editorial-eyebrow text-sage">

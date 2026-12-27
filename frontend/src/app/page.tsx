@@ -378,9 +378,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      {/* =====================================================================
-          HERO — Clean Editorial Paper Daylight / Warm Obsidian Dark Canvas
-         ===================================================================== */}
+      {/* Hero section */}
       <section className="relative isolate w-full overflow-hidden border-b border-hairline bg-canvas">
         <div
           aria-hidden="true"

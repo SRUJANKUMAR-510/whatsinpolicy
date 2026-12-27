@@ -3,9 +3,8 @@
 import React from "react";
 
 /**
- * Custom WhatsInPolicy Brand Emblem:
- * Architectural protection shield framing an inspected policy sheet & warm-amber truth seal.
- * Crisp at every size (24px–64px), adapts automatically to Daylight Paper & Warm Obsidian Dark.
+ * WhatsInPolicy brand emblem: protection shield framing an inspected policy sheet.
+ * Adapts to both light and dark themes across 24px–64px sizes.
  */
 export function WhatsInPolicyLogo({
   size = 34,
