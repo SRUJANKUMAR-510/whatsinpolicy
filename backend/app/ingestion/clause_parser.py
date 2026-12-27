@@ -229,6 +229,31 @@ def _extract_deterministic(
     )
     annual_premium = _parse_rupee_amount(prem_match.group(1)) if prem_match else None
 
+    # Extract Policy Inception / Purchase / Commencement Year (strictly bounded 1970-2030)
+    purchase_year: int | None = None
+    inc_match, inc_cite = _find_matching_snippet(
+        doc,
+        re.compile(
+            r"(?i)(?:first\s+inception|inception\s+date|date\s+of\s+commencement|commencement\s+date|"
+            r"policy\s+start\s+date|risk\s+start\s+date|issue\s+date|purchased\s+in|"
+            r"policy\s+period[^\n]{0,25}?from)\s*[:\-]?\s*[^\n]{0,30}?\b((?:19[7-9]\d|20[0-2]\d|2030))\b"
+        ),
+        "Policy Inception / Purchase Date",
+    )
+    if inc_match:
+        yr = int(inc_match.group(1))
+        if 1970 <= yr <= 2030:
+            purchase_year = yr
+            if inc_cite:
+                citations.append(inc_cite)
+
+    # Extract Policy Term / Tenure if explicitly printed
+    term_match = re.search(
+        r"(?i)(?:policy\s+term|tenure|coverage\s+period)\s*[:\-]?\s*(\d{1,2}\s*(?:year|years|yr|yrs|month|months|days))",
+        text,
+    )
+    policy_term_summary = term_match.group(1).strip() if term_match else None
+
     # Free-look & Moratorium
     fl_match, fl_cite = _find_matching_snippet(
         doc, re.compile(r"(?i)free[\s\-]*look\s*(?:period)?[^\n]{0,40}?(\d{2})\s*days"), "Free-Look Period"
@@ -255,6 +280,8 @@ def _extract_deterministic(
         uin=uin,
         sum_insured_inr=sum_insured,
         annual_premium_inr=annual_premium,
+        purchase_year=purchase_year,
+        policy_term_summary=policy_term_summary,
         free_look_days=free_look_days,
         moratorium_months=moratorium_months,
         extraction_mode="deterministic_clause_parser",
@@ -395,6 +422,54 @@ def _extract_deterministic(
             plugin.zone_copay_clause = True
             citations.append(c_zone)
 
+        # Day-care procedures
+        m_dc, c_dc = _find_matching_snippet(
+            doc,
+            re.compile(r"(?i)day[\s\-]?care\s+(?:procedures?|treatments?|surgeries)\s*(?:are\s+)?(?:covered|included|payable)"),
+            "Day-Care Procedures",
+        )
+        if m_dc and c_dc and "excluded" not in c_dc.verbatim_quote.lower():
+            plugin.daycare_covered = True
+            citations.append(c_dc)
+
+        # Pre & Post Hospitalization days (e.g. "60 days pre and 180 days post")
+        m_pp = re.search(
+            r"(?i)pre[\s\-]?(?:and\s*post[\s\-]?)?hospitali[sz]ation[^\n]{0,50}?(\d{2,3})\s*(?:days)?[^\n]{0,30}?(\d{2,3})\s*days",
+            text,
+        )
+        if m_pp:
+            plugin.pre_post_hosp_days = f"{m_pp.group(1)}d pre / {m_pp.group(2)}d post"
+
+        # No-Claim Bonus / Cumulative Bonus %
+        m_ncb_h = re.search(
+            r"(?i)(?:no[\s\-]?claim\s+bonus|cumulative\s+bonus|super\s+bonus|loyalty\s+addition)[^\n]{0,45}?(\d{2,3})\s*%",
+            text,
+        )
+        if m_ncb_h:
+            plugin.ncb_bonus_pct = float(m_ncb_h.group(1))
+
+        # Modern treatments / Robotic surgery
+        m_mod, c_mod = _find_matching_snippet(
+            doc,
+            re.compile(r"(?i)(?:modern\s+treatments?|robotic\s+surger(?:y|ies)|oral\s+chemotherapy)[^\n]{0,45}?(?:covered|included|payable|excluded|not\s+covered)"),
+            "Modern Treatments",
+        )
+        if m_mod and c_mod:
+            q_low = c_mod.verbatim_quote.lower()
+            plugin.modern_treatments_covered = not any(w in q_low for w in ("excluded", "not covered"))
+            citations.append(c_mod)
+
+        # Maternity cover
+        m_mat, c_mat = _find_matching_snippet(
+            doc,
+            re.compile(r"(?i)maternity\s*(?:expenses?|benefit|cover)?[^\n]{0,45}?(?:covered|included|excluded|not\s+covered)"),
+            "Maternity Coverage",
+        )
+        if m_mat and c_mat:
+            q_low = c_mat.verbatim_quote.lower()
+            plugin.maternity_covered = not any(w in q_low for w in ("excluded", "not covered"))
+            citations.append(c_mat)
+
         spec.health = plugin
 
     elif category == "motor":
@@ -404,6 +479,13 @@ def _extract_deterministic(
             plugin.vehicle_type = "two_wheeler"
         elif "electric vehicle" in lower or "ev battery" in lower:
             plugin.vehicle_type = "ev"
+
+        if "third party only" in lower or "liability only" in lower or "act only" in lower:
+            plugin.cover_type = "third_party_only"
+        elif "standalone own damage" in lower or "standalone od" in lower:
+            plugin.cover_type = "standalone_od"
+        else:
+            plugin.cover_type = "comprehensive"
 
         m_zd, c_zd = _find_matching_snippet(
             doc, re.compile(r"(?i)(?:zero\s+dep|nil\s+dep|bumper[\s\-]+to[\s\-]+bumper)"), "Zero Depreciation Cover"
@@ -442,6 +524,31 @@ def _extract_deterministic(
         elif c_bat:
             citations.append(c_bat)
 
+        m_mcons, c_mcons = _find_matching_snippet(
+            doc, re.compile(r"(?i)consumables?\s*(?:cover|protect|add[\s\-]?on)"), "Motor Consumables Cover"
+        )
+        if m_mcons and c_mcons and not any(neg in c_mcons.verbatim_quote.lower() for neg in negations):
+            plugin.consumables_cover = True
+            citations.append(c_mcons)
+
+        m_rsa, c_rsa = _find_matching_snippet(
+            doc, re.compile(r"(?i)(?:roadside\s+assistance|24x7\s+rsa|towing\s+cover)"), "Roadside Assistance"
+        )
+        if m_rsa and c_rsa and not any(neg in c_rsa.verbatim_quote.lower() for neg in negations):
+            plugin.roadside_assistance = True
+            citations.append(c_rsa)
+
+        m_key, c_key = _find_matching_snippet(
+            doc, re.compile(r"(?i)key\s+(?:replacement|protect|loss)"), "Key Replacement"
+        )
+        if m_key and c_key and not any(neg in c_key.verbatim_quote.lower() for neg in negations):
+            plugin.key_replacement = True
+            citations.append(c_key)
+
+        m_mncb = re.search(r"(?i)(?:no\s+claim\s+bonus|ncb)\s*(?:of|:)?\s*(\d{1,2})\s*%", text)
+        if m_mncb:
+            plugin.ncb_pct = float(m_mncb.group(1))
+
         spec.motor = plugin
 
     elif category in ("term_life", "endowment_ulip"):
@@ -462,9 +569,14 @@ def _extract_deterministic(
         if c_sur:
             citations.append(c_sur)
 
+        m_pt = re.search(r"(?i)policy\s+term\s*[:\-]?\s*(\d{1,2})\s*(?:years?|yrs?)", text)
+        m_ppt = re.search(r"(?i)premium\s+paying\s+term\s*[:\-]?\s*(\d{1,2})\s*(?:years?|yrs?)", text)
+
         spec.life = LifeEndowmentPlugin(
             plan_subtype=subtype,
             annual_premium_inr=annual_premium,
+            policy_term_years=int(m_pt.group(1)) if m_pt else None,
+            premium_paying_term_years=int(m_ppt.group(1)) if m_ppt else None,
             section_45_protected=bool(m_s45),
         )
 
@@ -631,14 +743,51 @@ def _quote_is_grounded_in_doc(quote: str, full_text: str) -> bool:
     return (len(q_words & f_words) / len(q_words)) >= 0.75
 
 
+def _gemini_enrichment_json_schema() -> dict[str, Any]:
+    """Strict JSON Schema for Gemini Interactions API structured policy enrichment."""
+    return {
+        "type": "object",
+        "properties": {
+            "plan_name": {"type": ["string", "null"], "description": "Official plan name printed in the document."},
+            "insurer_name": {"type": ["string", "null"], "description": "Insurer legal or brand name."},
+            "uin": {"type": ["string", "null"], "description": "IRDAI UIN code if printed."},
+            "sum_insured_inr": {"type": ["number", "null"], "description": "Sum insured in INR if printed."},
+            "annual_premium_inr": {"type": ["number", "null"], "description": "Annual premium in INR if printed."},
+            "hidden_exclusions": {
+                "type": "array",
+                "description": "Up to 5 material exclusions, sub-limits, or deduction clauses.",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "title": {"type": "string"},
+                        "plain_english": {"type": "string"},
+                        "verbatim_quote": {"type": "string"},
+                    },
+                    "required": ["title", "plain_english", "verbatim_quote"],
+                },
+            },
+        },
+        "required": [
+            "plan_name",
+            "insurer_name",
+            "uin",
+            "sum_insured_inr",
+            "annual_premium_inr",
+            "hidden_exclusions",
+        ],
+    }
+
+
 def _try_gemini_enrichment(
     doc: ExtractedDocument,
     base_spec: BasePolicySpec,
     repo: LakehouseRepository | None = None,
 ) -> BasePolicySpec:
-    """Grounded Gemini Structured Outputs enrichment when GEMINI_API_KEY is configured.
+    """Grounded Gemini Interactions API structured enrichment when GEMINI_API_KEY is configured.
 
-    Zero-Hallucination Contract:
+    Zero-Hallucination & Zero-Retention Contract:
+      - Uses the modern Gemini Interactions API (`client.interactions.create`) with `gemini-helium`.
+      - `store=False` ensures zero server-side retention of user policy documents.
       - `temperature=0.0` + strict 12s timeout (never stalls user requests).
       - Only fills missing metadata or adds exclusions whose `verbatim_quote` passes
         strict substring / >=75% token overlap grounding against the sanitized source text.
@@ -647,7 +796,6 @@ def _try_gemini_enrichment(
         return base_spec
     try:
         from google import genai  # type: ignore[import-not-found]
-        from google.genai import types  # type: ignore[import-not-found]
 
         client = genai.Client(
             api_key=settings.gemini_api_key,
@@ -655,17 +803,8 @@ def _try_gemini_enrichment(
         )
         prompt = (
             "You are a senior Indian IRDAI insurance policy auditor. Read ONLY the anonymized Indian "
-            "insurance policy text below and return strict JSON with these keys:\n"
-            "{\n"
-            '  "plan_name": string or null,\n'
-            '  "insurer_name": string or null,\n'
-            '  "uin": string or null,\n'
-            '  "sum_insured_inr": number or null,\n'
-            '  "annual_premium_inr": number or null,\n'
-            '  "hidden_exclusions": [\n'
-            '    {"title": string, "plain_english": string, "verbatim_quote": string}\n'
-            "  ]\n"
-            "}\n"
+            "insurance policy text below and extract structured metadata and up to 5 genuinely important "
+            "hidden exclusions or sub-limits.\n"
             "STRICT RULES:\n"
             "1. Never invent numbers, dates, or clauses not explicitly printed in the text.\n"
             "2. Every `verbatim_quote` MUST be copied word-for-word from the document (15-200 chars).\n"
@@ -674,15 +813,18 @@ def _try_gemini_enrichment(
             "4. Return at most 5 genuinely important exclusions or sub-limits.\n\n"
             f"DOCUMENT:\n{doc.full_text[:28000]}"
         )
-        resp = client.models.generate_content(
+        interaction = client.interactions.create(
             model=settings.gemini_fast_model,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                response_mime_type="application/json",
-                temperature=0.0,
-            ),
+            input=prompt,
+            store=False,
+            generation_config={"temperature": 0.0},
+            response_format={
+                "type": "text",
+                "mime_type": "application/json",
+                "schema": _gemini_enrichment_json_schema(),
+            },
         )
-        parsed: dict[str, Any] = json.loads(resp.text or "{}")
+        parsed: dict[str, Any] = json.loads(interaction.output_text or "{}")
 
         if parsed.get("plan_name") and base_spec.plan_name.startswith("Uploaded "):
             base_spec.plan_name = str(parsed["plan_name"]).strip()[:100]

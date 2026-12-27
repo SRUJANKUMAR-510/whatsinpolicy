@@ -55,11 +55,16 @@ class HealthPolicyPlugin:
     disease_sublimits: list[str] = field(default_factory=list)
     maternity_covered: bool | None = None
     zone_copay_clause: bool = False
+    daycare_covered: bool | None = None
+    pre_post_hosp_days: str | None = None
+    ncb_bonus_pct: float | None = None
+    modern_treatments_covered: bool | None = None
 
 
 @dataclass
 class MotorPolicyPlugin:
     vehicle_type: str = "car"  # car | two_wheeler | ev
+    cover_type: str = "comprehensive"  # comprehensive | third_party_only | standalone_od
     idv_inr: float | None = None
     vehicle_age_years: float | None = None
     zero_depreciation: bool = False
@@ -67,6 +72,8 @@ class MotorPolicyPlugin:
     return_to_invoice: bool = False
     consumables_cover: bool = False
     ev_battery_protect: bool = False
+    roadside_assistance: bool = False
+    key_replacement: bool = False
     compulsory_deductible_inr: float = 1000.0
     voluntary_deductible_inr: float = 0.0
     ncb_pct: float = 0.0
@@ -138,6 +145,8 @@ class BasePolicySpec:
     uin: str | None = None
     sum_insured_inr: float | None = None
     annual_premium_inr: float | None = None
+    purchase_year: int | None = None
+    policy_term_summary: str | None = None
     free_look_days: int = 30
     moratorium_months: int | None = None
     extraction_mode: str = "deterministic_parser"
@@ -193,6 +202,11 @@ class PolicyAuditResult:
     redaction_summary: dict[str, Any] = field(default_factory=dict)
     truth_sheet_pdf_payload: dict[str, Any] = field(default_factory=dict)
     agent_trace: list[dict[str, Any]] = field(default_factory=list)
+    complete_feature_matrix: list[dict[str, Any]] = field(default_factory=list)
+    crisis_walkthrough: dict[str, Any] = field(default_factory=dict)
+    peer_comparison: dict[str, Any] = field(default_factory=dict)
+    buy_verdict_timeline: dict[str, Any] = field(default_factory=dict)
+    financial_terms_glossary: list[dict[str, str]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

@@ -156,10 +156,19 @@ class TestFastAPIContracts(unittest.TestCase):
         # User-input POST endpoints strictly stay no-store
         audit = self.client.post(
             "/api/v1/audit/text",
-            json={"policy_text": "Insurer: HDFC ERGO. Sum Insured Rs. 10,00,000. No room rent limit."},
+            json={
+                "policy_text": "Insurer: HDFC ERGO. Sum Insured Rs. 10,00,000. No room rent limit. Zero co-pay.",
+                "purchase_year": 2022,
+            },
         )
         self.assertEqual(audit.status_code, 200)
         self.assertEqual(audit.headers.get("Cache-Control"), "no-store, max-age=0")
+        audit_body = audit.json()
+        self.assertGreaterEqual(len(audit_body["complete_feature_matrix"]), 6)
+        self.assertEqual(audit_body["buy_verdict_timeline"]["purchase_year"], 2022)
+        self.assertEqual(audit_body["buy_verdict_timeline"]["purchase_year_source"], "user_entered")
+        self.assertIn("policy_grade", audit_body["peer_comparison"])
+        self.assertIn("scenario_title", audit_body["crisis_walkthrough"])
 
         # Proxy IP helper prefers CF-Connecting-IP and leftmost X-Forwarded-For IP
         class _DummyClient:

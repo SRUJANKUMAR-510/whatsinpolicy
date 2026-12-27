@@ -25,6 +25,13 @@ from app.agents.guardrails import verify_finding_citations
 from app.domain.models import PolicyAuditResult
 from app.engines.policy_auditor import audit_policy_spec, benchmark_existing_policy_cost
 from app.engines.policy_recommender import get_insurer_analytics_sideview
+from app.engines.xray_report_builder import (
+    build_buy_verdict_timeline,
+    build_complete_feature_matrix,
+    build_crisis_walkthrough,
+    build_financial_terms_glossary,
+    build_peer_comparison,
+)
 from app.ingestion.clause_parser import parse_policy_document
 from app.ingestion.pdf_extractor import ExtractedDocument, extract_pages_from_text
 from app.ingestion.pii_scrubber import scrub_indian_pii
@@ -37,6 +44,7 @@ class AuditAgentState(TypedDict, total=False):
     category_hint: str
     user_room_preference: str
     user_age: int | None
+    purchase_year: int | None
     simulation_question: str | None
     redaction_report: Any
     extracted_doc: ExtractedDocument
@@ -46,6 +54,11 @@ class AuditAgentState(TypedDict, total=False):
     insurer_analytics: dict[str, Any] | None
     price_benchmark: dict[str, Any]
     matched_court_rulings: list[dict[str, Any]]
+    complete_feature_matrix: list[dict[str, Any]]
+    crisis_walkthrough: dict[str, Any]
+    peer_comparison: dict[str, Any]
+    buy_verdict_timeline: dict[str, Any]
+    financial_terms_glossary: list[dict[str, str]]
     grounding_report: dict[str, Any]
     reflection_attempts: int
     truth_sheet_payload: dict[str, Any]
@@ -150,20 +163,57 @@ class PolicyAuditOrchestrator:
             else None
         )
         price_benchmark = benchmark_existing_policy_cost(spec, user_age=state.get("user_age"))
-        all_codes = [f.code for f in (audit_tuple[2] + audit_tuple[3] + audit_tuple[4])]
+        score, light, pros, watchouts, red_traps = (
+            audit_tuple[0],
+            audit_tuple[1],
+            audit_tuple[2],
+            audit_tuple[3],
+            audit_tuple[4],
+        )
+        all_codes = [f.code for f in (pros + watchouts + red_traps)]
         matched_rulings = self.repo.list_court_rulings(category=spec.category, trap_codes=all_codes)[:4]
-        score, light = audit_tuple[0], audit_tuple[1]
+
+        user_py = state.get("purchase_year")
+        if user_py is not None:
+            effective_py = user_py
+            py_source = "user_entered"
+        elif spec.purchase_year is not None:
+            effective_py = spec.purchase_year
+            py_source = "detected_from_document"
+        else:
+            effective_py = None
+            py_source = "not_specified"
+
+        feature_matrix = build_complete_feature_matrix(spec, effective_purchase_year=effective_py)
+        crisis_walkthrough = build_crisis_walkthrough(spec, score)
+        peer_comparison = build_peer_comparison(spec, score, insurer_analytics, self.repo)
+        buy_verdict_timeline = build_buy_verdict_timeline(
+            spec,
+            score,
+            red_traps,
+            price_benchmark,
+            peer_comparison,
+            effective_purchase_year=effective_py,
+            purchase_year_source=py_source,
+        )
+        financial_terms_glossary = build_financial_terms_glossary(spec, red_traps, watchouts, pros)
+
         return {
             **state,
             "audit_tuple": audit_tuple,
             "insurer_analytics": insurer_analytics,
             "price_benchmark": price_benchmark,
             "matched_court_rulings": matched_rulings,
+            "complete_feature_matrix": feature_matrix,
+            "crisis_walkthrough": crisis_walkthrough,
+            "peer_comparison": peer_comparison,
+            "buy_verdict_timeline": buy_verdict_timeline,
+            "financial_terms_glossary": financial_terms_glossary,
             "agent_trace": _record_step(
                 state,
                 "DeterministicAuditMathNode",
                 t0,
-                f"Score={score}/100 ({light.upper()}), cost_check={price_benchmark.get('status')}, rulings={len(matched_rulings)}",
+                f"Score={score}/100 ({light.upper()}), grade={peer_comparison.get('policy_grade')}, features={len(feature_matrix)}, peers={peer_comparison.get('total_peers_compared')}",
             ),
         }
 
@@ -271,6 +321,7 @@ class PolicyAuditOrchestrator:
         category_hint: str = "auto",
         user_room_preference: str = "single_private",
         user_age: int | None = None,
+        purchase_year: int | None = None,
         simulation_question: str | None = None,
     ) -> PolicyAuditResult:
         """Execute cyclic reflective graph via LangGraph (when installed) or deterministic StateGraph runner."""
@@ -279,6 +330,7 @@ class PolicyAuditOrchestrator:
             "category_hint": category_hint,
             "user_room_preference": user_room_preference,
             "user_age": user_age,
+            "purchase_year": purchase_year,
             "simulation_question": simulation_question,
             "reflection_attempts": 0,
             "agent_trace": [],
@@ -310,9 +362,15 @@ class PolicyAuditOrchestrator:
                 "document_sha256_post_redaction": redaction.document_sha256_post_redaction,
                 "pii_leak_detected_post_scan": redaction.pii_leak_detected_post_scan,
                 "redacted_text_preview": redaction.redacted_text[:1200],
+                "redacted_text_for_copilot": redaction.redacted_text[:28000],
             },
             truth_sheet_pdf_payload=final_state["truth_sheet_payload"],
             agent_trace=final_state["agent_trace"],
+            complete_feature_matrix=final_state.get("complete_feature_matrix", []),
+            crisis_walkthrough=final_state.get("crisis_walkthrough", {}),
+            peer_comparison=final_state.get("peer_comparison", {}),
+            buy_verdict_timeline=final_state.get("buy_verdict_timeline", {}),
+            financial_terms_glossary=final_state.get("financial_terms_glossary", []),
         )
 
     def _execute_graph(self, initial_state: AuditAgentState) -> AuditAgentState:

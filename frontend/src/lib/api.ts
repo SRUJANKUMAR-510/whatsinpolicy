@@ -964,7 +964,7 @@ export async function auditPolicyTextAPI(
   rawOrRedactedText: string,
   categoryHint = "auto",
   offlineMode = false,
-  options?: { userAge?: number; simulationQuestion?: string }
+  options?: { userAge?: number; purchaseYear?: number; simulationQuestion?: string }
 ) {
   const localRedaction = scrubIndianPIILocally(rawOrRedactedText);
   const bodyPayload: Record<string, any> = {
@@ -973,6 +973,14 @@ export async function auditPolicyTextAPI(
   };
   if (options?.userAge && Number.isFinite(options.userAge) && options.userAge >= 15 && options.userAge <= 90) {
     bodyPayload.user_age = Math.round(options.userAge);
+  }
+  if (
+    options?.purchaseYear &&
+    Number.isFinite(options.purchaseYear) &&
+    options.purchaseYear >= 1970 &&
+    options.purchaseYear <= 2030
+  ) {
+    bodyPayload.purchase_year = Math.round(options.purchaseYear);
   }
   if (options?.simulationQuestion && options.simulationQuestion.trim().length > 0) {
     bodyPayload.simulation_question = options.simulationQuestion.trim().slice(0, 500);
@@ -1054,14 +1062,18 @@ export async function auditPolicyTextAPI(
         return names.some((n: string) => n.length >= 4 && lower.includes(n));
       });
       const sideview = matchedInsurer ? getOfflineInsurerSideview(matchedInsurer.insurer_id) : null;
-      const detectedCat = isEndowment
+      const detectedCat: string = isEndowment
         ? "endowment_ulip"
         : noHydro || /idv|zero\s+depreciation|motor|third\s+party/i.test(lower)
         ? "motor"
+        : /group\s+health|corporate\s+ghi|employer\s+health/i.test(lower)
+        ? "corporate_ghi"
         : /bharat\s+griha|carpet\s+area|rebuilding/i.test(lower)
         ? "home"
         : /schengen|passport|overseas\s+travel/i.test(lower)
         ? "travel"
+        : /jewellery|cyber|phishing|upi|pet\s+insurance|all[\s\-]?risk/i.test(lower)
+        ? "jewellery"
         : "health";
       const watchouts: any[] = [];
       if (/waiting\s+period\s*(?:of|:)?\s*(36|48)\s*months/i.test(lower)) {
@@ -1090,12 +1102,233 @@ export async function auditPolicyTextAPI(
 
       score = Math.max(18, Math.min(100, score));
       const light = redTraps.length > 0 ? "red" : watchouts.length > 0 ? "amber" : "green";
+
+      // Extract purchase year locally if present
+      const yrMatch = localRedaction.redactedText.match(
+        /(?:inception|commencement|policy\s+start|issue\s+date|purchased\s+in)[^\n]{0,30}\b(19[7-9]\d|20[0-2]\d|2030)\b/i
+      );
+      const effectivePy =
+        options?.purchaseYear ?? (yrMatch ? Number(yrMatch[1]) : null);
+      const pySource = options?.purchaseYear
+        ? "user_entered"
+        : yrMatch
+        ? "detected_from_document"
+        : "not_specified";
+
+      // Peer comparison from bundled 58 insurers & 170 plans
+      const catCatalogKey =
+        detectedCat === "endowment_ulip"
+          ? "term_life"
+          : detectedCat === "corporate_ghi"
+          ? "health"
+          : detectedCat;
+      const allIns = getOfflineInsurers();
+      const insMap = new Map(allIns.map((i) => [i.insurer_id, i]));
+      const peerPlans = (plansBundle.plans as any[])
+        .filter((p) => p.category === catCatalogKey && insMap.has(p.insurer_id))
+        .map((p) => {
+          const ins = insMap.get(p.insurer_id)!;
+          const trust = Number(ins.derived_analytics?.composite_trust_score || 70);
+          const pScore = Math.max(
+            45,
+            Math.min(
+              97,
+              +(
+                0.55 * trust +
+                38 +
+                Math.min(14, (p.key_pros?.length || 0) * 3.5) -
+                Math.min(10, (p.key_watchouts?.length || 0) * 2.5)
+              ).toFixed(1)
+            )
+          );
+          return { pScore, p, ins };
+        })
+        .sort((a, b) => b.pScore - a.pScore);
+
+      const insTrust = Number(sideview?.derived_analytics?.composite_trust_score ?? score);
+      const blended = +(0.75 * score + 0.25 * insTrust).toFixed(1);
+      const estRank = peerPlans.filter((x) => x.pScore > blended).length + 1;
+      const topPct = Math.max(5, Math.min(99, Math.round((estRank / Math.max(peerPlans.length + 1, 1)) * 100)));
+      const grade = score >= 88 ? "A+" : score >= 76 ? "A" : score >= 62 ? "B" : score >= 48 ? "C" : "D";
+      const rating5 = +Math.max(1, Math.min(5, 1 + (blended / 100) * 4)).toFixed(1);
+
+      const topPeerAlts: any[] = [];
+      const seenPeerIns = new Set<string>();
+      for (const { pScore, p, ins } of peerPlans) {
+        if (matchedInsurer && p.insurer_id === matchedInsurer.insurer_id) continue;
+        if (seenPeerIns.has(p.insurer_id)) continue;
+        seenPeerIns.add(p.insurer_id);
+        topPeerAlts.push({
+          plan_id: p.plan_id,
+          plan_name: p.plan_name,
+          insurer_name: ins.display_name,
+          uin: p.uin,
+          peer_score: pScore,
+          amount_paid_pct: ins.metrics.amount_settlement_ratio_pct,
+          complaints_per_10k: ins.metrics.complaints_per_10k_claims,
+          key_edge: (p.key_pros || ["Strong IRDAI claim settlement record"])[0],
+        });
+        if (topPeerAlts.length >= 3) break;
+      }
+
+      const featureMatrix = [
+        {
+          feature: "Hospital Room Rent / Core Limit",
+          status: hasRoomCap ? "limited" : /no\s+room\s+rent/i.test(lower) ? "covered" : "not_stated",
+          value: hasRoomCap
+            ? "1% Room Rent Cap Detected"
+            : /no\s+room\s+rent/i.test(lower)
+            ? "No Room Rent Limit"
+            : "Not stated in uploaded text",
+          plain_meaning: hasRoomCap
+            ? "Choosing a room costlier than 1% of cover cuts your ENTIRE hospital bill proportionally."
+            : "Verify room limit in your Customer Information Sheet (CIS).",
+          page_ref: 1,
+        },
+        {
+          feature: "Mandatory Co-Payment",
+          status: hasCopay ? "limited" : "covered",
+          value: hasCopay ? "Mandatory co-pay detected" : "0% (None detected)",
+          plain_meaning: hasCopay
+            ? "You pay a fixed percentage of every approved claim out of pocket."
+            : "No mandatory co-pay deduction found in the pasted text.",
+          page_ref: 1,
+        },
+        {
+          feature: "Consumables / Non-Medical Items",
+          status: /consumables.*excluded/i.test(lower)
+            ? "excluded"
+            : /consumables.*covered/i.test(lower)
+            ? "covered"
+            : "not_stated",
+          value: /consumables.*excluded/i.test(lower)
+            ? "Excluded"
+            : /consumables.*covered/i.test(lower)
+            ? "Covered"
+            : "Not stated in uploaded text",
+          plain_meaning: "Gloves, syringes, and PPE kits typically make up 8%–12% of a hospital bill.",
+          page_ref: 1,
+        },
+      ];
+
+      const sampleBill = detectedCat === "motor" ? 200000 : 500000;
+      let estPayable = sampleBill;
+      if (hasRoomCap) estPayable -= sampleBill * 0.30;
+      if (/consumables.*excluded/i.test(lower)) estPayable -= sampleBill * 0.10;
+      if (hasCopay) estPayable *= 0.8;
+      if (noHydro) estPayable *= 0.65;
+      estPayable = Math.round(Math.max(0, estPayable));
+
+      const crisisWalkthrough = {
+        scenario_title:
+          detectedCat === "motor"
+            ? "Accident or Monsoon Damage (Sample ₹2,00,000 garage bill)"
+            : detectedCat === "endowment_ulip"
+            ? "Death Benefit vs. Maturity Return Reality"
+            : "Emergency Hospitalization (Sample ₹5,00,000 metro surgery bill)",
+        what_policy_covers: [
+          detectedCat === "motor"
+            ? "Accident repairs at cashless garages (waterlogged engine seizure requires Engine Protect)."
+            : "Inpatient hospitalization, ICU, surgeon fees, and medicines up to your Sum Insured.",
+          "Under IRDAI 2024 rules, cashless admission must be decided in 1 hour and final discharge in 3 hours.",
+        ],
+        estimated_claim_split:
+          detectedCat === "endowment_ulip"
+            ? null
+            : {
+                sample_bill_inr: sampleBill,
+                policy_pays_inr: estPayable,
+                you_pay_inr: Math.max(0, sampleBill - estPayable),
+                why_shortfall:
+                  redTraps.length > 0
+                    ? "Detected room-rent cap, co-pay, or missing add-on reduces claim payout."
+                    : "Minimal out-of-pocket expected when admitted in an eligible room/garage.",
+              },
+        claim_day_steps: [
+          "Intimate the insurer/TPA immediately and confirm eligible room category or garage survey first.",
+          "Keep Policy Copy, Photo ID, and prior medical/vehicle bills ready.",
+          "Escalate any discharge delay beyond 3 hours citing IRDAI's 2024 Master Circular.",
+        ],
+      };
+
+      const peerComparison = {
+        category_label: detectedCat.replace("_", " ").toUpperCase(),
+        policy_grade: grade,
+        rating_out_of_5: rating5,
+        blended_score: blended,
+        estimated_rank: estRank,
+        total_peers_compared: peerPlans.length,
+        percentile_label:
+          topPct <= 50
+            ? `Top ${topPct}% of ${peerPlans.length} peers`
+            : `Bottom ${Math.max(5, 100 - topPct)}% of ${peerPlans.length} peers`,
+        insurer_vs_peer_avg: sideview
+          ? {
+              insurer_amount_paid_pct: sideview.metrics.amount_settlement_ratio_pct,
+              peer_avg_amount_paid_pct: sideview.peer_benchmarks.peer_avg_amount_settlement_pct,
+              insurer_complaints_per_10k: sideview.metrics.complaints_per_10k_claims,
+              peer_avg_complaints_per_10k: sideview.peer_benchmarks.peer_avg_complaints_per_10k,
+              peer_percentile: sideview.derived_analytics.peer_percentile,
+              verdict_line: `Pays ${sideview.metrics.amount_settlement_ratio_pct}% of claim amount vs. peer average ${sideview.peer_benchmarks.peer_avg_amount_settlement_pct}%.`,
+            }
+          : null,
+        top_peer_alternatives: topPeerAlts,
+      };
+
+      const buyVerdictTimeline = {
+        purchase_year: effectivePy,
+        purchase_year_source: pySource,
+        at_purchase: {
+          badge: effectivePy ? `Purchased in ${effectivePy}` : "Year Not Specified",
+          verdict:
+            redTraps.length === 0
+              ? "Clean clauses whenever bought"
+              : effectivePy && effectivePy <= 2020
+              ? "Common pre-2021 standard, now dated"
+              : "Deduction traps present from Day 1",
+          summary: effectivePy
+            ? `Evaluated for a ${effectivePy} purchase against Indian IRDAI standards of that era.`
+            : "Enter your purchase year above for a historical Then-vs-Now comparison.",
+        },
+        today: {
+          badge: redTraps.length === 0 && score >= 80 ? "Strong Keep / Best Buy Today" : "Not a Best Buy Today",
+          verdict:
+            redTraps.length === 0 && score >= 80
+              ? "Competitive against current Indian peers"
+              : "Stronger zero-cap peers are available today",
+          summary:
+            redTraps.length === 0 && score >= 80
+              ? "No major deduction traps detected — worth keeping active at renewal."
+              : "Review the peer alternatives below and port 45–60 days before renewal rather than canceling.",
+          bullets: [
+            `Policy Grade ${grade} (${peerComparison.percentile_label}).`,
+            redTraps.length > 0
+              ? `Top risk: ${redTraps[0].title}.`
+              : "Zero major bill-cutting traps detected in supplied text.",
+          ],
+        },
+      };
+
+      const glossary = [
+        { term: "Sum Insured / IDV", meaning: "Maximum rupee amount the insurer pays in a policy year or total loss." },
+        {
+          term: "Proportionate Deduction",
+          meaning: "Picking a room above your limit cuts doctor, surgeon, and OT bills by the same percentage.",
+        },
+        { term: "Co-Payment", meaning: "Fixed percentage of every approved claim that you must pay yourself." },
+        {
+          term: "Moratorium (60 Months)",
+          meaning: "After 5 continuous years, claims cannot be rejected for non-disclosure unless fraud is proven.",
+        },
+      ];
+
       return {
         policy_spec: {
           category: detectedCat,
           insurer_name: matchedInsurer?.display_name || "Browser Air-Gapped Clause Audit",
           insurer_id: matchedInsurer?.insurer_id || null,
           plan_name: "Locally Audited Policy Document",
+          purchase_year: effectivePy,
         },
         transparency_score: score,
         overall_traffic_light: light,
@@ -1104,6 +1337,11 @@ export async function auditPolicyTextAPI(
         red_traps: redTraps,
         insurer_analytics: sideview,
         matched_court_rulings: matchedRulings,
+        complete_feature_matrix: featureMatrix,
+        crisis_walkthrough: crisisWalkthrough,
+        peer_comparison: peerComparison,
+        buy_verdict_timeline: buyVerdictTimeline,
+        financial_terms_glossary: glossary,
         hold_or_exit: {
           action: redTraps.length > 0 ? "PORT_OR_UPGRADE" : "HOLD",
           headline:

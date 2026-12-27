@@ -999,6 +999,69 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
         self.assertTrue(any("1930" in a or "upi" in a.lower() for a in cyber_notes))
         self.assertTrue(any("identity" in a.lower() or "legal" in a.lower() for a in cyber_notes))
 
+    def test_complete_a_to_z_xray_peer_ranking_and_then_vs_now(self) -> None:
+        """Verify A-to-Z feature matrix, emergency rupee split, peer ranking, and Then-vs-Now verdicts."""
+        legacy_health = (
+            "[PAGE 1]\n"
+            "Insurer: Star Health and Allied Insurance\n"
+            "Plan Name: Senior Citizens Red Carpet\n"
+            "First Inception Date: 14/06/2019\n"
+            "Policy Term: 1 Year\n"
+            "Sum Insured: Rs. 5,00,000\n"
+            "Annual Premium: Rs. 24,500\n"
+            "[PAGE 2]\n"
+            "Room Rent limit: 1% of Sum Insured per day.\n"
+            "Mandatory co-pay of 20% applies on all claims.\n"
+            "Consumables are excluded from coverage.\n"
+            "Pre-existing disease waiting period: 48 months.\n"
+            "Day-care procedures are covered. Pre and post hospitalization: 30 days and 60 days.\n"
+        )
+        res = PolicyAuditOrchestrator().run(policy_text=legacy_health, category_hint="health")
+        self.assertEqual(res.policy_spec.purchase_year, 2019)
+        self.assertGreaterEqual(len(res.complete_feature_matrix), 8)
+        # Verify unstated feature (Restoration) stays strictly 'not_stated' (zero guessing)
+        rest_row = next(r for r in res.complete_feature_matrix if "Restoration" in r["feature"])
+        self.assertEqual(rest_row["status"], "not_stated")
+
+        # Crisis walkthrough shows real deterministic out-of-pocket shortfall
+        split = res.crisis_walkthrough["estimated_claim_split"]
+        self.assertGreater(split["you_pay_inr"], 100_000)
+        self.assertEqual(split["policy_pays_inr"] + split["you_pay_inr"], split["sample_bill_inr"])
+
+        # Peer ranking compares against real health catalog peers & excludes same insurer in top 3 alternatives
+        peer = res.peer_comparison
+        self.assertIn(peer["policy_grade"], ("C", "D"))
+        self.assertGreaterEqual(peer["total_peers_compared"], 20)
+        self.assertEqual(len(peer["top_peer_alternatives"]), 3)
+        self.assertTrue(all("Star Health" not in p["insurer_name"] for p in peer["top_peer_alternatives"]))
+
+        # Then vs Now verdict reflects 2019 purchase + Not a Best Buy Today
+        tvn = res.buy_verdict_timeline
+        self.assertEqual(tvn["purchase_year"], 2019)
+        self.assertEqual(tvn["purchase_year_source"], "detected_from_document")
+        self.assertIn("2019", tvn["at_purchase"]["badge"])
+        self.assertIn("Not a Best Buy", tvn["today"]["badge"])
+
+        # Glossary contains only Health terms (never Motor IDV / Hydrostatic)
+        term_names = {t["term"] for t in res.financial_terms_glossary}
+        self.assertIn("Proportionate Deduction", term_names)
+        self.assertNotIn("Hydrostatic Engine Lock", term_names)
+
+        # Clean recent 2025 policy gets Strong Keep / Best Buy Today & 0 out-of-pocket shortfall
+        modern_health = (
+            "[PAGE 1]\n"
+            "Insurer: HDFC ERGO General Insurance\n"
+            "Plan Name: Optima Secure\n"
+            "Inception Date: 05/02/2025\n"
+            "Sum Insured: Rs. 15,00,000\n"
+            "Annual Premium: Rs. 18,000\n"
+            "No room rent limit. Zero mandatory co-pay. Consumables covered. Restoration included.\n"
+        )
+        clean_res = PolicyAuditOrchestrator().run(policy_text=modern_health, category_hint="health")
+        self.assertIn(clean_res.peer_comparison["policy_grade"], ("A+", "A"))
+        self.assertIn("Best Buy", clean_res.buy_verdict_timeline["today"]["badge"])
+        self.assertEqual(clean_res.crisis_walkthrough["estimated_claim_split"]["you_pay_inr"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

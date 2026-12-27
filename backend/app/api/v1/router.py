@@ -13,6 +13,7 @@ from typing import Any
 
 from fastapi import APIRouter, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import StreamingResponse
 
 from app.agents.orchestrator import PolicyAuditOrchestrator
 from app.analytics.telemetry import get_telemetry_store
@@ -30,6 +31,11 @@ from app.engines.market_pulse_engine import (
     get_market_pulse_feed,
 )
 from app.engines.motor_simulator import simulate_motor_claim
+from app.engines.policy_copilot import (
+    ask_policy_copilot,
+    format_sse_event,
+    stream_policy_copilot_events,
+)
 from app.engines.policy_recommender import (
     get_insurer_analytics_sideview,
     recommend_policies,
@@ -52,6 +58,7 @@ from app.schemas.api_schemas import (
     JewelleryNeedsRequest,
     MotorClaimSimRequest,
     MotorNeedsRequest,
+    PolicyCopilotRequest,
     PolicyTextAuditRequest,
     TermLifeNeedsRequest,
     TravelNeedsRequest,
@@ -227,6 +234,7 @@ def audit_existing_policy_text(req: PolicyTextAuditRequest, request: Request) ->
         category_hint=req.category_hint,
         user_room_preference=req.user_room_preference,
         user_age=req.user_age,
+        purchase_year=req.purchase_year,
         simulation_question=req.simulation_question,
     )
     ip, ua = _client_meta(request)
@@ -250,6 +258,7 @@ async def audit_existing_policy_pdf(
     category_hint: str = Form("auto"),
     user_room_preference: str = Form("single_private"),
     user_age: int | None = Form(None),
+    purchase_year: int | None = Form(None),
     simulation_question: str | None = Form(None),
 ) -> dict[str, Any]:
     pdf_bytes = await file.read()
@@ -282,6 +291,7 @@ async def audit_existing_policy_pdf(
         category_hint=category_hint,
         user_room_preference=user_room_preference,
         user_age=user_age,
+        purchase_year=purchase_year,
         simulation_question=simulation_question,
     )
     ip, ua = _client_meta(request)
@@ -302,6 +312,64 @@ async def audit_existing_policy_pdf(
 def redact_preview(payload: PolicyTextAuditRequest) -> dict[str, Any]:
     """Verify Indian PII redaction before running full analysis."""
     return scrub_indian_pii(payload.policy_text).to_dict()
+
+
+@router.post("/audit/ask", tags=["Pillar 2: Existing Policy X-Ray"])
+def ask_policy_copilot_endpoint(req: PolicyCopilotRequest, request: Request) -> dict[str, Any]:
+    """Zero-PII, zero-retention Policy Co-Pilot powered by Gemini Interactions API (`gemini-helium`)."""
+    res = ask_policy_copilot(
+        policy_text=req.policy_text,
+        question=req.question,
+        history=[t.model_dump() for t in req.history],
+        language=req.language,
+        category_hint=req.category_hint,
+        audit_summary=req.audit_summary.model_dump() if req.audit_summary else None,
+    )
+    ip, ua = _client_meta(request)
+    get_telemetry_store(settings.telemetry_db_path).record_visit_and_event(
+        client_ip=ip,
+        user_agent=ua,
+        event_type="policy_copilot",
+        tool_name="audit_ask",
+        category=req.category_hint,
+    )
+    return res
+
+
+@router.post("/audit/ask/stream", tags=["Pillar 2: Existing Policy X-Ray"])
+def stream_policy_copilot_endpoint(req: PolicyCopilotRequest, request: Request) -> StreamingResponse:
+    """Real-time SSE streaming Policy Co-Pilot powered by Gemini Interactions API (`gemini-helium`)."""
+    ip, ua = _client_meta(request)
+    get_telemetry_store(settings.telemetry_db_path).record_visit_and_event(
+        client_ip=ip,
+        user_agent=ua,
+        event_type="policy_copilot",
+        tool_name="audit_ask_stream",
+        category=req.category_hint,
+    )
+
+    history_dicts = [t.model_dump() for t in req.history]
+    summary_dict = req.audit_summary.model_dump() if req.audit_summary else None
+
+    def _event_generator():
+        for ev in stream_policy_copilot_events(
+            policy_text=req.policy_text,
+            question=req.question,
+            history=history_dicts,
+            language=req.language,
+            category_hint=req.category_hint,
+            audit_summary=summary_dict,
+        ):
+            yield format_sse_event(ev["event"], ev["data"])
+
+    return StreamingResponse(
+        _event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-store",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @router.post("/simulate/health-claim", tags=["Pillar 2: Deterministic Math Simulators"])

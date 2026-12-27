@@ -345,11 +345,54 @@ class PolicyTextAuditRequest(ZeroPIIModel):
     ] = "auto"
     user_room_preference: Literal["single_private", "shared", "any"] = "single_private"
     user_age: int | None = Field(None, ge=15, le=90)
+    purchase_year: int | None = Field(None, ge=1970, le=2030)
     simulation_question: str | None = Field(
         None,
         max_length=500,
         description="Optional natural-language question to run through Hybrid BM25+Vector RAG",
     )
+
+
+class PolicyCopilotTurn(ZeroPIIModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(..., min_length=1, max_length=3000)
+
+
+class PolicyCopilotAuditSummary(ZeroPIIModel):
+    plan_name: str | None = Field(None, max_length=160)
+    insurer_name: str | None = Field(None, max_length=160)
+    category: str | None = Field(None, max_length=40)
+    transparency_score: float | None = Field(None, ge=0, le=100)
+    overall_traffic_light: Literal["green", "amber", "red"] | None = None
+    verdict_headline: str | None = Field(None, max_length=260)
+    red_traps: list[str] = Field(default_factory=list, max_length=10)
+    watchouts: list[str] = Field(default_factory=list, max_length=10)
+    pros: list[str] = Field(default_factory=list, max_length=10)
+
+
+class PolicyCopilotRequest(ZeroPIIModel):
+    policy_text: str = Field(
+        ...,
+        min_length=40,
+        max_length=120000,
+        description="Anonymized policy text (scrubbed again server-side before Gemini)",
+    )
+    question: str = Field(
+        ...,
+        min_length=3,
+        max_length=600,
+        description="Follow-up question about the scanned policy wording",
+    )
+    history: list[PolicyCopilotTurn] = Field(
+        default_factory=list,
+        max_length=10,
+        description="Stateless prior turns for zero-retention multi-turn follow-ups",
+    )
+    language: Literal["en", "hi"] = "en"
+    category_hint: Literal[
+        "auto", "health", "motor", "term_life", "endowment_ulip", "corporate_ghi", "home", "travel", "jewellery"
+    ] = "auto"
+    audit_summary: PolicyCopilotAuditSummary | None = None
 
 
 class HealthClaimSimRequest(ZeroPIIModel):

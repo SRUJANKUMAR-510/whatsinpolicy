@@ -17,10 +17,16 @@ import {
   Lightbulb,
   ExternalLink,
   ListChecks,
+  Award,
+  Clock,
+  HeartPulse,
+  BookOpen,
+  TableProperties,
 } from "lucide-react";
 import { useAppShell } from "@/components/shell/AppContext";
 import { scrubIndianPIILocally } from "@/lib/localPrivacy";
 import { API_BASE, auditPolicyTextAPI } from "@/lib/api";
+import { PolicyCopilotChat } from "@/components/tools/PolicyCopilotChat";
 import { exportAuditTruthSheetPDF } from "@/lib/pdfExporter";
 
 const HUMAN_STEP_LABELS: Record<string, { en: string; hi: string }> = {
@@ -49,6 +55,7 @@ export default function PolicyXRayPage() {
   const [rawText, setRawText] = useState("");
   const [categoryHint, setCategoryHint] = useState("auto");
   const [userAge, setUserAge] = useState("");
+  const [purchaseYear, setPurchaseYear] = useState("");
   const [clauseQuestion, setClauseQuestion] = useState("");
   const [showMasked, setShowMasked] = useState(true);
   const [auditing, setAuditing] = useState(false);
@@ -90,6 +97,15 @@ export default function PolicyXRayPage() {
           const parsedAge = Number(userAge);
           if (userAge.trim() && Number.isFinite(parsedAge) && parsedAge >= 15 && parsedAge <= 90) {
             fd.append("user_age", String(Math.round(parsedAge)));
+          }
+          const parsedYear = Number(purchaseYear);
+          if (
+            purchaseYear.trim() &&
+            Number.isFinite(parsedYear) &&
+            parsedYear >= 1970 &&
+            parsedYear <= 2030
+          ) {
+            fd.append("purchase_year", String(Math.round(parsedYear)));
           }
           if (clauseQuestion.trim()) {
             fd.append("simulation_question", clauseQuestion.trim().slice(0, 500));
@@ -167,8 +183,13 @@ export default function PolicyXRayPage() {
     setUploadStatus("");
     setAuditing(true);
     const parsedAge = Number(userAge);
+    const parsedYear = Number(purchaseYear);
     const { data } = await auditPolicyTextAPI(rawText, categoryHint, airGappedMode, {
       userAge: userAge.trim() && Number.isFinite(parsedAge) ? parsedAge : undefined,
+      purchaseYear:
+        purchaseYear.trim() && Number.isFinite(parsedYear) && parsedYear >= 1970 && parsedYear <= 2030
+          ? parsedYear
+          : undefined,
       simulationQuestion: clauseQuestion.trim() || undefined,
     });
     setAudit(data);
@@ -244,19 +265,33 @@ export default function PolicyXRayPage() {
           />
 
           <div className="mt-3 grid gap-2.5 sm:grid-cols-12">
-            <div className="sm:col-span-4">
+            <div className="sm:col-span-3">
               <input
                 type="number"
                 min={15}
                 max={90}
                 value={userAge}
+                onWheel={(e) => e.currentTarget.blur()}
                 onChange={(e) => setUserAge(e.target.value)}
-                placeholder={lang === "hi" ? "आपकी आयु (वैकल्पिक)" : "Your Age (Optional)"}
+                placeholder={lang === "hi" ? "आयु (वैकल्पिक)" : "Age (Optional)"}
                 aria-label={lang === "hi" ? "आपकी आयु (वैकल्पिक)" : "Your Age (Optional)"}
                 className="field-input font-mono text-xs"
               />
             </div>
-            <div className="sm:col-span-8">
+            <div className="sm:col-span-3">
+              <input
+                type="number"
+                min={1970}
+                max={2030}
+                value={purchaseYear}
+                onWheel={(e) => e.currentTarget.blur()}
+                onChange={(e) => setPurchaseYear(e.target.value)}
+                placeholder={lang === "hi" ? "खरीद वर्ष (जैसे 2020)" : "Bought Year (e.g. 2020)"}
+                aria-label={lang === "hi" ? "पॉलिसी खरीद वर्ष (वैकल्पिक)" : "Policy Purchase Year (Optional)"}
+                className="field-input font-mono text-xs"
+              />
+            </div>
+            <div className="sm:col-span-6">
               <input
                 type="text"
                 maxLength={500}
@@ -264,8 +299,8 @@ export default function PolicyXRayPage() {
                 onChange={(e) => setClauseQuestion(e.target.value)}
                 placeholder={
                   lang === "hi"
-                    ? "कोई विशेष सवाल? जैसे 'क्या रोबोटिक सर्जरी या रूम कैप लागू है?' (वैकल्पिक)"
-                    : "Ask a clause question? e.g. 'Is room rent or cataract capped?' (Optional)"
+                    ? "कोई सवाल? जैसे 'क्या रूम कैप या मोतियाबिंद पर सीमा है?'"
+                    : "Ask a question? e.g. 'Is room rent or cataract capped?'"
                 }
                 aria-label="Optional clause question"
                 className="field-input text-xs"
@@ -364,12 +399,23 @@ export default function PolicyXRayPage() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
+                {audit.peer_comparison?.policy_grade && (
+                  <div className="rounded-2xl border border-sage/30 bg-sage/10 px-4 py-2 text-center">
+                    <div className="font-mono text-2xl font-bold tabular-nums text-sage">
+                      {audit.peer_comparison.policy_grade}
+                    </div>
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                      {audit.peer_comparison.rating_out_of_5}/5 · #{audit.peer_comparison.estimated_rank} /{" "}
+                      {audit.peer_comparison.total_peers_compared}
+                    </div>
+                  </div>
+                )}
                 <div className={`rounded-2xl border px-4 py-2 text-center ${lightColor}`}>
                   <div className="font-mono text-2xl font-bold tabular-nums">
                     {audit.transparency_score}/100
                   </div>
                   <div className="font-mono text-[10px] uppercase tracking-wider">
-                    {audit.overall_traffic_light} {lang === "hi" ? "स्कोर" : "Verdict"}
+                    {audit.overall_traffic_light} {lang === "hi" ? "स्कोर" : "Score"}
                   </div>
                 </div>
                 <button
@@ -390,6 +436,285 @@ export default function PolicyXRayPage() {
                 </button>
               </div>
             </div>
+
+            {/* 1. THEN vs. NOW — Was It a Good Buy Then? Is It a Best Buy Today? */}
+            {audit.buy_verdict_timeline?.at_purchase && audit.buy_verdict_timeline?.today && (
+              <div className="mt-5 grid gap-4 md:grid-cols-2">
+                <div className="rounded-2xl border border-hairline bg-surface p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="editorial-eyebrow flex items-center gap-1.5 text-muted">
+                      <Clock className="h-3.5 w-3.5 text-sage" />
+                      {lang === "hi" ? "तब: जब आपने यह पॉलिसी खरीदी" : "Then: When You Bought It"}
+                    </span>
+                    <span className="rounded-full border border-hairline bg-elevated px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-ink">
+                      {audit.buy_verdict_timeline.at_purchase.badge}
+                    </span>
+                  </div>
+                  <div className="mt-2 font-serif text-lg font-medium text-ink">
+                    {audit.buy_verdict_timeline.at_purchase.verdict}
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
+                    {audit.buy_verdict_timeline.at_purchase.summary}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-sage/30 bg-sage/[0.06] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="editorial-eyebrow flex items-center gap-1.5 text-sage">
+                      <Award className="h-3.5 w-3.5 text-sage" />
+                      {lang === "hi" ? "आज: क्या यह अभी बेस्ट बाय है?" : "Today: Is It a Best Buy Now?"}
+                    </span>
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-semibold ${
+                        String(audit.buy_verdict_timeline.today.badge).toLowerCase().includes("best buy") &&
+                        !String(audit.buy_verdict_timeline.today.badge).toLowerCase().includes("not")
+                          ? "border-verdict-green/35 bg-verdict-green/10 text-verdict-green"
+                          : String(audit.buy_verdict_timeline.today.badge).toLowerCase().includes("decent")
+                          ? "border-verdict-amber/35 bg-verdict-amber/10 text-verdict-amber"
+                          : "border-verdict-red/35 bg-verdict-red/10 text-verdict-red"
+                      }`}
+                    >
+                      {audit.buy_verdict_timeline.today.badge}
+                    </span>
+                  </div>
+                  <div className="mt-2 font-serif text-lg font-medium text-ink">
+                    {audit.buy_verdict_timeline.today.verdict}
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-muted">
+                    {audit.buy_verdict_timeline.today.summary}
+                  </p>
+                  {audit.buy_verdict_timeline.today.bullets?.length > 0 && (
+                    <ul className="mt-2 space-y-1 text-xs text-ink">
+                      {audit.buy_verdict_timeline.today.bullets.map((b: string, i: number) => (
+                        <li key={i} className="flex items-start gap-1.5">
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sage" />
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* 2. HOW THIS POLICY HELPS YOU IN A DIFFICULT TIME (Real Emergency Walkthrough) */}
+            {audit.crisis_walkthrough?.scenario_title && (
+              <div className="mt-5 rounded-2xl border border-hairline bg-surface p-4 sm:p-5">
+                <div className="editorial-eyebrow flex items-center gap-1.5 text-sage">
+                  <HeartPulse className="h-3.5 w-3.5 shrink-0" />
+                  {lang === "hi"
+                    ? "मुश्किल समय में यह पॉलिसी कैसे मदद करती है"
+                    : "How This Policy Helps You in a Difficult Time"}
+                </div>
+                <h3 className="mt-1.5 font-serif text-xl font-medium text-ink">
+                  {audit.crisis_walkthrough.scenario_title}
+                </h3>
+
+                {audit.crisis_walkthrough.estimated_claim_split && (
+                  <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+                    <div className="rounded-xl border border-hairline bg-elevated p-3">
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                        {lang === "hi" ? "उदाहरण बिल" : "Sample Bill"}
+                      </div>
+                      <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-ink">
+                        ₹{Number(audit.crisis_walkthrough.estimated_claim_split.sample_bill_inr).toLocaleString("en-IN")}
+                      </div>
+                    </div>
+                    <div className="rounded-xl border border-verdict-green/30 bg-verdict-green/5 p-3">
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-verdict-green">
+                        {lang === "hi" ? "अनुमानित पॉलिसी भुगतान" : "Est. Policy Pays"}
+                      </div>
+                      <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-verdict-green">
+                        ₹{Number(audit.crisis_walkthrough.estimated_claim_split.policy_pays_inr).toLocaleString("en-IN")}
+                      </div>
+                    </div>
+                    <div
+                      className={`rounded-xl border p-3 ${
+                        Number(audit.crisis_walkthrough.estimated_claim_split.you_pay_inr) > 0
+                          ? "border-verdict-amber/35 bg-verdict-amber/5"
+                          : "border-hairline bg-elevated"
+                      }`}
+                    >
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-verdict-amber">
+                        {lang === "hi" ? "अनुमानित आपकी जेब से" : "Est. You Pay"}
+                      </div>
+                      <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-ink">
+                        ₹{Number(audit.crisis_walkthrough.estimated_claim_split.you_pay_inr).toLocaleString("en-IN")}
+                      </div>
+                    </div>
+                    {audit.crisis_walkthrough.estimated_claim_split.why_shortfall && (
+                      <p className="text-xs leading-relaxed text-muted sm:col-span-3">
+                        <strong className="text-ink">
+                          {lang === "hi" ? "कारण: " : "Why: "}
+                        </strong>
+                        {audit.crisis_walkthrough.estimated_claim_split.why_shortfall}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div className="mt-4 grid gap-4 md:grid-cols-2">
+                  <div>
+                    <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-sage">
+                      {lang === "hi" ? "यह पॉलिसी क्या कवर करती है" : "What It Covers"}
+                    </div>
+                    <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-muted">
+                      {(audit.crisis_walkthrough.what_policy_covers || []).map((item: string, i: number) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage" />
+                          <span className="text-ink">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <div className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-ink">
+                      {lang === "hi" ? "क्लेम के दिन क्या करें" : "What To Do on Claim Day"}
+                    </div>
+                    <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-ink">
+                      {(audit.crisis_walkthrough.claim_day_steps || []).map((step: string, i: number) => (
+                        <li key={i}>{step}</li>
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 3. COMPLETE A-TO-Z POLICY FEATURES & COVERAGE TABLE */}
+            {audit.complete_feature_matrix?.length > 0 && (
+              <div className="mt-5 rounded-2xl border border-hairline bg-surface p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="editorial-eyebrow flex items-center gap-1.5 text-sage">
+                    <TableProperties className="h-3.5 w-3.5 shrink-0" />
+                    {lang === "hi"
+                      ? "पॉलिसी की A से Z पूरी सुविधाएँ व सीमाएँ"
+                      : "Complete A-to-Z Policy Features & Limits"}
+                  </div>
+                  <span className="font-mono text-[10.5px] text-muted">
+                    {lang === "hi"
+                      ? "केवल अपलोड किए गए दस्तावेज़ पर आधारित"
+                      : "Strictly from uploaded pages — nothing guessed"}
+                  </span>
+                </div>
+
+                <div className="mt-3 overflow-x-auto">
+                  <table className="w-full min-w-[600px] border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-hairline font-mono text-[10px] uppercase tracking-wider text-muted">
+                        <th className="py-2 pr-3">{lang === "hi" ? "सुविधा" : "Feature"}</th>
+                        <th className="py-2 pr-3">{lang === "hi" ? "स्थिति" : "Status"}</th>
+                        <th className="py-2 pr-3">{lang === "hi" ? "दस्तावेज़ में क्या लिखा है" : "Found in Document"}</th>
+                        <th className="py-2">{lang === "hi" ? "सरल अर्थ" : "Plain Meaning"}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-hairline">
+                      {audit.complete_feature_matrix.map((row: any, idx: number) => {
+                        const statusStyle =
+                          row.status === "covered"
+                            ? "border-verdict-green/30 bg-verdict-green/10 text-verdict-green"
+                            : row.status === "limited"
+                            ? "border-verdict-amber/35 bg-verdict-amber/10 text-verdict-amber"
+                            : row.status === "excluded"
+                            ? "border-verdict-red/35 bg-verdict-red/10 text-verdict-red"
+                            : "border-hairline bg-elevated text-muted";
+                        const statusLabel =
+                          row.status === "covered"
+                            ? lang === "hi"
+                              ? "कवर है"
+                              : "Covered"
+                            : row.status === "limited"
+                            ? lang === "hi"
+                              ? "सीमित"
+                              : "Limited"
+                            : row.status === "excluded"
+                            ? lang === "hi"
+                              ? "शामिल नहीं"
+                              : "Excluded"
+                            : lang === "hi"
+                            ? "उल्लेख नहीं"
+                            : "Not Stated";
+                        return (
+                          <tr key={idx} className="align-top">
+                            <td className="py-2.5 pr-3 font-semibold text-ink">{row.feature}</td>
+                            <td className="py-2.5 pr-3">
+                              <span
+                                className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${statusStyle}`}
+                              >
+                                {statusLabel}
+                              </span>
+                            </td>
+                            <td className="py-2.5 pr-3 font-mono text-[11px] text-ink">
+                              {row.value}
+                              {row.page_ref ? (
+                                <span className="ml-1.5 text-[10px] text-muted">(Pg {row.page_ref})</span>
+                              ) : null}
+                            </td>
+                            <td className="py-2.5 leading-relaxed text-muted">{row.plain_meaning}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* 4. PEER RANKING & RATING COMPARISON */}
+            {audit.peer_comparison?.total_peers_compared > 0 && (
+              <div className="mt-5 rounded-2xl border border-hairline bg-surface p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="editorial-eyebrow flex items-center gap-1.5 text-sage">
+                    <Award className="h-3.5 w-3.5 shrink-0" />
+                    {lang === "hi"
+                      ? "अन्य समान पॉलिसियों के मुकाबले रैंकिंग व रेटिंग"
+                      : "Ranking & Rating vs. Category Peers"}
+                  </div>
+                  <span className="rounded-full border border-sage/30 bg-sage/10 px-3 py-0.5 font-mono text-[11px] font-semibold text-sage">
+                    {audit.peer_comparison.percentile_label}
+                  </span>
+                </div>
+
+                {audit.peer_comparison.insurer_vs_peer_avg?.verdict_line && (
+                  <p className="mt-2.5 rounded-xl border border-hairline bg-elevated px-3.5 py-2.5 text-xs text-ink">
+                    <strong>{lang === "hi" ? "कंपनी बनाम औसत: " : "Insurer vs. Peer Avg: "}</strong>
+                    {audit.peer_comparison.insurer_vs_peer_avg.verdict_line}
+                  </p>
+                )}
+
+                {audit.peer_comparison.top_peer_alternatives?.length > 0 && (
+                  <div className="mt-3 overflow-x-auto">
+                    <table className="w-full min-w-[560px] border-collapse text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-hairline font-mono text-[10px] uppercase tracking-wider text-muted">
+                          <th className="py-2 pr-3">{lang === "hi" ? "शीर्ष वैकल्पिक प्लान" : "Top Peer Plan"}</th>
+                          <th className="py-2 pr-3">{lang === "hi" ? "राशि भुगतान %" : "Amount Paid %"}</th>
+                          <th className="py-2 pr-3">{lang === "hi" ? "शिकायतें / 10k" : "Complaints / 10k"}</th>
+                          <th className="py-2">{lang === "hi" ? "मुख्य फायदा" : "Key Advantage"}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-hairline">
+                        {audit.peer_comparison.top_peer_alternatives.map((peer: any) => (
+                          <tr key={peer.plan_id} className="align-top">
+                            <td className="py-2.5 pr-3">
+                              <div className="font-semibold text-ink">{peer.plan_name}</div>
+                              <div className="text-[11px] text-muted">{peer.insurer_name}</div>
+                            </td>
+                            <td className="py-2.5 pr-3 font-mono font-semibold text-sage">
+                              {peer.amount_paid_pct != null ? `${peer.amount_paid_pct}%` : "—"}
+                            </td>
+                            <td className="py-2.5 pr-3 font-mono text-ink">
+                              {peer.complaints_per_10k != null ? peer.complaints_per_10k : "—"}
+                            </td>
+                            <td className="py-2.5 leading-relaxed text-muted">{peer.key_edge}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Plain-English Layman Summary: What Happens If You Claim Tomorrow? */}
             <div className="mt-5 grid gap-4 lg:grid-cols-12">
@@ -664,6 +989,22 @@ export default function PolicyXRayPage() {
               </div>
             </div>
 
+            {/* Ask Your Policy — Streaming Zero-PII Gemini Interactions Co-Pilot */}
+            <PolicyCopilotChat
+              key={
+                audit.redaction_summary?.document_sha256_post_redaction ||
+                audit.policy_spec?.plan_name ||
+                "copilot"
+              }
+              policyText={
+                audit.redaction_summary?.redacted_text_for_copilot ||
+                localRedaction.redactedText ||
+                audit.redaction_summary?.redacted_text_preview ||
+                ""
+              }
+              audit={audit}
+            />
+
             {/* Matched Court Rulings + Your Essential Responsibilities */}
             {(audit.matched_court_rulings?.length > 0 || audit.proposal_obligations?.length > 0) && (
               <div className="mt-5 grid gap-4 lg:grid-cols-2">
@@ -727,6 +1068,29 @@ export default function PolicyXRayPage() {
               </div>
             )}
 
+            {/* Key Financial Terms Explained (Strictly Terms Relevant to This Policy) */}
+            {audit.financial_terms_glossary?.length > 0 && (
+              <div className="mt-5 rounded-2xl border border-hairline bg-surface p-4">
+                <div className="editorial-eyebrow flex items-center gap-1.5 text-sage">
+                  <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                  {lang === "hi"
+                    ? "इस पॉलिसी में उपयोग होने वाले मुख्य वित्तीय शब्द (सरल अर्थ)"
+                    : "Key Financial Terms in This Policy (Plain English)"}
+                </div>
+                <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {audit.financial_terms_glossary.map((item: any, idx: number) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-hairline bg-elevated p-3 text-xs"
+                    >
+                      <div className="font-semibold text-ink">{item.term}</div>
+                      <p className="mt-1 leading-relaxed text-muted">{item.meaning}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Clean Step-by-Step Policy Check Summary (Human Copy — Zero Framework Jargon) */}
             {audit.agent_trace?.length > 0 && (
               <div className="mt-5 rounded-2xl border border-hairline bg-surface p-4">
@@ -756,6 +1120,40 @@ export default function PolicyXRayPage() {
                 </div>
               </div>
             )}
+
+            {/* Bottom Reference PDF Export Bar */}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sage/30 bg-sage/[0.06] px-4 py-3.5">
+              <div className="text-xs">
+                <div className="font-semibold text-ink">
+                  {lang === "hi"
+                    ? "अपनी पूरी A-to-Z पॉलिसी एक्स-रे रिपोर्ट सहेजें"
+                    : "Save Your Complete A-to-Z Policy X-Ray Report"}
+                </div>
+                <p className="mt-0.5 text-muted">
+                  {lang === "hi"
+                    ? "पूरी सुविधा सूची, रैंकिंग, तब बनाम आज का निष्कर्ष और क्लेम गाइड — आपके ब्राउज़र में 100% स्थानीय PDF।"
+                    : "Includes A-to-Z features, peer ranking, Then vs. Now verdict, emergency claim split & financial terms — generated locally in your browser."}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  exportAuditTruthSheetPDF(audit);
+                  setPdfSaved(true);
+                  window.setTimeout(() => setPdfSaved(false), 3000);
+                }}
+                className="btn-primary text-xs sm:text-sm"
+              >
+                <FileDown className="h-4 w-4" />
+                {pdfSaved
+                  ? lang === "hi"
+                    ? "PDF डाउनलोड हो गई!"
+                    : "Report PDF Downloaded!"
+                  : lang === "hi"
+                  ? "पूरी A-to-Z रिपोर्ट PDF डाउनलोड करें"
+                  : "Export Full A-to-Z Report PDF"}
+              </button>
+            </div>
           </div>
         </div>
       )}

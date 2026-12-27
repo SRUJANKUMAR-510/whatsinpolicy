@@ -813,86 +813,183 @@ export function exportDecisionDossierPDF(dossier: any): void {
 export function exportAuditTruthSheetPDF(audit: any): void {
   const spec = audit?.policy_spec || {};
   const verdict = audit?.hold_or_exit || {};
+  const peer = audit?.peer_comparison || {};
+  const timeline = audit?.buy_verdict_timeline || {};
+  const crisis = audit?.crisis_walkthrough || {};
+  const features: any[] = audit?.complete_feature_matrix || [];
+  const glossary: any[] = audit?.financial_terms_glossary || [];
   const cites: any[] =
     audit?.truth_sheet_pdf_payload?.page_2_evidence_and_actions?.verbatim_citations || [];
 
   const pdf = new EditorialPdfBuilder();
 
+  const gradeBadge = peer.policy_grade
+    ? ` | Grade: ${peer.policy_grade} (${peer.rating_out_of_5}/5, #${peer.estimated_rank}/${peer.total_peers_compared})`
+    : "";
+
   pdf.addHeader(
-    "WhatsInPolicy - Policy X-Ray Report",
+    "WhatsInPolicy - Complete A-to-Z Policy X-Ray Report",
     `Personal Details Masked Locally (${audit?.redaction_summary?.total_redactions ?? 0} items stripped) | Zero Server Storage`,
-    `Transparency Score: ${audit?.transparency_score ?? "-"}/100 | Verdict: ${String(
+    `Score: ${audit?.transparency_score ?? "-"}/100 (${String(
       audit?.overall_traffic_light || "amber"
-    ).toUpperCase()}`
+    ).toUpperCase()})${gradeBadge}`
   );
 
-  pdf.addSectionHeading("1. Policy Summary & Action Verdict");
+  // 1. Policy Summary, Rating & Action Verdict
+  pdf.addSectionHeading("1. Policy Summary, Rating & Verdict");
   const summaryRows: Array<{ label: string; value: string }> = [
     { label: "Policy / Plan", value: spec.plan_name || "Scanned Policy Document" },
     { label: "Insurer", value: spec.insurer_name || "Identified from Document" },
     { label: "Category", value: formatCategoryLabel(spec.category) },
+    {
+      label: "Peer Ranking",
+      value: peer.percentile_label
+        ? `Grade ${peer.policy_grade} (${peer.rating_out_of_5}/5) - ${peer.percentile_label}`
+        : `${audit?.transparency_score ?? "-"}/100`,
+    },
     { label: "Recommended Action", value: verdict.headline || verdict.action || "Review Clauses" },
   ];
   if (audit?.price_benchmark?.summary) {
     summaryRows.push({
-      label: "Market Cost Benchmark",
+      label: "Premium Fairness Check",
       value: audit.price_benchmark.summary,
     });
   }
   pdf.addKeyValueGrid(summaryRows);
 
-  pdf.addSectionHeading(`2. Major Hidden Traps Found (${(audit?.red_traps || []).length})`);
-  pdf.addBullets(
-    (audit?.red_traps || []).map(
-      (f: any) =>
-        `${f.title}: ${f.plain_english_explanation}${
-          f.financial_impact_hint ? ` (${f.financial_impact_hint})` : ""
-        }`
-    ),
-    {
-      marker: "!",
-      markerColor: RGB_AMBER,
-      emptyFallback: "No severe red-flag traps detected in supplied wording.",
+  // 2. Then vs. Now Verdict (Was It a Good Buy Then? Is It a Best Buy Today?)
+  if (timeline.at_purchase || timeline.today) {
+    pdf.addSectionHeading("2. Was It a Good Buy Then vs. Today?");
+    const tvnRows: Array<{ label: string; value: string }> = [];
+    if (timeline.at_purchase) {
+      tvnRows.push({
+        label: `Then (${timeline.at_purchase.badge || "At Purchase"})`,
+        value: `${timeline.at_purchase.verdict} - ${timeline.at_purchase.summary}`,
+      });
     }
-  );
-
-  pdf.addSectionHeading(`3. Important Watchouts (${(audit?.watchouts || []).length})`);
-  pdf.addBullets(
-    (audit?.watchouts || []).map((f: any) => `${f.title}: ${f.plain_english_explanation}`),
-    {
-      marker: "-",
-      markerColor: RGB_AMBER,
-      emptyFallback: "No secondary watchouts flagged.",
+    if (timeline.today) {
+      tvnRows.push({
+        label: `Today (${timeline.today.badge || "Current Market"})`,
+        value: `${timeline.today.verdict} - ${timeline.today.summary}`,
+      });
     }
-  );
+    pdf.addKeyValueGrid(tvnRows);
+  }
 
-  pdf.addSectionHeading(`4. Policyholder Strengths (${(audit?.pros || []).length})`);
-  pdf.addBullets(
-    (audit?.pros || []).map((f: any) => `${f.title}: ${f.plain_english_explanation}`),
-    {
-      marker: "+",
-      markerColor: RGB_SAGE,
-      emptyFallback: "Include full policy schedule clauses to extract positive protections.",
+  // 3. How This Policy Helps You in a Difficult Time
+  if (crisis.scenario_title) {
+    pdf.addSectionHeading("3. How This Policy Helps You in a Difficult Time");
+    pdf.addSubHeading(crisis.scenario_title);
+    if (crisis.estimated_claim_split) {
+      const sp = crisis.estimated_claim_split;
+      pdf.addKeyValueGrid([
+        { label: "Sample Emergency Bill", value: formatPdfINR(sp.sample_bill_inr) },
+        { label: "Estimated Policy Pays", value: formatPdfINR(sp.policy_pays_inr) },
+        { label: "Estimated You Pay Out-of-Pocket", value: formatPdfINR(sp.you_pay_inr) },
+        { label: "Why", value: sp.why_shortfall || "Standard policy terms apply" },
+      ]);
     }
-  );
+    if (Array.isArray(crisis.what_policy_covers) && crisis.what_policy_covers.length > 0) {
+      pdf.addSubHeading("What This Policy Covers");
+      pdf.addBullets(crisis.what_policy_covers, { marker: "+", markerColor: RGB_SAGE });
+    }
+    if (Array.isArray(crisis.claim_day_steps) && crisis.claim_day_steps.length > 0) {
+      pdf.addSubHeading("What To Do on Claim Day");
+      pdf.addNumberedSteps(crisis.claim_day_steps);
+    }
+  }
 
-  if (cites.length > 0) {
-    pdf.addSectionHeading("5. Highlighted Policy Excerpts");
+  // 4. Complete A-to-Z Policy Features & Coverage
+  if (features.length > 0) {
+    pdf.addSectionHeading("4. Complete A-to-Z Policy Features (From Uploaded Pages)");
     pdf.addBullets(
-      cites.map(
+      features.map((row) => {
+        const tag = String(row.status || "not_stated").toUpperCase().replace("_", " ");
+        const pg = row.page_ref ? ` [Pg ${row.page_ref}]` : "";
+        return `[${tag}] ${row.feature}: ${row.value}${pg} - ${row.plain_meaning}`;
+      }),
+      { marker: "-", markerColor: RGB_SAGE }
+    );
+  }
+
+  // 5. Peer Comparison
+  if (peer.insurer_vs_peer_avg?.verdict_line || (peer.top_peer_alternatives || []).length > 0) {
+    pdf.addSectionHeading("5. Peer Ranking & Top Alternatives Compared");
+    if (peer.insurer_vs_peer_avg?.verdict_line) {
+      pdf.addBullets(
+        [`Insurer vs. Category Average: ${peer.insurer_vs_peer_avg.verdict_line}`],
+        { marker: ">", markerColor: RGB_SAGE }
+      );
+    }
+    if ((peer.top_peer_alternatives || []).length > 0) {
+      pdf.addComparisonRows(
+        peer.top_peer_alternatives.map((p: any) => ({
+          planName: p.plan_name,
+          insurerName: p.insurer_name,
+          uin: p.uin || "-",
+          amountPaid: p.amount_paid_pct != null ? `${p.amount_paid_pct}%` : "-",
+          complaints: p.complaints_per_10k != null ? String(p.complaints_per_10k) : "-",
+        }))
+      );
+    }
+  }
+
+  // 6. Red Traps, Watchouts & Strengths
+  pdf.addSectionHeading(`6. Clause Risk Findings (Traps: ${(audit?.red_traps || []).length} | Watchouts: ${(audit?.watchouts || []).length} | Strengths: ${(audit?.pros || []).length})`);
+  if ((audit?.red_traps || []).length > 0) {
+    pdf.addSubHeading("Major Traps Found");
+    pdf.addBullets(
+      audit.red_traps.map(
+        (f: any) =>
+          `${f.title}: ${f.plain_english_explanation}${
+            f.financial_impact_hint ? ` (${f.financial_impact_hint})` : ""
+          }`
+      ),
+      { marker: "!", markerColor: RGB_AMBER }
+    );
+  }
+  if ((audit?.watchouts || []).length > 0) {
+    pdf.addSubHeading("Watchouts");
+    pdf.addBullets(
+      audit.watchouts.map((f: any) => `${f.title}: ${f.plain_english_explanation}`),
+      { marker: "-", markerColor: RGB_AMBER }
+    );
+  }
+  if ((audit?.pros || []).length > 0) {
+    pdf.addSubHeading("Strengths Confirmed");
+    pdf.addBullets(
+      audit.pros.map((f: any) => `${f.title}: ${f.plain_english_explanation}`),
+      { marker: "+", markerColor: RGB_SAGE }
+    );
+  }
+
+  // 7. Plain-English Financial Terms & Next Steps
+  if (glossary.length > 0) {
+    pdf.addSectionHeading("7. Key Financial Terms Explained");
+    pdf.addBullets(
+      glossary.map((g) => `${g.term}: ${g.meaning}`),
+      { marker: "-", markerColor: RGB_MUTED }
+    );
+  }
+
+  pdf.addSectionHeading("8. Next Steps & Highlighted Policy Quotes");
+  if ((verdict.next_steps || []).length > 0) {
+    pdf.addNumberedSteps(verdict.next_steps);
+  }
+  if (cites.length > 0) {
+    pdf.addSubHeading("Verified Excerpts from Your Document");
+    pdf.addBullets(
+      cites.slice(0, 6).map(
         (c) => `Page ${c.page} (${c.section}): "${c.quote}" [${c.verified ? "Verified" : "Check CIS"}]`
       ),
       { marker: ">", markerColor: RGB_MUTED }
     );
   }
 
-  pdf.addSectionHeading("6. Recommended Next Steps & Disclosure Guardrails");
-  pdf.addBullets(verdict.next_steps || [], { marker: "+", markerColor: RGB_SAGE });
-  pdf.addBullets(audit?.proposal_obligations || [], { marker: "-", markerColor: RGB_MUTED });
-
   pdf.addFooter(
-    "WhatsInPolicy | Generated 100% locally inside your browser. Independent educational policy review only."
+    "WhatsInPolicy | Generated 100% locally in your browser. Independent educational policy review only."
   );
 
-  pdf.save("WhatsInPolicy_Policy_Report");
+  const safeSlug = String(spec.plan_name || "Policy_Report").slice(0, 32);
+  pdf.save(`WhatsInPolicy_XRay_${safeSlug}`);
 }
