@@ -1,9 +1,12 @@
 # Production Container for WhatsInPolicy Backend (Render / Cloud Run / Docker)
 FROM python:3.12-slim
 
+# Cap glibc per-thread malloc arenas & trim freed buffers to prevent RSS bloat on 512 MB Linux containers
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONOPTIMIZE=1 \
+    MALLOC_ARENA_MAX=2 \
+    MALLOC_TRIM_THRESHOLD_=131072 \
     PORT=8080 \
     WEB_CONCURRENCY=1
 

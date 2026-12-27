@@ -15,6 +15,10 @@ services:
         value: production
       - key: PYTHONOPTIMIZE
         value: "1"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: MALLOC_TRIM_THRESHOLD_
+        value: "131072"
       - key: WEB_CONCURRENCY
         value: "1"
       - key: ALLOWED_ORIGINS

@@ -9,6 +9,8 @@ services:
     environment:
       - APP_ENV=development
       - PORT=8080
+      - MALLOC_ARENA_MAX=2
+      - MALLOC_TRIM_THRESHOLD_=131072
       - TELEMETRY_DB_PATH=/tmp/whatsinpolicy_telemetry.db
       - RATE_LIMIT_PER_MINUTE=90
       - ALLOWED_ORIGINS=http://localhost:3000,https://whatsinpolicy.vercel.app,https://whatsinpolicy.in
