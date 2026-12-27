@@ -124,10 +124,12 @@ export default function PolicyXRayPage() {
             : "This PDF is password-protected (usually your Date of Birth like DDMMYYYY or PAN). Enter the password below."
         );
       } else {
+        const reason = err instanceof Error && err.message ? err.message.slice(0, 140) : "";
+        console.warn("[WhatsInPolicy X-Ray] Local PDF/OCR fallback error:", err);
         setUploadStatus(
           lang === "hi"
-            ? "इस PDF को सीधे नहीं पढ़ा जा सका। कृपया पॉलिसी का टेक्स्ट कॉपी करके नीचे पेस्ट करें।"
-            : "Unable to read this PDF automatically. Please copy and paste the policy text below."
+            ? `यह PDF सीधे पढ़ा नहीं जा सका${reason ? ` (${reason})` : ""}। कृपया PDF का स्क्रीनशॉट/फोटो अपलोड करें या टेक्स्ट नीचे पेस्ट करें।`
+            : `Could not decode this PDF automatically${reason ? ` (${reason})` : ""}. You can upload a photo/screenshot of Page 1–2 or paste the text below.`
         );
       }
     }
@@ -268,7 +270,7 @@ export default function PolicyXRayPage() {
       return;
     }
 
-    if (lowerName.endsWith(".pdf")) {
+    if (lowerName.endsWith(".pdf") || lowerName.endsWith(".docx")) {
       await processPdfFile(file);
       return;
     }
@@ -371,7 +373,7 @@ export default function PolicyXRayPage() {
                 {t.xray.uploadBtn}
                 <input
                   type="file"
-                  accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
+                  accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,.webp"
                   onChange={handleFileUpload}
                   className="hidden"
                 />

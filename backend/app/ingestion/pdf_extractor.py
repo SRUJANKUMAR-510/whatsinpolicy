@@ -1,9 +1,18 @@
-"""Page-indexed PDF and raw text extractor.
+"""Multi-Engine Page-Indexed Document Extractor (PDF, DOCX, and Plain Text).
 
 Extracts text page-by-page with explicit `[PAGE N]` boundaries so downstream
 clause extraction and Citation Guardrails always carry exact page numbers.
-Handles owner-restricted PDFs (empty user password), optional user-supplied
-PDF passwords (never logged or stored), AcroForm schedule fields, and layout fallback.
+
+PDF Extraction Waterfall (100% in-memory, zero disk writes, Render 512 MB RAM safe):
+  1. Google PDFium (`pypdfium2`) — Chrome's C++ PDF engine (~4 MB, zero ML bloat);
+     handles AES-128/AES-256 encrypted Indian insurer PDFs, owner-restricted files,
+     broken XRefs, custom CIDFonts, and multi-column CIS tables reliably.
+  2. pypdf (+ `cryptography`) — automatic fallback if PDFium is unavailable or
+     extracts fewer characters, including `layout` mode and AcroForm schedule fields.
+
+DOCX Extraction:
+  - Uses `python-docx` to extract both paragraphs and table rows (common for
+    corporate HR Group Health Insurance benefit summaries).
 """
 
 from __future__ import annotations
@@ -70,7 +79,6 @@ def extract_pages_from_text(raw_text: str) -> ExtractedDocument:
     if "\f" in raw_text:
         raw_pages = [p.strip() for p in raw_text.split("\f") if p.strip()]
     else:
-        # Chunk long pasted text into ~2500-char logical pages for consistent citation anchoring
         clean = raw_text.strip()
         chunk_size = 2500
         raw_pages = [clean[i : i + chunk_size] for i in range(0, len(clean), chunk_size)]
@@ -85,24 +93,84 @@ def extract_pages_from_text(raw_text: str) -> ExtractedDocument:
     )
 
 
-def extract_pages_from_pdf_bytes(
+def _extract_with_pdfium(
+    pdf_bytes: bytes,
+    *,
+    password: str | None = None,
+) -> ExtractedDocument | None:
+    """Primary PDF extractor via Google Chrome's PDFium (`pypdfium2`)."""
+    try:
+        import pypdfium2 as pdfium  # type: ignore[import-not-found]
+    except ImportError:
+        return None
+
+    doc = None
+    try:
+        try:
+            doc = pdfium.PdfDocument(pdf_bytes, password=password or None)
+        except Exception as exc:
+            msg = str(exc).lower()
+            if "password" in msg or "incorrect" in msg:
+                # Retry with empty password for owner-restricted PDFs if user didn't pass one
+                if not password:
+                    try:
+                        doc = pdfium.PdfDocument(pdf_bytes, password="")
+                    except Exception as inner_exc:
+                        raise PdfPasswordRequiredError(
+                            "This PDF is password-protected (often your Date of Birth like DDMMYYYY or PAN). "
+                            "Enter the password to unlock it privately in memory."
+                        ) from inner_exc
+                else:
+                    raise PdfPasswordRequiredError(
+                        "Incorrect PDF password. Try your Date of Birth (DDMMYYYY) or PAN in uppercase."
+                    ) from exc
+            else:
+                raise
+
+        pages: list[ExtractedPage] = []
+        total_chars = 0
+        page_count = len(doc)
+        for idx in range(page_count):
+            page = doc[idx]
+            textpage = page.get_textpage()
+            try:
+                raw = textpage.get_text_range() or ""
+                text = raw.replace("\r\n", "\n").replace("\r", "\n").strip()
+            finally:
+                textpage.close()
+                page.close()
+            total_chars += len(text)
+            pages.append(ExtractedPage(page_number=idx + 1, text=text))
+
+        is_scanned = len(pages) > 0 and total_chars < 80
+        combined = "\n\n".join(f"[PAGE {p.page_number}]\n{p.text}" for p in pages if p.text)
+        return ExtractedDocument(
+            pages=pages,
+            full_text=combined,
+            page_count=len(pages),
+            extraction_engine="pdfium_in_memory",
+            is_scanned_image_pdf=is_scanned,
+        )
+    finally:
+        if doc is not None:
+            doc.close()
+
+
+def _extract_with_pypdf(
     pdf_bytes: bytes,
     *,
     password: str | None = None,
 ) -> ExtractedDocument:
-    """Extract page-indexed text from PDF bytes in-memory (zero disk writes)."""
+    """Secondary fallback PDF extractor via pypdf (+ cryptography for AES)."""
     try:
         from pypdf import PdfReader  # type: ignore[import-not-found]
     except ImportError as exc:
         raise RuntimeError(
-            "pypdf is not installed. Install backend dependencies (`pip install -e .`) "
-            "or send pre-extracted browser text."
+            "Neither pypdfium2 nor pypdf is installed. Install backend dependencies (`pip install -e .`)."
         ) from exc
 
     reader = PdfReader(io.BytesIO(pdf_bytes))
 
-    # Many Indian insurer PDFs are encrypted with an empty user password (print/copy locked)
-    # or with the policyholder's DOB / PAN. Unlock strictly in RAM.
     if reader.is_encrypted:
         unlocked = False
         candidates = [password] if password else []
@@ -129,7 +197,6 @@ def extract_pages_from_pdf_bytes(
             text = (page.extract_text() or "").strip()
         except Exception:
             text = ""
-        # Fallback to layout mode for table-heavy Indian CIS / schedule PDFs
         if len(text) < 20:
             try:
                 layout_text = (page.extract_text(extraction_mode="layout") or "").strip()
@@ -140,7 +207,6 @@ def extract_pages_from_pdf_bytes(
         total_chars += len(text)
         pages.append(ExtractedPage(page_number=idx, text=text))
 
-    # Also capture AcroForm filled schedule fields if present (common in e-policies)
     if total_chars < 120:
         try:
             fields = reader.get_form_text_fields() or {}
@@ -162,8 +228,6 @@ def extract_pages_from_pdf_bytes(
         except Exception:
             pass
 
-    # Only classify as image-only scan when the entire PDF yields < 80 extractable characters
-    # (prevents false positives on hybrid PDFs that have digital Page 1 + scanned annexures).
     is_scanned = len(pages) > 0 and total_chars < 80
     combined = "\n\n".join(f"[PAGE {p.page_number}]\n{p.text}" for p in pages if p.text)
     return ExtractedDocument(
@@ -173,3 +237,59 @@ def extract_pages_from_pdf_bytes(
         extraction_engine="pypdf_in_memory",
         is_scanned_image_pdf=is_scanned,
     )
+
+
+def extract_pages_from_pdf_bytes(
+    pdf_bytes: bytes,
+    *,
+    password: str | None = None,
+) -> ExtractedDocument:
+    """Extract page-indexed text from PDF bytes in-memory using PDFium -> pypdf waterfall."""
+    primary: ExtractedDocument | None = None
+    try:
+        primary = _extract_with_pdfium(pdf_bytes, password=password)
+    except PdfPasswordRequiredError:
+        raise
+    except Exception:
+        primary = None
+
+    if primary is not None and not primary.is_scanned_image_pdf and primary.full_text.strip():
+        return primary
+
+    # Fallback to pypdf (+ AcroForm fields) if PDFium wasn't installed or extracted < 80 chars
+    try:
+        fallback = _extract_with_pypdf(pdf_bytes, password=password)
+        if not fallback.is_scanned_image_pdf and len(fallback.full_text) > len(primary.full_text if primary else ""):
+            return fallback
+        return primary or fallback
+    except PdfPasswordRequiredError:
+        raise
+    except Exception:
+        if primary is not None:
+            return primary
+        raise
+
+
+def extract_pages_from_docx_bytes(docx_bytes: bytes) -> ExtractedDocument:
+    """Extract paragraphs and table rows from Word (.docx) policy/HR GHI files in-memory."""
+    try:
+        from docx import Document  # type: ignore[import-not-found]
+    except ImportError as exc:
+        raise RuntimeError("python-docx is not installed on the server.") from exc
+
+    doc = Document(io.BytesIO(docx_bytes))
+    blocks: list[str] = []
+    for para in doc.paragraphs:
+        txt = para.text.strip()
+        if txt:
+            blocks.append(txt)
+    for table in doc.tables:
+        for row in table.rows:
+            cells = [c.text.strip().replace("\n", " ") for c in row.cells if c.text.strip()]
+            if cells:
+                blocks.append(" | ".join(cells))
+
+    full_raw = "\n".join(blocks)
+    extracted = extract_pages_from_text(full_raw)
+    extracted.extraction_engine = "python_docx_in_memory"
+    return extracted

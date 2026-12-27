@@ -42,6 +42,7 @@ from app.engines.policy_recommender import (
 )
 from app.ingestion.pdf_extractor import (
     PdfPasswordRequiredError,
+    extract_pages_from_docx_bytes,
     extract_pages_from_pdf_bytes,
 )
 from app.ingestion.pii_scrubber import scrub_indian_pii
@@ -66,7 +67,7 @@ from app.schemas.api_schemas import (
     TermLifeNeedsRequest,
     TravelNeedsRequest,
 )
-from app.security.hardening import validate_pdf_upload
+from app.security.hardening import validate_docx_upload, validate_pdf_upload
 from app.security.turnstile import verify_turnstile_token
 
 router = APIRouter()
@@ -265,17 +266,25 @@ async def audit_existing_policy_pdf(
     pdf_password: str | None = Form(None),
     simulation_question: str | None = Form(None),
 ) -> dict[str, Any]:
-    pdf_bytes = await file.read()
+    file_bytes = await file.read()
+    fname = (file.filename or "").strip()
+    is_docx = fname.lower().endswith(".docx")
     try:
-        validate_pdf_upload(file.filename or "", pdf_bytes, settings.max_upload_bytes)
+        if is_docx:
+            validate_docx_upload(fname, file_bytes, settings.max_upload_bytes)
+        else:
+            validate_pdf_upload(fname, file_bytes, settings.max_upload_bytes)
     except ValueError as exc:
         status = 413 if "exceeds maximum" in str(exc).lower() else 400
         raise HTTPException(status_code=status, detail=str(exc)) from exc
 
     try:
-        extracted = await run_in_threadpool(
-            extract_pages_from_pdf_bytes, pdf_bytes, password=pdf_password
-        )
+        if is_docx:
+            extracted = await run_in_threadpool(extract_pages_from_docx_bytes, file_bytes)
+        else:
+            extracted = await run_in_threadpool(
+                extract_pages_from_pdf_bytes, file_bytes, password=pdf_password
+            )
     except PdfPasswordRequiredError as exc:
         raise HTTPException(
             status_code=422,

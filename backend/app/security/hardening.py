@@ -65,6 +65,18 @@ def validate_pdf_upload(filename: str, pdf_bytes: bytes, max_bytes: int) -> None
             )
 
 
+def validate_docx_upload(filename: str, docx_bytes: bytes, max_bytes: int) -> None:
+    """Validate Word (.docx) upload extension, size ceiling, and ZIP/OOXML magic bytes."""
+    if not filename or not filename.lower().endswith(".docx"):
+        raise ValueError("Only .docx Word documents are accepted.")
+    if not docx_bytes:
+        raise ValueError("Uploaded Word document is empty.")
+    if len(docx_bytes) > max_bytes:
+        raise ValueError(f"Document exceeds maximum allowed size ({max_bytes // (1024 * 1024)} MB).")
+    if not docx_bytes.startswith(b"PK\x03\x04"):
+        raise ValueError("Invalid Word (.docx) file signature.")
+
+
 class DailySaltedHasher:
     """Generates irreversible per-day pseudonymous visitor tokens (Plausible/Fathom model).
 

@@ -1136,6 +1136,55 @@ class TestHybridRAGAndMultiAgentOrchestrator(unittest.TestCase):
         scanned_doc = extract_pages_from_pdf_bytes(scanned_bytes)
         self.assertTrue(scanned_doc.is_scanned_image_pdf)
 
+        # 5. AES-256 encrypted owner-locked PDF (common on Indian insurer e-policies) unlocks cleanly
+        aes_writer = PdfWriter()
+        aes_page = aes_writer.add_blank_page(width=612, height=792)
+        aes_font = DictionaryObject(
+            {
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject("/Type1"),
+                NameObject("/BaseFont"): NameObject("/Helvetica"),
+            }
+        )
+        aes_font_ref = aes_writer._add_object(aes_font)
+        aes_page[NameObject("/Resources")] = DictionaryObject(
+            {NameObject("/Font"): DictionaryObject({NameObject("/F1"): aes_font_ref})}
+        )
+        aes_stream = DecodedStreamObject()
+        aes_stream.set_data(
+            b"BT /F1 12 Tf 40 720 Td (Insurer: Bajaj Allianz Health Guard Sum Insured Rs 1000000 No room rent limit zero copay) Tj ET"
+        )
+        aes_page[NameObject("/Contents")] = aes_writer._add_object(aes_stream)
+        aes_writer.encrypt(user_password="", owner_password="bajaj_owner_aes256", algorithm="AES-256")
+        aes_buf = io.BytesIO()
+        aes_writer.write(aes_buf)
+        aes_doc = extract_pages_from_pdf_bytes(aes_buf.getvalue())
+        self.assertFalse(aes_doc.is_scanned_image_pdf)
+        self.assertIn("Bajaj Allianz", aes_doc.full_text)
+
+    def test_docx_policy_extractor_reads_paragraphs_and_tables(self) -> None:
+        """Verify Word (.docx) corporate GHI / policy schedules extract both text and table cells."""
+        import io
+
+        from docx import Document  # type: ignore[import-not-found]
+
+        from app.ingestion.pdf_extractor import extract_pages_from_docx_bytes
+
+        doc = Document()
+        doc.add_paragraph("Corporate Group Health Insurance Benefit Summary - HDFC ERGO")
+        tbl = doc.add_table(rows=2, cols=2)
+        tbl.cell(0, 0).text = "Sum Insured"
+        tbl.cell(0, 1).text = "Rs. 5,00,000"
+        tbl.cell(1, 0).text = "Parental Co-Pay"
+        tbl.cell(1, 1).text = "20% mandatory co-pay"
+        buf = io.BytesIO()
+        doc.save(buf)
+
+        extracted = extract_pages_from_docx_bytes(buf.getvalue())
+        self.assertEqual(extracted.extraction_engine, "python_docx_in_memory")
+        self.assertIn("HDFC ERGO", extracted.full_text)
+        self.assertIn("20% mandatory co-pay", extracted.full_text)
+
 
 if __name__ == "__main__":
     unittest.main()
